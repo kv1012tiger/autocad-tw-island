@@ -3550,7 +3550,10 @@ function hms(ms){ms=Math.max(0,ms);var h=Math.floor(ms/3600000),m=Math.floor(ms%
 function gdLoad(force){if(!force&&GD.ld&&Date.now()-GD.t<60000)return GD.ld;GD.t=Date.now();GD.ld=COINS.api({a:'guards'}).then(function(j){if(j&&j.ok){GD.g=j.guards||{};gdMarks()}return GD.g}).catch(function(){return GD.g});return GD.ld}
 function gdSet(g){if(g){GD.g=g;GD.t=Date.now();GD.ld=Promise.resolve(g);gdMarks()}}
 function gdMarks(){SP.forEach(function(s){if((s.k!=='forum'&&s.k!=='cmdwiki')||!s.el)return;var g=GD.g[s.id],m=s.el.querySelector('.gd-mk');if(!g||g.e<=Date.now()){if(m)m.remove();return}if(!m){m=document.createElement('span');m.className='gd-mk';s.el.appendChild(m)}m.textContent=(ANI[g.bk]||['🐲'])[0];m.classList.toggle('shd',!!(g.shd&&g.shd>Date.now()));m.title='守護神獸：'+g.nick})}
-function gdMyIsle(){var c=miCacheGet();if(c&&Date.now()-c.t<60000)return Promise.resolve(c.d);return COINS.api({a:'island'}).then(function(j){if(j&&j.ok&&j.island){miCachePut(j.island);return j.island}return c?c.d:null}).catch(function(){return c?c.d:null})}
+var GD_MIP=null;   /* v91 同一時間只問一次小島資料 */
+function gdMyIsle(){var c=miCacheGet();if(c&&Date.now()-c.t<60000)return Promise.resolve(c.d);if(GD_MIP)return GD_MIP;GD_MIP=COINS.api({a:'island'}).then(function(j){GD_MIP=null;if(j&&j.ok&&j.island){miCachePut(j.island);return j.island}return c?c.d:null}).catch(function(){GD_MIP=null;return c?c.d:null});return GD_MIP}
+/* v91 挑戰守護試煉加速：手上有小島資料就直接用（後台出題時會再檢查），舊資料在背景更新 */
+function gdMyIsleFast(){var c=miCacheGet();if(c&&c.d){if(Date.now()-c.t>=60000)gdMyIsle();return Promise.resolve(c.d)}return gdMyIsle()}
 function gdPaint(s){
   var box=$('sceneGuard');if(!box||!GDS||GDS!==s)return;var cw=s.k==='cmdwiki';var g=GD.g[s.id],now=Date.now(),w=COINS.get();
   var o='<div class="gdb'+(g&&g.shd>now?' shd':'')+'"><h4>🛡️ 守護神獸</h4>';
@@ -3573,23 +3576,34 @@ function gdPick(isle,d,cb){
   document.body.appendChild(ov);
   ov.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;ov.remove();if(t.dataset.gpk)cb(t.dataset.gpk)});
 }
-function gdTry(isle){
-  COINS.need(function(){gdMyIsle().then(function(d){
+function gdTry(isle,btn){
+  var bh=btn&&btn.innerHTML;function done(){if(btn&&btn.isConnected){btn.disabled=false;btn.innerHTML=bh}}
+  if(btn){btn.disabled=true;btn.innerHTML='⏳ 準備中…'}
+  COINS.need(function(){var c=miCacheGet(),old=c&&c.d&&Date.now()-c.t>=60000;
+    gdMyIsleFast().then(function(d){
+      if(old&&d&&((d.tl||1)<2||!(d.pets||[]).some(function(p){return PV_BEAST[p.k]})))return gdMyIsle();   /* 舊資料會擋下來時，等新資料再判斷 */
+      return d}).then(function(d){done();
     if(!d){toast('⚠️ 暫時連不上，請稍後再試');return}
     if((d.tl||1)<2){toast('⛩️ 五行神殿要升到 Lv2 才能挑戰守護試煉，先到 🏝️ 我的小島升級神殿');return}
     var GR=(d.rules&&d.rules.guard)||{};if(GR.boards&&isle!=='*'&&GR.boards.indexOf(isle)<0){toast('📝 這座島的題庫還在準備中，敬請期待');return}
     gdPick(isle,d,function(bk){gdExam(isle,bk)});
   })});
+  if(btn)setTimeout(done,8000);
 }
 function gdExam(isle,bk){
+  var ov=document.createElement('div');ov.className='gq-ov';   /* v91 考卷視窗先打開，題目到了再填進去 */
+  ov.innerHTML='<div class="gq-box" style="text-align:center"><h3>'+(isle==='*'?'🌌 靈脈試煉':'🐲 守護試煉・'+esc(GDN[isle]||''))+'</h3><p style="font-size:16px;margin:18px 0">⏳ 出題中…</p></div>';
+  document.body.appendChild(ov);
   COINS.api({a:'gtest',isle:isle,bk:bk}).then(function(j){
+    if(!ov.isConnected)return;
+    if(!(j&&j.ok))ov.remove();
     if(j&&j.err==='gtmax'&&isle!=='*'){if(confirm('今天這座島的挑戰次數用完了，要花 💎 2 再考一次嗎？'))COINS.api({a:'diaretry',k:'guard',isle:isle}).then(function(x){if(x&&x.ok){if(x.island)miCachePut(x.island);gdExam(isle,bk)}else toast('⚠️ '+COINS.errText(x))});return}
     if(!j||!j.ok){toast('⚠️ '+COINS.errText(j)+(j&&j.left?'（還要 '+hms(j.left)+'）':''));return}
-    var P=j.paper,t0=Date.now(),sel=P.qs.map(function(){return null}),ov=document.createElement('div');ov.className='gq-ov';
+    var P=j.paper,t0=Date.now(),sel=P.qs.map(function(){return null});
     function draw(){ov.innerHTML='<div class="gq-box"><span class="gq-tm" id="gqT"></span><h3>'+(isle==='*'?'🌌 靈脈試煉':'🐲 守護試煉・'+esc(GDN[isle]||''))+'</h3><p style="font-size:13px">共 '+P.qs.length+' 題，'+Math.round(P.ttl/60000)+' 分鐘內交卷；同分時比答題速度。今天這座島還可以再考 '+P.left+' 次。</p>'+
       P.qs.map(function(q,k){return '<div class="gq-q"><b>'+(k+1)+'. '+esc(q.q)+' <small>'+['','⭐','⭐⭐','⭐⭐⭐'][q.d]+'</small></b>'+q.o.map(function(x,i){return '<label class="'+(sel[k]===i?'sel':'')+'" data-gk="'+k+'" data-gi="'+i+'">'+'ABCD'[i]+'. '+esc(x)+'</label>'}).join('')+'</div>'}).join('')+
       '<button class="btn btn-primary" type="button" data-gsub>📤 交卷</button> <button class="btn btn-ghost btn-sm" type="button" data-gx>放棄</button></div>'}
-    draw();document.body.appendChild(ov);
+    draw();
     var tm=setInterval(function(){var e=$('gqT');if(!e||!ov.isConnected){clearInterval(tm);return}var l=P.ttl-(Date.now()-t0);e.textContent='⏱️ '+Math.floor(l/60000)+':'+('0'+Math.floor(l%60000/1000)).slice(-2);if(l<=0)clearInterval(tm)},500);
     ov.addEventListener('click',function(e){var lb=e.target.closest('[data-gk]');if(lb){sel[+lb.dataset.gk]=+lb.dataset.gi;lb.parentNode.querySelectorAll('label').forEach(function(x){x.classList.toggle('sel',x===lb)});return}
       var b=e.target.closest('button');if(!b)return;
@@ -3608,9 +3622,9 @@ function gdExam(isle,bk){
         }).catch(function(){b.disabled=false;toast('⚠️ 網路不穩，交卷沒有成功，請再按一次')})}
       if(b.dataset.gx2!=null)ov.remove();
     });
-  }).catch(function(){toast('⚠️ 暫時連不上，請稍後再試')});
+  }).catch(function(){ov.remove();toast('⚠️ 暫時連不上，請稍後再試')});
 }
-document.addEventListener('click',function(e){var t=e.target.closest('[data-gtry],[data-glogin]');if(!t)return;if(t.dataset.glogin!=null){COINS.need(function(){if(GDS)gdPaint(GDS)});return}gdTry(t.dataset.gtry)});
+document.addEventListener('click',function(e){var t=e.target.closest('[data-gtry],[data-glogin]');if(!t)return;if(t.dataset.glogin!=null){COINS.need(function(){if(GDS)gdPaint(GDS)});return}gdTry(t.dataset.gtry,t)});
 /* v83 五行塔：每週一重置 30 層、每 5 層魔王；神殿 Lv3 才能挑戰（沒到的人點了會提示去升級神殿） */
 var TW={d:null,busy:false};
 function twPaint(){
@@ -4497,9 +4511,13 @@ function fastAct(q,btn,local,fx,post){
 function buildFast(kind,t){
   var dd=MI.data,R=dd&&dd.rules,cost=buildCost(kind);
   if(/^g_/.test(kind)){mineAct({a:'build',k:kind},t,function(){fxAt(t,[GDI[kind.slice(2)]||'🌸','✨','🎉']);playSfx('chest');toast('🌸 擺好了！島主分增加')});return}
-  if(!dd||!R||!cost||MI.busy||kind==='land'||kind==='temple'||(R.fac&&R.fac[kind])){mineAct({a:'build',k:kind},t,function(){fxAt(t,['🔨','✨','🎉','⭐']);playSfx('chest');toast('🔨 開始施工！')});return}
+  var big=kind==='land'||kind==='temple';   /* v91 擴地、神殿也先顯示施工，後台在背景確認 */
+  if(big&&(!(kind==='land'?R.landMs:R.templeMs)||(dd.bb&&(dd.bb.land!=null||dd.bb.temple!=null))||bigLock(dd)))big=null;
+  if(!dd||!R||!cost||MI.busy||big===null||(R.fac&&R.fac[kind])){mineAct({a:'build',k:kind},t,function(){fxAt(t,['🔨','✨','🎉','⭐']);playSfx('chest');toast('🔨 開始施工！')});return}
   var w=COINS.get(),ms,off=Date.now()-MI.at;
-  if(kind==='house'){ms=R.houseMs[dd.h+1]}
+  if(kind==='land'){ms=R.landMs[(dd.xl||1)+1]}
+  else if(kind==='temple'){ms=R.templeMs[(dd.tl||1)+1]}
+  else if(kind==='house'){ms=R.houseMs[dd.h+1]}
   else if(kind==='field'){ms=(R.fieldMs||[60000,120000,240000])[dd.fields]}
   else if(kind==='tree'){ms=(R.decoMs||{tree:120000}).tree}
   else{ms=Math.round((R.decoMs||{fountain:300000,tower:600000})[kind]*(R.upMult||[1,1.6,3])[decoLv(dd,kind)])}
@@ -4507,8 +4525,9 @@ function buildFast(kind,t){
   fxAt(t,['🔨','✨','🎉','⭐']);playSfx('chest');
   for(var k in cost){if(k==='dia')w.dia=Math.max(0,(w.dia||0)-cost[k]);else if(w.bag)w.bag[k]=Math.max(0,(w.bag[k]||0)-cost[k])}
   if(kind==='house')dd.hb={t:dd.h+1,left:ms+off,total:ms};
+  else if(big){dd.bb=dd.bb||{};dd.bb[kind]=ms+off}
   else{dd.bb=dd.bb||{};dd.bb[kind]=ms+off;dd.bt=dd.bt||{};dd.bt[kind]=kind==='tree'?0:decoLv(dd,kind)+1}
-  toast('🔨 開始施工！'+(ms>=60000?'約 '+Math.round(ms/60000)+' 分鐘後完工':''));
+  toast('🔨 開始施工！'+(ms>=3600000?'約 '+Math.round(ms/3600000)+' 小時後完工':ms>=60000?'約 '+Math.round(ms/60000)+' 分鐘後完工':''));
   paintMine();miCachePut(MI.data);
   MI.busy=true;
   COINS.api({a:'build',k:kind}).then(function(j){
