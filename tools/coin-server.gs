@@ -2355,6 +2355,7 @@ function friendsOf_(rows, r) {
     var x = rows[j];
     return { fid: f, nick: plain_(x[C.nick]), av: plain_(x[C.av]), bal: num_(x[C.bal]), bag: bag_(x), dia: num_(x[C.dia]),
       tres: num_(x[C.tres]), seen: x[C.seen] ? Utilities.formatDate(new Date(x[C.seen]), TZ, 'M/d') : '',
+      seenT: x[C.seen] ? new Date(x[C.seen]).getTime() || 0 : 0,   // v92 給前台排序用（最近上島的排上面）
       gifted: gifted.indexOf(f) >= 0 };
   }).filter(Boolean);
 }

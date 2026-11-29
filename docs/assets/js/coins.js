@@ -630,10 +630,19 @@
           var rk2 = ov.querySelector('[data-rt]'); if (rk2 && rv) rk2.value = rv;   // 重畫時保留正在打的回覆
           var nk2 = nkf && ov.querySelector('[data-nt="' + nkf + '"]'); if (nk2 && nv) nk2.value = nv;   // v80 也保留正在打的悄悄話（加圖片時會重畫）
         }
+        /* v92 好友依最近上島排序（新的在上面）；舊後台只有 M/d 時用日期推算 */
+        function frSeenT(f) {
+          if (f.seenT) return +f.seenT;
+          var m = /^(\d+)\/(\d+)$/.exec(f.seen || ''); if (!m) return 0;
+          var n = new Date(), d = new Date(n.getFullYear(), +m[1] - 1, +m[2], 12);
+          if (d - n > 2 * 864e5) d.setFullYear(d.getFullYear() - 1);
+          return +d;
+        }
+        function frSort(a) { return a.map(function (f, i) { return { f: f, i: i, t: frSeenT(f) }; }).sort(function (x, y) { return (y.t - x.t) || (x.i - y.i); }).map(function (x) { return x.f; }); }
         function friendsHTML() {
           if (!FR) return '<small>載入中…</small>';
           if (!FR.length) return '<small>還沒有好友。把你的海島編號分享給朋友，或輸入朋友的海島編號。</small>';
-          return '<div class="cw-fr">' + FR.map(function (f) {
+          return '<div class="cw-fr">' + frSort(FR).map(function (f) {
             var o = open[f.fid] || '';
             return '<div><div class="h"><i>' + av(f) + '</i><b>' + esc(f.nick) + '</b><small style="margin:0">#' + esc(f.fid) + '</small></div>' +
               '<div class="d">🪙 ' + f.bal + '　' + bagLine(f.bag) + '　💎 ' + f.dia + (f.seen ? '・最近上島 ' + esc(f.seen) : '') + '</div>' +
