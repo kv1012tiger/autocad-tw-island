@@ -199,7 +199,7 @@ function facStore_(o, k, now) { var f = o.fac[k]; if (!f || !FAC[k].res || !num_
 function facNext_(o, k, now) { var f = o.fac[k]; if (!f || !FAC[k].res || !num_(f.lv)) return 0; if (facStore_(o, k, now) >= facCap_(o, k, f.lv)) return 0; var per = facPer_(k, f.lv, o); return Math.max(0, Math.ceil(per - ((now - num_(f.c)) % per))); }
 /* v82 花園裝飾：每樣買一次、馬上擺好、不能升級，島主分 +pts */
 var GARDEN = { flower: { name: '花圃', cost: { fruit: 5, wood: 3 }, pts: 3 }, sunflower: { name: '向日葵', cost: { fruit: 8, wood: 2 }, pts: 3 },
-  lantern: { name: '燈籠', cost: { wood: 6, iron: 4 }, pts: 4 }, bench: { name: '長椅', cost: { wood: 12, stone: 4 }, pts: 4 },
+  /* v99 站長要求：拿掉燈籠、長椅（已經擺的人由 mig99_ 全額退材料） */
   flag: { name: '旗子', cost: { wood: 6, iron: 3 }, pts: 3 }, mailbox: { name: '信箱', cost: { wood: 8, iron: 5 }, pts: 4 },
   parasol: { name: '海灘傘', cost: { wood: 10, fruit: 6 }, pts: 5 }, statue: { name: '石像', cost: { stone: 30, iron: 10, dia: 1 }, pts: 10 } };
 /* v82 五行神殿 Lv1～4：升級要先收集到幾種神獸，開放新的神獸玩法 */
@@ -592,6 +592,32 @@ function ann85_() {
     }
   } catch (e) {}
 }
+/* v99 拿掉的花園裝飾：已經擺好或收在倉庫的人，全額退材料並寄悄悄話說明（只做一次） */
+var GARDEN_GONE99 = { lantern: { name: '燈籠', cost: { wood: 6, iron: 4 } }, bench: { name: '長椅', cost: { wood: 12, stone: 4 } } };
+function mig99_(sh, rows) {
+  var props; try { props = PropertiesService.getScriptProperties(); } catch (e) { return; }
+  if (props.getProperty('mig99')) return;
+  props.setProperty('mig99', '1');
+  var sys = []; sys[C.fid] = 'SYSTEM'; sys[C.nick] = '論壇資源島';
+  rows.forEach(function (r, x) {
+    var raw = String(r[C.isle] || ''); if (raw.indexOf('lantern') < 0 && raw.indexOf('bench') < 0) return;
+    var o; try { o = JSON.parse(raw) || {}; } catch (e) { return; }
+    var got = {}, names = [];
+    ['gd', 'gds'].forEach(function (f) {
+      if (!Array.isArray(o[f])) return;
+      o[f] = o[f].filter(function (g) {
+        var x2 = GARDEN_GONE99[g]; if (!x2) return true;
+        if (names.indexOf(x2.name) < 0) { names.push(x2.name); Object.keys(x2.cost).forEach(function (k) { got[k] = (got[k] || 0) + x2.cost[k]; }); }
+        return false;
+      });
+    });
+    if (!names.length) return;
+    Object.keys(got).forEach(function (k) { r[BAG_COL[k]] = num_(r[BAG_COL[k]]) + got[k]; });
+    r[C.isle] = JSON.stringify(o); r[C.unread] = num_(r[C.unread]) + 1;
+    sh.getRange(x + 2, 1, 1, P_HEAD.length).setValues([r]);
+    try { giftNote_(sys, r, '🌸 花園裝飾調整：「' + names.join('、') + '」已經從遊戲拿掉了，當初花的材料全額退還給你：' + costText_(got) + '。謝謝你的支持！'); } catch (e) {}
+  });
+}
 function migrate78_(sh, rows) {
   var props; try { props = PropertiesService.getScriptProperties(); } catch (e) { return; }   // 測試環境沒有 PropertiesService
   if (props.getProperty('mig78')) return;
@@ -903,6 +929,7 @@ function handle_(q) {
     var i = find_(rows, q.code);
     if (i < 0) return { ok: false, err: 'nocode' };
     migrate78_(sh, rows);   // v78：只跑一次
+    mig99_(sh, rows);   // v99：拿掉燈籠、長椅，全額退材料（只跑一次）
     ann83_();   // v83：新玩法公告貼到留言碼頭（只貼一次）
     ann85_();   // v85：編輯更新新玩法公告（只做一次）
     ann86_();   // v86：公告拿掉分類選單那行（只做一次）
