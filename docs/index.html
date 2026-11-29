@@ -5273,6 +5273,7 @@ $('spots').addEventListener('click',function(e){
 },true);
 /* ---------- v72 寶箱：在線累計到了，就隨機漂到地圖上的一座島（位置存在 cw-chest.k，撿走前不會換）；點寶箱或那座島：先開箱拿資源，再照常進島 ---------- */
 window.CHEST_MAP=1;
+var CK_OPENING=false,CK_PING=null;   /* v101 寶箱在背景打開中：地圖先藏起來；CK_PING＝剛回報在線的請求 */
 function ckMapPaint(){
   var CK=COINS.chest;if(!CK)return;
   var s=CK.get(),w=COINS.get(),on=!!(w.code&&s.up&&s.n<CK.max);
@@ -5283,23 +5284,25 @@ function ckMapPaint(){
   }
   Object.keys(KEYSP).forEach(function(k){
     var el=KEYSP[k].el;if(!el)return;
-    var b=el.querySelector('.chestb'),show=on&&k===s.k;
+    var b=el.querySelector('.chestb'),show=on&&k===s.k&&!CK_OPENING;
     if(!b){if(!show)return;b=document.createElement('span');b.className='chestb';b.setAttribute('role','button');b.setAttribute('aria-label','打開寶箱');b.textContent='🎁';el.appendChild(b)}
     b.hidden=!show;
   });
 }
+/* v101 開寶箱不用等：一點就開箱動畫＋直接進島，後台在背景抽獎，獎品回來再跳出來；失敗寶箱回到原來的島 */
 function claimChest(b,then){
   var rc=b.getBoundingClientRect(),cx=rc.left+rc.width/2,cy=rc.top+rc.height/2;
-  if(b.classList.contains('opening')){toast('🎁 寶箱打開中，請稍等…');return}
-  b.classList.add('opening');toast('🎁 正在打開寶箱…');
-  COINS.chest.open().then(function(r){
-    b.classList.remove('opening');
-    if(r.busy){toast('🎁 寶箱打開中，請稍等…');return}
-    if(r.ok){burst(cx,cy,['🎁','✨',r.text.split(' ')[0],'⭐']);playSfx('chest');toast('🎁 打開寶箱：'+r.text+'！（今天第 '+r.n+'/'+r.max+' 個）')}
+  if(CK_OPENING){then();return}
+  CK_OPENING=true;b.hidden=true;
+  burst(cx,cy,['🎁','✨','🎉','⭐']);playSfx('chest');toast('🎁 寶箱打開了！獎品馬上送到…');
+  (CK_PING||Promise.resolve()).catch(function(){}).then(function(){return COINS.chest.open()}).then(function(r){
+    CK_OPENING=false;
+    if(r.busy){ckMapPaint();return}
+    if(r.ok){burst(innerWidth/2,innerHeight/3,['🎁','✨',r.text.split(' ')[0],'⭐',r.text.split(' ')[0]]);playSfx('candy');toast('🎁 打開寶箱：'+r.text+'！（今天第 '+r.n+'/'+r.max+' 個）')}
     else toast('⚠️ '+r.msg);
     ckMapPaint();
-    setTimeout(then,r.ok?700:300);
-  });
+  },function(){CK_OPENING=false;toast('⚠️ 網路不穩，等一下再打開寶箱');ckMapPaint()});
+  setTimeout(then,250);
 }
 COINS.on(function(ev){if(!ev||ev.t==='chest'||ev.t==='logout'||ev.t==='identity'||ev.t==='sync')ckMapPaint()});
 ckMapPaint();
@@ -5347,7 +5350,10 @@ function bnSet(list){
 }
 function bnListHTML(){return BN.list.length?BN.list.map(function(x){return '<div>🎉 '+bnLine(x)+'<small>'+bnAgo(x.t)+'</small></div>'}).join(''):'<p>最近 24 小時還沒有人得到神獸，搶第一個！</p>'}
 /* 最後一次實際操作（點擊、觸控、按鍵、捲動）的時間：用來判斷「在線」 */
-var LAST_ACT=Date.now();['pointerdown','keydown','wheel','touchstart','scroll'].forEach(function(ev){addEventListener(ev,function(){LAST_ACT=Date.now()},{passive:true,capture:true})});
+var LAST_ACT=Date.now();['pointerdown','keydown','wheel','touchstart','scroll'].forEach(function(ev){addEventListener(ev,function(){var was=LAST_ACT;LAST_ACT=Date.now();
+  /* v101 閒置超過 4 分鐘後回來、地圖上有寶箱：馬上回報在線，開寶箱時後台就不用再多問一次 */
+  try{if(LAST_ACT-was>240000&&COINS.get().code&&COINS.chest&&COINS.chest.get().up)CK_PING=COINS.api({a:'me'}).catch(function(){})}catch(e){}
+},{passive:true,capture:true})});
 function resLoad(){
   clearTimeout(RSV.timer);
   if(!document.hidden&&COINS.get().code)COINS.api({a:'me',idle:Date.now()-LAST_ACT>300000?1:0}).catch(function(){}); /* 定期同步個人未讀通知；超過 5 分鐘沒操作就帶 idle，後台不算在線 */
