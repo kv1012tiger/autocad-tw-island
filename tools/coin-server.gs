@@ -198,10 +198,11 @@ function facBoost_(o, k) { return !o ? 0 : k === 'lumber' ? skillPct_(o, 'wood')
 function facStore_(o, k, now) { var f = o.fac[k]; if (!f || !FAC[k].res || !num_(f.lv)) return 0; return Math.min(facCap_(o, k, f.lv), Math.max(0, Math.floor((now - num_(f.c)) / facPer_(k, f.lv, o)))); }
 function facNext_(o, k, now) { var f = o.fac[k]; if (!f || !FAC[k].res || !num_(f.lv)) return 0; if (facStore_(o, k, now) >= facCap_(o, k, f.lv)) return 0; var per = facPer_(k, f.lv, o); return Math.max(0, Math.ceil(per - ((now - num_(f.c)) % per))); }
 /* v82 花園裝飾：每樣買一次、馬上擺好、不能升級，島主分 +pts */
-var GARDEN = { flower: { name: '花圃', cost: { fruit: 5, wood: 3 }, pts: 3 }, sunflower: { name: '向日葵', cost: { fruit: 8, wood: 2 }, pts: 3 },
+/* v103 lv＝小屋要幾級才能擺（已經擺好或收在倉庫的不受影響） */
+var GARDEN = { flower: { name: '花圃', cost: { fruit: 5, wood: 3 }, pts: 3, lv: 1 }, sunflower: { name: '向日葵', cost: { fruit: 8, wood: 2 }, pts: 3, lv: 2 },
   /* v99 站長要求：拿掉燈籠、長椅（已經擺的人由 mig99_ 全額退材料） */
-  flag: { name: '旗子', cost: { wood: 6, iron: 3 }, pts: 3 }, mailbox: { name: '信箱', cost: { wood: 8, iron: 5 }, pts: 4 },
-  parasol: { name: '海灘傘', cost: { wood: 10, fruit: 6 }, pts: 5 }, statue: { name: '石像', cost: { stone: 30, iron: 10, dia: 1 }, pts: 10 } };
+  flag: { name: '旗子', cost: { wood: 6, iron: 3 }, pts: 3, lv: 3 }, mailbox: { name: '信箱', cost: { wood: 8, iron: 5 }, pts: 4, lv: 4 },
+  parasol: { name: '海灘傘', cost: { wood: 10, fruit: 6 }, pts: 5, lv: 6 }, statue: { name: '石像', cost: { stone: 30, iron: 10, dia: 1 }, pts: 10, lv: 8 } };
 /* v82 五行神殿 Lv1～4：升級要先收集到幾種神獸，開放新的神獸玩法 */
 var TEMPLE = [null, {}, { stone: 50, iron: 30 }, { stone: 100, iron: 60, dia: 2 }, { stone: 180, iron: 120, dia: 5 }];
 var TEMPLE_NEED = [0, 0, 1, 3, 5], TEMPLE_MAX = 4;
@@ -2200,6 +2201,7 @@ function isleAct_(a, q, r, me) {
     } else if (/^g_/.test(kind) && GARDEN[kind.slice(2)]) {   // v82 花園裝飾：買了馬上擺好
       gk = kind.slice(2);
       if (o.gd.indexOf(gk) >= 0) return { err: 'maxed' };
+      if (o.gds.indexOf(gk) < 0 && o.h < num_(GARDEN[gk].lv)) return { err: 'needhouse', need: num_(GARDEN[gk].lv) };   // v103 小屋等級不夠
       cost = o.gds.indexOf(gk) >= 0 ? {} : GARDEN[gk].cost; label = '花園裝飾 ' + GARDEN[gk].name + (o.gds.indexOf(gk) >= 0 ? '（從倉庫擺回去）' : '');   // v98 倉庫裡的免費
     } else return { err: 'bad' };
     if (!hasCost_(r, cost)) return { err: 'few', miss: missCost_(r, cost) }; // 一併告訴網頁還缺什麼

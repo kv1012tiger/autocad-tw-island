@@ -76,6 +76,7 @@
   function errText(j) {
     if (!j) return ERR.bad;
     if (j.err === 'cool') return '休息一下，' + j.wait + ' 秒後再採集';
+    if (j.err === 'needhouse') return '要先把小屋升到 Lv' + j.need + ' 才能擺';   // v103
     if (j.err === 'msgcool') return '留言太快了，' + j.wait + ' 秒後再試';
     if (j.err === 'few' && j.miss && Object.keys(j.miss).length) {
       var N = { fruit: '🍎 水果', iron: '🔩 鐵礦', wood: '🪵 木材', stone: '🪨 石頭', dia: '💎 鑽石' };

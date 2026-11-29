@@ -1126,7 +1126,10 @@ button.lk{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 /* v82 擴地：島越擴越高（手機、電腦都一樣往下長），原本的東西相對位置不變 */
 .mi-scene.xl2{height:700px}.mi-scene.xl3{height:860px}.mi-scene.xl4{height:1060px}
 @media (max-width:560px){.mi-scene.xl2{height:880px}.mi-scene.xl3{height:1080px}.mi-scene.xl4{height:1340px}}
-.mi-fac{font-size:42px;cursor:pointer}.mi-fac.full .mi-fr b{background:#16a34a}.mi-fac .mi-lv{font-size:10px}
+.mi-fac{font-size:42px;cursor:pointer}.mi-fac .fac-svg{display:block;width:var(--fs,52px);height:var(--fs,52px)}.mi-fac .fac-svg.max{filter:drop-shadow(0 0 6px rgba(253,224,71,.85))}
+.fac-smoke{animation:facSmoke 2.6s ease-in-out infinite}.fac-fire{animation:facFire 1.1s ease-in-out infinite alternate}
+@keyframes facSmoke{0%,100%{transform:translateY(0);opacity:.9}50%{transform:translateY(-3px);opacity:.5}}@keyframes facFire{from{opacity:.75}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.fac-smoke,.fac-fire{animation:none}}.mi-fac.full .mi-fr b{background:#16a34a}.mi-fac .mi-lv{font-size:10px}
 .mi-gd{font-size:26px;pointer-events:none}
 .mi-bd .mi-lock{margin-top:4px;font-size:12px;font-weight:800;color:#92400e}
 /* v83 釣魚、料理、工作室、神獸區、紀念碑、異色／覺醒 */
@@ -1744,7 +1747,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 <div class="toast" id="toast" role="status"></div>
 
 <script src="assets/js/pets.js?v=76f5fb78"></script>
-<script src="assets/js/coins.js?v=5fcfea60"></script>
+<script src="assets/js/coins.js?v=9f29db20"></script>
 <script src="assets/bet/bgm.js?v=2026112301"></script>
 <script>
 (function(){
@@ -4079,7 +4082,9 @@ function missText(m){return Object.keys(m).map(function(k){return COSTI[k]+' '+C
 /* v82 生產設施、花園裝飾 */
 var FACI={lumber:['🪚','伐木場','🪵','wood'],quarry:['⛏️','採石場','🪨','stone'],forge:['⚒️','鍛鐵爐','🔩','iron'],depot:['📦','倉庫','','']};
 var FAC_POS={lumber:[20,72],quarry:[72,74],forge:[46,88],depot:[74,40],fish:[12,92],kitchen:[34,44],studio:[64,46]};
-FACI.fish=['🎣','釣魚碼頭','',''];FACI.kitchen=['🍳','料理小屋','',''];FACI.studio=['📐','CAD 繪圖工作室','',''];
+FACI.fish=['🎣','釣魚碼頭','',''];
+/* v103 伐木場、採石場、鍛鐵爐在島上畫成小房子（等級越高越大，Lv8 會發光） */
+var FAC_SVG={lumber:'<svg class="fac-svg" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58" rx="27" ry="4" fill="rgba(0,0,0,.2)"/><rect x="12" y="28" width="36" height="28" rx="2" fill="#c2834a" stroke="#6b3d16" stroke-width="2"/><path d="M13 35h34M13 42h34M13 49h34" stroke="#8d5a2b" stroke-width="1.5"/><path d="M6 31 30 11 54 31Z" fill="#8a3f17" stroke="#5a2a0e" stroke-width="2" stroke-linejoin="round"/><path d="M14 26 30 13 46 26" stroke="#b45309" stroke-width="2" fill="none"/><rect x="24" y="40" width="11" height="16" rx="1.5" fill="#5b3414"/><circle cx="32" cy="48" r="1" fill="#fbbf24"/><rect x="38" y="34" width="8" height="7" fill="#fde68a" stroke="#6b3d16" stroke-width="1.5"/><path d="M14 33h8l-1 3h-7z" fill="#e2e8f0" stroke="#64748b" stroke-width=".8"/><rect x="21.5" y="31.5" width="3" height="5" rx="1" fill="#92400e"/><g stroke="#6b3d16" stroke-width="1.5"><circle cx="50" cy="53" r="5" fill="#e0a96d"/><circle cx="59" cy="53" r="4.5" fill="#e0a96d"/><circle cx="54.5" cy="45" r="4.5" fill="#e0a96d"/></g><g fill="none" stroke="#a16207" stroke-width="1"><circle cx="50" cy="53" r="2"/><circle cx="59" cy="53" r="1.8"/><circle cx="54.5" cy="45" r="1.8"/></g></svg>',quarry:'<svg class="fac-svg" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58" rx="27" ry="4" fill="rgba(0,0,0,.2)"/><rect x="10" y="28" width="36" height="28" rx="2" fill="#a8adb5" stroke="#4b5563" stroke-width="2"/><path d="M11 36h34M11 44h34M11 52h34M20 28v8M34 28v8M14 36v8M28 36v8M40 36v8M20 44v8M38 44v8" stroke="#6b7280" stroke-width="1.3"/><path d="M4 31 28 12 52 31Z" fill="#475569" stroke="#1f2937" stroke-width="2" stroke-linejoin="round"/><path d="M12 26 28 14 44 26" stroke="#64748b" stroke-width="2" fill="none"/><rect x="22" y="41" width="11" height="15" rx="1.5" fill="#374151"/><path d="M44 57l3-9 6-3 5 3 3 9z" fill="#9ca3af" stroke="#4b5563" stroke-width="1.5" stroke-linejoin="round"/><path d="M50 57l2-5 4-1 3 6z" fill="#d6d3d1" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/><path d="M57 46 47 30" stroke="#92400e" stroke-width="3" stroke-linecap="round"/><path d="M40 33q7-7 15-2" stroke="#cbd5e1" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>',forge:'<svg class="fac-svg" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58" rx="27" ry="4" fill="rgba(0,0,0,.2)"/><rect x="40" y="9" width="8" height="18" fill="#78716c" stroke="#44403c" stroke-width="1.5"/><g class="fac-smoke" fill="#e2e8f0"><circle cx="44" cy="6" r="3" opacity=".8"/><circle cx="48" cy="2" r="2.2" opacity=".6"/></g><rect x="10" y="28" width="38" height="28" rx="2" fill="#c2410c" stroke="#7c2d12" stroke-width="2"/><path d="M11 35h36M11 42h36M11 49h36M18 28v7M30 28v7M42 28v7M24 35v7M36 35v7M18 42v7M42 42v7M24 49v7M36 49v7" stroke="#9a3412" stroke-width="1.2"/><path d="M4 31 29 13 54 31Z" fill="#57534e" stroke="#292524" stroke-width="2" stroke-linejoin="round"/><path d="M20 56V46a9 9 0 0 1 18 0v10z" fill="#1c1917" stroke="#7c2d12" stroke-width="1.5"/><ellipse class="fac-fire" cx="29" cy="52" rx="6" ry="4" fill="#f97316"/><ellipse class="fac-fire" cx="29" cy="52.5" rx="3.2" ry="2.2" fill="#fde047"/><path d="M50 49h12l-3 3h-2v4h4v2H51v-2h4v-4h-2z" fill="#4b5563" stroke="#1f2937" stroke-width="1"/></svg>'};FACI.kitchen=['🍳','料理小屋','',''];FACI.studio=['📐','CAD 繪圖工作室','',''];
 var DISHI={pie:'🥧',salad:'🥗',soup:'🍲',grill:'🍤',feast:'🍱'},NEEDI={fruit:['🍎','水果'],carrot:['🥕','胡蘿蔔'],cabbage:['🥬','高麗菜'],pumpkin:['🎃','南瓜'],fish:['🐟','魚'],bfruit:['🍑','神獸果']};
 var ELN={water:['💧','水'],fire:['🔥','火'],wood:['🌿','木'],metal:['⚙️','金'],earth:['⛰️','土']},BEAST_OF={water:'dragon',fire:'phoenix',wood:'qilin',metal:'tiger',earth:'tortoise'};
 var TEMPLE_ABOUT=[null,'📖 神獸圖鑑','🧬 神獸技能','🏯 五行塔（在 🐲 神獸試煉島）','🔥 神獸覺醒'];
@@ -4087,6 +4092,8 @@ function foodPlus(fd){var R=MI.data&&MI.data.rules||{};return fd==='fruit'?10:fd
 function foodEm(fd){return fd==='fruit'?'🍎':fd==='fish'?'🐟':/^d_/.test(fd)?DISHI[fd.slice(2)]||'🍽️':VEGI[fd][0]}
 var GDI={flower:'🌷',sunflower:'🌻',lantern:'🏮',bench:'🪑',flag:'🚩',mailbox:'📮',parasol:'⛱️',statue:'🗿'};
 var GD_POS=[[30,62],[64,60],[8,48],[92,58],[36,94],[70,88],[22,30],[60,30]];
+/* v103 每種花園裝飾固定位置（都在島內、避開房子和設施；撤除後擺回去位置不變） */
+var GD_AT={flower:[30,62],sunflower:[64,60],flag:[12,48],mailbox:[76,54],parasol:[50,70],statue:[48,54]};
 function facView(d,k){var f=d.fac&&d.fac[k];if(!f||f.n==null)return null;var el=Date.now()-MI.at,n=f.n,per=f.per||3600000,nx=f.nx||0;
   if(n<f.cap&&nx>0&&el>=nx)n=Math.min(f.cap,n+1+Math.floor((el-nx)/per));
   return {n:n,cap:f.cap,nx:n>=f.cap?0:el<nx?nx-el:per-((el-nx)%per)}}
@@ -4191,10 +4198,10 @@ function sceneHTML(d){
   var dp={tower:[52,8],fountain:[14,54]},dl=d.dl||{};   /* 瞭望塔在小屋右上、噴水池在小屋正下方，都緊靠小屋 */
   d.deco.forEach(function(k){if(!dp[k])return;var lv=Math.min(14,dl[k]||1),pp=dp[k];o+='<span class="mi-deco'+(lv>=4?' hi':'')+'" data-dfx="'+k+'" data-lv="'+lv+'" role="button" aria-label="'+DECOI[k][1]+'" style="left:'+pp[0]+'%;top:'+pp[1]+'%;font-size:'+(44+(Math.min(lv,3)-1)*9+Math.max(0,Math.min(lv,10)-3)*2)+'px">'+DECOI[k][0]+(lv>=6?'<i class="mi-spk" style="left:-8px;top:2px">✨</i>':'')+(lv>=7?'<i class="mi-spk b" style="right:-8px;top:30%">✨</i>':'')+(lv>=8?'<i class="mi-spk" style="left:30%;top:-14px;font-size:18px">👑</i>':'')+'<em class="mi-lv l'+lv+'">Lv'+lv+'</em></span>'});
   Object.keys(d.fac||{}).forEach(function(k){var I=FACI[k],f=d.fac[k];if(!I||!f)return;var pp=FAC_POS[k],v=I[2]&&d.mine?facView(d,k):null;   /* v82 生產設施：有產出就點一下收 */
-    o+='<span class="mi-deco mi-fac'+(v&&v.n>=v.cap?' full':'')+'"'+(v&&v.n?' data-collect="'+k+'" role="button" aria-label="收'+I[1]+'的'+COSTN[I[3]]+'"':'')+' style="left:'+pp[0]+'%;top:'+pp[1]+'%">'+I[0]+(v&&v.n?'<i class="mi-fr">'+I[2]+'<b>'+v.n+'</b></i>':'')+'<em class="mi-lv l'+Math.min(8,f.lv)+'">'+I[1]+' Lv'+f.lv+'</em></span>'});
+    o+='<span class="mi-deco mi-fac'+(v&&v.n>=v.cap?' full':'')+'"'+(v&&v.n?' data-collect="'+k+'" role="button" aria-label="收'+I[1]+'的'+COSTN[I[3]]+'"':'')+' style="left:'+pp[0]+'%;top:'+pp[1]+'%'+(FAC_SVG[k]?';--fs:'+(48+Math.min(8,f.lv)*2.5)+'px':'')+'">'+(FAC_SVG[k]?FAC_SVG[k].replace('fac-svg','fac-svg'+(f.lv>=8?' max':'')):I[0])+(v&&v.n?'<i class="mi-fr">'+I[2]+'<b>'+v.n+'</b></i>':'')+'<em class="mi-lv l'+Math.min(8,f.lv)+'">'+I[1]+' Lv'+f.lv+'</em></span>'});
   var mn0=(d.mon||[]).filter(function(m){return m[2]}).length;   /* v83 榮譽紀念碑：成就越多越大 */
   if(mn0)o+='<span class="mi-deco mi-mon" data-info="mon" role="button" aria-label="榮譽紀念碑說明" style="left:8%;top:28%;font-size:'+(28+mn0*4)+'px">🏆'+(mn0>=5?'<i class="mi-spk" style="left:-6px;top:0">✨</i>':'')+(mn0>=8?'<i class="mi-spk" style="left:30%;top:-14px;font-size:18px">👑</i>':'')+'<em class="mi-lv l'+Math.min(8,mn0)+'">紀念碑 '+mn0+'</em></span>';
-  (d.gd||[]).forEach(function(g,i){var pp=GD_POS[i%GD_POS.length];o+='<span class="mi-deco mi-gd" style="left:'+pp[0]+'%;top:'+pp[1]+'%">'+(GDI[g]||'🌸')+'</span>'});
+  (d.gd||[]).forEach(function(g,i){var pp=GD_AT[g]||GD_POS[i%GD_POS.length];o+='<span class="mi-deco mi-gd" style="left:'+pp[0]+'%;top:'+pp[1]+'%">'+(GDI[g]||'🌸')+'</span>'});
   (d.trees||[]).forEach(function(t,i){
     var v=treeView(t,d),pp=TREE_POS[i%TREE_POS.length];
     o+='<span class="mi-deco mi-fruit" data-ti="'+i+'"'+(v.ripe>0&&d.mine?' data-pick="'+i+'" role="button" aria-label="摘取第 '+(i+1)+' 棵果樹"':'')+' style="left:'+pp[0]+'%;top:'+pp[1]+'%;font-size:'+(v.st===0?26:v.st===1?36:46)+'px">'+(v.st===0?'🌱':'🌳')+(v.ripe>0?'<i class="mi-fr">🍎<b>'+v.ripe+'</b></i>':'')+'</span>';
@@ -4509,6 +4516,7 @@ function paintMine(){
   var RG=R.garden||{},GK=Object.keys(RG),gd=d.gd||[],gds=d.gds||[];
   if(GK.length)o+='<div class="p-sec"><h4>🌸 花園裝飾（'+gd.length+' / '+GK.length+'）</h4><p class="mi-note">每樣買一次、馬上擺在島上，不能升級；擺越多，島主分越高。擺好的可以「🧹 撤除」收進倉庫，之後免費擺回去（不退材料）。</p><div class="mi-build">'+GK.map(function(g){var x=RG[g],has=gd.indexOf(g)>=0,st=gds.indexOf(g)>=0;
     if(has&&d.mine)return '<div class="mi-bd done"><span class="mi-be">'+(GDI[g]||'🌸')+'</span><div><b>'+x.name+'</b><small>島主分 +'+x.pts+'・已經擺好了</small><div style="margin-top:6px">'+(armOn('gdel:'+g)?'<button class="btn btn-sm gdel arm" type="button" data-gdel="'+g+'" data-arm="1">確定撤除？</button>':'<button class="btn btn-sm gdel" type="button" data-gdel="'+g+'">🧹 撤除</button>')+'</div></div></div>';
+    if(!has&&!st&&(d.h||0)<(x.lv||0))return '<div class="mi-bd"><span class="mi-be" style="opacity:.55">'+(GDI[g]||'🌸')+'</span><div><b>'+x.name+'</b><small>島主分 +'+x.pts+'</small><div class="mi-cost">'+costHTML(x.cost)+'</div><div class="mi-lock">🔒 小屋 Lv'+x.lv+' 後開放</div></div></div>';   /* v103 */
     if(st)return '<div class="mi-bd"><span class="mi-be">'+(GDI[g]||'🌸')+'</span><div><b>'+x.name+'</b><small>島主分 +'+x.pts+'・📦 在倉庫裡，免費擺回去</small><button class="btn btn-primary btn-sm" type="button" data-build="g_'+g+'">🛒 擺回去</button></div></div>';
     return '<div class="mi-bd'+(has?' done':'')+'"><span class="mi-be">'+(GDI[g]||'🌸')+'</span><div><b>'+x.name+'</b><small>島主分 +'+x.pts+(has?'・已經擺好了':'')+'</small>'+(has?'':'<div class="mi-cost">'+costHTML(x.cost)+'</div>'+(costOK(x.cost)?'':'<div class="mi-miss">還缺：'+missText(missOf(x.cost))+'</div>')+'<button class="btn btn-primary btn-sm'+(costOK(x.cost)?'':' need')+'" type="button" data-build="g_'+g+'">🛒 擺上去</button>')+'</div></div>'}).join('')+'</div></div>';
   /* 菜園 */
