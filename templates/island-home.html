@@ -1921,7 +1921,7 @@ SP.push({k:'slot',e:'🎰',name:'拉霸角子島',sub:'1 枚金幣・試試手�
 SP.push({k:'gacha',e:'🎁',name:'扭蛋島',sub:'5 枚金幣・抽神獸',c:'#c084fc',g:['#e9d5ff','#7e22ce'],dc:['✨','🐉','💎']});
 SP.push({k:'trial',e:'🐲',name:'神獸試煉島',sub:'過關拿碎片・召喚神獸',c:'#34d399',g:['#a7f3d0','#047857'],st:{land:'#6ee7b7',deep:'#047857',tree:'#065f46',leaf:'#a7f3d0',sand:['#92400e','#d97706','#fde68a'],dirt:'#78350f',n:5,glow:'#fbbf24'},dc:['🧩','🍑','✨']});
 SP.push({k:'rps',e:'✊',name:'剪刀石頭島',sub:'1 枚金幣・猜拳對決',c:'#fb7185',g:['#fda4af','#be123c'],dc:['✋','✌️','⭐']});
-SP.push({k:'cmdwiki',id:'cmdwiki',e:'📚',name:'指令百科島',sub:'第 15 座守護島・AutoCAD 原廠指令',c:'#60a5fa',g:['#bfdbfe','#1d4ed8'],dc:['📐','🧊','🛡️'],res:[['🦉','f'],['🐢','w'],['🐬','w']]});   /* v88 第 15 座守護島：沒有文章，只考 AutoCAD 2000～2027 原廠 2D／3D 指令 */
+SP.push({k:'cmdwiki',id:'cmdwiki',e:'📚',name:'指令百科島',sub:'能力試煉・AutoCAD 指令挑戰',c:'#60a5fa',g:['#bfdbfe','#1d4ed8'],dc:['📐','🧊','🛡️'],res:[['🦉','f'],['🐢','w'],['🐬','w']]});   /* v88 第 15 座守護島：沒有文章，只考 AutoCAD 2000～2027 原廠 2D／3D 指令 */
 /* 「找到蘋果爸」的 6 個連結也做成小島（和商店島一樣大），點進去先看介紹，再按「前往 ↗」用新分頁開 */
 var LINK_SPOTS=[
   {e:'🍄',name:'蘋果爸愛分享頻道',sub:'免費教學影片看到飽',url:'https://www.youtube.com/user/kv1012tiger',c:'#ef4444',g:['#fecaca','#b91c1c'],dc:['🎬','📺','▶️'],go:'到 YouTube 看影片',desc:'蘋果爸的 YouTube 頻道：AutoCAD 從基礎到進階的免費教學影片，邊看邊做最好學。'},
@@ -3499,7 +3499,7 @@ window.AIKB_TRIAL={
 };
 /* v88 指令百科島：第 15 座守護島，面板裡直接放守護框（題庫在後台私人檔） */
 function renderCmdwiki(){
-  pBody.innerHTML='<div class="ph" style="--c:#60a5fa"><span class="ph-e">📚</span><div><div class="p-kicker">COMMAND WIKI・第 15 座守護島</div><h3 id="pTitle">指令百科島</h3><p>AutoCAD 2000～2027 原廠 2D／3D 指令題庫，答對就能放神獸守護</p></div></div>'+
+  pBody.innerHTML='<div class="ph" style="--c:#60a5fa"><span class="ph-e">📚</span><div><div class="p-kicker">COMMAND WIKI・能力試煉</div><h3 id="pTitle">指令百科島</h3><p>AutoCAD 2000～2027 原廠 2D／3D 指令題庫，答對就能放神獸守護</p></div></div>'+
     '<div id="sceneGuard"></div>'+
     '<div class="p-sec"><h4>📖 這座島考什麼</h4><p>題目依 AutoCAD 原廠 F1 說明的觀念出題，共 200 題（2D 120 題、3D 80 題），每份考卷隨機 8 題：簡單 3、中等 3、困難 2。</p>'+
     '<p>📐 2D：繪圖、修改、圖層、標註、文字表格、圖塊屬性、外部參考、配置出圖、參數式約束、動態圖塊。<br>🧊 3D：實體、曲面、網格、UCS、視覺型式、布林運算、斷面、由 3D 產生工程圖、彩現。<br>📅 少部分題目會考「哪一版開始有這個功能」。不考 AutoLISP、VBA 等程式。</p>'+
@@ -5239,7 +5239,7 @@ function msgNote(ma){
   if(ma>seen&&MSGA.toasted!==ma){MSGA.toasted=ma;toast('📮 留言碼頭有新留言，到地圖上點紅色「新留言」去看看')}
 }
 /* 喜報跑馬燈：船長在扭蛋島抽到、或在試煉島召喚出神獸（後台給最近 24 小時、最多 10 則；src 標明來源，舊資料沒有就寫「得到」） */
-var BN_NEW_UNTIL=Date.UTC(2026,11,14),BN_NEW='🆕 第 15 座守護島「📚 指令百科島」開放：考 AutoCAD 原廠 2D／3D 指令，答對就能放神獸守護 3 小時！👉 點我到留言碼頭看細節';
+var BN_NEW_UNTIL=Date.UTC(2026,11,14),BN_NEW='🆕「📚 指令百科島」能力試煉開放：AutoCAD 原廠 2D／3D 指令挑戰，答對就能放神獸守護 3 小時！👉 點我到留言碼頭看細節';
 var BN={list:[],sig:null},BN_IC={dragon:'💧',phoenix:'🔥',qilin:'🌿',tiger:'✨',tortoise:'🪨'};
 function bnAgo(t){var m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'剛剛':m<60?m+' 分鐘前':Math.floor(m/60)+' 小時前'}
 function bnLine(x){return '船長 <b>'+esc(x.nick)+'</b> '+(x.src==='trial'?'在試煉島召喚成功':x.src==='gacha'?'在扭蛋島抽到':'得到')+' '+(BN_IC[x.b]||'🐲')+'<b>'+esc(x.name)+'</b>！'}
