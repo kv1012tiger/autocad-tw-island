@@ -1168,7 +1168,28 @@ button.lk{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .gq-box h3{margin:0 0 6px}.gq-q{margin:12px 0;padding:10px;border-radius:12px;background:#fff;border:1px solid #fde68a}
 .gq-q b{display:block;margin-bottom:6px}.gq-q label{display:block;padding:6px 8px;margin:4px 0;border-radius:8px;background:#f8fafc;cursor:pointer}
 .gq-q label.sel{background:#fde68a}.gq-q.ok{border-color:#22c55e;background:#f0fdf4}.gq-q.ng{border-color:#ef4444;background:#fef2f2}
-.gq-q .ans{font-size:13px;color:#166534;margin-top:4px}.gq-tm{float:right;font-weight:800;color:#b45309}.tw-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.gq-q .ans{font-size:13px;color:#166534;margin-top:4px}
+/* v97 能力試煉：答題互動、結果動畫、排行榜 */
+.gq-q label{transition:background .15s,transform .15s}.gq-q label.sel{animation:gqPick .32s ease;box-shadow:inset 0 0 0 2px #f59e0b}
+@keyframes gqPick{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+.gq-prog{position:sticky;top:-16px;z-index:2;margin:6px -16px 8px;padding:8px 16px;background:#fffbeb;border-bottom:1px solid #fde68a;display:flex;align-items:center;gap:10px;font-weight:800;font-size:13px;color:#92400e}
+.gq-prog .bar{flex:1;height:10px;border-radius:6px;background:#fde68a;overflow:hidden}.gq-prog .bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#f59e0b,#22c55e);transition:width .35s ease}
+.gq-tm.hot{color:#dc2626;animation:gqHot 1s ease infinite}@keyframes gqHot{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.gq-q.done b{color:#92400e}
+.cw-res{text-align:center;margin:4px 0 12px}.cw-sc{font:900 54px/1 system-ui,sans-serif;color:#b45309}.cw-sc small{font-size:22px;color:#92400e}
+.cw-badge{display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin:10px auto 4px;padding:10px 22px;border-radius:18px;background:linear-gradient(160deg,#fde68a,#f59e0b);color:#3a1a08;box-shadow:0 8px 20px rgba(180,83,9,.35);animation:cwFlip .9s cubic-bezier(.2,.9,.3,1.3) both .9s}
+.cw-badge .e{font-size:40px;line-height:1}.cw-badge b{font-size:18px}.cw-badge small{font-size:11px;opacity:.75}
+@keyframes cwFlip{0%{transform:perspective(500px) rotateY(90deg) scale(.6);opacity:0}100%{transform:none;opacity:1}}
+.cw-new{display:inline-block;margin:6px 4px 0;padding:4px 12px;border-radius:999px;background:#ec4899;color:#fff;font-weight:900;animation:cwFlip .7s ease both 1.6s}
+.cw-rk{display:inline-block;margin:6px 4px 0;padding:4px 12px;border-radius:999px;background:#0ea5e9;color:#fff;font-weight:900;animation:cwFlip .7s ease both .2s}
+.cw-tip{margin:8px 0 0;font-size:14px;color:#92400e;font-weight:700}
+#cwRank .cw-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+#cwRank .cw-r{display:grid;grid-template-columns:34px 34px 1fr auto;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+#cwRank .cw-r.me{background:rgba(253,224,71,.16);border-color:#fde047}
+#cwRank .cw-n{font-weight:900;text-align:center;font-size:18px}#cwRank .cw-a{font-size:24px;text-align:center}
+#cwRank .cw-nm b{display:block;font-size:15px}#cwRank .cw-nm small{font-size:12px;opacity:.85}
+#cwRank .cw-s{text-align:right;font-weight:900;font-size:16px}#cwRank .cw-s small{display:block;font-weight:400;font-size:11px;opacity:.8}
+#cwRank .cw-me{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(253,224,71,.16);border:1px dashed #fde047;font-size:14px}.gq-tm{float:right;font-weight:800;color:#b45309}.tw-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 /* 五行神殿：島的右上角，擁有哪一種神獸就點亮那顆光球；沒有神獸時整座是灰暗的石頭，五種到齊整座發金光 */
 .mi-temple{position:absolute;left:75%;top:7%;width:150px;margin-left:-75px;text-align:center;line-height:1;pointer-events:none;z-index:1}
 .mi-temple svg{display:block;width:150px;height:auto;overflow:visible;filter:drop-shadow(0 6px 5px rgba(0,0,0,.35))}
@@ -3498,14 +3519,28 @@ window.AIKB_TRIAL={
   sfx:function(k){playSfx(k)}   /* v93 餵神獸果音效（跟著島上的音效開關） */
 };
 /* v88 指令百科島：第 15 座守護島，面板裡直接放守護框（題庫在後台私人檔） */
+/* v97 能力等級稱號：照最佳成績 */
+var CW_LV=[[8,'🏆','AutoCAD 大師'],[7,'💎','高手'],[6,'🥇','熟練'],[4,'🥈','進階'],[0,'🥉','新手']],CW={me:null};
+function cwTitle(b){for(var i=0;i<CW_LV.length;i++)if(b>=CW_LV[i][0])return CW_LV[i];return CW_LV[CW_LV.length-1]}
+function cwNext(b){for(var i=CW_LV.length-1;i>=0;i--)if(CW_LV[i][0]>b)return CW_LV[i];return null}
+function cwSec(ms){return (Math.round(ms/100)/10)+' 秒'}
+function cwLoad(){var box=$('cwRank');if(!box)return Promise.resolve(null);
+  return COINS.api({a:'cwtop'}).then(function(j){if(!j||!j.ok)throw 0;CW.me=j.me||null;cwPaint(j);return j}).catch(function(){var b=$('cwRank');if(b)b.querySelector('.cw-body').innerHTML='<p class="mi-note">暫時讀不到排行榜，等一下再試。</p>';return null})}
+function cwPaint(j){var b=$('cwRank');if(!b)return;var M=['🥇','🥈','🥉'];
+  var row=function(o){var t=cwTitle(o.b);return '<div class="cw-r'+(o.me?' me':'')+'"><span class="cw-n">'+(o.rk<=3?M[o.rk-1]:o.rk)+'</span><span class="cw-a">'+COINS.av(o)+'</span><span class="cw-nm"><b>'+esc(o.nick)+(o.me?'（你）':'')+'</b><small>'+t[1]+' '+t[2]+'・考過 '+o.n+' 次</small></span><span class="cw-s">'+o.b+' / 8<small>'+cwSec(o.ms)+'</small></span></div>'};
+  var o=j.top.length?'<div class="cw-list">'+j.top.map(row).join('')+'</div>':'<p class="mi-note">還沒有人上榜，快來當第一個！</p>';
+  if(j.me&&j.me.rk>20)o+='<div class="cw-me">你目前第 <b>'+j.me.rk+'</b> 名（共 '+j.total+' 人）・最佳 '+j.me.b+' / 8・'+cwTitle(j.me.b)[1]+' '+cwTitle(j.me.b)[2]+'</div>';
+  else if(!j.me&&COINS.get().code)o+='<div class="cw-me">你還沒挑戰過，考一次就能上榜！</div>';
+  b.querySelector('.cw-body').innerHTML=o}
 function renderCmdwiki(){
   pBody.innerHTML='<div class="ph" style="--c:#60a5fa"><span class="ph-e">📚</span><div><div class="p-kicker">COMMAND WIKI・能力試煉</div><h3 id="pTitle">指令百科島</h3><p>AutoCAD 2000～2027 原廠 2D／3D 指令題庫，答對就能放神獸守護</p></div></div>'+
     '<div id="sceneGuard"></div>'+
+    '<div class="p-sec" id="cwRank"><h4>🏆 能力試煉排行榜</h4><p class="mi-note" style="margin:0">最高分在前，同分比用時。能力等級：🏆 大師 8 分・💎 高手 7 分・🥇 熟練 6 分・🥈 進階 4～5 分・🥉 新手。</p><div class="cw-body"><p class="mi-note">載入中…</p></div></div>'+
     '<div class="p-sec"><h4>📖 這座島考什麼</h4><p>題目依 AutoCAD 原廠 F1 說明的觀念出題，共 200 題（2D 120 題、3D 80 題），每份考卷隨機 8 題：簡單 3、中等 3、困難 2。</p>'+
     '<p>📐 2D：繪圖、修改、圖層、標註、文字表格、圖塊屬性、外部參考、配置出圖、參數式約束、動態圖塊。<br>🧊 3D：實體、曲面、網格、UCS、視覺型式、布林運算、斷面、由 3D 產生工程圖、彩現。<br>📅 少部分題目會考「哪一版開始有這個功能」。不考 AutoLISP、VBA 等程式。</p>'+
     '<p class="mi-note">這座島沒有論壇文章，所以沒有「讀文章加分」，大家同一個起跑點。神殿要 Lv2 才能挑戰；每天 3 次，用完可以花 💎 2 再考一次。</p></div>';
   $('pStep').textContent='📚 指令百科島';footSimple('← 回地圖','');pNext.hidden=true;
-  var s=SP[spotIdx('cmdwiki')];GDS=s;gdLoad().then(function(){gdPaint(s)});
+  var s=SP[spotIdx('cmdwiki')];GDS=s;gdLoad().then(function(){gdPaint(s)});cwLoad();
 }
 function renderTrial(){
   pBody.innerHTML='<div class="ph" style="--c:#34d399"><span class="ph-e">🐲</span><div><div class="p-kicker">BEAST TRIAL・神獸試煉島</div><h3 id="pTitle">神獸試煉島</h3><p>過關拿神獸碎片，湊齊頭、身、腳召喚五行神獸</p></div></div>'+
@@ -3605,12 +3640,15 @@ function gdExam(isle,bk){
     if(j&&j.err==='gtmax'&&isle!=='*'){if(confirm('今天這座島的挑戰次數用完了，要花 💎 2 再考一次嗎？'))COINS.api({a:'diaretry',k:'guard',isle:isle}).then(function(x){if(x&&x.ok){if(x.island)miCachePut(x.island);gdExam(isle,bk)}else toast('⚠️ '+COINS.errText(x))});return}
     if(!j||!j.ok){toast('⚠️ '+COINS.errText(j)+(j&&j.left?'（還要 '+hms(j.left)+'）':''));return}
     var P=j.paper,t0=Date.now(),sel=P.qs.map(function(){return null});
-    function draw(){ov.innerHTML='<div class="gq-box"><span class="gq-tm" id="gqT"></span><h3>'+(isle==='*'?'🌌 靈脈試煉':'🐲 守護試煉・'+esc(GDN[isle]||''))+'</h3><p style="font-size:13px">共 '+P.qs.length+' 題，'+Math.round(P.ttl/60000)+' 分鐘內交卷；同分時比答題速度。今天這座島還可以再考 '+P.left+' 次。</p>'+
+    var cw=isle==='cmdwiki',rk0=cw&&CW.me?CW.me.rk:null;   /* v97 交卷前的名次，用來算「排名 ↑」 */
+    function prog(){var n=sel.filter(function(x){return x!=null}).length,pb=ov.querySelector('.gq-prog');if(!pb)return;pb.querySelector('i').style.width=(n/P.qs.length*100)+'%';pb.querySelector('span').textContent='已答 '+n+' / '+P.qs.length}
+    function draw(){ov.innerHTML='<div class="gq-box"><span class="gq-tm" id="gqT"></span><h3>'+(isle==='*'?'🌌 靈脈試煉':cw?'📚 能力試煉・指令百科島':'🐲 守護試煉・'+esc(GDN[isle]||''))+'</h3><p style="font-size:13px">共 '+P.qs.length+' 題，'+Math.round(P.ttl/60000)+' 分鐘內交卷；同分時比答題速度。今天這座島還可以再考 '+P.left+' 次。</p>'+
+      '<div class="gq-prog"><span>已答 0 / '+P.qs.length+'</span><div class="bar"><i></i></div></div>'+
       P.qs.map(function(q,k){return '<div class="gq-q"><b>'+(k+1)+'. '+esc(q.q)+' <small>'+['','⭐','⭐⭐','⭐⭐⭐'][q.d]+'</small></b>'+q.o.map(function(x,i){return '<label class="'+(sel[k]===i?'sel':'')+'" data-gk="'+k+'" data-gi="'+i+'">'+'ABCD'[i]+'. '+esc(x)+'</label>'}).join('')+'</div>'}).join('')+
       '<button class="btn btn-primary" type="button" data-gsub>📤 交卷</button> <button class="btn btn-ghost btn-sm" type="button" data-gx>放棄</button></div>'}
     draw();
-    var tm=setInterval(function(){var e=$('gqT');if(!e||!ov.isConnected){clearInterval(tm);return}var l=P.ttl-(Date.now()-t0);e.textContent='⏱️ '+Math.floor(l/60000)+':'+('0'+Math.floor(l%60000/1000)).slice(-2);if(l<=0)clearInterval(tm)},500);
-    ov.addEventListener('click',function(e){var lb=e.target.closest('[data-gk]');if(lb){sel[+lb.dataset.gk]=+lb.dataset.gi;lb.parentNode.querySelectorAll('label').forEach(function(x){x.classList.toggle('sel',x===lb)});return}
+    var tm=setInterval(function(){var e=$('gqT');if(!e||!ov.isConnected){clearInterval(tm);return}var l=P.ttl-(Date.now()-t0);e.textContent='⏱️ '+Math.floor(l/60000)+':'+('0'+Math.floor(l%60000/1000)).slice(-2);e.classList.toggle('hot',l<60000);if(l<=0)clearInterval(tm)},500);
+    ov.addEventListener('click',function(e){var lb=e.target.closest('[data-gk]');if(lb){sel[+lb.dataset.gk]=+lb.dataset.gi;lb.parentNode.querySelectorAll('label').forEach(function(x){x.classList.toggle('sel',x===lb)});lb.parentNode.classList.add('done');playSfx('tap');prog();return}
       var b=e.target.closest('button');if(!b)return;
       if(b.dataset.gx!=null){if(confirm('確定放棄這份考卷嗎？已經用掉 1 次挑戰機會。')){ov.remove();clearInterval(tm)}return}
       if(b.dataset.gsub!=null){if(sel.some(function(x){return x==null})&&!confirm('還有題目沒作答，確定交卷？'))return;b.disabled=true;
@@ -3619,10 +3657,18 @@ function gdExam(isle,bk){
           if(r.guards)gdSet(r.guards);if(r.island&&!MI.fid){miCachePut(r.island);if(V.t==='mine'){MI.data=r.island;MI.at=Date.now();paintMine()}}
           var g=r.gres,PL={ok:'🛡️ 你的神獸分靈已經開始守護這座島 3 小時！'+(g.beat?'（換下了船長 '+esc(g.beat)+'）':''),lose:'現任守護者成績 '+(g.cur?g.cur.sc+' / 8、'+Math.round(g.cur.ms/1000)+' 秒':'')+'，要考得比他好才能換下他。',shield:'這座島正在五行結界中，暫時不能換下守護者。',cool:'你剛卸任這座島，1 小時後才能再守。',nosplit:'這隻神獸的分靈都在守護中，等守護結束，或做靈脈試煉增加分靈。',mine:'你已經在守護這座島。'};
           var msg=isle==='*'?(g.split?'🌌 通過！這隻神獸現在可以分靈 '+g.split+' 隻。':g.miss?'通過了，但材料不夠：'+missText(g.miss):'要答對 '+g.need+' 題才通過。'):(g.pass?(PL[g.place]||''):'要答對 '+g.need+' 題才通過，'+(isle==='cmdwiki'?'再翻翻 AutoCAD 的 F1 說明吧！':'再讀讀這座島的文章吧！'));
-          ov.querySelector('.gq-box').innerHTML='<h3>'+(g.pass?'🎉 通過！':'😵 沒通過')+' '+g.score+' / '+g.n+'・'+Math.round(g.ms/1000)+' 秒</h3><p>'+msg+'</p>'+
+          var cwh='';if(cw){var tt=cwTitle(g.score),bb=g.rec?g.rec.b:g.score,nx=cwNext(bb);
+            cwh='<div class="cw-res"><div class="cw-sc"><span id="cwSc">0</span><small> / '+g.n+'</small></div><div style="font-weight:700;color:#92400e">用時 '+cwSec(g.ms)+'</div>'+
+              '<div class="cw-badge"><span class="e">'+tt[1]+'</span><b>'+tt[2]+'</b><small>這次的能力等級</small></div><div>'+(g.newrec?'<span class="cw-new">🎉 新紀錄！</span>':'')+'<span class="cw-rk" id="cwRk" style="display:none"></span></div>'+
+              (nx?'<p class="cw-tip">'+(g.pass?'':'💪 差一點！')+'最佳成績再多答對 '+(nx[0]-bb)+' 題，就升到「'+nx[1]+' '+nx[2]+'」</p>':'<p class="cw-tip">👑 你已經是最高等級「AutoCAD 大師」！</p>')+'</div>'}
+          ov.querySelector('.gq-box').innerHTML='<h3>'+(g.pass?'🎉 通過！':'😵 沒通過')+' '+g.score+' / '+g.n+'・'+Math.round(g.ms/1000)+' 秒</h3>'+cwh+'<p>'+msg+'</p>'+
             P.qs.map(function(q,k){var rt=g.right[k]||{};return '<div class="gq-q '+(rt.ok?'ok':'ng')+'"><b>'+(rt.ok?'✅':'❌')+' '+(k+1)+'. '+esc(q.q)+'</b><div>你選：'+(sel[k]==null?'（沒作答）':'ABCD'[sel[k]]+'. '+esc(q.o[sel[k]]))+'</div>'+(rt.ok?'':'<div class="ans">正確答案：'+'ABCD'[rt.a]+'. '+esc(q.o[rt.a]||'')+'</div>')+(rt.why?'<div class="ans">💡 '+esc(rt.why)+'</div>':'')+'</div>'}).join('')+
             '<button class="btn btn-primary" type="button" data-gx2>完成</button>';
           if(g.pass){fxAt(ov.querySelector('h3'),['🎉','🛡️','✨']);playSfx('chest')}
+          if(cw){var se=$('cwSc'),k0=0,tk=setInterval(function(){if(!se||!se.isConnected||k0>=g.score){clearInterval(tk);return}k0++;se.textContent=k0;playSfx('tap')},110);
+            var bd=ov.querySelector('.cw-badge');setTimeout(function(){if(!bd||!bd.isConnected)return;fxAt(bd,g.score>=7?['🏆','💎','✨','⭐']:['✨','⭐']);if(g.pass)playSfx('candy')},1500);
+            if(g.newrec||g.pass)setTimeout(function(){if(!ov.isConnected)return;var r0=ov.querySelector('.gq-box').getBoundingClientRect();[0.2,0.5,0.8].forEach(function(px,i){setTimeout(function(){burst(r0.left+r0.width*px,r0.top+120,['🎉','🎊','✨','⭐','🎈'])},i*220)})},1700);
+            cwLoad().then(function(jj){var rb=$('cwRk');if(!jj||!jj.me||!rb||!rb.isConnected)return;var up=rk0?rk0-jj.me.rk:0;rb.textContent=up>0?'📈 排名 ↑'+up+'（第 '+jj.me.rk+' 名）':'🏅 目前第 '+jj.me.rk+' 名';setTimeout(function(){if(rb.isConnected)rb.style.display=''},1900)});}
           if(GDS)gdPaint(GDS);
         }).catch(function(){b.disabled=false;toast('⚠️ 網路不穩，交卷沒有成功，請再按一次')})}
       if(b.dataset.gx2!=null)ov.remove();

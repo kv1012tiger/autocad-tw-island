@@ -842,6 +842,7 @@ function handle_(q) {
   SHEETS_ = {};
   var a = String(q.a || '');
   if (a === 'top') return top_(q);
+  if (a === 'cwtop') return cwTop_(q);   // v97 能力試煉排行榜：只讀
   if (a === 'visitors') return { ok: true, v: visitors_(String(q.isle || '')) };
   if (a === 'visall') return { ok: true, vs: visStats_() };
   if (a === 'msgs') return msgs_(q);
@@ -1443,6 +1444,14 @@ function handle_(q) {
         r[C.isle] = JSON.stringify(so); res.gres = sres;
       } else {
         sres.pass = score >= GUARD_PASS ? 1 : 0; sres.need = GUARD_PASS;
+        if (sp.is === 'cmdwiki') {   // v97 能力試煉排行榜：記錄最佳成績（分數高優先，同分比用時）
+          var cwr = so.cwr && typeof so.cwr === 'object' ? so.cwr : { b: -1, ms: 0, n: 0, p: 0 };
+          sres.prevb = num_(cwr.b); cwr.n = num_(cwr.n) + 1; if (sres.pass) cwr.p = num_(cwr.p) + 1;
+          if (cwr.b == null || score > num_(cwr.b) || (score === num_(cwr.b) && sms < num_(cwr.ms))) { sres.newrec = cwr.b >= 0 || cwr.n === 1 ? 1 : 0; cwr.b = score; cwr.ms = sms; cwr.t = snow; }
+          so.cwr = cwr; sres.rec = { b: cwr.b, ms: cwr.ms, n: cwr.n, p: cwr.p };
+          r[C.isle] = JSON.stringify(so);   // 先寫回，後面重讀小島時才不會掉
+          try { CacheService.getScriptCache().remove('top7'); } catch (e) {}
+        }
         if (sres.pass && spet) {
           var SG = guardsGet_(); guardSweep_(SG, rows, touched, snow);
           so = isleOf_(r); su = guOf_(so);   // 掃過期守護時可能改到自己這一列，重新讀一次
@@ -1802,7 +1811,7 @@ function visitors_(isle) { return (isle && visStats_()[isle]) || { list: [], tot
    三份名單一起算好，在 Google 快取放 60 秒，期間不用重讀整張玩家表。 */
 var TOP_TTL = 60;
 function topLists_() {
-  var cache = CacheService.getScriptCache(), hit = cache.get('top6');
+  var cache = CacheService.getScriptCache(), hit = cache.get('top7');   // v97 多了能力試煉榜
   if (hit) return JSON.parse(hit);
   var rows = rows_(players_()), out = {}, isl = rows.map(isleOf_), scoreOf = {}; var nowT = Date.now();
   rows.forEach(function (r, x) { scoreOf[x] = isleScore_(isl[x]); });
@@ -1834,8 +1843,20 @@ function topLists_() {
   // 登島船長總人數：所有有暱稱的一般玩家（不含站長帳號），不是只算排行榜前 20 名
   out.n = rows.filter(function (r) { return r[C.nick] && r[C.admin] !== '是'; }).length;
   out.on = rows.filter(function (r) { return r[C.nick] && r[C.admin] !== '是' && r[C.seen] && nowT - new Date(r[C.seen]).getTime() < ONLINE_WIN; }).length;
-  try { cache.put('top6', JSON.stringify(out), TOP_TTL); } catch (e) {}
+    /* v97 能力試煉榜（指令百科島）：最高分在前，同分比用時 */
+  out.cw = rows.map(function (r, x) { return { r: r, w: isl[x].cwr }; })
+    .filter(function (o) { return o.r[C.nick] && o.r[C.admin] !== '是' && o.w && num_(o.w.n) > 0 && num_(o.w.b) >= 0; })
+    .sort(function (p, q) { return (num_(q.w.b) - num_(p.w.b)) || (num_(p.w.ms) - num_(q.w.ms)); })
+    .slice(0, 500)
+    .map(function (o) { return { c: String(o.r[C.code]).toUpperCase(), nick: plain_(o.r[C.nick]), av: plain_(o.r[C.av]), fid: String(o.r[C.fid] || ''), b: num_(o.w.b), ms: num_(o.w.ms), n: num_(o.w.n), p: num_(o.w.p) }; });
+  try { cache.put('top7', JSON.stringify(out), TOP_TTL); } catch (e) {}
   return out;
+}
+function cwTop_(q) {   // v97：前 20 名＋自己的名次（不回傳任何人的登島碼）
+  var L = topLists_().cw || [], code = String(q.code || '').toUpperCase(), me = null;
+  var pub = function (o, i) { return { rk: i + 1, nick: o.nick, av: o.av, fid: o.fid, b: o.b, ms: o.ms, n: o.n, p: o.p, me: !!code && o.c === code }; };
+  if (code) L.forEach(function (o, i) { if (o.c === code) me = pub(o, i); });
+  return { ok: true, total: L.length, top: L.slice(0, 20).map(pub), me: me };
 }
 function voyage_() { return { ok: true, list: topLists_().voy || [] }; }
 function anns_() {
