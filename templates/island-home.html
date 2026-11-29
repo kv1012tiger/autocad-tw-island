@@ -4031,13 +4031,25 @@ function harborHTML(d){
 }
 function hbLeft(d){return bLeft(d,'house')}
 function hbText(d){return bText(d,'house')}
-function rushBtn(d,k){return '<button class="btn btn-ghost btn-sm rush" type="button" data-rush="'+k+'">💎'+rushCost(d,k)+' 立即完成</button>'}
+/* v102 「確定花 💎？」「確定撤除？」記住 3 秒：畫面重畫（背景重讀、每 30 秒更新）也維持確認狀態，第二下一定有效 */
+var ARM={k:'',u:0},RUSHQ={};
+function armOn(k){return ARM.k===k&&Date.now()<ARM.u}
+function armSet(k){ARM.k=k;ARM.u=Date.now()+3000;setTimeout(function(){if(ARM.k===k&&Date.now()>=ARM.u-60){ARM.k='';if(V.t==='mine'&&MI.data)paintMine()}},3050)}
+function rushBtn(d,k){if(RUSHQ[k])return '<button class="btn btn-ghost btn-sm rush" type="button" disabled>⏳ 排隊中…</button>';return armOn('rush:'+k)?'<button class="btn btn-primary btn-sm rush" type="button" data-rush="'+k+'" data-arm="1">確定花 💎'+rushCost(d,k)+'？</button>':'<button class="btn btn-ghost btn-sm rush" type="button" data-rush="'+k+'">💎'+rushCost(d,k)+' 立即完成</button>'}
 /* v95 立即完成：按兩下確認；確認後馬上扣鑽石、顯示完工，後台在背景確認（失敗就還原） */
-function rushFast(k,t){
-  var d=MI.data,w=COINS.get(),c=rushCost(d,k);
-  if(MI.busy){toast('⏳ 上一個動作還在處理中，稍等一下');return}
+function rushFast(k,t,tries){
+  var d=MI.data,w=COINS.get();
+  if(!d||RUSHED[k])return;
+  if(MI.busy){   /* v102 前一個動作還在處理：排隊，完成後自動執行（最多等 20 秒） */
+    if(!tries){if(RUSHQ[k])return;RUSHQ[k]=1;toast('⏳ 前一個動作完成後，馬上幫你立即完成');t.disabled=true;t.innerHTML='⏳ 排隊中…'}
+    if((tries||0)>=100||V.t!=='mine'||MI.fid){delete RUSHQ[k];if(V.t==='mine')toast('⚠️ 前一個動作太久沒有回應，請再按一次');if(V.t==='mine')paintMine();return}
+    setTimeout(function(){rushFast(k,t,(tries||0)+1)},200);return}
+  delete RUSHQ[k];
+  if(tries&&(V.t!=='mine'||MI.fid))return;
+  if(bLeft(MI.data,k)<=0){if(tries)paintMine();return}
+  var c=rushCost(d,k);
   if((w.dia||0)<c){toast('⚠️ 鑽石不夠，還缺 💎 '+(c-(w.dia||0)));return}
-  var d0=w.dia||0;w.dia=d0-c;RUSHED[k]=1;MI.hbLoad=1;MI.busy=true;
+  var d0=w.dia||0;w.dia=d0-c;RUSHED[k]=1;MI.hbLoad=1;MI.busy=true;MI.seq++;   /* v102 MI.seq++：還在路上的舊小島資料作廢，不會把完工蓋回施工中 */
   fxAt(t,['💎','🔨','✨','🎉','⭐']);playSfx('chest');toast('💎 施工完成！');
   paintMine();
   COINS.api({a:'rush',k:k}).then(function(j){
@@ -4496,7 +4508,7 @@ function paintMine(){
   /* v82 花園裝飾：每樣買一次、馬上擺好 */
   var RG=R.garden||{},GK=Object.keys(RG),gd=d.gd||[],gds=d.gds||[];
   if(GK.length)o+='<div class="p-sec"><h4>🌸 花園裝飾（'+gd.length+' / '+GK.length+'）</h4><p class="mi-note">每樣買一次、馬上擺在島上，不能升級；擺越多，島主分越高。擺好的可以「🧹 撤除」收進倉庫，之後免費擺回去（不退材料）。</p><div class="mi-build">'+GK.map(function(g){var x=RG[g],has=gd.indexOf(g)>=0,st=gds.indexOf(g)>=0;
-    if(has&&d.mine)return '<div class="mi-bd done"><span class="mi-be">'+(GDI[g]||'🌸')+'</span><div><b>'+x.name+'</b><small>島主分 +'+x.pts+'・已經擺好了</small><div style="margin-top:6px"><button class="btn btn-sm gdel" type="button" data-gdel="'+g+'">🧹 撤除</button></div></div></div>';
+    if(has&&d.mine)return '<div class="mi-bd done"><span class="mi-be">'+(GDI[g]||'🌸')+'</span><div><b>'+x.name+'</b><small>島主分 +'+x.pts+'・已經擺好了</small><div style="margin-top:6px">'+(armOn('gdel:'+g)?'<button class="btn btn-sm gdel arm" type="button" data-gdel="'+g+'" data-arm="1">確定撤除？</button>':'<button class="btn btn-sm gdel" type="button" data-gdel="'+g+'">🧹 撤除</button>')+'</div></div></div>';
     if(st)return '<div class="mi-bd"><span class="mi-be">'+(GDI[g]||'🌸')+'</span><div><b>'+x.name+'</b><small>島主分 +'+x.pts+'・📦 在倉庫裡，免費擺回去</small><button class="btn btn-primary btn-sm" type="button" data-build="g_'+g+'">🛒 擺回去</button></div></div>';
     return '<div class="mi-bd'+(has?' done':'')+'"><span class="mi-be">'+(GDI[g]||'🌸')+'</span><div><b>'+x.name+'</b><small>島主分 +'+x.pts+(has?'・已經擺好了':'')+'</small>'+(has?'':'<div class="mi-cost">'+costHTML(x.cost)+'</div>'+(costOK(x.cost)?'':'<div class="mi-miss">還缺：'+missText(missOf(x.cost))+'</div>')+'<button class="btn btn-primary btn-sm'+(costOK(x.cost)?'':' need')+'" type="button" data-build="g_'+g+'">🛒 擺上去</button>')+'</div></div>'}).join('')+'</div></div>';
   /* 菜園 */
@@ -4587,7 +4599,7 @@ function fastAct(q,btn,local,fx,post){
 /* 點建造：材料與施工倒數馬上更新（網頁先算、先顯示），後台在背景確認；失敗就還原成後台的狀態 */
 /* v98 花園裝飾：擺上去／撤除都先更新畫面，後台在背景確認；失敗就重讀 */
 function gardenSync(q,undo,okMsg){
-  MI.busy=true;
+  MI.busy=true;MI.seq++;   /* v102 舊資料作廢 */
   COINS.api(q).then(function(j){
     MI.busy=false;
     if(!j||!j.ok){undo();fastCancel();toast('⚠️ 這次沒有成功：'+COINS.errText(j));loadMine();return}
@@ -4637,7 +4649,7 @@ function buildFast(kind,t){
   else{dd.bb=dd.bb||{};dd.bb[kind]=ms+off;dd.bt=dd.bt||{};dd.bt[kind]=kind==='tree'?0:decoLv(dd,kind)+1}
   toast('🔨 開始施工！'+(ms>=3600000?'約 '+Math.round(ms/3600000)+' 小時後完工':ms>=60000?'約 '+Math.round(ms/60000)+' 分鐘後完工':''));
   paintMine();miCachePut(MI.data);
-  MI.busy=true;
+  MI.busy=true;MI.seq++;   /* v102 舊資料作廢 */
   COINS.api({a:'build',k:kind}).then(function(j){
     MI.busy=false;
     if(!j.ok){fastCancel();toast('⚠️ 這次建造沒有成功：'+COINS.errText(j));loadMine();return}
@@ -4798,12 +4810,11 @@ pBody.addEventListener('click',function(e){
   if(t.dataset.info){miInfo(t,t.dataset.info);return}
   if(t.dataset.micat){MI.cat=t.dataset.micat;try{localStorage.setItem('aikb-micat',MI.cat)}catch(x){}var bx=$('miBox');bx.querySelectorAll('.mi-cat').forEach(function(b){b.classList.toggle('on',b===t);if(b===t)b.classList.remove('dot')});bx.querySelectorAll('.p-sec[data-cat]').forEach(function(s2){s2.hidden=s2.getAttribute('data-cat')!==MI.cat});return}
   if(t.dataset.gdel){var gk2=t.dataset.gdel;
-    if(t.dataset.arm!=='1'){var g0=t.innerHTML;t.dataset.arm='1';t.innerHTML='確定撤除？';t.classList.add('arm');setTimeout(function(){if(t.isConnected&&t.dataset.arm==='1'){t.dataset.arm='';t.innerHTML=g0;t.classList.remove('arm')}},3000);return}
-    t.dataset.arm='';gardenDel(gk2,t);return}
+    if(t.dataset.arm!=='1'){armSet('gdel:'+gk2);t.dataset.arm='1';t.innerHTML='確定撤除？';t.classList.add('arm');return}
+    ARM.k='';t.dataset.arm='';gardenDel(gk2,t);return}
   if(t.dataset.rush){var rk=t.dataset.rush;if(!MI.data)return;
-    if(t.dataset.arm!=='1'){var t0txt=t.innerHTML;t.dataset.arm='1';t.innerHTML='確定花 💎'+rushCost(MI.data,rk)+'？';t.classList.add('btn-primary');t.classList.remove('btn-ghost');
-      setTimeout(function(){if(t.isConnected&&t.dataset.arm==='1'){t.dataset.arm='';t.innerHTML=t0txt;t.classList.remove('btn-primary');t.classList.add('btn-ghost')}},3000);return}
-    t.dataset.arm='';rushFast(rk,t);return}
+    if(t.dataset.arm!=='1'){armSet('rush:'+rk);t.dataset.arm='1';t.innerHTML='確定花 💎'+rushCost(MI.data,rk)+'？';t.classList.add('btn-primary');t.classList.remove('btn-ghost');return}
+    ARM.k='';t.dataset.arm='';rushFast(rk,t);return}
   if(t.dataset.gbuysand!=null){if(!confirm('花 💎 '+((MI.data&&MI.data.rules&&MI.data.rules.sandDia)||3)+' 換 1 把五行結界砂？'))return;mineAct({a:'buysand'},t,function(){fxAt(t,['✨','🔮']);playSfx('chest');toast('✨ 換到 1 把五行結界砂')});return}
   var d=t.dataset,patId=null;
   if(d.dfx){decoFx(t,d.dfx,+d.lv||1);return}
