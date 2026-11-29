@@ -3543,7 +3543,7 @@ function renderCmdwiki(){
     '<p>📐 2D：繪圖、修改、圖層、標註、文字表格、圖塊屬性、外部參考、配置出圖、參數式約束、動態圖塊。<br>🧊 3D：實體、曲面、網格、UCS、視覺型式、布林運算、斷面、由 3D 產生工程圖、彩現。<br>📅 少部分題目會考「哪一版開始有這個功能」。不考 AutoLISP、VBA 等程式。</p>'+
     '<p class="mi-note">這座島沒有論壇文章，所以沒有「讀文章加分」，大家同一個起跑點。神殿要 Lv2 才能挑戰；每天 3 次，用完可以花 💎 2 再考一次。</p></div>';
   $('pStep').textContent='📚 指令百科島';footSimple('← 回地圖','');pNext.hidden=true;
-  var s=SP[spotIdx('cmdwiki')];GDS=s;gdLoad().then(function(){gdPaint(s)});cwLoad();
+  var s=SP[spotIdx('cmdwiki')];GDS=s;gdPaint(s);gdLoad().then(function(){gdPaint(s)});cwLoad();
 }
 function renderTrial(){
   pBody.innerHTML='<div class="ph" style="--c:#34d399"><span class="ph-e">🐲</span><div><div class="p-kicker">BEAST TRIAL・神獸試煉島</div><h3 id="pTitle">神獸試煉島</h3><p>過關拿神獸碎片，湊齊頭、身、腳召喚五行神獸</p></div></div>'+
@@ -3588,10 +3588,13 @@ function miInfo(t,kind){
   setTimeout(function(){document.body.appendChild(ov)},kind==='ship'?1100:0);ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('button'))ov.remove()});   /* 船先搖一下再出說明 */
 }
 /* v84 神獸分靈守護：論壇教學島的守護位子、守護試煉考卷、靈脈試煉 */
-var GD={g:{},t:0,ld:null},GDN={beginner:'初階入門島',cad2d:'2D 討論島',quiz:'測驗練習島',cad3d:'3D 討論島',f44:'專案報告島',videos:'影片教學島',advanced:'進階討論島',courses:'光碟課程島',realtime:'即時動態島',announce:'最新公告島',career:'職場交流島',plugins:'外掛工具島',memberb:'專屬 B 資源島',sponsora:'贊助 A 資源島',cmdwiki:'指令百科島'},GDS=null;   /* v88 GDS＝目前顯示守護框的島（論壇島場景或指令百科島面板） */
+var GD={g:{},t:0,ld:null,known:false},GDN={beginner:'初階入門島',cad2d:'2D 討論島',quiz:'測驗練習島',cad3d:'3D 討論島',f44:'專案報告島',videos:'影片教學島',advanced:'進階討論島',courses:'光碟課程島',realtime:'即時動態島',announce:'最新公告島',career:'職場交流島',plugins:'外掛工具島',memberb:'專屬 B 資源島',sponsora:'贊助 A 資源島',cmdwiki:'指令百科島'},GDS=null;   /* v88 GDS＝目前顯示守護框的島（論壇島場景或指令百科島面板） */
 function hms(ms){ms=Math.max(0,ms);var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);return (h?h+' 小時 ':'')+m+' 分'}
-function gdLoad(force){if(!force&&GD.ld&&Date.now()-GD.t<60000)return GD.ld;GD.t=Date.now();GD.ld=COINS.api({a:'guards'}).then(function(j){if(j&&j.ok){GD.g=j.guards||{};gdMarks()}return GD.g}).catch(function(){return GD.g});return GD.ld}
-function gdSet(g){if(g){GD.g=g;GD.t=Date.now();GD.ld=Promise.resolve(g);gdMarks()}}
+/* v100 記住上次讀到的守護名單：打開島時先顯示，後台的新資料到了再換上 */
+try{var gdc=JSON.parse(localStorage.getItem('aikb-gd')||'null');if(gdc&&gdc.g&&Date.now()-gdc.t<86400000){GD.g=gdc.g;GD.known=true}}catch(e){}
+function gdSave(){try{localStorage.setItem('aikb-gd',JSON.stringify({g:GD.g,t:Date.now()}))}catch(e){}}
+function gdLoad(force){if(!force&&GD.ld&&Date.now()-GD.t<60000)return GD.ld;GD.t=Date.now();GD.ld=COINS.api({a:'guards'}).then(function(j){if(j&&j.ok){GD.g=j.guards||{};GD.known=true;gdSave();gdMarks()}return GD.g}).catch(function(){return GD.g});return GD.ld}
+function gdSet(g){if(g){GD.g=g;GD.known=true;GD.t=Date.now();GD.ld=Promise.resolve(g);gdSave();gdMarks()}}
 function gdMarks(){SP.forEach(function(s){if((s.k!=='forum'&&s.k!=='cmdwiki')||!s.el)return;var g=GD.g[s.id],m=s.el.querySelector('.gd-mk');if(!g||g.e<=Date.now()){if(m)m.remove();return}if(!m){m=document.createElement('span');m.className='gd-mk';s.el.appendChild(m)}m.textContent=(ANI[g.bk]||['🐲'])[0];m.classList.toggle('shd',!!(g.shd&&g.shd>Date.now()));m.title='守護神獸：'+g.nick})}
 var GD_MIP=null;   /* v91 同一時間只問一次小島資料 */
 function gdMyIsle(){var c=miCacheGet();if(c&&Date.now()-c.t<60000)return Promise.resolve(c.d);if(GD_MIP)return GD_MIP;GD_MIP=COINS.api({a:'island'}).then(function(j){GD_MIP=null;if(j&&j.ok&&j.island){miCachePut(j.island);return j.island}return c?c.d:null}).catch(function(){GD_MIP=null;return c?c.d:null});return GD_MIP}
@@ -3601,12 +3604,12 @@ function gdPaint(s){
   var box=$('sceneGuard');if(!box||!GDS||GDS!==s)return;var cw=s.k==='cmdwiki';var g=GD.g[s.id],now=Date.now(),w=COINS.get();
   var o='<div class="gdb'+(g&&g.shd>now?' shd':'')+'"><h4>🛡️ 守護神獸</h4>';
   if(g&&g.e>now){var a=ANI[g.bk]||['🐲',''];o+='<div>'+a[0]+' 船長 <b>'+esc(g.nick)+'</b> 的 '+(g.aw?'覺醒':'')+(g.sh?'✨異色':'')+a[1]+' Lv'+g.lv+'（IV '+g.iv+'）</div><small>試煉成績 '+g.sc+' / 8・用時 '+Math.round(g.ms/1000)+' 秒・守護還剩 '+hms(g.e-now)+(g.shd>now?'・✨ 五行結界中，'+hms(g.shd-now)+' 內不能挑戰':'')+'</small>'}
-  else o+='<div>這座島還沒有守護神獸，第一個通過試煉的船長就能放上神獸分靈！</div>';
+  else o+=GD.known?'<div>這座島還沒有守護神獸，第一個通過試煉的船長就能放上神獸分靈！</div>':'<div>⏳ 讀取守護資訊…</div>';
   o+='<small style="display:block;margin-top:4px">'+(cw?'回答 AutoCAD 2000～2027 原廠 2D／3D 指令題目（8 題、答對 6 題通過）。通過後放上你的神獸分靈守護 3 小時，期間每 30 分鐘掉一次隨機獎勵，守滿還有寶箱。':'回答這座島的文章題目（8 題、答對 6 題通過）。通過後放上你的神獸分靈守護 3 小時，期間每 30 分鐘掉一次隨機獎勵、有人來讀文章再加金幣，守滿還有寶箱。')+'分數比現任守護者高（同分比速度）就能換下他。</small>';
   o+='<div class="gdr">'+(w.code?'<button class="btn btn-primary btn-sm" type="button" data-gtry="'+s.id+'">🐲 挑戰守護試煉</button>':'<button class="btn btn-primary btn-sm" type="button" data-glogin>⚓ 登島後挑戰</button>')+'</div></div>';
   box.innerHTML=o;
 }
-function gdShow(s){GDS=s;var sv=$('sceneVis');if(!sv)return;var b=$('sceneGuard');if(!b){b=document.createElement('div');b.id='sceneGuard';sv.parentNode.insertBefore(b,sv)}b.innerHTML='';gdLoad().then(function(){gdPaint(s)})}
+function gdShow(s){GDS=s;var sv=$('sceneVis');if(!sv)return;var b=$('sceneGuard');if(!b){b=document.createElement('div');b.id='sceneGuard';sv.parentNode.insertBefore(b,sv)}b.innerHTML='';gdPaint(s);gdLoad().then(function(){gdPaint(s)})}   /* v100 先畫，資料到了再更新 */
 /* 選神獸：只能選島上有、而且還有分靈名額的神獸 */
 function gdPick(isle,d,cb){
   var bp=(d.pets||[]).filter(function(p){return PV_BEAST[p.k]}),sp=(d.gu&&d.gu.sp)||{},mine=(d.gu&&d.gu.mine)||[];
