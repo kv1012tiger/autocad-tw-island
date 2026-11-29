@@ -1347,7 +1347,10 @@ button.lk{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .mi-act{display:flex;flex-wrap:wrap;gap:6px}
 .mi-build{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
 .mi-bd{display:flex;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,209,102,.3)}
-.mi-bd.done{opacity:.6;border-style:dashed}
+.mi-bd.done{border-style:dashed}.mi-bd.done .mi-be,.mi-bd.done b,.mi-bd.done small{opacity:.6}   /* v98 只淡化文字，按鈕維持亮色 */
+.btn.rush{background:linear-gradient(135deg,#22d3ee,#0284c7);color:#fff;border:0;font-weight:900;opacity:1;box-shadow:0 4px 14px rgba(14,165,233,.45)}
+.btn.rush.btn-primary{background:linear-gradient(135deg,#fbbf24,#f97316);box-shadow:0 4px 14px rgba(249,115,22,.5)}
+.btn.gdel{background:rgba(255,255,255,.08);color:#fde68a;border:1.5px solid rgba(253,224,71,.6);font-weight:800;opacity:1}.btn.gdel.arm{background:#ef4444;color:#fff;border-color:#ef4444}
 .mi-be{flex:none;font-size:34px;line-height:1.1}
 .mi-bd b{display:block}.mi-bd small{display:block;color:var(--muted);font-size:12.5px}
 .mi-cost{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
@@ -4083,7 +4086,7 @@ function buildCost(k){var d=MI.data,R=d&&d.rules;if(!R)return null;if(k==='house
   if(R.up&&R.up[k])return R.up[k][decoLv(d,k)+1]||null;
   if(k==='land')return (R.land||[])[(d.xl||1)+1]||null;
   if(k==='temple')return (R.temple||[])[(d.tl||1)+1]||null;
-  if(/^g_/.test(k))return R.garden&&R.garden[k.slice(2)]?R.garden[k.slice(2)].cost:null;
+  if(/^g_/.test(k))return R.garden&&R.garden[k.slice(2)]?((d.gds||[]).indexOf(k.slice(2))>=0?{}:R.garden[k.slice(2)].cost):null;
   if(R.fac&&R.fac[k])return R.fac[k].cost[(((d.fac||{})[k]||{}).lv||0)+1]||null;
   return R.deco[k]?R.deco[k].cost:null}
 function costOK(cost){var w=COINS.get(),b=w.bag||{};for(var k in cost){var have=k==='dia'?(w.dia||0):(b[k]||0);if(have<cost[k])return false}return true}
@@ -4488,8 +4491,10 @@ function paintMine(){
   var MON=d.mon||[],mn=MON.filter(function(m){return m[2]}).length;
   o+='<h4>🏆 榮譽紀念碑（'+mn+' / '+MON.length+'）</h4><div class="mi-chk">'+MON.map(function(m){return '<span class="'+(m[2]?'ok':'')+'">'+(m[2]?'✅':'⬜')+' '+m[0]+' '+m[1]+'</span>'}).join('')+'</div><p class="mi-note">完成越多成就，島上的紀念碑越高、越華麗，別人參觀也看得到。</p></div>';
   /* v82 花園裝飾：每樣買一次、馬上擺好 */
-  var RG=R.garden||{},GK=Object.keys(RG),gd=d.gd||[];
-  if(GK.length)o+='<div class="p-sec"><h4>🌸 花園裝飾（'+gd.length+' / '+GK.length+'）</h4><p class="mi-note">每樣買一次、馬上擺在島上，不能升級；擺越多，島主分越高。</p><div class="mi-build">'+GK.map(function(g){var x=RG[g],has=gd.indexOf(g)>=0;
+  var RG=R.garden||{},GK=Object.keys(RG),gd=d.gd||[],gds=d.gds||[];
+  if(GK.length)o+='<div class="p-sec"><h4>🌸 花園裝飾（'+gd.length+' / '+GK.length+'）</h4><p class="mi-note">每樣買一次、馬上擺在島上，不能升級；擺越多，島主分越高。擺好的可以「🧹 撤除」收進倉庫，之後免費擺回去（不退材料）。</p><div class="mi-build">'+GK.map(function(g){var x=RG[g],has=gd.indexOf(g)>=0,st=gds.indexOf(g)>=0;
+    if(has&&d.mine)return '<div class="mi-bd done"><span class="mi-be">'+(GDI[g]||'🌸')+'</span><div><b>'+x.name+'</b><small>島主分 +'+x.pts+'・已經擺好了</small><div style="margin-top:6px"><button class="btn btn-sm gdel" type="button" data-gdel="'+g+'">🧹 撤除</button></div></div></div>';
+    if(st)return '<div class="mi-bd"><span class="mi-be">'+(GDI[g]||'🌸')+'</span><div><b>'+x.name+'</b><small>島主分 +'+x.pts+'・📦 在倉庫裡，免費擺回去</small><button class="btn btn-primary btn-sm" type="button" data-build="g_'+g+'">🛒 擺回去</button></div></div>';
     return '<div class="mi-bd'+(has?' done':'')+'"><span class="mi-be">'+(GDI[g]||'🌸')+'</span><div><b>'+x.name+'</b><small>島主分 +'+x.pts+(has?'・已經擺好了':'')+'</small>'+(has?'':'<div class="mi-cost">'+costHTML(x.cost)+'</div>'+(costOK(x.cost)?'':'<div class="mi-miss">還缺：'+missText(missOf(x.cost))+'</div>')+'<button class="btn btn-primary btn-sm'+(costOK(x.cost)?'':' need')+'" type="button" data-build="g_'+g+'">🛒 擺上去</button>')+'</div></div>'}).join('')+'</div></div>';
   /* 菜園 */
   o+='<div class="p-sec"><h4>🥕 菜園</h4>';
@@ -4577,9 +4582,36 @@ function fastAct(q,btn,local,fx,post){
   if(fx)fx();paintMine();fastDrain();
 }
 /* 點建造：材料與施工倒數馬上更新（網頁先算、先顯示），後台在背景確認；失敗就還原成後台的狀態 */
+/* v98 花園裝飾：擺上去／撤除都先更新畫面，後台在背景確認；失敗就重讀 */
+function gardenSync(q,undo,okMsg){
+  MI.busy=true;
+  COINS.api(q).then(function(j){
+    MI.busy=false;
+    if(!j||!j.ok){undo();fastCancel();toast('⚠️ 這次沒有成功：'+COINS.errText(j));loadMine();return}
+    if(j.island){var fr=MI.data&&MI.data.friend;MI.data=j.island;if(MI.data.friend==null&&fr!=null)MI.data.friend=fr;MI.at=Date.now();if(!MI.fid)miCachePut(j.island)}
+    fastReplay();if(V.t==='mine')paintMine();fastDrain();
+  }).catch(function(){MI.busy=false;undo();fastCancel();toast('⚠️ 網路不穩，剛才的動作可能沒有記上，請重新整理確認');loadMine()});
+}
+function gardenFast(g,t,cost){
+  var dd=MI.data,w=COINS.get();if(!dd||MI.busy||MI.fid){mineAct({a:'build',k:'g_'+g},t);return}
+  var bag0=JSON.parse(JSON.stringify(w.bag||{})),gd0=(dd.gd||[]).slice(),gs0=(dd.gds||[]).slice(),free=gs0.indexOf(g)>=0;
+  if(!free)for(var k in (cost||{})){if(w.bag)w.bag[k]=Math.max(0,(w.bag[k]||0)-cost[k])}
+  dd.gd=gd0.concat([g]);dd.gds=gs0.filter(function(x){return x!==g});
+  fxAt(t,[GDI[g]||'🌸','✨','🎉','🌸']);playSfx('chest');toast(free?'🌸 從倉庫擺回去了！':'🌸 擺好了！島主分增加');
+  paintMine();miCachePut(MI.data);
+  gardenSync({a:'build',k:'g_'+g},function(){w.bag=bag0;if(MI.data){MI.data.gd=gd0;MI.data.gds=gs0}});
+}
+function gardenDel(g,t){
+  var dd=MI.data;if(!dd||MI.busy)return;
+  var gd0=(dd.gd||[]).slice(),gs0=(dd.gds||[]).slice();
+  dd.gd=gd0.filter(function(x){return x!==g});dd.gds=gs0.concat([g]);
+  fxAt(t,['🧹','💨','📦']);playSfx('tap');toast('🧹 已撤除，收進倉庫了（可以免費擺回去）');
+  paintMine();miCachePut(MI.data);
+  gardenSync({a:'gdel',k:'g_'+g},function(){if(MI.data){MI.data.gd=gd0;MI.data.gds=gs0}});
+}
 function buildFast(kind,t){
   var dd=MI.data,R=dd&&dd.rules,cost=buildCost(kind);
-  if(/^g_/.test(kind)){mineAct({a:'build',k:kind},t,function(){fxAt(t,[GDI[kind.slice(2)]||'🌸','✨','🎉']);playSfx('chest');toast('🌸 擺好了！島主分增加')});return}
+  if(/^g_/.test(kind)){gardenFast(kind.slice(2),t,cost);return}
   var big=kind==='land'||kind==='temple';   /* v91 擴地、神殿也先顯示施工，後台在背景確認 */
   if(big&&(!(kind==='land'?R.landMs:R.templeMs)||(dd.bb&&(dd.bb.land!=null||dd.bb.temple!=null))||bigLock(dd)))big=null;
   var fac=R&&R.fac&&R.fac[kind];if(fac&&!R.facMs)fac=null;   /* v95 生產設施也先顯示施工 */
@@ -4762,6 +4794,9 @@ pBody.addEventListener('click',function(e){
   var t=e.target.closest('button,[data-mpet],[data-pick],[data-harvest],[data-chop],[data-dfx],[data-collect],[data-info]');if(!t||V.t!=='mine'||t.disabled)return;
   if(t.dataset.info){miInfo(t,t.dataset.info);return}
   if(t.dataset.micat){MI.cat=t.dataset.micat;try{localStorage.setItem('aikb-micat',MI.cat)}catch(x){}var bx=$('miBox');bx.querySelectorAll('.mi-cat').forEach(function(b){b.classList.toggle('on',b===t);if(b===t)b.classList.remove('dot')});bx.querySelectorAll('.p-sec[data-cat]').forEach(function(s2){s2.hidden=s2.getAttribute('data-cat')!==MI.cat});return}
+  if(t.dataset.gdel){var gk2=t.dataset.gdel;
+    if(t.dataset.arm!=='1'){var g0=t.innerHTML;t.dataset.arm='1';t.innerHTML='確定撤除？';t.classList.add('arm');setTimeout(function(){if(t.isConnected&&t.dataset.arm==='1'){t.dataset.arm='';t.innerHTML=g0;t.classList.remove('arm')}},3000);return}
+    t.dataset.arm='';gardenDel(gk2,t);return}
   if(t.dataset.rush){var rk=t.dataset.rush;if(!MI.data)return;
     if(t.dataset.arm!=='1'){var t0txt=t.innerHTML;t.dataset.arm='1';t.innerHTML='確定花 💎'+rushCost(MI.data,rk)+'？';t.classList.add('btn-primary');t.classList.remove('btn-ghost');
       setTimeout(function(){if(t.isConnected&&t.dataset.arm==='1'){t.dataset.arm='';t.innerHTML=t0txt;t.classList.remove('btn-primary');t.classList.add('btn-ghost')}},3000);return}

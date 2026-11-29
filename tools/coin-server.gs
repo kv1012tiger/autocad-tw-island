@@ -1373,7 +1373,7 @@ function handle_(q) {
     } else if (a === 'setopen') {
       r[C.open] = q.o ? '' : '否';
       res.island = islePub_(r, true);
-    } else if (a === 'build' || a === 'plant' || a === 'harvest' || a === 'pick' || a === 'moveitem' || a === 'chopwood' || a === 'adopt' || a === 'feed' || a === 'pat' || a === 'pethome' || a === 'collect' || a === 'fish' || a === 'cook' || a === 'job' || a === 'jobdone' || a === 'cxclaim' || a === 'tower' || a === 'awaken' || a === 'rush' || a === 'diaretry' || a === 'buysand') {
+    } else if (a === 'build' || a === 'plant' || a === 'harvest' || a === 'pick' || a === 'moveitem' || a === 'chopwood' || a === 'adopt' || a === 'feed' || a === 'pat' || a === 'pethome' || a === 'collect' || a === 'fish' || a === 'cook' || a === 'job' || a === 'jobdone' || a === 'cxclaim' || a === 'tower' || a === 'awaken' || a === 'rush' || a === 'diaretry' || a === 'buysand' || a === 'gdel') {
       var out = isleAct_(a, q, r, me);
       if (out.err) return { ok: false, err: out.err, miss: out.miss, need: out.need, p: me };
       if (out.add) res.add = out.add;
@@ -1970,6 +1970,7 @@ function isleOf_(r) {
   o.fac = o.fac && typeof o.fac === 'object' && !Array.isArray(o.fac) ? o.fac : {};
   Object.keys(o.fac).forEach(function (k) { if (!FAC[k] || !o.fac[k] || typeof o.fac[k] !== 'object') delete o.fac[k]; });
   o.gd = Array.isArray(o.gd) ? o.gd.filter(function (g, i, a) { return GARDEN[g] && a.indexOf(g) === i; }) : [];
+  o.gds = Array.isArray(o.gds) ? o.gds.filter(function (g, i, a) { return GARDEN[g] && a.indexOf(g) === i && o.gd.indexOf(g) < 0; }) : [];   // v98 撤除後收進倉庫的花園裝飾（可以免費擺回去）
   var nowB = Date.now(), bb = {};
   if (o.bb) Object.keys(o.bb).forEach(function (k) {
     var e = num_(o.bb[k] && o.bb[k].e);
@@ -2091,7 +2092,7 @@ function islePub_(r, mine, viewer) {
     starterGuide:o.starterGuide, starterTree:!!o.starterTree, h: o.h, fields: o.fields, deco: o.deco, dl: o.dl, score: isleScore_(o), layout: o.layout, wild: o.woodSlots.map(function(t){var span=Math.max(1,num_(t.ready)-num_(t.start)), phase=now>=num_(t.ready)?2:now>=num_(t.start)+span/2?1:0;return {id:String(t.id),x:t.x,y:t.y,stage:phase,left:Math.max(0,num_(t.ready)-now),count:num_(t.day)===day_()?num_(t.count):0};}), wildNext: (function(){var next=null;o.woodSlots.forEach(function(t){var st=num_(t.start),en=num_(t.ready),half=st+(en-st)/2,n=now<half?half-now:now<en?en-now:null;if(n!=null&&(next==null||n<next))next=n;if(num_(t.day)===day_()&&num_(t.count)>=2){var reset=86400000-((now+8*3600000)%86400000);if(next==null||reset<next)next=reset;}});return next;})(),
     trees: o.trees.map(function (t) { return { st: treeStage_(t, now), ripe: treeRipe_(t, now), nx: Math.max(0, treeNext_(t, now)) }; }),
     bt: (function () { var m = {}; Object.keys(o.bb).forEach(function (k) { m[k] = num_(o.bb[k].t); }); return m; })(),
-    xl: o.xl, tl: o.tl, gd: o.gd, bk: beastKinds_(o),   // v82
+    xl: o.xl, tl: o.tl, gd: o.gd, gds: o.gds, bk: beastKinds_(o),   // v82
     mon: monList_(o).map(function (m) { return [m[0], m[1], m[2] ? 1 : 0]; }),   // v83
     fac: (function () { var m = {}; Object.keys(o.fac).forEach(function (k) { var f = o.fac[k], lv = num_(f.lv); if (!lv) return; m[k] = { lv: lv }; if (mine && FAC[k].res) { m[k].n = facStore_(o, k, now); m[k].cap = facCap_(o, k, lv); m[k].nx = facNext_(o, k, now); m[k].per = Math.round(facPer_(k, lv, o)); } }); return m; })(),
     ships: o.ship.own.map(function (id) { return { k: id, n: plain_(o.ship.names[id]) || SHIPS[id].name, d: SHIPS[id].name }; }), shipCur: o.ship.cur,
@@ -2172,14 +2173,14 @@ function isleAct_(a, q, r, me) {
     } else if (/^g_/.test(kind) && GARDEN[kind.slice(2)]) {   // v82 花園裝飾：買了馬上擺好
       gk = kind.slice(2);
       if (o.gd.indexOf(gk) >= 0) return { err: 'maxed' };
-      cost = GARDEN[gk].cost; label = '花園裝飾 ' + GARDEN[gk].name;
+      cost = o.gds.indexOf(gk) >= 0 ? {} : GARDEN[gk].cost; label = '花園裝飾 ' + GARDEN[gk].name + (o.gds.indexOf(gk) >= 0 ? '（從倉庫擺回去）' : '');   // v98 倉庫裡的免費
     } else return { err: 'bad' };
     if (!hasCost_(r, cost)) return { err: 'few', miss: missCost_(r, cost) }; // 一併告訴網頁還缺什麼
     payCost_(r, cost);
     if (kind === 'tree' && o.starterTree && !o.trees.length) o.starterTree=false;
     if (kind === 'house') o.hb = { t: o.h + 1, e: now + HOUSE_MS[o.h + 1] };
     else if (kind === 'field') o.bb.field = { e: now + FIELD_MS[o.fields] };
-    else if (gk) o.gd.push(gk);
+    else if (gk) { o.gd.push(gk); o.gds = o.gds.filter(function (g) { return g !== gk; }); }
     else if (bms) o.bb[kind] = { e: now + bms, t: tgt };
     else o.bb[kind] = { e: now + decoMs_(kind, tgt), t: tgt };
     out.log = ['蓋', label + '（' + costText_(cost) + '）'];
@@ -2254,6 +2255,11 @@ function isleAct_(a, q, r, me) {
     if (num_(o.jd.n) >= JOB_DAY) return { err: 'jobmax' };
     o.jd.n = num_(o.jd.n) + 1; o.job = { j: jj, e: now + jb.min * 60000, s: now };
     out.log = ['接案', jb.name];
+  } else if (a === 'gdel') {   // v98 撤除花園裝飾：收進倉庫，之後可以免費擺回去（不退材料）
+    var dk = String(q.k || '').replace(/^g_/, '');
+    if (!GARDEN[dk] || o.gd.indexOf(dk) < 0) return { err: 'bad' };
+    o.gd = o.gd.filter(function (g) { return g !== dk; }); if (o.gds.indexOf(dk) < 0) o.gds.push(dk);
+    out.log = ['撤除', '花園裝飾 ' + GARDEN[dk].name + '（收進倉庫）'];
   } else if (a === 'jobdone') {   // v83 交稿
     if (!o.job) return { err: 'bad' };
     if (num_(o.job.e) > now) return { err: 'notyet' };
