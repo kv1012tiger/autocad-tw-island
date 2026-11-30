@@ -865,7 +865,7 @@ function doPost(e) {
   return out_(timed_(q));
 }
 /* v104 慢動作紀錄：一次請求超過 8 秒，就在「慢動作紀錄」表記下動作名稱與各段花的時間（不記登島碼），用來找出卡住後台的動作 */
-var SLOW_MS = 8000, SLOW_HEAD = ['時間', '動作', '總共(ms)', '等寫入鎖(ms)', '讀玩家表(ms)', '佔住鎖(ms)', '結果'];
+var SLOW_MS = 8000, SLOW_HEAD = ['時間', '動作', '總共(ms)', '等寫入鎖(ms)', '讀玩家表(ms)', '佔住鎖(ms)', '結果', '佔住後台的動作'];
 var PERF_ = null;
 function timed_(q) {
   var t0 = Date.now(); PERF_ = null;
@@ -874,7 +874,7 @@ function timed_(q) {
     try {
       var pf = PERF_ || {};
       sheet_('慢動作紀錄', SLOW_HEAD).appendRow([new Date(), String(q.a || ''), ms, pf.wait == null ? '' : pf.wait, pf.read == null ? '' : pf.read, pf.run == null ? '' : pf.run,
-        pf.st ? (pf.st === 'busy' ? '忙線（沒排到）' : res && res.ok === false ? '失敗：' + String(res.err || '') : '完成') : '只讀（沒有排隊）']);
+        pf.st ? (pf.st === 'busy' ? '忙線（沒排到）' : res && res.ok === false ? '失敗：' + String(res.err || '') : '完成') : '只讀（沒有排隊）', pf.who || '']);
     } catch (e) {}
   }
   return res;
@@ -910,8 +910,9 @@ function handle_(q) {
   if (a === 'island' && q.fid) { var fv = islandVisit_(q); if (fv) return fv; } // 參觀別人的島：同樣只讀（訪客紀錄由前台另外送 a:'isvisit'）
   var lock = LockService.getScriptLock(), lk0 = Date.now();
   /* v75：排不到寫入鎖就回 busy（什麼都還沒寫，前台可以放心自動重試），不再丟例外變成「網路不穩」 */
-  if (!lock.tryLock(LOCK_WAIT)) { logAct_(a, 'busy', Date.now() - lk0, 0); return { ok: false, err: 'busy' }; }
-  var lk1 = Date.now(); logAct_(a, 'start', lk1 - lk0, 0);   // 先記一筆：萬一這次卡到 6 分鐘被強制停掉，也看得出是哪個動作
+  if (!lock.tryLock(LOCK_WAIT)) { logAct_(a, 'busy', Date.now() - lk0, 0); lockWho_(); return { ok: false, err: 'busy' }; }
+  var lk1 = Date.now(); logAct_(a, 'start', lk1 - lk0, 0);
+  cput_('lockwho', [String(a), lk1], 21600);   // v105 記下現在是誰佔住寫入鎖（最後一個拿到鎖的就是目前佔住的）   // 先記一筆：萬一這次卡到 6 分鐘被強制停掉，也看得出是哪個動作
   try {
     var sh = players_();
     var rows = rows_(sh);
@@ -1827,6 +1828,8 @@ function handle_(q) {
     logAct_(a, 'ok', lk1 - lk0, Date.now() - lk1);   // v75：執行紀錄裡看得到每次寫入是哪個動作、等鎖與執行各花多久
   }
 }
+/* v105 排不到鎖時，查出目前佔住寫入鎖的動作和已經佔了幾秒，寫進慢動作紀錄 */
+function lockWho_() { var w = cget_('lockwho'); if (w && PERF_) PERF_.who = String(w[0]) + '（已佔 ' + Math.round((Date.now() - num_(w[1])) / 1000) + ' 秒）'; }
 function logAct_(a, st, wait, run) { if (st !== 'start') { PERF_ = PERF_ || {}; PERF_.st = st; PERF_.wait = wait; PERF_.run = run; } try { console.log('act=' + a + ' ' + st + ' wait=' + wait + 'ms run=' + run + 'ms' + (run > 8000 ? ' SLOW' : '')); } catch (e) {} }
 
 /* 造訪紀錄：一次掃過整張表，算好每座島的人數與最近 12 位，快取 2 分鐘（有人新留下足跡就清掉） */
@@ -2232,7 +2235,7 @@ function isleAct_(a, q, r, me) {
   } else if (a === 'plant') {
     var fi = num_(q.i), v = String(q.v || '');
     if (!VEG[v] || fi >= o.fields) return { err: 'bad' };
-    if (o.f[fi]) return { err: 'busy' };
+    if (o.f[fi]) return { err: 'planted' };   // v105 原本是 busy，會被前台當成伺服器忙線
     if (num_(r[C.fruit]) < VEG[v].seed) return { err: 'few' };
     r[C.fruit] = num_(r[C.fruit]) - VEG[v].seed;
     o.f[fi] = { v: v, t: now, b: Math.round(VEG[v].hours * HOUR * skillPct_(o, 'water')) };   // v83 水靈龍技能：種菜時間縮短
