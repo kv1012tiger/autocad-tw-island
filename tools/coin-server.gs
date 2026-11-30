@@ -857,12 +857,27 @@ function doGet(e) {
   var q = {};
   try { q = JSON.parse(p.q || '{}'); } catch (err) { return out_({ ok: false, err: 'bad' }); }
   if (!q.a && p.a) q = p;
-  return out_(handle_(q));
+  return out_(timed_(q));
 }
 function doPost(e) {
   var q = {};
   try { q = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { return out_({ ok: false, err: 'bad' }); }
-  return out_(handle_(q));
+  return out_(timed_(q));
+}
+/* v104 慢動作紀錄：一次請求超過 8 秒，就在「慢動作紀錄」表記下動作名稱與各段花的時間（不記登島碼），用來找出卡住後台的動作 */
+var SLOW_MS = 8000, SLOW_HEAD = ['時間', '動作', '總共(ms)', '等寫入鎖(ms)', '讀玩家表(ms)', '佔住鎖(ms)', '結果'];
+var PERF_ = null;
+function timed_(q) {
+  var t0 = Date.now(); PERF_ = null;
+  var res = handle_(q), ms = Date.now() - t0;
+  if (ms >= SLOW_MS) {
+    try {
+      var pf = PERF_ || {};
+      sheet_('慢動作紀錄', SLOW_HEAD).appendRow([new Date(), String(q.a || ''), ms, pf.wait == null ? '' : pf.wait, pf.read == null ? '' : pf.read, pf.run == null ? '' : pf.run,
+        pf.st ? (pf.st === 'busy' ? '忙線（沒排到）' : res && res.ok === false ? '失敗：' + String(res.err || '') : '完成') : '只讀（沒有排隊）']);
+    } catch (e) {}
+  }
+  return res;
 }
 
 function handle_(q) {
@@ -900,6 +915,7 @@ function handle_(q) {
   try {
     var sh = players_();
     var rows = rows_(sh);
+    PERF_ = { read: Date.now() - lk1 };   // v104 讀整張玩家表花多久
 
     if (a === 'reg') {
       var nick = cleanNick_(q.nick);
@@ -1811,7 +1827,7 @@ function handle_(q) {
     logAct_(a, 'ok', lk1 - lk0, Date.now() - lk1);   // v75：執行紀錄裡看得到每次寫入是哪個動作、等鎖與執行各花多久
   }
 }
-function logAct_(a, st, wait, run) { try { console.log('act=' + a + ' ' + st + ' wait=' + wait + 'ms run=' + run + 'ms' + (run > 8000 ? ' SLOW' : '')); } catch (e) {} }
+function logAct_(a, st, wait, run) { if (st !== 'start') { PERF_ = PERF_ || {}; PERF_.st = st; PERF_.wait = wait; PERF_.run = run; } try { console.log('act=' + a + ' ' + st + ' wait=' + wait + 'ms run=' + run + 'ms' + (run > 8000 ? ' SLOW' : '')); } catch (e) {} }
 
 /* 造訪紀錄：一次掃過整張表，算好每座島的人數與最近 12 位，快取 2 分鐘（有人新留下足跡就清掉） */
 var VIS_TTL = 120;
