@@ -1020,6 +1020,7 @@ html:not(.hud-full) .hud:not(.mini){box-shadow:0 8px 24px rgba(0,30,50,.4)}
 .rs-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .rs-ring circle{fill:none;stroke-width:9}
 .rs-ring .bg{stroke:rgba(255,255,255,.15)}
+.rs-ring .fg.full{stroke-width:11;filter:drop-shadow(0 0 12px var(--c)) brightness(1.25)}
 .rs-ring .fg{stroke:var(--c);stroke-linecap:round;stroke-dasharray:339.3;stroke-dashoffset:339.3;transition:stroke-dashoffset .15s;filter:drop-shadow(0 0 6px var(--c))}
 .rs-obj{position:absolute;left:22px;top:22px;width:156px;height:156px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.18),rgba(255,255,255,.03));cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .rs-obj:active{transform:scale(.96)}
@@ -3171,9 +3172,12 @@ function rsTap(ev){
   if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
   if(r.n>=R.taps)rsDone();
 }
-function rsReset(){
+/* v106 keep：最後一下先讓圓圈畫滿、發光 0.45 秒再歸零（物資照樣馬上給） */
+function rsReset(keep){
   rsCancel();
-  var ring=$('rsRing');if(ring)ring.style.strokeDashoffset='339.3';
+  var ring=$('rsRing');
+  if(ring&&keep){ring.style.strokeDashoffset='0';ring.classList.add('full');setTimeout(function(){if(!RS.round&&ring.isConnected)ring.style.strokeDashoffset='339.3';ring.classList.remove('full')},450)}
+  else if(ring)ring.style.strokeDashoffset='339.3';
   var tb=$('rsTimerBox');if(tb)tb.classList.remove('on');
   var cr=$('rsCrack');if(cr)[].forEach.call(cr.children,function(pa){pa.classList.remove('on')});
   var cb=$('rsCombo');if(cb)cb.textContent='';
@@ -3187,7 +3191,7 @@ function rsDone(){
   var R=RESI[V.i],obj=$('rsObj');rsCancel();RS.busy=true;
   var tb=$('rsTimerBox');if(tb)tb.classList.remove('on');
   rsAnim($('rsArt'),'fin-'+R.rk);
-  var nx=nextN(R),sx=RS.st&&RS.st[R.id],guess=nx<=0;
+  var tapAt=Date.now(),nx=nextN(R),sx=RS.st&&RS.st[R.id],guess=nx<=0;   /* v106 tapAt：後台用這一刻的豐富度算 */
   if(guess)nx=scaleN(R,R.lo,lvOf(R).lv);   /* 估最少的量：後台多給就補飛，不會先加多再倒扣；連點一完成照樣馬上顯示，稍後對帳 */
   if(!cdLeft(R)&&(!sx||(sx.left>0&&sx.mine<sx.max))){
     /* 即時結算：下一次的數量是後台事先抽好的（或先估），連點一完成就馬上拿到、馬上顯示；後台在背景確認（鑽石等結果稍後補上） */
@@ -3195,11 +3199,11 @@ function rsDone(){
     RS.nx[R.id]=0;RS.busy=false;
     RS.opt[R.rk]=(RS.opt[R.rk]||0)+fast.n;
     if(sx){sx.left-=fast.n;sx.mine++}
-    RS.cd[R.id]=Date.now()+R.gap*1000;resPaint();rsReset();
+    RS.cd[R.id]=Date.now()+R.gap*1000;resPaint();rsReset(1);
     for(var q=0;q<10;q++){var a0=Math.random()*Math.PI*2,d0=60+Math.random()*90;rsPart(cx0,cy0,R.fin[q%R.fin.length],Math.cos(a0)*d0,Math.sin(a0)*d0-40,22)}
     rsSound('win');var toks=rsGain(R,fast,cx0,cy0);resStock();
     var unOpt=function(){RS.opt[R.rk]=Math.max(0,(RS.opt[R.rk]||0)-fast.n)};
-    COINS.api({a:'gather',isle:R.id}).then(function(j){
+    COINS.api({a:'gather',isle:R.id,at:tapAt}).then(function(j){
       unOpt();   /* 後台的帳戶（j.p）已經算進這次，暫存拿掉 */
       if(j.nx!=null&&j.nxi)RS.nx[j.nxi]=j.nx;
       if(j.isles)setSt(j.isles);
@@ -3213,14 +3217,15 @@ function rsDone(){
       if(gs.n!==fast.n){
         /* 和先顯示的數字不同：以後台為準（估的就不吵人） */
         /* 成功的回應一定帶 j.p，帳戶已經被後台的數字蓋過，不用再補 */
-        if(!guess)toast('📦 實際採到 '+gs.n+' 個（島上剩的不夠了）');
+        var sx2=RS.st&&RS.st[R.id];   /* v106 只有島上真的被採光才說不夠；其他差異（例如剛好換批）安靜以後台為準 */
+        if(!guess&&gs.n<fast.n&&sx2&&sx2.left<=0)toast('📦 實際採到 '+gs.n+' 個（島上剩的不夠了）');
       }
       resBag();resStock();
     }).catch(function(){unOpt();rsDrop(toks,fast.n);toast('⚠️ 網路不穩，剛才那次採集可能沒有記上，正在重新同步');COINS.api({a:'me'}).then(function(){resBag()}).catch(function(){});resBag();resStock()});
     return;
   }
   $('rsCnt').innerHTML='✨ '+esc(R.act)+'中…';
-  COINS.api({a:'gather',isle:R.id}).then(function(j){
+  COINS.api({a:'gather',isle:R.id,at:tapAt}).then(function(j){
     if(j.nx!=null&&j.nxi)RS.nx[j.nxi]=j.nx;
     RS.busy=false;if(j.isles)setSt(j.isles);
     if(V.t!=='res'||RESI[V.i]!==R){return}

@@ -1261,7 +1261,8 @@ function handle_(q) {
       if (!il) return { ok: false, err: 'bad' };
       var now = Date.now(), wait = num_(r[C.gLast]) + GATHER_GAP - now;
       if (wait > 0) return { ok: false, err: 'cool', wait: Math.ceil(wait / 1000), p: me };
-      var lvNow = islLv_(il, now).lv;
+      /* v106 用玩家敲完那一刻的豐富度算數量（前台送 at；只認 30 秒內、不認未來），後台晚幾秒處理或剛好換批也不會和畫面對不上 */
+      var at = num_(q.at), lvNow = islLv_(il, at > now - 30000 && at <= now + 5000 ? Math.min(at, now) : now).lv;
       var gio = isleOf_(r), ready = num_(gio.cd[rk]);
       if (ready > now) return { ok: false, err: 'cool', wait: Math.ceil((ready - now) / 1000), p: me };
       var tc = counts_(r[C.gToday]);
