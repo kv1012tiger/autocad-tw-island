@@ -127,6 +127,15 @@ var STOCK_MIN = 90, STOCK_MAX = 240; // 每座物資島每天的總量（隨機�
 var GATHER_N = [2, 6];               // 每次採集拿到幾個（2～6，原本是 1～3，加倍）
 var DIA_MAX = 2;                     // 每座物資島每天藏 0～2 顆鑽石（隨機，平均 1 顆；機會比之前高）
 var GATHER_MAX = 8;                  // v108 每人每座島「一回合」採 8 次（金礦 GOLD_MAX 3 次），採完休息再來，一天不限回合
+/* v110 互動採集的「完美」：網頁送 pf:1 和每一下的時間 tt（毫秒，從第一下算）；後台檢查下數、間隔、總時間合理才算。
+   完美時物資 ×1.5（至少多 2 個）、金礦多 1 枚；物資島完美另有 5% 機率撿到 💎1（每天最多 3 顆） */
+var PF_N = { wood: 8, iron: 4, stone: 6, gold: 8 }, PF_DIA_P = 0.05, PF_DIA_DAY = 3;
+function pfOk_(il, q) {
+  var n = PF_N[il.t], tt = q.tt; if (!n || !num_(q.pf) || !Array.isArray(tt) || tt.length !== n) return false;
+  var gap = il.t === 'iron' ? 400 : 80, last = -1;
+  for (var i = 0; i < n; i++) { var x = Number(tt[i]); if (!isFinite(x) || x < 0 || (i ? x - last < gap : x !== 0)) return false; last = x; }
+  return il.t === 'iron' ? last <= 6000 : last <= 3000;
+}
 var REST_MS = 30 * 60000, GOLD_REST_MS = 60 * 60000;          // v108 一回合採完要休息：物資島 30 分、金礦 60 分
 var FILL_MS = 3 * 3600000, GOLD_FILL_MS = 6 * 3600000;        // v108 島上總量多久補滿一次：物資島每 3 小時、金礦每 6 小時（台北時間 0 點起算）
 function fillP_(il) { return il.t === 'gold' ? GOLD_FILL_MS : FILL_MS; }
@@ -1287,6 +1296,8 @@ function handle_(q) {
       if (left <= 0) return { ok: false, err: 'empty', p: me, isles: islesPub_(st, r) };
       if (!gio.nx) gio.nx = {};
       var want = islScale_(il, num_(gio.nx[rk]) >= il.lo && num_(gio.nx[rk]) <= il.hi ? num_(gio.nx[rk]) : rollN_(il), lvNow);
+      var pf = pfOk_(il, q);   // v110 完美加碼
+      if (pf) want = il.t === 'gold' ? want + 1 : Math.max(Math.round(want * 1.5), want + 2);
       var got = Math.min(left, want), from = isl.taken;
       isl.taken += got;
       var dia = 0;
@@ -1294,6 +1305,7 @@ function handle_(q) {
       if (dia) isl.found += dia;
       st.sh.getRange(isl.row, 5).setValue(isl.taken);
       if (dia) st.sh.getRange(isl.row, 7).setValue(isl.found);
+      if (pf && il.t !== 'gold') { var pfd = gio.pfd && gio.pfd.d === day_() ? gio.pfd : { d: day_(), n: 0 }; if (pfd.n < PF_DIA_DAY && Math.random() < PF_DIA_P) { pfd.n++; dia++; } gio.pfd = pfd; }   // v110 完美撿鑽石
       cdel_('isl2');
       tc[rk] = (tc[rk] || 0) + 1;
       r[C.gToday] = countsStr_(tc);
@@ -1308,7 +1320,7 @@ function handle_(q) {
         r[C.tres] = num_(r[C.tres]) + got;
         if (dia) { r[C.dia] = num_(r[C.dia]) + dia; r[C.tdia] = num_(r[C.tdia]) + dia; }
       }
-      res.got = { k: il.t, n: got, dia: dia, isle: rk };
+      res.got = { k: il.t, n: got, dia: dia, isle: rk, pf: pf ? 1 : 0 };
       res.nx = gio.nx[rk]; res.nxi = rk;
       res.isles = islesPub_(st, r);
     /* ----- 商店島：買船、換船、金幣換物資 ----- */
