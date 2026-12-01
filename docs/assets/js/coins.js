@@ -106,7 +106,7 @@
     return call({ a: 'daily', code: P.code }).then(function (j) {
       if (!j.ok) { if (j.err === 'nocode') logout(); return; }
       apply(j.p);
-      if (j.add) { emit({ t: 'add', n: j.add }); toast('🪙 +' + j.add + '　' + (j.p.streak > 1 ? '每日登島（連續 ' + j.p.streak + ' 天）' : '每日登島')); }
+      if (j.add) { emit({ t: 'add', n: j.add }); toast('🪙 +' + j.add + '　' + (j.p.streak > 1 ? '每日登島（連續 ' + j.p.streak + ' 天）' : '每日登島') + (j.sdia ? '・連續滿 ' + j.p.streak + ' 天，送 💎' + j.sdia + '！' : '')); }
     }).catch(function () {});
   }
   /* v77 新悄悄話：網頁開著、人在畫面上時每 60 秒問一次（只讀、很輕），有新的就跳通知、更新紅點；背包開著就順便刷新收件匣 */
@@ -138,7 +138,7 @@
   }
   /* ---------- v72 寶箱：網頁開著＋3 分鐘內有點擊／觸控／捲動／按鍵才算在線；累計 15 分鐘就有一個寶箱漂到地圖上隨機一座島（首頁畫，位置存在 k）。
      離開 30 分鐘以上再回來算新來訪，只要 5 分鐘（常來的人機會多）；每天最多 4 個，伺服器再檢查一次 ---------- */
-  var CK_KEY = 'cw-chest', CK_TICK = 15000, CK_IDLE = 180000, CK_VISIT = 1800000, CK_FIRST = 5 * 60000, CK_EVERY = 15 * 60000, CK_MAX = 4;
+  var CK_KEY = 'cw-chest', CK_TICK = 15000, CK_IDLE = 180000, CK_VISIT = 1800000, CK_FIRST = 5 * 60000, CK_EVERY = 15 * 60000, CK_MAX = 6;
   var ckAct = Date.now(), ckBusy = false;
   ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(function (ev) { addEventListener(ev, function () { ckAct = Date.now(); }, { passive: true, capture: true }); });
   function num(x) { return Number(x) || 0; }
@@ -603,7 +603,7 @@
           var qs = P.qs || [];
           if (!qs.length) return '';
           var left = qs.filter(function (x) { return !x.got; }).length;
-          return '<div class="cw-sec"><h4>📋 今日任務<small style="display:inline;margin-left:6px">完成一個領 ' + (P.qCoin || 1) + ' 🪙・還有 ' + left + ' 個</small></h4>' +
+          return '<div class="cw-sec"><h4>📋 今日任務<small style="display:inline;margin-left:6px">完成一個領 ' + (P.qCoin || 1) + ' 🪙・三個都完成加送 💎1・還有 ' + left + ' 個</small></h4>' +
             qs.map(function (q) {
               return '<div class="cw-q' + (q.got ? ' got' : '') + '"><i>' + q.e + '</i><span>' + esc(q.t) + '</span>' +
                 (q.got ? '<em>✅ 已領</em>' : q.ok ? '<button class="cw-mini p" type="button" data-qclaim="' + esc(q.id) + '">領 ' + (P.qCoin || 1) + ' 🪙</button>' : '<em>進行中</em>') + '</div>';
@@ -730,7 +730,7 @@
             busy(t);
             api({ a: 'qclaim', id: d.qclaim }).then(function (j) {
               if (!j.ok) return fail(j);
-              toast('📋 任務完成！領到 ' + (j.add || 1) + ' 枚金幣'); paint();
+              toast('📋 任務完成！領到 ' + (j.add || 1) + ' 枚金幣' + (j.qdia ? '・三個任務都完成，加送 💎' + j.qdia + '！' : '')); paint();
             }).catch(function () { netFail(); paint(); });
           } else if (d.trade) {
             busy(t);

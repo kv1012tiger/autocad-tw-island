@@ -272,8 +272,8 @@ function monList_(o) {
 /* v84 神獸分靈守護島：論壇教學島各有 1 個守護位子。答對該島題庫的試煉（8 題、6 題以上）就能放上神獸分靈，守護 3 小時。
    題庫 QBANK 放在 Apps Script 另一個私人檔案（qbank.gs，不進公開 repo），網頁拿不到答案；守護狀態存在 ScriptProperties「guards」。 */
 var RUSH_DIA = 1, RETRY_DIA = 2, SAND_DIA = 3;   // v85 鑽石用途
-var RUSH_MAX = 15, RUSH_BIG_MIN = 3;   // v87 立即完成：剩下每 1 小時 💎1（不足 1 小時算 1），最多 15；擴地、神殿最少 3
-function rushCost_(k, left) { var c = Math.min(RUSH_MAX, Math.max(1, Math.ceil(left / 3600000))); return (k === 'land' || k === 'temple') ? Math.max(RUSH_BIG_MIN, c) : c; }
+var RUSH_MAX = 50, RUSH_BIG_MIN = 3;   // v109 立即完成：剩下的前 4 小時每 15 分 💎1、超過 4 小時的部分每 1 小時 💎1（不足算 1），最多 50；擴地、神殿最少 3
+function rushCost_(k, left) { var h4 = 4 * 3600000, c = left <= h4 ? Math.ceil(left / 900000) : 16 + Math.ceil((left - h4) / 3600000); c = Math.min(RUSH_MAX, Math.max(1, c)); return (k === 'land' || k === 'temple') ? Math.max(RUSH_BIG_MIN, c) : c; }
 /* v87 擴地、神殿升級前，小屋要到這塊地的上限、噴水池和瞭望塔也要到上限 */
 function bigReady_(o) { return o.h >= HOUSE_CAP[o.xl] && num_(o.dl.fountain) >= DECO_CAP[o.xl] && num_(o.dl.tower) >= DECO_CAP[o.xl]; }
 var GUARD_MS = 3 * 3600000, GUARD_DROP_MS = 30 * 60000, GUARD_DROPS = 6, GUARD_CD = 3600000, GUARD_PASS = 6, GT_DAY = 3, GUARD_READ_MAX = 20, GQ_N = 8, GQ_TTL = 30 * 60000;
@@ -659,19 +659,19 @@ var NOTE_LEN = 300, NOTE_DAY = 20;   // v80 100 → 300 字，網址比較放得
 var DROP_SLOT = 15 * 60 * 1000;   // 每 15 分鐘換一批
 var DROP_GRACE = 90 * 1000;       // 換批後 90 秒內，上一批還可以撿（網路慢的緩衝）
 var DROP_COINS = 3;               // 每批有幾座島出現金幣
-var DROP_DIA_CHANCE = 0.5;        // 每批另外有一座島出現鑽石的機率
-var DROP_COIN_DAY = 4, DROP_DIA_DAY = 2;   // 每人每天最多撿幾枚金幣、幾顆鑽石
+var DROP_DIA_CHANCE = 0.7;        // 每批另外有一座島出現鑽石的機率（v109 0.5→0.7）
+var DROP_COIN_DAY = 4, DROP_DIA_DAY = 4;   // v109 鑽石每天 2→4 顆   // 每人每天最多撿幾枚金幣、幾顆鑽石
 var DROP_SALT = 'isle-drop-v1';
 /* v72 寶箱：常來、而且真的有在操作的人才撿得到。網頁只在「開著＋3 分鐘內有點擊／捲動」時累計在線時間，
    每 15 分鐘（新來訪只要 5 分鐘）跳出一個寶箱；伺服器再檢查：兩個寶箱至少隔 CHEST_GAP、每天最多 CHEST_DAY 個、最近 ONLINE_WIN 內有實際操作 */
-var CHEST_DAY = 4, CHEST_GAP = 5 * 60 * 1000;
-var CHEST = [['coin', 3, 5, 30], ['wood', 5, 15, 20], ['iron', 5, 15, 20], ['stone', 5, 15, 20], ['dia', 1, 3, 7], ['shard', 1, 1, 3]];   // [種類, 最少, 最多, 機率%]
+var CHEST_DAY = 6, CHEST_GAP = 5 * 60 * 1000;
+var CHEST = [['coin', 3, 5, 25], ['wood', 5, 15, 20], ['iron', 5, 15, 20], ['stone', 5, 15, 20], ['dia', 1, 3, 12], ['shard', 1, 1, 3]];   // v109 每天 4→6 個、鑽石 7→12%   // [種類, 最少, 最多, 機率%]
 function chestRoll_() {
   var tot = 0, x; CHEST.forEach(function (c) { tot += c[3]; }); x = Math.random() * tot;
   for (var i = 0; i < CHEST.length; i++) { x -= CHEST[i][3]; if (x < 0) return CHEST[i]; }
   return CHEST[0];
 }
-var QUEST_N = 3, QUEST_COIN = 1;  // 每天 3 個任務，每個 1 枚金幣
+var QUEST_N = 3, QUEST_COIN = 1, QUEST_ALL_DIA = 1, STREAK_DIA = 3;  // 每天 3 個任務，每個 1 枚金幣；v109 三個都領完再送 💎1、連續登島每滿 7 天送 💎3
 /* 網站地圖上每座島的代號（和網頁的 ISLAND_KEYS 一致；新增島嶼時要一起加） */
 var DROP_SPOTS = [
   'home', 'mine', 'search', 'msg', 'qa-0', 'isle-beginner',
@@ -1176,6 +1176,7 @@ function handle_(q) {
         r[C.streak] = Number(r[C.last]) === day_(-1) ? num_(r[C.streak]) + 1 : 1;
         r[C.last] = t;
         res.add = Math.min(DAILY + (r[C.streak] - 1), DAILY_MAX);
+        if (num_(r[C.streak]) % 7 === 0) { r[C.dia] = num_(r[C.dia]) + STREAK_DIA; r[C.tdia] = num_(r[C.tdia]) + STREAK_DIA; res.sdia = STREAK_DIA; }   // v109
       }
     } else if (a === 'earn') {
       var k = String(q.k || '');
@@ -1639,6 +1640,7 @@ function handle_(q) {
       if (!QUESTS[qid].chk(r, oq)) return { ok: false, err: 'notyet', p: me };
       oq.q.done.push(qid);
       res.add = QUEST_COIN;
+      if (oq.q.ids.length >= QUEST_N && oq.q.ids.every(function (x) { return oq.q.done.indexOf(x) >= 0; })) { r[C.dia] = num_(r[C.dia]) + QUEST_ALL_DIA; r[C.tdia] = num_(r[C.tdia]) + QUEST_ALL_DIA; res.qdia = QUEST_ALL_DIA; }   // v109 三個都完成
       r[C.isle] = JSON.stringify(oq);
       res.got = { t: 'q', k: qid };
 

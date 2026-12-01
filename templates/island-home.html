@@ -1688,7 +1688,8 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
         <li>💬 <b>問答島</b>：翻開一座島的 3 張問答卡，拿 1 枚（每座島每個帳號一次）。</li>
         <li>📦 <b>下載</b>文章附件或下載連結，登島後每次扣 1 枚金幣。</li>
         <li>🎁 累積拿滿 5 枚，可以到背包<b>花 5 枚金幣</b>領「提示詞禮物包」（領一次，之後免費重複查看）。</li>
-        <li>✨ 地圖上的島嶼會隨機浮出發亮的 <b>🪙 金幣</b>或 <b>💎 鑽石</b>（每 15 分鐘換一批），點一下就能撿；每天最多撿 4 枚金幣、2 顆鑽石。</li>
+        <li>✨ 地圖上的島嶼會隨機浮出發亮的 <b>🪙 金幣</b>或 <b>💎 鑽石</b>（每 15 分鐘換一批），點一下就能撿；每天最多撿 4 枚金幣、4 顆鑽石。</li>
+        <li>💎 常來玩鑽石就多：在線寶箱每天 6 個（12% 開出鑽石）、每日任務 3 個都完成再送 💎1、連續登島每滿 7 天送 💎3。</li>
         <li>📋 <b>🎒 背包</b>最上面有「今日任務」，每天 3 個，完成一個領 1 枚金幣。</li>
         <li>🪙 問答島上有閃亮的金幣，表示這座島的金幣還沒領；🍎⛏️🪵🪨 資源島冒出符號，表示現在可以採集。</li>
         <li>🏪 物資、鑽石、南瓜都能在 🎒 背包的兌換所換金幣。</li>
@@ -4107,8 +4108,8 @@ var GD_AT={flower:[30,62],sunflower:[64,60],flag:[12,48],mailbox:[76,54],parasol
 function facView(d,k){var f=d.fac&&d.fac[k];if(!f||f.n==null)return null;var el=Date.now()-MI.at,n=f.n,per=f.per||3600000,nx=f.nx||0;
   if(n<f.cap&&nx>0&&el>=nx)n=Math.min(f.cap,n+1+Math.floor((el-nx)/per));
   return {n:n,cap:f.cap,nx:n>=f.cap?0:el<nx?nx-el:per-((el-nx)%per)}}
-/* v87 立即完成的鑽石：剩下每 1 小時 💎1，最多 15；擴地、神殿最少 3（跟後台同一套算法） */
-function rushCost(d,k){var R=d.rules||{},c=Math.min(R.rushMax||15,Math.max(1,Math.ceil(bLeft(d,k)/3600000)));return (k==='land'||k==='temple')?Math.max(R.rushBigMin||3,c):c}
+/* v109 立即完成的鑽石：前 4 小時每 15 分 💎1、超過的部分每 1 小時 💎1，最多 50；擴地、神殿最少 3（跟後台同一套算法） */
+function rushCost(d,k){var R=d.rules||{},l=bLeft(d,k),h4=14400000,c=l<=h4?Math.ceil(l/900000):16+Math.ceil((l-h4)/3600000);c=Math.min(R.rushMax||50,Math.max(1,c));return (k==='land'||k==='temple')?Math.max(R.rushBigMin||3,c):c}
 function bigLock(d){var R=d.rules||{},xl=d.xl||1,HC=(R.houseCap||[])[xl]||10,DC=(R.decoCap||[])[xl]||8,dl=d.dl||{},miss=[];
   if(d.h<HC)miss.push('小屋 Lv'+HC);if((dl.fountain||0)<DC)miss.push('噴水池 Lv'+DC);if((dl.tower||0)<DC)miss.push('瞭望塔 Lv'+DC);
   return miss.length?'🔒 要先把 '+miss.join('、')+' 升滿':''}
