@@ -375,7 +375,10 @@ var BEAST_SELL = { wood: 66, stone: 66, iron: 66, dia: 6 };   // 重複的神獸
 var BEAST_SELL_IV = 2;   // v62：換資源依個體值加成，IV 每 1 點木、石、鐵各多 2
 /* v62 神獸試煉島：碎片（5 隻神獸 × 頭身腳）、合成、個體值 IV（0～31）、神獸果（只有神獸能吃，親密度 +5） */
 var BT_PARTS = ['head', 'body', 'foot'], BT_SHARD_DAY = 5, BT_FRUIT_DAY = 5, BT_FORGE = 40, BT_PITY = 20;
-var BT_FRUIT_AFF = 5, BT_FEED_DAY = 2, BEAST_LV_MAX = 10, SLOT_FRUIT_P = 0.08, SLOT_FRUIT_DAY = 3, SLOT_SHARD_P = 0.03, SLOT_SHARD_DAY = 1, BT_GAP = 6 * 1000;   // v69：試煉兩場結算間隔 15→6 秒（8 題不可能 6 秒內答完）
+var BT_FRUIT_AFF = 5, BT_FEED_DAY = 2, BEAST_LV_MAX = 10, SLOT_FRUIT_P = 0.08, SLOT_FRUIT_DAY = 3, SLOT_SHARD_P = 0.10, SLOT_SHARD_DAY = 2, BT_GAP = 6 * 1000;   // v69：試煉兩場結算間隔 15→6 秒（8 題不可能 6 秒內答完）
+/* v107 拉霸七種圖案的機率（%）：🥥🦜🏴‍☠️💰💎 各 12、🍑 神獸果 15、🧩 碎片 25；舊網頁（沒送 sv:2）照舊五種等機率 */
+var SLOT_W = [12, 12, 12, 12, 12, 15, 25];
+function slotSym_() { var x = Math.random() * 100; for (var i = 0; i < SLOT_W.length; i++) { if (x < SLOT_W[i]) return i; x -= SLOT_W[i]; } return SLOT_W.length - 1; }
 function partRoll_() { var x = Math.random() * 100; return x < 20 ? 'head' : x < 60 ? 'body' : 'foot'; }   // 頭 20%、身 40%、腳 40%
 function ivRoll_() { return Math.floor(Math.random() * 32); }
 /* v78 試煉島召喚靠自己答題，IV 保底：難度 1 起 15、每升一級 +3（難度 5 起 27）；扭蛋維持 0～31 隨機 */
@@ -995,9 +998,11 @@ function handle_(q) {
           var roll=[],paid=0,result='',bdia=0,streak=null;
           if (bt==='slot') {
             /* v58：五種圖案（4 = 💎）；兩個一樣 3 枚、三個一樣 10 枚；💎 兩個一樣 3 顆鑽石、三個一樣 10 顆鑽石 */
-            for(var br=0;br<3;br++)roll.push(Math.floor(Math.random()*5));
-            var uniq=roll.filter(function(x,i){return roll.indexOf(x)===i}).length,same=uniq===3?-1:roll[0]===roll[1]||roll[0]===roll[2]?roll[0]:roll[1];
-            if(uniq<3){var big=uniq===1?10:3;if(same===4)bdia=big;else paid=big;}
+            var sv2=num_(q.sv)>=2;   // v107 新網頁才有 🍑(5)、🧩(6)
+            for(var br=0;br<3;br++)roll.push(sv2?slotSym_():Math.floor(Math.random()*5));
+            var uniq=roll.filter(function(x,i){return roll.indexOf(x)===i}).length,same=uniq===3?-1:roll[0]===roll[1]||roll[0]===roll[2]?roll[0]:roll[1],s3=0;
+            if(uniq===1&&same>=5)s3=same;   // v107 三個 🍑 送神獸果 ×2、三個 🧩 送碎片 ×1（不算每天上限）
+            else if(uniq<3){var big=uniq===1?10:3;if(same===4)bdia=big;else paid=big;}
             result=uniq===1?'三個相同':uniq===2?'兩個相同':'沒有相同';
           } else {
             /* v58：贏 3 枚，連勝加倍（3、6、12，最多 24）；平手回 1 枚、連勝保留；輸了連勝歸 0 */
@@ -1009,7 +1014,7 @@ function handle_(q) {
           }
           r[C.bal]=num_(r[C.bal])-1+paid;r[C.earned]=num_(r[C.earned])+Math.max(0,paid-1);bets[bt]=num_(bets[bt])+1;
           if(bdia)r[C.dia]=num_(r[C.dia])+bdia;
-          res.bet={kind:bt,roll:roll,paid:paid,result:result};if(bdia)res.bet.dia=bdia;if(streak!==null)res.bet.streak=streak;if(bt==='slot'){var sfb=btOf_(betIsland);if(sfb.sf<SLOT_FRUIT_DAY&&Math.random()<SLOT_FRUIT_P){sfb.sf++;sfb.fr++;res.bet.bfruit=1;}if(sfb.ss<SLOT_SHARD_DAY&&Math.random()<SLOT_SHARD_P){var ssk=BEASTS[Math.floor(Math.random()*BEASTS.length)],ssp=partRoll_();sfb.ss++;sfb.sh[ssk+'.'+ssp]=num_(sfb.sh[ssk+'.'+ssp])+1;res.bet.bshard={b:ssk,part:ssp,name:ANIMALS[ssk].name,el:ANIMALS[ssk].beast};}}bets.receipts.push({id:bid,kind:bt,result:res.bet});if(bets.receipts.length>100)bets.receipts=bets.receipts.slice(-100);
+          res.bet={kind:bt,roll:roll,paid:paid,result:result};if(bdia)res.bet.dia=bdia;if(streak!==null)res.bet.streak=streak;if(bt==='slot'){var sfb=btOf_(betIsland);if(s3===5){sfb.fr+=2;res.bet.bf3=2;}if(s3===6){var tsk=BEASTS[Math.floor(Math.random()*BEASTS.length)],tsp=partRoll_();sfb.sh[tsk+'.'+tsp]=num_(sfb.sh[tsk+'.'+tsp])+1;res.bet.sh3={b:tsk,part:tsp,name:ANIMALS[tsk].name,el:ANIMALS[tsk].beast};}if(sfb.sf<SLOT_FRUIT_DAY&&Math.random()<SLOT_FRUIT_P){sfb.sf++;sfb.fr++;res.bet.bfruit=1;}if(sfb.ss<SLOT_SHARD_DAY&&Math.random()<SLOT_SHARD_P){var ssk=BEASTS[Math.floor(Math.random()*BEASTS.length)],ssp=partRoll_();sfb.ss++;sfb.sh[ssk+'.'+ssp]=num_(sfb.sh[ssk+'.'+ssp])+1;res.bet.bshard={b:ssk,part:ssp,name:ANIMALS[ssk].name,el:ANIMALS[ssk].beast};}}bets.receipts.push({id:bid,kind:bt,result:res.bet});if(bets.receipts.length>100)bets.receipts=bets.receipts.slice(-100);
         }
       }
       betIsland.bets=bets;r[C.isle]=JSON.stringify(betIsland);res.betstats={slot:10-num_(bets.slot),rps:10-num_(bets.rps),rs:num_(bets.rs)};

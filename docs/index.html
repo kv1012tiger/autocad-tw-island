@@ -3471,7 +3471,7 @@ function betStore(k,p){try{if(p)localStorage.setItem(betKey(k),JSON.stringify(p)
 function betId(){var a=new Uint32Array(4);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(var i=0;i<4;i++)a[i]=Math.floor(Math.random()*4294967296);return Array.from(a).map(function(x){return x.toString(36)}).join('-')+'-'+Date.now().toString(36)}
 function betStatus(k){var owner=COINS.get().code;COINS.api({a:'betstatus'}).then(function(j){if(COINS.get().code===owner&&j&&j.ok&&j.betstats){BET.slot.left=j.betstats.slot;BET.rps.left=j.betstats.rps;BET.rps.rs=j.betstats.rs||0;if(V.t===k)betDraw(k)}}).catch(function(){if(V.t===k)toast('⚠️ 暫時無法讀取今日次數')})}
 /* 畫面在 iframe（assets/bet/slot.html、rps.html）裡：拉霸機台、海盜船長猜拳。輸贏與派彩仍由伺服器決定，iframe 透過 window.AIKB_BET 呼叫這裡 */
-var BET_V='2026112202',GACHA_V='2026112306',TRIAL_V='2026112901';
+var BET_V='2026120101',GACHA_V='2026112306',TRIAL_V='2026112901';
 /* 扭蛋島：頁面在 assets/bet/gacha.html（iframe），結果由後台 gacha 決定；網路斷掉時同一個 id 重送，不會重複扣 */
 var GA={owner:null,left:null,log:[],pend:null,err:false};
 function gaKey(){return 'aikb-gacha-pend-'+(COINS.get().code||'')}
@@ -3733,7 +3733,7 @@ function renderBet(k){
   BET[k].pending=betLoad(k);
   pBody.innerHTML='<div class="ph" style="--c:#fbbf24"><span class="ph-e">'+(slot?'🎰':'✊')+'</span><div><div class="p-kicker">GAME ISLAND・遊戲島</div><h3 id="pTitle">'+name+'</h3><p>每局下注 1 枚金幣，每天最多 10 局</p></div></div>'+
     '<iframe class="bet-f" id="betF" src="assets/bet/'+k+'.html?v='+BET_V+'" title="'+name+'" scrolling="no"></iframe>'+
-    '<div class="p-sec"><h4>📖 遊戲規則</h4><p>'+(slot?'三個一樣回得 🪙 10 枚，兩個一樣回得 🪙 3 枚；💎 三個一樣得 10 顆鑽石、兩個一樣得 3 顆鑽石；全不同沒有回報。三輪從五種圖案（🥥🦜🏴‍☠️💰💎）各自等機率抽出。':'贏了回得 3 枚，連勝加倍：3 → 6 → 12，第 4 連勝起每局 24 枚；平手回得 1 枚、連勝保留；輸了沒有回報、連勝歸 0（每天換日也歸 0）。船長從三種手勢等機率選擇。')+'回得的金幣包含下注本金。結果由伺服器決定。</p></div>';
+    '<div class="p-sec"><h4>📖 遊戲規則</h4><p>'+(slot?'三個一樣回得 🪙 10 枚，兩個一樣回得 🪙 3 枚；💎 三個一樣得 10 顆鑽石、兩個一樣得 3 顆鑽石；🍑 三個一樣送 2 顆神獸果、🧩 三個一樣送 1 片神獸碎片（兩個一樣都是回得 🪙 3 枚）；全不同沒有回報。三輪各自抽出：🥥🦜🏴‍☠️💰💎 各 12%、🍑 15%、🧩 25%。':'贏了回得 3 枚，連勝加倍：3 → 6 → 12，第 4 連勝起每局 24 枚；平手回得 1 枚、連勝保留；輸了沒有回報、連勝歸 0（每天換日也歸 0）。船長從三種手勢等機率選擇。')+'回得的金幣包含下注本金。結果由伺服器決定。</p></div>';
   $('pStep').textContent=name;footSimple('← 回地圖','');pNext.hidden=true;
   if(COINS.get().code)betStatus(k);
 }
@@ -3742,7 +3742,7 @@ function betPlay(k,choice,retry){
   if(state.busy)return Promise.resolve({ok:false,msg:'上一局還在處理中'});
   var pending=retry?state.pending:{kind:k,choice:choice,id:betId()};if(!pending)return Promise.resolve({ok:false,msg:'沒有需要確認的局'});
   state.pending=pending;betStore(k,pending);state.busy=true;
-  return COINS.api({a:'betplay',kind:k,choice:pending.choice,id:pending.id}).then(function(j){
+  return COINS.api({a:'betplay',kind:k,choice:pending.choice,id:pending.id,sv:2}).then(function(j){
     state.busy=false;if(COINS.get().code!==owner)return {ok:false,msg:'帳號已切換'};
     if(!j||!j.ok){if(j&&j.err!=='bad'){state.pending=null;betStore(k,null)}return {ok:false,msg:j&&j.err==='betmax'?'今天次數已用完':COINS.errText(j)}}
     state.pending=null;betStore(k,null);state.result=j.bet;if(j.bet&&j.bet.bfruit)setTimeout(function(){toast('🍑 額外掉了一顆神獸果！到神獸試煉島餵神獸')},1600);if(j.bet&&j.bet.bshard){var bsh=j.bet.bshard;setTimeout(function(){toast('🧩 額外掉了一片神獸碎片：'+(bsh.name||'神獸')+'的'+({head:'頭',body:'身',foot:'腳'}[bsh.part]||'')+'！')},j.bet.bfruit?4200:1600)}if(j.betstats){BET.slot.left=j.betstats.slot;BET.rps.left=j.betstats.rps;BET.rps.rs=j.betstats.rs||0}
