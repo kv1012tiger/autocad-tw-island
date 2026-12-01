@@ -1025,7 +1025,7 @@ html:not(.hud-full) .hud:not(.mini){box-shadow:0 8px 24px rgba(0,30,50,.4)}
 .rs-obj{position:absolute;left:22px;top:22px;width:156px;height:156px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.18),rgba(255,255,255,.03));cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .rs-obj:active{transform:scale(.96)}
 .rs-obj.off .rs-art,.rs-obj.off .rs-tool{filter:brightness(.72) saturate(.75)}
-.rs-obj.zz::after{content:'💤 明天再來';position:absolute;left:50%;top:6px;transform:translateX(-50%);white-space:nowrap;padding:3px 10px;border-radius:999px;background:rgba(3,30,40,.78);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:13px;font-weight:800;animation:rsZz 2.4s ease-in-out infinite}
+.rs-obj.zz::after{content:'💤 休息中';position:absolute;left:50%;top:6px;transform:translateX(-50%);white-space:nowrap;padding:3px 10px;border-radius:999px;background:rgba(3,30,40,.78);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:13px;font-weight:800;animation:rsZz 2.4s ease-in-out infinite}
 @keyframes rsZz{50%{transform:translateX(-50%) translateY(-4px)}}
 .rs-art{position:absolute;inset:0;display:grid;place-items:center;font-size:96px;line-height:1;transform-origin:50% 90%}
 .rs-art svg{width:140px;height:140px;display:block;overflow:visible;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
@@ -1695,10 +1695,10 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
         <li>🔑 登島碼是你的帳號鑰匙，請記下來、不要給別人；忘記了用 LINE 官方帳號問蘋果爸。</li>
       </ul></section>
       <section class="hp" data-p="1" hidden><ul>
-        <li>地圖上散佈著 <b>20 座物資島</b>：16 座一般物資島（⛏️ 礦山 5 座、🌲 森林 6 座、🪨 採石 5 座；🍎 水果改到扭蛋島抽、商店島買），另外 <b>4 座 🪙 金礦島</b>（挖了直接領金幣：每座每天全島 23 枚、每人每座最多挖 3 次）；它們分散在地圖各處，要自己去找。每座島<b>每 1～3 分鐘會隨機換一批資源多寡</b>，島上的 <b>★</b> 越多代表現在資源越多（★★★ 拿最多、★ 拿最少），看到 ★★★ 就趕快去；<b>6 秒內連續點擊</b>物件（8～10 下）就能採集，太慢不扣次數。</li>
-        <li>每座島每天的總量隨機 90～240 份，大家一起採，採光了要等明天重新長出來。</li>
-        <li>每人每座島每天最多採 <b>8 次</b>；<b>每座島的數量和冷卻都不一樣</b>：每次採 1～8 個不等，採完要等 30～120 秒才能再採同一座島。</li>
-        <li>💎 每座島每天隨機藏 0～2 顆鑽石，採集時有機會撿到，被撿走就沒了。</li>
+        <li>地圖上散佈著 <b>20 座物資島</b>：16 座一般物資島（⛏️ 礦山 5 座、🌲 森林 6 座、🪨 採石 5 座；🍎 水果改到扭蛋島抽、商店島買），另外 <b>4 座 🪙 金礦島</b>（挖了直接領金幣：每座全島 23 枚、每 6 小時補滿；每人一回合挖 3 次，休息 60 分鐘再挖）；它們分散在地圖各處，要自己去找。每座島<b>每 1～3 分鐘會隨機換一批資源多寡</b>，島上的 <b>★</b> 越多代表現在資源越多（★★★ 拿最多、★ 拿最少），看到 ★★★ 就趕快去；<b>6 秒內連續點擊</b>物件（8～10 下）就能採集，太慢不扣次數。</li>
+        <li>每座島的總量隨機 90～240 份，大家一起採，<b>每 3 小時補滿一次</b>。</li>
+        <li>每人每座島<b>一回合採 8 次</b>，採完休息 30 分鐘就能再採，一天不限回合；<b>每座島的數量和冷卻都不一樣</b>：每次採 1～8 個不等，採完要等 30～120 秒才能再採同一座島。</li>
+        <li>💎 每座島平均每天藏 1 顆鑽石，採集時有機會撿到，被撿走就沒了。</li>
         <li>🏪 兌換所：10 個同種物資換 1 枚 🪙、5 顆 🎃 換 1 枚，每天最多 3 次；1 顆 💎 換 10 枚，另外每天最多 3 次。<br>🏪 <b>商店島</b>：用金幣買物資（1 枚 🪙 = 6 個，每種每天 5 次）、物資互換（3 換 2，每天 5 次）、20 枚 🪙 買 1 顆 💎（每天 3 次），還能買 5 艘不同的船。</li>
         <li>🔊 打開上方喇叭，點擊會有音效和特效。</li>
       </ul></section>
@@ -1992,7 +1992,7 @@ var SESSIONS=[
  {d:'2026-12-05',dl:'2026-11-19',name:'高雄場',left:0,tm:'13:00–18:00',place:'高雄市（輕軌或車站附近）',room:'高雄輕軌籬仔內站附近',pay:'kaohsiung',url:'https://www.autocad-tw.com/t30752-topic',c:'#f5c6a8',u:4},
  {d:'2026-12-19',dl:'2026-12-03',name:'台南場',left:0,tm:'13:00–18:00',place:'台南市（車站附近）',room:'台南火車站附近',pay:'tainan',url:'https://www.autocad-tw.com/t30753-topic',c:'#f0a070',u:2},
  {d:'2027-01-02',dl:'2026-12-17',name:'台中場',left:0,tm:'13:00–18:00',place:'台中市（捷運文心中清站附近）',room:'距離台中捷運文心中清站，步行約 6 分鐘',pay:'taichung',url:'https://www.autocad-tw.com/t30754-topic',c:'#9ee8f0',u:1},
- {d:'2027-01-16',dl:'2027-01-13',name:'台北場 3',left:3,tm:'13:15–18:15',place:'台北市（捷運國父紀念館站附近）',room:'捷運國父紀念館站 1 號出口左後轉彎，步行約 3 分鐘',pay:'taipei',url:'https://www.autocad-tw.com/t30763-topic',c:'#6aa0ff',u:5}
+ {d:'2027-01-16',dl:'2027-01-13',name:'台北場 3',left:0,tm:'13:15–18:15',place:'台北市（捷運國父紀念館站附近）',room:'捷運國父紀念館站 1 號出口左後轉彎，步行約 3 分鐘',pay:'taipei',url:'https://www.autocad-tw.com/t30763-topic',c:'#6aa0ff',u:5}
 ];
 var ONLINE_HTML='<div class="online"><b>💻 準備推出【AI 幫你做】線上課程<span class="tag">即將開課</span></b><span>無法上實體課程的朋友，可以選擇線上課程，在家跟著影片一步一步做。想搶先知道開課消息，請用 LINE@ 告訴蘋果爸「想上線上課程」。</span><div class="row2"><a class="btn btn-line btn-sm" href="'+LINE+'" target="_blank" rel="noopener">LINE@ 登記線上課程 ↗</a></div></div>';
 var WD=['日','一','二','三','四','五','六'];
@@ -3035,7 +3035,7 @@ function renderRes(n){
       (SFX_ON?'':'<button class="rs-snd" type="button" id="rsSnd">🔇 打開音效更好玩</button>')+
     '</div>'+
     '<div id="rsVis"></div>'+   /* 物資島：造訪紀錄放在採集區下面，背包移到最上面 */
-    '<div class="p-sec"><h4>物資島規則</h4><ul class="notes"><li>6 秒內連續點 '+R.taps+' 下就能'+esc(R.act)+'，太慢會失敗，不扣次數。</li>'+(R.rk==='gold'?'<li>🪙 金礦島：每座每天全島有 23 枚金幣，大家一起搶，挖光了要等明天。</li><li>每人每座金礦每天最多挖 3 次（每次 '+R.lo+'～'+R.hi+' 枚，★★★ 時最多 3 枚、★ 時只有 1 枚）；4 座金礦分散在地圖各處。</li><li>金礦裡沒有鑽石，挖到的金幣直接加進你的錢包。</li><li>⭐ 每 1～3 分鐘隨機換一批資源多寡：★★★ 拿得多、★★ 照平常、★ 拿得少。島上的星星和這頁上方都看得到，挑 ★★★ 的島去採最划算。</li>':'<li>每座物資島每天的總量隨機（90～240 份），大家一起採，採光了就要等明天重新長出來。</li><li>每人每座島每天最多採 8 次；這座島每次 '+R.lo+'～'+R.hi+' 個，採完要等 '+R.gap+' 秒才能再採（每座島的秒數和數量都不一樣，30～120 秒）。</li><li>💎 每座島每天隨機藏 0～2 顆鑽石，採集時有機會撿到，被撿走就沒了。</li><li>⭐ 每 1～3 分鐘隨機換一批資源多寡：★★★ 拿得多、★★ 照平常、★ 拿得少。島上的星星和這頁上方都看得到，挑 ★★★ 的島去採最划算。</li>')+'<li>🏪 兌換所：10 個同種物資換 1 枚金幣（每天 3 次）、1 顆鑽石換 10 枚金幣（另外每天 3 次）。</li><li>🏆 物資排行榜看累計採集量，兌換和送禮不會掉名次。</li></ul></div>';
+    '<div class="p-sec"><h4>物資島規則</h4><ul class="notes"><li>6 秒內連續點 '+R.taps+' 下就能'+esc(R.act)+'，太慢會失敗，不扣次數。</li>'+(R.rk==='gold'?'<li>🪙 金礦島：每座全島有 23 枚金幣，大家一起搶；<b>每 6 小時補滿一次</b>（台北時間 0、6、12、18 點）。</li><li>每人每座金礦<b>一回合挖 3 次</b>（每次 '+R.lo+'～'+R.hi+' 枚，★★★ 時最多 3 枚、★ 時只有 1 枚），挖完<b>休息 60 分鐘</b>就能再挖下一回合；4 座金礦分散在地圖各處。</li><li>金礦裡沒有鑽石，挖到的金幣直接加進你的錢包。</li><li>⭐ 每 1～3 分鐘隨機換一批資源多寡：★★★ 拿得多、★★ 照平常、★ 拿得少。島上的星星和這頁上方都看得到，挑 ★★★ 的島去採最划算。</li>':'<li>每座物資島的總量隨機（90～240 份），大家一起採；<b>每 3 小時補滿一次</b>（台北時間 0、3、6…21 點）。</li><li>每人每座島<b>一回合採 8 次</b>，採完<b>休息 30 分鐘</b>就能再採下一回合；這座島每次 '+R.lo+'～'+R.hi+' 個，採完要等 '+R.gap+' 秒才能再採（每座島的秒數和數量都不一樣，30～120 秒）。</li><li>💎 每座島平均每天藏 1 顆鑽石（補貨時隨機放進去），採集時有機會撿到，被撿走就沒了。</li><li>⭐ 每 1～3 分鐘隨機換一批資源多寡：★★★ 拿得多、★★ 照平常、★ 拿得少。島上的星星和這頁上方都看得到，挑 ★★★ 的島去採最划算。</li>')+'<li>🏪 兌換所：10 個同種物資換 1 枚金幣（每天 3 次）、1 顆鑽石換 10 枚金幣（另外每天 3 次）。</li><li>🏆 物資排行榜看累計採集量，兌換和送禮不會掉名次。</li></ul></div>';
   $('pStep').textContent=R.e+' 物資島';
   footSimple('← 回大海','');
   resBag();resStock();
@@ -3055,7 +3055,10 @@ function resBag(){
   el.innerHTML=w.code?RTYPE.map(function(x){return '<span data-k="'+x.rk+'">'+x.it+' <b>'+bagVal(x.rk)+'</b> '+x.item+'</span>'}).join('')+'<span data-k="gold">🪙 <b>'+bagVal('gold')+'</b> 金幣</span><span data-k="dia">💎 <b>'+bagVal('dia')+'</b> 鑽石</span>':'<span>取個暱稱就能開始採集，物資會存進你的背包。</span>';
 }
 /* 現在能不能採：回傳原因文字，可以採就回傳空字串 */
-function setSt(st){RS.st=st;RS.stT=Date.now()}
+/* v108 後台給的 rest／fill 是「還剩幾毫秒」，收到時換成時間點 ru（休息到）／fu（補滿） */
+function setSt(st){var n=Date.now();Object.keys(st||{}).forEach(function(k){var x=st[k];if(x){x.ru=x.rest?n+x.rest:0;x.fu=x.fill?n+x.fill:0}});RS.st=st;RS.stT=n}
+function rsT(ms){var s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+(m<10?'0':''):'')+m+':'+(x<10?'0':'')+x}
+function rsFix(x){var n=Date.now();if(!x)return;if(x.ru&&x.ru<=n){x.ru=0;x.mine=0}if(x.fu&&x.fu<=n){x.left=x.total;x.found=0;x.fu=0}}   /* 休息完、補貨時間到：先在畫面上歸零／補滿，後台再對帳 */
 var LVN=['稀少','普通','豐富'],STARS=['★','★★','★★★'];
 /* 後台抽好的「底數」換成這一輪實際數量（和後台 islScale_ 同一套算法） */
 function scaleN(R,base,lv){
@@ -3099,9 +3102,10 @@ function lvOf(R,now){
 function rsBlock(){
   var R=RESI[V.i],x=RS.st&&RS.st[R.id],cool=cdLeft(R);
   if(RS.busy)return '採集中…';
+  rsFix(x);   /* v108 回合休息、島被採光優先顯示（比單次冷卻長） */
+  if(x&&x.left<=0)return '🈳 島上被採光了，'+(x.fu?rsT(x.fu-Date.now())+' 後補滿':'稍後補滿')+'（先去別座物資島吧）';
+  if(x&&x.ru)return '💤 這一回合採完了，休息 '+rsT(x.ru-Date.now())+' 後可以再'+R.act;
   if(cool)return '⏳ 這座島要休息 '+cool+' 秒後才能再'+R.act;
-  if(x&&x.left<=0)return '今天被採光了，明天再來（到地圖上找別座物資島吧）';
-  if(x&&x.mine>=x.max)return '今天在這裡採夠了，明天再來（到地圖上找別座物資島吧）';
   return '';
 }
 function lvTick(){
@@ -3115,13 +3119,13 @@ function resStock(){
   var R=RESI[V.i],el=$('rsStock'),cnt=$('rsCnt'),obj=$('rsObj');if(!el)return;
   var x=RS.st&&RS.st[R.id];
   if(x){var pct=x.total?x.left/x.total*100:0;
-    el.innerHTML='今天還剩 <b>'+x.left+'</b> / '+x.total+(R.rk==='gold'?' 枚':' 份')+esc(R.item)+'<div class="bar"><i style="width:'+pct.toFixed(0)+'%"></i></div>'+
+    el.innerHTML='這一批還剩 <b>'+x.left+'</b> / '+x.total+(R.rk==='gold'?' 枚':' 份')+esc(R.item)+'<div class="bar"><i style="width:'+pct.toFixed(0)+'%"></i></div>'+
       (function(){var lv=lvOf(R);return lv?'<div class="rs-lv l'+lv.lv+'" id="rsLv" title="'+LVN[lv.lv]+'">'+STARS[lv.lv]+' <small>⏱ '+Math.ceil(lv.ms/1000)+' 秒後換批</small></div>':''})()+
-      '<small>你今天在這裡採了 '+x.mine+' / '+x.max+' 次'+(x.found?'・今天已有 '+x.found+' 顆 💎 被撿走':'・聽說島上藏著鑽石…')+'</small>'}
+      '<small>這一回合採了 '+x.mine+' / '+x.max+' 次'+(x.fu?'・'+rsT(x.fu-Date.now())+' 後補滿':'')+(x.found?'・已有 '+x.found+' 顆 💎 被撿走':R.rk==='gold'?'':'・聽說島上藏著鑽石…')+'</small>'}
   var why=rsBlock();
-  obj.classList.toggle('off',!!why);obj.classList.toggle('zz',!!why&&/明天/.test(why));   /* 今天採夠了才掛「💤 明天再來」 */
+  obj.classList.toggle('off',!!why);obj.classList.toggle('zz',!!why&&/^(💤|🈳)/.test(why));   /* v108 回合採完或島被採光才掛「💤 休息中」 */
   if(!RS.round)cnt.innerHTML=why?esc(why):'👆 <b>6 秒內連點 '+R.taps+' 下</b>'+esc(R.art==='🌳'?'搖果樹':R.act)+'！';
-  clearTimeout(RS.timer);if(why&&cdLeft(R)>0)RS.timer=setTimeout(resStock,1000);
+  clearTimeout(RS.timer);if(why&&cdLeft(R)>0||x&&(x.ru||x.fu))RS.timer=setTimeout(resStock,1000);   /* v108 休息／補滿倒數每秒更新 */
   lvTick();
 }
 /* 每座島的打擊音：越點越高，像在連擊 */
@@ -3193,12 +3197,13 @@ function rsDone(){
   rsAnim($('rsArt'),'fin-'+R.rk);
   var tapAt=Date.now(),nx=nextN(R),sx=RS.st&&RS.st[R.id],guess=nx<=0;   /* v106 tapAt：後台用這一刻的豐富度算 */
   if(guess)nx=scaleN(R,R.lo,lvOf(R).lv);   /* 估最少的量：後台多給就補飛，不會先加多再倒扣；連點一完成照樣馬上顯示，稍後對帳 */
-  if(!cdLeft(R)&&(!sx||(sx.left>0&&sx.mine<sx.max))){
+  rsFix(sx);
+  if(!cdLeft(R)&&(!sx||(sx.left>0&&sx.mine<sx.max&&!sx.ru))){
     /* 即時結算：下一次的數量是後台事先抽好的（或先估），連點一完成就馬上拿到、馬上顯示；後台在背景確認（鑽石等結果稍後補上） */
     var w0=COINS.get(),fast={k:R.rk,n:sx?Math.min(nx,sx.left):nx,dia:0},rc0=obj.getBoundingClientRect(),cx0=rc0.left+rc0.width/2,cy0=rc0.top+rc0.height/2;
     RS.nx[R.id]=0;RS.busy=false;
     RS.opt[R.rk]=(RS.opt[R.rk]||0)+fast.n;
-    if(sx){sx.left-=fast.n;sx.mine++}
+    if(sx){sx.left-=fast.n;sx.mine++;if(sx.mine>=sx.max&&sx.rm)sx.ru=Date.now()+sx.rm}   /* v108 這一回合採完：馬上開始休息倒數 */
     RS.cd[R.id]=Date.now()+R.gap*1000;resPaint();rsReset(1);
     for(var q=0;q<10;q++){var a0=Math.random()*Math.PI*2,d0=60+Math.random()*90;rsPart(cx0,cy0,R.fin[q%R.fin.length],Math.cos(a0)*d0,Math.sin(a0)*d0-40,22)}
     rsSound('win');var toks=rsGain(R,fast,cx0,cy0);resStock();
@@ -5386,10 +5391,10 @@ function resLoad(){
   });
 }
 function resMax(s){var x=RS.st&&RS.st[s.id];return x&&x.max?x.max:(s.rk==='gold'?3:8)}
-/* 今天在這座島已經不能採：'mine'＝我今天採滿了、'empty'＝島上今天被採光了；還能採就回 '' */
+/* 現在在這座島不能採：'mine'＝我這一回合採完在休息、'empty'＝島上被採光了；還能採就回 '' */
 function resDone(s){
-  var w=COINS.get(),left=RSV.left&&RSV.left[s.id];
-  if(w.code&&((w.today||{})[s.id]||0)>=resMax(s))return 'mine';
+  var w=COINS.get(),left=RSV.left&&RSV.left[s.id],g=w.grd&&w.grd[s.id];
+  if(w.code&&g&&g>Date.now())return 'mine';   /* v108 */
   if(left!=null&&left<=0)return 'empty';
   return '';
 }
@@ -5408,10 +5413,11 @@ function resPaint(){
     var lv=lvOf(s),t=s.el.querySelector('.rlv');
     if(!t){t=document.createElement('span');t.setAttribute('aria-hidden','true');s.el.appendChild(t)}
     t.className='rlv l'+lv.lv;t.textContent=STARS[lv.lv];t.hidden=b.hidden;
-    var dn=resDone(s),dt=s.el.querySelector('.rdone');   /* 今天採不到了：在島上標「明天再來」 */
+    var dn=resDone(s),dt=s.el.querySelector('.rdone');   /* v108 休息中／被採光：在島上標出來 */
     if(!dt){dt=document.createElement('span');dt.className='rdone';dt.setAttribute('aria-hidden','true');s.el.appendChild(dt)}
-    dt.hidden=!dn;dt.textContent=dn==='mine'?'✅ 明天再來':dn==='empty'?'🈳 今天採光了':'';
+    dt.hidden=!dn;dt.textContent=dn==='mine'?'💤 休息中':dn==='empty'?'🈳 被採光了':'';
   });
+  clearTimeout(RSV.tm3);var gw=COINS.get().grd||{},gm=0;Object.keys(gw).forEach(function(k){var l=gw[k]-Date.now();if(l>0&&(!gm||l<gm))gm=l});if(gm)RSV.tm3=setTimeout(resPaint,gm+500);   /* v108 休息時間到就重畫 */
   /* 每座島的「這一輪」1～3 分鐘一換：到時間就在網頁上自己重畫星星（不用問後台） */
   clearTimeout(RSV.tm2);
   var m2=0;RESI.forEach(function(s){var l=lvOf(s).ms;if(l>0&&(!m2||l<m2))m2=l});

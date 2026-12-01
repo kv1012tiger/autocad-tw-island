@@ -126,7 +126,15 @@ var ONLINE_WIN = 6 * 60 * 1000;     // 6 分鐘內有動作就算在線（網頁
 var STOCK_MIN = 90, STOCK_MAX = 240; // 每座物資島每天的總量（隨機；2026-11-21 由 60～160 提高 50%）
 var GATHER_N = [2, 6];               // 每次採集拿到幾個（2～6，原本是 1～3，加倍）
 var DIA_MAX = 2;                     // 每座物資島每天藏 0～2 顆鑽石（隨機，平均 1 顆；機會比之前高）
-var GATHER_MAX = 8;                  // 每人每座島每天最多採 8 次（2026-11-21 由 5 提高）
+var GATHER_MAX = 8;                  // v108 每人每座島「一回合」採 8 次（金礦 GOLD_MAX 3 次），採完休息再來，一天不限回合
+var REST_MS = 30 * 60000, GOLD_REST_MS = 60 * 60000;          // v108 一回合採完要休息：物資島 30 分、金礦 60 分
+var FILL_MS = 3 * 3600000, GOLD_FILL_MS = 6 * 3600000;        // v108 島上總量多久補滿一次：物資島每 3 小時、金礦每 6 小時（台北時間 0 點起算）
+function fillP_(il) { return il.t === 'gold' ? GOLD_FILL_MS : FILL_MS; }
+function fillKey_(il, now) { return Math.floor(((now || Date.now()) + 8 * 3600000) / fillP_(il)); }
+function fillLeft_(il, now) { now = now || Date.now(); return fillP_(il) - ((now + 8 * 3600000) % fillP_(il)); }
+/* v108 玩家在某座島的回合 [這回合採了幾次, 休息到幾點]；休息時間到了就歸零 */
+function grd_(io, rk, now) { var x = io.grs && io.grs[rk]; if (!Array.isArray(x)) return [0, 0]; if (num_(x[1]) && num_(x[1]) <= now) return [0, 0]; return [num_(x[0]), num_(x[1])]; }
+function grdAll_(io) { var o = {}, now = Date.now(); Object.keys(io.grs || {}).forEach(function (k) { var g = grd_(io, k, now); if (g[1]) o[k] = g[1]; }); return o; }
 var GATHER_GAP = 1000;               // 任兩次採集至少隔 1 秒（防連點）；每座島另有自己的冷卻（30～120 秒）
 var TRADE_RATE = 10;                 // 10 個同種物資換 1 枚金幣
 var DIA_RATE = 10;                    // 1 顆鑽石換 5 枚金幣
@@ -827,7 +835,7 @@ function profile_(r) {
   return { code: String(r[C.code]), nick: plain_(r[C.nick]), bal: num_(r[C.bal]), earned: num_(r[C.earned]),
     streak: num_(r[C.streak]), admin: r[C.admin] === '是', qa: list_(r[C.qaDone]),
     av: plain_(r[C.av]), fid: String(r[C.fid] || ''), bag: bag_(r), dia: num_(r[C.dia]),
-    tres: num_(r[C.tres]), tdia: num_(r[C.tdia]), today: counts_(r[C.gToday]), gLast: num_(r[C.gLast]),
+    tres: num_(r[C.tres]), tdia: num_(r[C.tdia]), today: counts_(r[C.gToday]), grd: grdAll_(io), gLast: num_(r[C.gLast]),
     trades: num_(r[C.trades]), tradeMax: TRADE_MAX,
     swaps: io.xd && io.xd.d === pd ? num_(io.xd.sw) : 0, swapMax: SWAP_DAY, diaSells: io.xd && io.xd.d === pd ? num_(io.xd.ds) : 0, diaSellMax: DIA_SELL_DAY,
     buys: io.xd && io.xd.d === pd && io.xd.b ? io.xd.b : {}, buyMax: BUY_DAY, diaBuyMax: DIA_BUY_DAY, bbag: bbagOf_(io), bsell: BEAST_SELL, bsellIv: BEAST_SELL_IV, bcol: bcolOf_(io), bt: btPub_(io), bin: binPub_(io), unread: num_(r[C.unread]), friends: list_(r[C.friends]).length, fl: list_(r[C.friends]).map(String), // fl：好友的好友碼（排行榜標「好友」用）
@@ -1270,8 +1278,10 @@ function handle_(q) {
       var at = num_(q.at), lvNow = islLv_(il, at > now - 30000 && at <= now + 5000 ? Math.min(at, now) : now).lv;
       var gio = isleOf_(r), ready = num_(gio.cd[rk]);
       if (ready > now) return { ok: false, err: 'cool', wait: Math.ceil((ready - now) / 1000), p: me };
-      var tc = counts_(r[C.gToday]);
-      if ((tc[rk] || 0) >= (il.t === 'gold' ? GOLD_MAX : GATHER_MAX)) return { ok: false, err: 'tired', p: me };
+      var tc = counts_(r[C.gToday]), rmax = il.t === 'gold' ? GOLD_MAX : GATHER_MAX;
+      if (!gio.grs || typeof gio.grs !== 'object') gio.grs = {};
+      var grd = grd_(gio, rk, now);   // v108 這一回合採完了就要休息
+      if (grd[1] > now) return { ok: false, err: 'rest', wait: Math.ceil((grd[1] - now) / 1000), p: me };
       var st = isles_(), isl = st.map[rk], left = isl.total - isl.taken;
       if (left <= 0) return { ok: false, err: 'empty', p: me, isles: islesPub_(st, r) };
       if (!gio.nx) gio.nx = {};
@@ -1286,6 +1296,7 @@ function handle_(q) {
       cdel_('isl2');
       tc[rk] = (tc[rk] || 0) + 1;
       r[C.gToday] = countsStr_(tc);
+      grd[0]++; if (grd[0] >= rmax) grd = [0, now + (il.t === 'gold' ? GOLD_REST_MS : REST_MS)]; gio.grs[rk] = grd;   // v108
       r[C.gLast] = now;
       gio.cd[rk] = now + il.gap * 1000;
       gio.nx[rk] = rollN_(il); // 下一次的數量先抽好
@@ -1949,11 +1960,12 @@ function isles_() {
   var map = {}, rows = [], dirty = false;
   ISL.forEach(function (il, i) {
     var v = byId[il.id];
-    var gold = il.t === 'gold';
+    var gold = il.t === 'gold', t = fillKey_(il);   // v108 t＝這一批的編號（每 3／6 小時換一批）
     if (v && Number(v[2]) === t && gold && (num_(v[3]) !== GOLD_STOCK_MAX || num_(v[4]) > GOLD_STOCK_MAX)) { v = v.slice(); v[3] = GOLD_STOCK_MAX; v[4] = Math.min(num_(v[4]), GOLD_STOCK_MAX); dirty = true; } // 調整過總量：今天的金礦也改成現在的數字（已被採走的照算）
     if (!v || Number(v[2]) !== t) {
       var total = gold ? GOLD_STOCK_MIN + Math.floor(Math.random() * (GOLD_STOCK_MAX - GOLD_STOCK_MIN + 1)) : STOCK_MIN + Math.floor(Math.random() * (STOCK_MAX - STOCK_MIN + 1));
-      var nd = gold ? 0 : Math.floor(Math.random() * (DIA_MAX + 1)), pos = [];
+      var nd = 0, pos = [];   // v108 每批補貨時，每顆鑽石的機會照補貨次數縮小，一天平均還是約 1 顆
+      if (!gold) for (var dk = 0; dk < DIA_MAX; dk++) if (Math.random() < 0.5 * FILL_MS / 86400000) nd++;
       while (pos.length < nd) { var p = 1 + Math.floor(Math.random() * total); if (pos.indexOf(p) < 0) pos.push(p); }
       v = [il.id, il.name, t, total, 0, "'" + pos.sort(function (x, y) { return x - y; }).join(','), 0];
       dirty = true;
@@ -1987,7 +1999,7 @@ function islLite_() {
   ISL.forEach(function (il) { left[il.id] = 1; }); // 今天還沒人來過 → 當作還有
   (n > 0 ? sh.getRange(2, 1, n, R_HEAD.length).getValues() : []).forEach(function (v) {
     var k = String(v[0]);
-    if (ISL_MAP[k] && Number(v[2]) === t) left[k] = Math.max(0, num_(v[3]) - num_(v[4]));
+    if (ISL_MAP[k] && Number(v[2]) === fillKey_(ISL_MAP[k])) left[k] = Math.max(0, num_(v[3]) - num_(v[4]));
   });
   var out = { ok: true, left: left, ma: msgAct_() };
   cput_('isl2', out, 20);
@@ -2001,11 +2013,12 @@ function withOpen_(o) {
   return { ok: o.ok, left: o.left, ma: o.ma, op: op, bn: bn };
 }
 function islesPub_(st, r) {
-  var o = {}, tc = r ? counts_(r[C.gToday]) : {};
+  var o = {}, io = r ? isleOf_(r) : null, now = Date.now();
   ISL.forEach(function (il) {
     var m = st.map[il.id];
     var lv = islLv_(il);
-    o[il.id] = { total: m.total, left: Math.max(0, m.total - m.taken), found: m.found, mine: tc[il.id] || 0, max: il.t === 'gold' ? GOLD_MAX : GATHER_MAX, lv: lv.lv, w: lv.w };
+    var g = io ? grd_(io, il.id, now) : [0, 0], mx = il.t === 'gold' ? GOLD_MAX : GATHER_MAX;   // v108 mine＝這一回合採了幾次、rest＝還要休息幾毫秒、fill＝幾毫秒後補滿
+    o[il.id] = { total: m.total, left: Math.max(0, m.total - m.taken), found: m.found, mine: g[1] ? mx : g[0], max: mx, rest: g[1] ? g[1] - now : 0, rm: il.t === 'gold' ? GOLD_REST_MS : REST_MS, fill: fillLeft_(il, now), lv: lv.lv, w: lv.w };
   });
   return o;
 }
