@@ -1203,6 +1203,11 @@ button.lk{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .cw-tip{margin:8px 0 0;font-size:14px;color:#92400e;font-weight:700}
 #cwRank .cw-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 /* v116 指令百科島：地圖金色光環、頒獎台、總榜／本週榜 */
+.spot.cwk{z-index:3}.spot.sky .isle{animation:cwFloat 4.2s ease-in-out infinite}@keyframes cwFloat{50%{transform:translateY(-7%)}}
+.spot.sky .tag{margin-top:calc(var(--w) * .13)}   /* 讓出倒錐形岩石的尖端 */
+.spot.sky .cwsh{position:absolute;left:28%;width:44%;top:calc(var(--w) * .9);height:calc(var(--w) * .07);border-radius:50%;background:radial-gradient(closest-side,rgba(0,25,45,.45),transparent);pointer-events:none;z-index:-1;animation:cwSh 4.2s ease-in-out infinite}@keyframes cwSh{50%{transform:scale(.82);opacity:.6}}
+.spot.sky .cw-cloud{animation:cwCl 9s ease-in-out infinite alternate}@keyframes cwCl{to{transform:translateX(6px)}}.spot.sky .cw-fall{animation:cwFl .8s linear infinite}@keyframes cwFl{to{stroke-dashoffset:-14}}
+@media (prefers-reduced-motion:reduce){.spot.sky .isle,.spot.sky .cwsh,.spot.sky .cw-cloud,.spot.sky .cw-fall{animation:none}}
 .spot.cwk{z-index:3}.spot.cwk .isle{filter:drop-shadow(0 0 14px rgba(253,224,71,.9)) drop-shadow(0 0 32px rgba(96,165,250,.65))}
 .spot.cwk .tag{font-size:24px;padding:5px 16px;border:3px solid #fef3c7;background:linear-gradient(180deg,#fde68a,#3b82f6);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);box-shadow:0 0 0 3px #1d4ed8,0 0 22px rgba(253,224,71,.85),0 8px 20px rgba(0,0,0,.5)}
 .spot.cwk .tag::before{content:"🏆 "}.spot.cwk .cnt{font-size:16px;font-weight:800;color:#fde68a}
@@ -1211,6 +1216,9 @@ button.lk{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 #cwRank .cw-pod .p1{min-height:150px;background:linear-gradient(180deg,#fef08a,#f59e0b);box-shadow:0 0 18px rgba(253,224,71,.7)}#cwRank .cw-pod .p2{min-height:120px;background:linear-gradient(180deg,#f1f5f9,#94a3b8)}#cwRank .cw-pod .p3{min-height:100px;background:linear-gradient(180deg,#fed7aa,#c2410c)}
 #cwRank .cw-pod .cr{position:absolute;top:-26px;left:50%;transform:translateX(-50%);font-size:28px;animation:cwCr 1.6s ease-in-out infinite alternate}@keyframes cwCr{to{transform:translateX(-50%) translateY(-4px) rotate(-6deg)}}
 #cwRank .cw-pod .md{font-size:26px}#cwRank .cw-pod b{display:block;font-size:14px;word-break:break-all}#cwRank .cw-pod small{display:block;font-size:12px;font-weight:700}
+#cwArt .cwg{margin:8px 0;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}#cwArt .cwg>summary{cursor:pointer;padding:10px 12px;font-weight:800;font-size:16px}
+#cwArt .cwa{margin:6px 10px;border-radius:12px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.08)}#cwArt .cwa>summary{cursor:pointer;padding:9px 12px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}#cwArt .cwa>summary b{color:#fde68a}#cwArt .cwa>summary small{opacity:.85}
+#cwArt .cwa ul{margin:0;padding:0 14px 10px 30px}#cwArt .cwa li{margin:6px 0;line-height:1.6}#cwArt .cwa code{font-size:12px;padding:1px 6px;border-radius:6px;background:rgba(96,165,250,.25);color:#bfdbfe}#cwArt .cwa p{margin:0;padding:0 12px 8px}#cwArt .cwa .btn{margin:0 12px 12px}
 .cw-pct{margin-top:6px;padding:6px 10px;border-radius:10px;background:#eff6ff;color:#1d4ed8;font-weight:800}
 @media (prefers-reduced-motion:reduce){#cwRank .cw-pod .cr{animation:none}}
 #cwRank .cw-r{display:grid;grid-template-columns:34px 34px 1fr auto;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
@@ -2261,6 +2269,14 @@ function mailbox(x,y){
     '<path d="M'+(x-7)+' '+(y-14)+'V'+(y-21)+'Q'+x+' '+(y-28)+' '+(x+7)+' '+(y-21)+'V'+(y-14)+'Z" fill="#e2453c" stroke="#7a1a14" stroke-width=".8"/><rect x="'+(x-4)+'" y="'+(y-20)+'" width="8" height="1.6" rx=".8" fill="#5a0e0a"/>'+
     '<path d="M'+(x+7)+' '+(y-24)+'v-6l5 2-5 2" fill="#ffd166" stroke="#7a4a00" stroke-width=".5"/>';
 }
+/* v119 天空之島底座：倒錐形岩石、垂掛水晶、側邊小瀑布、兩側雲朵 */
+function skyBase(){return '<defs><linearGradient id="cwRock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a7650"/><stop offset=".55" stop-color="#6b4a2c"/><stop offset="1" stop-color="#3b2716"/></linearGradient><linearGradient id="cwFall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0f2fe"/><stop offset="1" stop-color="#e0f2fe" stop-opacity="0"/></linearGradient></defs>'+
+  '<path d="M10 58C14 76 32 90 48 98C58 108 66 122 72 130C78 120 88 106 100 96C116 86 128 74 130 58Z" fill="url(#cwRock)" stroke="#2b1c0f" stroke-width=".8"/>'+
+  '<path d="M20 72Q48 80 72 78T122 70M34 88Q58 94 74 92T108 86M50 102Q64 106 76 104T96 100" fill="none" stroke="#3b2716" stroke-width="1" opacity=".55"/>'+
+  '<path d="M40 92l3 9 3-9zM58 102l2.5 8 2.5-8zM86 98l3 10 3-10zM104 88l2 7 2-7z" fill="#7dd3fc" stroke="#0ea5e9" stroke-width=".5" class="cw-gem"/>'+
+  '<path d="M28 80q-2 8 1 14M112 84q3 7 0 13" fill="none" stroke="#4d7c0f" stroke-width="1.4" stroke-linecap="round"/>'+
+  '<rect x="118" y="60" width="5" height="40" rx="2" fill="url(#cwFall)"/><path d="M119.5 62v34M121.5 64v32" stroke="#fff" stroke-width=".7" stroke-dasharray="3 4" class="cw-fall"/>'+
+  '<g class="cw-cloud" fill="#fff"><ellipse cx="-2" cy="74" rx="14" ry="6" opacity=".9"/><ellipse cx="8" cy="70" rx="9" ry="6" opacity=".95"/><ellipse cx="140" cy="84" rx="15" ry="6" opacity=".9"/><ellipse cx="130" cy="80" rx="9" ry="6" opacity=".95"/><ellipse cx="30" cy="112" rx="16" ry="5" opacity=".7"/><ellipse cx="112" cy="114" rx="14" ry="5" opacity=".7"/></g>'}
 function isleSVG(s){
   var sd=s.si+1,land=mix(s.g[0],'#56b43c',.5),deep=mix(s.g[1],'#2f8a2e',.55),tree=mix(s.g[1],'#1f7a2c',.72),leaf=mix(tree,'#a6e36f',.55),rx=62,ry=38,cy=46,i,I=[];
   if(s.k==='search'){land='#a78bfa';deep='#5b3fb0';tree='#4c2a8f';leaf='#d8b4fe'}
@@ -2275,7 +2291,7 @@ function isleSVG(s){
     (s.k==='search'?'<path d="'+blob(70,cy+8,rx,ry,1.33,sd)+'" fill="#e9d5ff" opacity=".3"/><path d="'+blob(70,cy+8,rx,ry,1.33,sd)+'" fill="none" stroke="#e9d5ff" stroke-width="2.2" stroke-dasharray="1.5 6" stroke-linecap="round"/>':'')+
     (glow?'<path d="'+blob(70,cy+8,rx,ry,1.33,sd)+'" fill="'+glow+'" opacity=".22"/><path d="'+blob(70,cy+8,rx,ry,1.33,sd)+'" fill="none" stroke="'+glow+'" stroke-width="2.4" stroke-dasharray="1.5 5" stroke-linecap="round"/>':'')+
     (s.major?'<path d="'+blob(70,cy+8,rx,ry,1.33,sd)+'" fill="#ffe9a8" opacity=".28"/><path d="'+blob(70,cy+8,rx,ry,1.33,sd)+'" fill="none" stroke="#ffd166" stroke-width="2.4" stroke-dasharray="1.5 5" stroke-linecap="round"/>':'')+
-    '<path d="'+blob(70,cy+10,rx,ry,1.24,sd)+'" fill="#0b5f86" opacity=".3"/><path d="'+blob(70,cy+6,rx,ry,1.17,sd)+'" fill="#6fdde0" opacity=".45"/><path d="'+blob(70,cy+5,rx,ry,1.07,sd)+'" fill="#a6f2e8" opacity=".75"/>'+
+    (s.k==='cmdwiki'||s.k==='trial'?skyBase():'<path d="'+blob(70,cy+10,rx,ry,1.24,sd)+'" fill="#0b5f86" opacity=".3"/><path d="'+blob(70,cy+6,rx,ry,1.17,sd)+'" fill="#6fdde0" opacity=".45"/><path d="'+blob(70,cy+5,rx,ry,1.07,sd)+'" fill="#a6f2e8" opacity=".75"/>')+   /* v119 指令百科島＝天空之島：沒有海浪圈，底下是倒錐形岩石 */
     '<path d="'+blob(70,cy+10,rx,ry,1,sd)+'" fill="'+sand[0]+'"/><path d="'+blob(70,cy+6,rx,ry,1,sd)+'" fill="'+sand[1]+'"/><path d="'+blob(70,cy,rx,ry,1,sd)+'" fill="'+sand[2]+'" stroke="#fff3cf" stroke-width=".6"/>'+
     '<path d="'+blob(70,cy+3,rx,ry,.82,sd)+'" fill="'+dirt+'"/><path d="'+blob(70,cy-3,rx,ry,.82,sd)+'" fill="'+deep+'"/><path d="'+blob(69,cy-8,rx,ry,.72,sd)+'" fill="'+land+'"/>'+
     '<ellipse cx="70" cy="56" rx="20" ry="6.5" fill="#0a3a1e" opacity=".26"/>';
@@ -2307,7 +2323,7 @@ function islandHTML(s){
   return '<span class="isle">'+isleSVG(s)+
     (s.k==='home'?'<span class="mini-orbit"><span class="tav"></span>'+ringHTML(false)+'</span>':'')+
     '<span class="dc dc1">'+s.dc[0]+'</span><span class="dc dc2">'+s.dc[1]+'</span><span class="dc dc3">'+s.dc[2]+'</span>'+
-    '<span class="ico">'+(s.major?majorIcon(s):s.k==='search'?oracleIcon():s.k==='trial'?'':s.e)+'</span>'+resHTML(s)+'</span>';
+    '<span class="ico">'+(s.major?majorIcon(s):s.k==='search'?oracleIcon():s.k==='trial'?'':s.e)+'</span>'+resHTML(s)+'</span>'+(s.k==='cmdwiki'||s.k==='trial'?'<span class="cwsh" aria-hidden="true"></span>':'');
 }
 SP.forEach(function(s,i){
   var b=document.createElement('button');b.type='button';
@@ -2316,7 +2332,7 @@ SP.forEach(function(s,i){
   s.base=frm?220+9*Math.min(s.subs.length+1,10):isl?205:s.k==='home'?255:s.k==='search'?285:s.k==='res'?170:s.k==='msg'?215:s.k==='game'?225:s.k==='mine'?230:s.k==='pets'?320:s.k==='cmdwiki'?425:s.k==='shop'||s.k==='link'||s.k==='trial'?340:235;   /* v90 指令百科島跟神獸試煉島一樣大；v116 指令百科島再大 25%、金色光環 */
   if(s.major)s.base=Math.round(s.base*1.4);
   if(s.member){var ref=FORUM.find(function(x){return x.id==='courses'});s.base=ref?Math.round((220+9*Math.min(ref.subs.length+1,10))*1.4):320;}
-  b.className='spot'+(num?'':' sp')+(s.k==='home'?' home':'')+(s.k==='search'?' oracle':'')+(isl?' qai':'')+(frm?' fi':'')+(s.major?' major':'')+(s.k==='cmdwiki'?' cwk':'');
+  b.className='spot'+(num?'':' sp')+(s.k==='home'?' home':'')+(s.k==='search'?' oracle':'')+(isl?' qai':'')+(frm?' fi':'')+(s.major?' major':'')+(s.k==='cmdwiki'?' cwk':'')+(s.k==='cmdwiki'||s.k==='trial'?' sky':'');   /* v119 空中島：指令百科島、神獸試煉島 */
   b.style.setProperty('--c',s.c);
   b.innerHTML=islandHTML(s)+'<span class="badge">🪙</span>'+(s.k==='search'?'<span class="tbadge">🃏</span>':'')+
     '<span class="tag">'+esc(s.name)+'</span>'+
@@ -3630,10 +3646,159 @@ function cwPaint(j0){var b=$('cwRank');if(!b)return;if(j0)CW.data=j0;var J=CW.da
   b.querySelector('.cw-body').innerHTML=o;
   var s0=SP[spotIdx('cmdwiki')],c0=s0&&s0.el&&s0.el.querySelector('.cnt'),t0=(J.top||[])[0];if(c0)c0.textContent=t0?'👑 '+t0.nick+'・'+cwTitle(t0.b)[2]+' '+t0.b+'/8':'🏆 第一名等你來拿！'}   /* 地圖上的第一名跟著更新 */
 document.addEventListener('click',function(e){var t=e.target.closest('[data-cwtab]');if(!t)return;CW.tab=t.dataset.cwtab;cwPaint()});
+/* v119 指令百科島文章：AutoCAD 2000～2027 各版本代表新功能（每版一篇，新的在前）＋影片導讀上下集。
+   2000～2022 以論壇〈AutoCAD 2000 ~ 2022 各版本新功能〉為主軸補充說明；2023～2027 依 Autodesk 官方新功能說明整理 */
+var CW_ART=[
+ {v:'2027',g:'new',h:'多人同時改同一張圖、AI 助理更聰明',p:[
+  ['簽出（Checkout）','','只把需要修改的圖元「借出來」，在獨立的編輯環境裡作業，多人可以同時改同一張圖的不同部分，改完再透過 Forma Data Management 合併回原圖。'],
+  ['Autodesk Assistant 強化','','內建 AI 助理可以用對話方式問問題、下指令，還會依照目前選取的物件幫忙分析、數物件、回報單位。'],
+  ['幾何清理（Geometry Cleanup）','','掃描整張圖，找出重疊線、極短線段、沒接好的端點等常見幾何錯誤並協助修正（不是所有問題都能自動修好）。'],
+  ['Forma Data Management 隨訂閱附送','','原本的 Autodesk Docs 改名為 Forma Data Management，單機版 AutoCAD 訂閱就附基本版，圖檔可以直接存雲端、版本控管。']]},
+ {v:'2026',g:'new',h:'開檔快 11 倍、AI 幫你把重複圖形變圖塊',p:[
+  ['開檔、啟動大提速','','Autodesk 官方測試：開檔最多快 11 倍、啟動快 4 倍（和 2025 比），大圖不用再等。'],
+  ['Autodesk Assistant（AI 助理）','','在 AutoCAD 裡直接用對話問「怎麼做」，會整理重點回答並附上學習資源。'],
+  ['智慧圖塊：偵測並轉換','','用 AI 掃描整張圖，找出長得一樣、重複出現的圖形，建議你一次轉成圖塊（2026.1.1 起正式提供）。'],
+  ['活動洞察：變更了什麼','','兩次存檔之間到底改了哪些東西，用一份摘要告訴你，涵蓋 35 種以上的動作。']]},
+ {v:'2025',g:'new',h:'智慧圖塊：搜尋並轉換、活動洞察接手圖面歷程',p:[
+  ['智慧圖塊：搜尋並轉換','','選一組圖形，AutoCAD 幫你找出圖面上所有一樣的圖形，一次轉成圖塊。'],
+  ['智慧圖塊：物件偵測（技術預覽）','','用機器學習掃描圖面，主動建議哪些物件可以轉成圖塊。'],
+  ['標記匯入連結雲端 PDF','','在 Autodesk Docs 上做過標記的 PDF 可以連結進圖面，對方再改標記，你這邊看得到更新。'],
+  ['活動洞察整合圖面歷程','','原本的「圖面歷程」併入活動洞察，還能依事件、DWG 版本篩選。'],
+  ['Esri 底圖','','地理定位的圖面可以直接疊 ArcGIS 底圖。']]},
+ {v:'2024',g:'new',h:'活動洞察、智慧圖塊登場',p:[
+  ['活動洞察（Activity Insights）','','記錄這張圖從建立以來的所有動作：誰開過、改過、出圖、清除、匯入匯出，依時間排好。'],
+  ['智慧圖塊：放置','','學習你之前怎麼放這個圖塊，下次插入時自動建議位置和角度。'],
+  ['智慧圖塊：取代','','只挑要換的那幾個圖塊換成新的，其他同名圖塊不受影響。'],
+  ['標記匯入與標記輔助強化','','照片、PDF 上的修改意見匯入更順，協作更方便。']]},
+ {v:'2023',g:'new',h:'手寫修改意見自動辨識',p:[
+  ['標記匯入與標記輔助','','把紙本或 PDF 上的手寫修改拍照匯入，AutoCAD 會辨識成文字、引線、修訂雲形線，一鍵放進圖面。'],
+  ['我的洞察：巨集建議','','分析你常用的指令順序，建議做成巨集，幫你省下重複動作。'],
+  ['計數可以指定範圍','COUNT','計數不只能數整張圖，還能只數框選範圍內的圖塊或物件。'],
+  ['浮動視窗、描圖、3D 圖形強化','','浮動圖面視窗、描圖（Trace）和 3D 繪圖效能持續改進。']]},
+ {v:'2022',g:'mid',h:'計數、浮動視窗、描圖',p:[
+  ['計數（圖塊數量）','COUNT','自動數出圖塊或幾何的數量，還能放進表格，數量改了表格會提醒更新。'],
+  ['浮動圖面視窗','','圖面視窗可以拉出來並排，或放到第二台螢幕，同一個 AutoCAD 裡對照兩張圖。'],
+  ['描圖（Trace）','','像在圖上蓋一張描圖紙，同事可以直接在上面寫意見，不會改到原圖。'],
+  ['共用與推送至 Autodesk Docs','SHARE','傳一份受控的圖面副本給同事；也能把配置直接以 PDF 推送到雲端。'],
+  ['3D 圖形技術預覽','','新的 3D 繪圖引擎預覽，大型 3D 模型旋轉更順。']]},
+ {v:'2021',g:'mid',h:'修剪延伸變簡單、外部參考比較',p:[
+  ['簡化的修剪與延伸（快速模式）','TRIM / EXTEND','不用先選邊界，直接點要剪掉或延伸的線段就好，所有物件自動當邊界。'],
+  ['快速測量面積','MEASUREGEOM','快速測量模式下，在封閉區域裡點一下就顯示面積和周長。'],
+  ['外部參考比較','XCOMPARE','外部參考檔案被別人改過時，直接在目前圖面裡比較新舊差異。'],
+  ['圖面歷程','','搭配雲端儲存，可以看到這張圖過去各版本的變化。']]},
+ {v:'2020',g:'mid',h:'清除重新設計、圖塊選項板',p:[
+  ['重新設計的清除','PURGE','清除對話框改版，可以預覽哪些圖層、圖塊、樣式能清、為什麼清不掉。'],
+  ['圖塊選項板','BLOCKSPALETTE','用縮圖找圖塊、拖曳插入，還會記住最近用過的圖塊。'],
+  ['快速測量','MEASUREGEOM','滑鼠移過去就即時顯示附近物件的距離、角度。'],
+  ['新的深色主題','','介面改成更清爽的深藍色系，長時間看比較不累。']]},
+ {v:'2019',g:'mid',h:'圖面比較、共用視圖',p:[
+  ['圖面比較','COMPARE','把同一張圖的兩個版本疊在一起，用顏色標出新增、刪除的部分。'],
+  ['共用視圖','SHAREDVIEWS','把圖面發佈成網頁連結，沒有 AutoCAD 的人用瀏覽器也能看、能留意見。'],
+  ['儲存至網頁版和行動版','','圖面存到雲端，出門用手機、網頁版 AutoCAD 也能開來改。'],
+  ['專業工具集','','訂閱 AutoCAD 就包含建築、機械、電機等專業工具集。']]},
+ {v:'2018',g:'mid',h:'螢幕外選取、SHX 文字識別',p:[
+  ['螢幕外選取','','框選時拉到畫面外、平移縮放，畫面外的物件也會被選進來。'],
+  ['外部參考預設相對路徑','','貼附外部參考預設用相對路徑，整個資料夾搬家也不會遺失參考。'],
+  ['SHX 文字識別','PDFSHXTEXT','匯入 PDF 後，原本是線段的 SHX 文字可以轉回真正的文字。'],
+  ['新 DWG 2018 格式','','檔案格式更新，開檔、存檔效能提升。']]},
+ {v:'2017',g:'mid',h:'PDF 匯入、中心標記',p:[
+  ['PDF 匯入','PDFIMPORT','把 PDF 裡的向量圖形、文字直接轉成 AutoCAD 物件，可以編輯。'],
+  ['中心標記與中心線','CENTERMARK / CENTERLINE','關聯式的中心標記和中心線，圖形移動時會跟著更新。'],
+  ['鎖點到線間隙','','選取或鎖點時可以抓到虛線的空白間隙位置。'],
+  ['十字游標更換','','游標外觀可以依操作狀態顯示不同提示。']]},
+ {v:'2016',g:'mid',h:'智慧標註、修訂雲形線',p:[
+  ['智慧標註','DIM','一個指令搞定：滑鼠移到線就是線性標註、移到圓就是半徑，自動判斷標註類型。'],
+  ['修訂雲形線改進','REVCLOUD','可以畫矩形、多邊形、徒手修訂雲，弧長也能事後修改。'],
+  ['文字框與幾何中心點','','多行文字可以加外框；物件鎖點多了「幾何中心」，封閉多段線也能抓中心。'],
+  ['系統變數監視器','SYSVARMONITOR','重要系統變數被改掉時提醒你，避免設定被外掛弄亂。']]},
+ {v:'2015',g:'mid',h:'套索選取、全新介面',p:[
+  ['套索選取','','按住滑鼠拖曳就能畫出不規則的選取範圍。'],
+  ['新索引標籤頁','','開啟 AutoCAD 先看到「新索引標籤」：開新圖、最近檔案、學習資源。'],
+  ['指令預覽','','修改指令（例如修剪、填充）執行前就先預覽結果。'],
+  ['取消 AutoCAD 傳統工作區','','不再提供舊式下拉選單的傳統工作區，全面改用功能區。']]},
+ {v:'2014',g:'mid',h:'指令行自動完成、檔案頁籤',p:[
+  ['指令行自動完成','','輸入指令時自動列出可能的指令、系統變數，還會修正打錯字。'],
+  ['自訂別名增強','','指令行可以學你的習慣，常用的別名排在前面。'],
+  ['檔案頁籤','FILETAB','開了好幾張圖，上方用頁籤切換，像瀏覽器一樣方便。']]},
+ {v:'2013',g:'mid',h:'指令行升級、線上說明',p:[
+  ['指令行介面升級','','指令行可以浮動、半透明，提示更清楚，還能點選指令選項。'],
+  ['線上說明（F1）','','按 F1 改連到線上說明，內容隨時更新。'],
+  ['由模型產生剖面視圖','VIEWSECTION','3D 模型可以直接產生剖面、詳圖等工程視圖。'],
+  ['新 DWG 2013 格式','','檔案格式更新。']]},
+ {v:'2012',g:'old',h:'關聯式陣列、3D 視埠控制',p:[
+  ['陣列功能升級','ARRAYPATH','矩形、環形之外多了「路徑陣列」，沿著曲線排列物件，而且陣列整組可以再編輯。'],
+  ['3D 視埠控制','VPCONTROL','視埠左上角的控制選單，一鍵切換視圖和視覺型式。'],
+  ['由模型建立工程圖','VIEWBASE','從 3D 模型直接產生基準視圖、投影視圖。']]},
+ {v:'2011',g:'old',h:'物件隔離、透明度',p:[
+  ['物件隔離','ISOLATEOBJECTS','只顯示選取的物件、暫時隱藏其他，畫複雜的圖更專心。'],
+  ['3D 材質瀏覽器','MATBROWSEROPEN','用縮圖挑材質，拖曳到 3D 物件上就套用。'],
+  ['透明度','TRANSPARENCY','圖層、物件都能設定透明度，填充線疊圖更好看。'],
+  ['選取相似物件','SELECTSIMILAR','選一個物件，一鍵選出所有相似的物件。']]},
+ {v:'2010',g:'old',h:'參數式製圖、PDF 參考',p:[
+  ['參數式製圖','GEOMCONSTRAINT / DIMCONSTRAINT','幾何約束（平行、垂直、相切…）加上標註約束，改一個尺寸，圖形自動跟著變。'],
+  ['外部參考貼附 PDF','PDFATTACH','PDF 可以像影像一樣貼附當底圖，還能鎖點。'],
+  ['網格塑型','MESH','3D 網格可以平滑化、分割面，捏出自由造型。'],
+  ['新 DWG 2010 格式','','檔案格式更新。']]},
+ {v:'2009',g:'old',h:'功能區介面登場',p:[
+  ['功能區（Ribbon）','RIBBON','指令依工作流程分頁、分組排好，取代一層一層的下拉選單。'],
+  ['快速性質','QP','選物件就跳出小視窗，直接改常用性質。'],
+  ['ViewCube 與導覽輪','','3D 視圖用方塊點一下就轉到想看的方向。'],
+  ['模型空間顏色','','模型空間背景改成米白色系（2015 起又改回深色介面）。']]},
+ {v:'2008',g:'old',h:'註解比例、多重引線',p:[
+  ['註解比例','OBJECTSCALE','文字、標註設定一次，在不同比例的視埠都會自動顯示正確大小。'],
+  ['表格增強與資料連結','DATALINK','表格可以連結 Excel，Excel 改了，圖面表格跟著更新。'],
+  ['多重引線','MLEADER','一個引線物件可以有多條引線、對齊、收集，標示零件更整齊。'],
+  ['視埠圖層性質取代','','同一個圖層在不同視埠可以有不同顏色、線型。']]},
+ {v:'2007',g:'old',h:'3D 全面升級',p:[
+  ['3D 建模全面升級','LOFT / SWEEP','新增斷面混成、掃掠，直接拉出實體和曲面。'],
+  ['圖層 II 工具','LAYISO','圖層隔離、凍結、關閉都有快捷工具。'],
+  ['視覺型式','VISUALSTYLES','線框、隱藏、概念、真實等顯示方式一鍵切換。'],
+  ['新 DWG 2007 格式','','檔案格式更新。']]},
+ {v:'2006',g:'old',h:'動態圖塊、動態輸入',p:[
+  ['動態圖塊','BEDIT','一個圖塊可以拉伸、翻轉、切換樣式，不用做一堆版本。'],
+  ['動態輸入','F12','游標旁直接顯示長度、角度輸入框，眼睛不用一直看指令行。'],
+  ['工作區','WSCURRENT','把工具列、選項板的擺放存成工作區，一鍵切換。'],
+  ['自訂使用者介面','CUI','用對話框自訂功能表、工具列、快速鍵。']]},
+ {v:'2005',g:'old',h:'圖紙集、表格',p:[
+  ['圖紙集','SHEETSET','把一整套圖的配置集中管理，批次出圖、自動編號。'],
+  ['表格','TABLE','像 Excel 一樣在圖面上做表格。'],
+  ['欄位','FIELD','文字裡插入會自動更新的資料，例如日期、面積、圖號。']]},
+ {v:'2004',g:'old',h:'工具選項板、真彩色',p:[
+  ['工具選項板','TOOLPALETTES（Ctrl+3）','常用圖塊、填充、指令拖曳上去，點一下就用。'],
+  ['真彩色與全螢幕','Ctrl+0','顏色可以用全彩；Ctrl+0 隱藏工具列，畫圖區最大。'],
+  ['修訂雲形線','REVCLOUD','圈出修改的地方。'],
+  ['新 DWG 2004 格式','','檔案格式更新。']]},
+ {v:'2002',g:'old',h:'圖層轉換器、關聯式標註',p:[
+  ['圖層轉換器','LAYTRANS','把別人的圖層名稱一次轉成公司標準。'],
+  ['關聯式標註','DIMASSOC','標註跟著圖形走，圖形改了尺寸自動更新。'],
+  ['標準檢查','STANDARDS','檢查圖面的圖層、文字、標註樣式是否符合公司標準。']]},
+ {v:'2000i',g:'old',h:'網路時代的 AutoCAD',p:[
+  ['關閉圖面','CLOSE','新增 CLOSE 指令，關閉目前圖面但不離開 AutoCAD。'],
+  ['新的 UCS 圖示','','UCS 圖示改成新樣式，更好辨識方向。'],
+  ['電子傳送','ETRANSMIT','把圖面和參考檔、字型一起打包，寄給別人不會漏檔。']]},
+ {v:'2000',g:'old',h:'極座標追蹤、多文件',p:[
+  ['極座標追蹤','F10','游標靠近設定角度時自動吸附，畫斜線不用算座標。'],
+  ['多重文件','','一個 AutoCAD 可以同時開好幾張圖，互相複製貼上。'],
+  ['性質選項板與設計中心','Ctrl+1 / Ctrl+2','選物件就能改性質；設計中心可以從別張圖拖圖塊、圖層進來。'],
+  ['多個配置與新 DWG 格式','','一張圖可以有好幾個配置（出圖頁）；DWG 2000 格式。']]}
+];
+var CW_VID=[
+ {id:'yxbmUHc_zco',t:'AutoCAD 2000～2022 各版本新功能報告｜上集',len:'26 分 37 秒',d:'從 AutoCAD 2000 開始，蘋果爸照著〈AutoCAD 2000～2022 各版本新功能〉的整理，一版一版講解，並在 AutoCAD 裡實際示範，看看 AutoCAD 是怎麼一路長大的。'},
+ {id:'pGRorFJ-TYg',t:'AutoCAD 2000～2022 各版本新功能報告｜下集',len:'18 分 15 秒',d:'接續上集，一路講到 AutoCAD 2022，挑出比較符合工作需求、也最有代表性的各版本新功能，邊講邊示範。'}
+];
+
+function cwArtHTML(){
+  var G=[['new','🆕 2025～2027 最新'],['mid','📘 2015～2024'],['old','📜 2000～2014 經典']],grp=function(v){var y=parseInt(v,10);return y>=2025?'new':y>=2015?'mid':'old'};
+  var one=function(a){return '<details class="cwa"><summary><b>AutoCAD '+a.v+'</b><small>'+esc(a.h)+'</small></summary><ul>'+a.p.map(function(x){return '<li><b>'+esc(x[0])+'</b>'+(x[1]?' <code>'+esc(x[1])+'</code>':'')+'<br>'+esc(x[2])+'</li>'}).join('')+'</ul></details>'};
+  return '<p class="mi-note" style="margin:0 0 6px">從最新的 2027 版往回看，每一版挑最具代表性的新功能。考題裡「哪一版開始有這個功能」也會用到！</p>'+
+    G.map(function(g,i){var L=CW_ART.filter(function(a){return grp(a.v)===g[0]});return '<details class="cwg"'+(i?'':' open')+'><summary>'+g[1]+'（'+L.length+' 篇）</summary>'+L.map(one).join('')+'</details>'}).join('')+
+    '<details class="cwg"><summary>🎬 影片導讀（'+CW_VID.length+' 篇）</summary>'+CW_VID.map(function(x){return '<details class="cwa"><summary><b>🎬 '+esc(x.t)+'</b><small>'+x.len+'</small></summary><p>'+esc(x.d)+'</p><a class="btn btn-primary btn-sm" href="https://www.youtube.com/watch?v='+x.id+'" target="_blank" rel="noopener">▶ 到 YouTube 觀看</a></details>'}).join('')+'</details>';
+}
 function renderCmdwiki(){
   pBody.innerHTML='<div class="ph" style="--c:#60a5fa"><span class="ph-e">📚</span><div><div class="p-kicker">COMMAND WIKI・能力試煉</div><h3 id="pTitle">指令百科島</h3><p>全員一起挑戰，測測自己的 AutoCAD 指令等級！旅人也能試考</p></div></div>'+
     '<div id="sceneGuard"></div>'+
     '<div class="p-sec" id="cwRank"><h4>🏆 能力試煉排行榜</h4><p class="mi-note" style="margin:0">最高分在前，同分比用時。能力等級：🏆 大師 8 分・💎 高手 7 分・🥇 熟練 6 分・🥈 進階 4～5 分・🥉 新手。</p><div class="cw-body"><p class="mi-note">載入中…</p></div></div>'+
+    '<div class="p-sec" id="cwArt"><h4>📰 AutoCAD 各版本新功能</h4>'+cwArtHTML()+'</div>'+
     '<div class="p-sec"><h4>📖 這座島考什麼</h4><p>題目依 AutoCAD 原廠 F1 說明的觀念出題，共 200 題（2D 120 題、3D 80 題），每份考卷隨機 8 題：簡單 3、中等 3、困難 2。</p>'+
     '<p>📐 2D：繪圖、修改、圖層、標註、文字表格、圖塊屬性、外部參考、配置出圖、參數式約束、動態圖塊。<br>🧊 3D：實體、曲面、網格、UCS、視覺型式、布林運算、斷面、由 3D 產生工程圖、彩現。<br>📅 少部分題目會考「哪一版開始有這個功能」。不考 AutoLISP、VBA 等程式。</p>'+
     '<p class="mi-note">所有船長都能挑戰，每天 3 次，用完可以花 💎 2 再考一次；旅人也能試考（每天 3 次，成績不上榜）。擠進前 10 名或拿下第 1 名，會上「🎉 喜報」讓全島看到！</p></div>';
