@@ -726,12 +726,15 @@
           var d = t.dataset;
           if (d.inpg != null) { inPg += +d.inpg; paint(); var pg = ov.querySelector('.cw-pager'), nt = pg && pg.parentNode.querySelector('.cw-note'); if (nt) nt.scrollIntoView({ block: 'nearest' }); return; }
           if (d.msgdock != null) { close(); if (location.hash !== '#msg') location.hash = '#msg'; else window.dispatchEvent(new Event('hashchange')); }
-          else if (d.qclaim) {
-            busy(t);
-            api({ a: 'qclaim', id: d.qclaim }).then(function (j) {
-              if (!j.ok) return fail(j);
-              toast('📋 任務完成！領到 ' + (j.add || 1) + ' 枚金幣' + (j.qdia ? '・三個任務都完成，加送 💎' + j.qdia + '！' : '')); paint();
-            }).catch(function () { netFail(); paint(); });
+          else if (d.qclaim) {   // v113 按下馬上算好（已領＋金幣），後台在背景確認；沒成功再收回
+            var qid = d.qclaim, qc = P.qCoin || 1, qq = (P.qs || []).filter(function (x) { return x.id === qid; })[0];
+            if (!qq || qq.got) return;
+            qq.got = true; P.bal = (P.bal || 0) + qc; P.earned = (P.earned || 0) + qc; emit({ t: 'add', n: qc });
+            toast('📋 任務完成！領到 ' + qc + ' 枚金幣'); paint();
+            api({ a: 'qclaim', id: qid }).then(function (j) {
+              if (!j.ok) { if (!j.p) { qq.got = false; P.bal -= qc; P.earned -= qc; emit({ t: 'p' }); } return fail(j); }
+              if (j.qdia) toast('📋 三個任務都完成，加送 💎' + j.qdia + '！'); paint();
+            }).catch(function () { qq.got = false; P.bal -= qc; P.earned -= qc; emit({ t: 'p' }); netFail(); paint(); });
           } else if (d.trade) {
             busy(t);
             api({ a: 'trade', k: d.trade }).then(function (j) {

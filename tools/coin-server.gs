@@ -285,6 +285,7 @@ var RUSH_MAX = 50, RUSH_BIG_MIN = 3;   // v109 立即完成：剩下的前 4 小
 function rushCost_(k, left) { var h4 = 4 * 3600000, c = left <= h4 ? Math.ceil(left / 900000) : 16 + Math.ceil((left - h4) / 3600000); c = Math.min(RUSH_MAX, Math.max(1, c)); return (k === 'land' || k === 'temple') ? Math.max(RUSH_BIG_MIN, c) : c; }
 /* v87 擴地、神殿升級前，小屋要到這塊地的上限、噴水池和瞭望塔也要到上限 */
 function bigReady_(o) { return o.h >= HOUSE_CAP[o.xl] && num_(o.dl.fountain) >= DECO_CAP[o.xl] && num_(o.dl.tower) >= DECO_CAP[o.xl]; }
+var CW_COIN = 1;   // v113 指令百科島沒帶神獸、通過（答對 6 題以上）送的金幣（每天最多考 3 次）
 var GUARD_MS = 3 * 3600000, GUARD_DROP_MS = 30 * 60000, GUARD_DROPS = 6, GUARD_CD = 3600000, GUARD_PASS = 6, GT_DAY = 3, GUARD_READ_MAX = 20, GQ_N = 8, GQ_TTL = 30 * 60000;
 var SAND_DAY = 3, SAND_ISLES = 2, SAND_LV = 5, SAND_GACHA_P = 0.03, SAND_TOWER_P = 0.15, SAND_CX = 3;
 var SPLIT = [null, null, { lv: 5, pass: 7, cost: { bfruit: 5 } }, { lv: 10, aw: 1, pass: 8, cost: { bfruit: 10, dia: 3 } }];
@@ -1473,9 +1474,10 @@ function handle_(q) {
       ot.tarot=ts; r[C.isle]=JSON.stringify(ot); res.tarot=ts;
     } else if (a === 'gtest') {   // v84 守護試煉／靈脈試煉：出 8 題（不給答案）
       var go = isleOf_(r), gu2 = guOf_(go), gis = String(q.isle || ''), QB = qbank_(), gnow = Date.now(), gbk = String(q.bk || ''), gsplit = gis === '*', gcode = String(r[C.code]).toUpperCase();
-      if (go.tl < 2) return { ok: false, err: 'needtemple', need: 2, p: me };
+      var gcw = gis === 'cmdwiki';   // v113 指令百科島：所有船長都能考（不用神殿、不用神獸）；有神獸才能放上去守護
+      if (go.tl < 2 && !gcw) return { ok: false, err: 'needtemple', need: 2, p: me };
       var gpet = null; go.pets.forEach(function (p) { if (p.k === gbk && isBeast_(p.k)) gpet = p; });
-      if (!gpet) return { ok: false, err: 'nobeast2', p: me };
+      if (!gpet && !gcw) return { ok: false, err: 'nobeast2', p: me };
       if (num_(gu2.t[gis]) >= GT_DAY) return { ok: false, err: 'gtmax', p: me };
       var pool = [];
       if (gsplit) {
@@ -1488,10 +1490,12 @@ function handle_(q) {
       } else {
         if (!BOARD_NAME[gis]) return { ok: false, err: 'bad', p: me };
         (QB[gis] || []).forEach(function (qq, ix) { pool.push({ b: gis, i: ix, q: qq }); });
-        if (num_(gu2.cd[gis]) > gnow) return { ok: false, err: 'gcool', left: num_(gu2.cd[gis]) - gnow, p: me };
-        var GG = guardsGet_(), gc = GG[gis];
-        if (gc && num_(gc.e) > gnow && gc.code === gcode) return { ok: false, err: 'gmine', p: me };
-        if (gc && num_(gc.e) > gnow && num_(gc.shd) > gnow) return { ok: false, err: 'shielded', left: num_(gc.shd) - gnow, p: me };
+        if (gpet) {   // v113 只考排行榜（沒帶神獸）不受守護冷卻、結界限制
+          if (num_(gu2.cd[gis]) > gnow) return { ok: false, err: 'gcool', left: num_(gu2.cd[gis]) - gnow, p: me };
+          var GG = guardsGet_(), gc = GG[gis];
+          if (gc && num_(gc.e) > gnow && gc.code === gcode) return { ok: false, err: 'gmine', p: me };
+          if (gc && num_(gc.e) > gnow && num_(gc.shd) > gnow) return { ok: false, err: 'shielded', left: num_(gc.shd) - gnow, p: me };
+        }
       }
       if (pool.length < GQ_N) return { ok: false, err: 'noqbank', p: me };
       var paper = gsplit ? gqPick_(pool, 0, 5, 3) : gqPick_(pool, 3, 3, 2);
@@ -1527,6 +1531,7 @@ function handle_(q) {
           r[C.isle] = JSON.stringify(so);   // 先寫回，後面重讀小島時才不會掉
           try { CacheService.getScriptCache().remove('top7'); } catch (e) {}
         }
+        if (sres.pass && !spet && sp.is === 'cmdwiki') { sres.place = 'nobeast'; sres.coin = CW_COIN; res.add = num_(res.add) + CW_COIN; }   // v113 沒帶神獸：成績上榜，通過送 1 枚
         if (sres.pass && spet) {
           var SG = guardsGet_(); guardSweep_(SG, rows, touched, snow);
           so = isleOf_(r); su = guOf_(so);   // 掃過期守護時可能改到自己這一列，重新讀一次

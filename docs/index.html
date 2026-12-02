@@ -1759,7 +1759,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 <div class="toast" id="toast" role="status"></div>
 
 <script src="assets/js/pets.js?v=76f5fb78"></script>
-<script src="assets/js/coins.js?v=9470d8d1"></script>
+<script src="assets/js/coins.js?v=9c5a59a6"></script>
 <script src="assets/bet/bgm.js?v=2026112301"></script>
 <script>
 (function(){
@@ -3674,8 +3674,8 @@ function gdPaint(s){
   var o='<div class="gdb'+(g&&g.shd>now?' shd':'')+'"><h4>🛡️ 守護神獸</h4>';
   if(g&&g.e>now){var a=ANI[g.bk]||['🐲',''];o+='<div>'+a[0]+' 船長 <b>'+esc(g.nick)+'</b> 的 '+(g.aw?'覺醒':'')+(g.sh?'✨異色':'')+a[1]+' Lv'+g.lv+'（IV '+g.iv+'）</div><small>試煉成績 '+g.sc+' / 8・用時 '+Math.round(g.ms/1000)+' 秒・守護還剩 '+hms(g.e-now)+(g.shd>now?'・✨ 五行結界中，'+hms(g.shd-now)+' 內不能挑戰':'')+'</small>'}
   else o+=GD.known?'<div>這座島還沒有守護神獸，第一個通過試煉的船長就能放上神獸分靈！</div>':'<div>⏳ 讀取守護資訊…</div>';
-  o+='<small style="display:block;margin-top:4px">'+(cw?'回答 AutoCAD 2000～2027 原廠 2D／3D 指令題目（8 題、答對 6 題通過）。通過後放上你的神獸分靈守護 3 小時，期間每 30 分鐘掉一次隨機獎勵，守滿還有寶箱。':'回答這座島的文章題目（8 題、答對 6 題通過）。通過後放上你的神獸分靈守護 3 小時，期間每 30 分鐘掉一次隨機獎勵、有人來讀文章再加金幣，守滿還有寶箱。')+'分數比現任守護者高（同分比速度）就能換下他。</small>';
-  o+='<div class="gdr">'+(w.code?'<button class="btn btn-primary btn-sm" type="button" data-gtry="'+s.id+'">🐲 挑戰守護試煉</button>':'<button class="btn btn-primary btn-sm" type="button" data-glogin>⚓ 登島後挑戰</button>')+'</div></div>';
+  o+='<small style="display:block;margin-top:4px">'+(cw?'所有船長都能挑戰：回答 AutoCAD 2000～2027 原廠 2D／3D 指令題目（8 題、答對 6 題通過，每天 3 次），成績都會記上能力試煉榜。有神獸的話，通過後還能放上神獸分靈守護 3 小時，每 30 分鐘掉一次隨機獎勵，守滿還有寶箱；沒有神獸的通過送 🪙 1 枚。':'回答這座島的文章題目（8 題、答對 6 題通過）。通過後放上你的神獸分靈守護 3 小時，期間每 30 分鐘掉一次隨機獎勵、有人來讀文章再加金幣，守滿還有寶箱。')+'分數比現任守護者高（同分比速度）就能換下他。</small>';
+  o+='<div class="gdr">'+(w.code?'<button class="btn btn-primary btn-sm" type="button" data-gtry="'+s.id+'">'+(cw?'📚 挑戰能力試煉':'🐲 挑戰守護試煉')+'</button>':'<button class="btn btn-primary btn-sm" type="button" data-glogin>⚓ 登島後挑戰</button>')+'</div></div>';
   box.innerHTML=o;
 }
 function gdShow(s){GDS=s;var sv=$('sceneVis');if(!sv)return;var b=$('sceneGuard');if(!b){b=document.createElement('div');b.id='sceneGuard';sv.parentNode.insertBefore(b,sv)}b.innerHTML='';gdPaint(s);gdLoad().then(function(){gdPaint(s)})}   /* v100 先畫，資料到了再更新 */
@@ -3687,9 +3687,10 @@ function gdPick(isle,d,cb){
   ov.innerHTML='<div class="gq-box"><h3>'+(isle==='*'?'🌌 靈脈試煉：選一隻神獸':'🐲 選一隻神獸分靈去守護 '+esc(GDN[isle]||''))+'</h3><p style="font-size:13px">'+(isle==='*'?'通過靈脈試煉，這隻神獸就能多分靈 1 隻（最多 3 隻）。第 2 隻：Lv5、答對 7 題、🍑×5；第 3 隻：Lv10＋已覺醒、8 題全對、🍑×10 💎×3。':'每隻神獸能分靈的數量有限，用完要先等守護結束，或到我的小島做「靈脈試煉」增加分靈。')+'</p>'+
     bp.map(function(p){var a=ANI[p.k]||['🐲',''],cap=Math.max(1,sp[p.k]||1),used=mine.filter(function(m){return m.bk===p.k}).length;
       return '<button class="btn btn-primary btn-sm" style="display:block;width:100%;margin:6px 0;text-align:left" type="button" data-gpk="'+p.k+'">'+a[0]+' '+(p.aw?'覺醒':'')+esc(p.n)+' Lv'+p.lv+'・分靈 '+(isle==='*'?cap+' / 3':used+' / '+cap+' 使用中')+'</button>'}).join('')+
+    (isle==='cmdwiki'?'<button class="btn btn-ghost btn-sm" style="display:block;width:100%;margin:6px 0" type="button" data-gpk="" data-gonly>📊 只考排行榜，不放神獸</button>':'')+
     '<button class="btn btn-ghost btn-sm" type="button" data-gx>取消</button></div>';
   document.body.appendChild(ov);
-  ov.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;ov.remove();if(t.dataset.gpk)cb(t.dataset.gpk)});
+  ov.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;ov.remove();if(t.dataset.gpk||t.hasAttribute('data-gonly'))cb(t.dataset.gpk||'')});
 }
 function gdTry(isle,btn){
   var bh=btn&&btn.innerHTML;function done(){if(btn&&btn.isConnected){btn.disabled=false;btn.innerHTML=bh}}
@@ -3699,7 +3700,9 @@ function gdTry(isle,btn){
       if(old&&d&&((d.tl||1)<2||!(d.pets||[]).some(function(p){return PV_BEAST[p.k]})))return gdMyIsle();   /* 舊資料會擋下來時，等新資料再判斷 */
       return d}).then(function(d){done();
     if(!d){toast('⚠️ 暫時連不上，請稍後再試');return}
-    if((d.tl||1)<2){toast('⛩️ 五行神殿要升到 Lv2 才能挑戰守護試煉，先到 🏝️ 我的小島升級神殿');return}
+    var cwI=isle==='cmdwiki';   /* v113 指令百科島：所有船長都能考；沒有神獸就只上排行榜 */
+    if(cwI&&!(d.pets||[]).some(function(p){return PV_BEAST[p.k]})){toast('📊 沒有神獸也能考！成績會記上能力試煉榜，有神獸才能放上去守護');gdExam(isle,'');return}
+    if(!cwI&&(d.tl||1)<2){toast('⛩️ 五行神殿要升到 Lv2 才能挑戰守護試煉，先到 🏝️ 我的小島升級神殿');return}
     var GR=(d.rules&&d.rules.guard)||{};if(GR.boards&&isle!=='*'&&GR.boards.indexOf(isle)<0){toast('📝 這座島的題庫還在準備中，敬請期待');return}
     gdPick(isle,d,function(bk){gdExam(isle,bk)});
   })});
@@ -3730,7 +3733,7 @@ function gdExam(isle,bk){
         COINS.api({a:'gsubmit',ans:sel.map(function(x){return x==null?'':x})}).then(function(r){clearInterval(tm);
           if(!r||!r.ok){ov.remove();toast('⚠️ '+COINS.errText(r));return}
           if(r.guards)gdSet(r.guards);if(r.island&&!MI.fid){miCachePut(r.island);if(V.t==='mine'){MI.data=r.island;MI.at=Date.now();paintMine()}}
-          var g=r.gres,PL={ok:'🛡️ 你的神獸分靈已經開始守護這座島 3 小時！'+(g.beat?'（換下了船長 '+esc(g.beat)+'）':''),lose:'現任守護者成績 '+(g.cur?g.cur.sc+' / 8、'+Math.round(g.cur.ms/1000)+' 秒':'')+'，要考得比他好才能換下他。',shield:'這座島正在五行結界中，暫時不能換下守護者。',cool:'你剛卸任這座島，1 小時後才能再守。',nosplit:'這隻神獸的分靈都在守護中，等守護結束，或做靈脈試煉增加分靈。',mine:'你已經在守護這座島。'};
+          var g=r.gres,PL={ok:'🛡️ 你的神獸分靈已經開始守護這座島 3 小時！'+(g.beat?'（換下了船長 '+esc(g.beat)+'）':''),lose:'現任守護者成績 '+(g.cur?g.cur.sc+' / 8、'+Math.round(g.cur.ms/1000)+' 秒':'')+'，要考得比他好才能換下他。',shield:'這座島正在五行結界中，暫時不能換下守護者。',cool:'你剛卸任這座島，1 小時後才能再守。',nosplit:'這隻神獸的分靈都在守護中，等守護結束，或做靈脈試煉增加分靈。',mine:'你已經在守護這座島。',nobeast:'📊 成績已記上能力試煉榜'+(g.coin?'，送你 🪙 '+g.coin+' 枚':'')+'！有神獸就能放上去守護、拿資源，到 🐲 神獸試煉島或 🎁 扭蛋島取得神獸。'};
           var msg=isle==='*'?(g.split?'🌌 通過！這隻神獸現在可以分靈 '+g.split+' 隻。':g.miss?'通過了，但材料不夠：'+missText(g.miss):'要答對 '+g.need+' 題才通過。'):(g.pass?(PL[g.place]||''):'要答對 '+g.need+' 題才通過，'+(isle==='cmdwiki'?'再翻翻 AutoCAD 的 F1 說明吧！':'再讀讀這座島的文章吧！'));
           var cwh='';if(cw){var tt=cwTitle(g.score),bb=g.rec?g.rec.b:g.score,nx=cwNext(bb);
             cwh='<div class="cw-res"><div class="cw-sc"><span id="cwSc">0</span><small> / '+g.n+'</small></div><div style="font-weight:700;color:#92400e">用時 '+cwSec(g.ms)+'</div>'+
