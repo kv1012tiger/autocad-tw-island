@@ -487,13 +487,15 @@ function beastGive_(o, k, iv, aff) {
 var BGIFT_DAYS = 7, BIN_MAX = 10;
 function binOf_(o) { o.bin = Array.isArray(o.bin) ? o.bin.filter(function (x) { return x && x.id && isBeast_(x.k); }) : []; return o.bin; }
 function boutOf_(o) { o.bout = Array.isArray(o.bout) ? o.bout.filter(function (x) { return x && x.id; }) : []; return o.bout; }
-function colPut_(o, k, iv, aff) { var col = bcolOf_(o); col[k] = col[k] || []; col[k].push({ iv: iv, aff: num_(aff) }); bcolSet_(o, col); }
+/* v115 ex＝帶著走的標記（sh 異色、aw 覺醒）：換位、收進收藏時跟著那一隻神獸走 */
+function bflags_(dst, src) { if (src && src.sh) dst.sh = 1; else delete dst.sh; if (src && src.aw) dst.aw = 1; else delete dst.aw; return dst; }
+function colPut_(o, k, iv, aff, ex) { var col = bcolOf_(o); col[k] = col[k] || []; col[k].push(bflags_({ iv: iv, aff: num_(aff) }, ex)); bcolSet_(o, col); }
 /* 收禮人選「住進小島」：島上沒有就住進去；已經有同一種 → 新的上島，原本那隻（連同親密度）放進收藏 */
-function beastPlace_(o, k, iv, aff) {
+function beastPlace_(o, k, iv, aff, ex) {
   o.pets = Array.isArray(o.pets) ? o.pets : [];
   var cur = null; o.pets.forEach(function (x) { if (x.k === k) cur = x; });
-  if (cur) { colPut_(o, k, ivOf_(cur), cur.aff); cur.iv = iv; cur.aff = num_(aff); return 'swap'; }
-  var t = Date.now(); o.pets.push({ id: 'P' + t.toString(36).toUpperCase() + 'B' + Math.floor(Math.random() * 1296).toString(36).toUpperCase(), k: k, n: ANIMALS[k].name, full: 80, ft: t, aff: num_(aff), pd: 0, iv: iv });
+  if (cur) { colPut_(o, k, ivOf_(cur), cur.aff, cur); cur.iv = iv; cur.aff = num_(aff); bflags_(cur, ex); return 'swap'; }
+  var t = Date.now(); o.pets.push(bflags_({ id: 'P' + t.toString(36).toUpperCase() + 'B' + Math.floor(Math.random() * 1296).toString(36).toUpperCase(), k: k, n: ANIMALS[k].name, full: 80, ft: t, aff: num_(aff), pd: 0, iv: iv }, ex));
   return 'pet';
 }
 function binPub_(o) { var now = Date.now(); return binOf_(o).map(function (g) { return { id: g.id, k: g.k, iv: num_(g.iv), nick: plain_(g.nick), left: Math.max(0, BGIFT_DAYS * 86400000 - (now - num_(g.t))) }; }); }
@@ -1171,9 +1173,9 @@ function handle_(q) {
       var wI=isleOf_(r), wk=String(q.k||''), wcol=bcolOf_(wI), warr=wcol[wk]||[], wi=Math.floor(num_(q.i)), wp=null;
       (wI.pets||[]).forEach(function(pp){if(pp.k===wk)wp=pp});
       if (wi<0||wi>=warr.length) return {ok:false,err:'bad',p:me};
-      if (!wp) { var wput=warr.splice(wi,1)[0]; bcolSet_(wI,wcol); beastPlace_(wI,wk,ivOf_(wput),wput.aff); r[C.isle]=JSON.stringify(wI); res.island=islePub_(r,true); }   // v79：小島上沒有這種 → 直接住上去
+      if (!wp) { var wput=warr.splice(wi,1)[0]; bcolSet_(wI,wcol); beastPlace_(wI,wk,ivOf_(wput),wput.aff,wput); r[C.isle]=JSON.stringify(wI); res.island=islePub_(r,true); }   // v79：小島上沒有這種 → 直接住上去
       else {
-      var wit=warr[wi]; warr[wi]={iv:ivOf_(wp),aff:num_(wp.aff)}; wp.iv=wit.iv; wp.aff=num_(wit.aff); bcolSet_(wI,wcol);
+      var wit=warr[wi]; warr[wi]=bflags_({iv:ivOf_(wp),aff:num_(wp.aff)},wp); wp.iv=wit.iv; wp.aff=num_(wit.aff); bflags_(wp,wit); bcolSet_(wI,wcol);   // v115 覺醒、異色跟著各自的神獸走
       r[C.isle]=JSON.stringify(wI); res.island=islePub_(r,true); }
     } else if (a === 'binherit') {
       /* v114 親密度傳承：同一種神獸，一隻把親密度的 80% 傳給另一隻，傳出去的那隻消失。dir=in：收藏第 i 隻 → 小島那隻；dir=out：小島那隻 → 收藏第 i 隻（傳完牠住進小島）。覺醒的不能傳出去 */
@@ -1181,10 +1183,11 @@ function handle_(q) {
       (hI.pets||[]).forEach(function(pp){if(pp.k===hk)hp0=pp});
       if (!isBeast_(hk)||!hp0||hi<0||hi>=harr.length||(hdir!=='in'&&hdir!=='out')) return {ok:false,err:'bad',p:me};
       var hc=harr[hi], hgot;
+      if (hdir==='in' && hc.aw) return {ok:false,err:'awsrc',p:me};   // v115 覺醒的不能傳出去（收藏裡的也一樣）
       if (hdir==='in') { hgot=Math.floor(num_(hc.aff)*INHERIT_RATE); hp0.aff=num_(hp0.aff)+hgot; harr.splice(hi,1); }
       else {
         if (hp0.aw) return {ok:false,err:'awsrc',p:me};
-        hgot=Math.floor(num_(hp0.aff)*INHERIT_RATE); hp0.iv=ivOf_(hc); hp0.aff=num_(hc.aff)+hgot; if (hc.sh) hp0.sh=1; else delete hp0.sh; harr.splice(hi,1);
+        hgot=Math.floor(num_(hp0.aff)*INHERIT_RATE); hp0.iv=ivOf_(hc); hp0.aff=num_(hc.aff)+hgot; bflags_(hp0,hc); harr.splice(hi,1);
       }
       hcol[hk]=harr; bcolSet_(hI,hcol); r[C.isle]=JSON.stringify(hI);
       res.inherit={k:hk,name:ANIMALS[hk].name,got:hgot,lv:Math.min(BEAST_LV_MAX,petLv_(hp0)),iv:ivOf_(hp0)}; res.island=islePub_(r,true);
@@ -1193,7 +1196,7 @@ function handle_(q) {
       var kI=isleOf_(r), kp=null, kx=-1;
       (kI.pets||[]).forEach(function(pp,z){if(pp.id===String(q.id||'')){kp=pp;kx=z}});
       if (!kp||!isBeast_(kp.k)) return {ok:false,err:'bad',p:me};
-      kI.pets.splice(kx,1); colPut_(kI,kp.k,ivOf_(kp),kp.aff);
+      kI.pets.splice(kx,1); colPut_(kI,kp.k,ivOf_(kp),kp.aff,kp);
       r[C.isle]=JSON.stringify(kI); res.bstash={k:kp.k,name:ANIMALS[kp.k].name}; res.island=islePub_(r,true);
     } else if (a === 'login' || a === 'me') {
       // 只回傳資料
