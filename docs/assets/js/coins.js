@@ -107,6 +107,8 @@
       if (!j.ok) { if (j.err === 'nocode') logout(); return; }
       apply(j.p);
       if (j.add) { emit({ t: 'add', n: j.add }); toast('🪙 +' + j.add + '　' + (j.p.streak > 1 ? '每日登島（連續 ' + j.p.streak + ' 天）' : '每日登島') + (j.sdia ? '・連續滿 ' + j.p.streak + ' 天，送 💎' + j.sdia + '！' : '')); }
+      if (j.cwprize) { var cz = j.cwprize, g = cz.got || {}, NM = { dia: '💎', coin: '🪙', bfruit: '🍑', wood: '🪵', stone: '🪨', iron: '🔩' };   // v122 上週能力試煉名次獎勵
+        setTimeout(function () { toast('🏆 上週能力試煉第 ' + cz.rk + ' 名（' + cz.b + ' / 20）！獎勵已發放：' + Object.keys(g).map(function (k) { return (NM[k] || k) + ' ' + g[k]; }).join('、')); }, 2600); }
     }).catch(function () {});
   }
   /* v77 新悄悄話：網頁開著、人在畫面上時每 60 秒問一次（只讀、很輕），有新的就跳通知、更新紅點；背包開著就順便刷新收件匣 */

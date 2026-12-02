@@ -285,7 +285,10 @@ var RUSH_MAX = 50, RUSH_BIG_MIN = 3;   // v109 立即完成：剩下的前 4 小
 function rushCost_(k, left) { var h4 = 4 * 3600000, c = left <= h4 ? Math.ceil(left / 900000) : 16 + Math.ceil((left - h4) / 3600000); c = Math.min(RUSH_MAX, Math.max(1, c)); return (k === 'land' || k === 'temple') ? Math.max(RUSH_BIG_MIN, c) : c; }
 /* v87 擴地、神殿升級前，小屋要到這塊地的上限、噴水池和瞭望塔也要到上限 */
 function bigReady_(o) { return o.h >= HOUSE_CAP[o.xl] && num_(o.dl.fountain) >= DECO_CAP[o.xl] && num_(o.dl.tower) >= DECO_CAP[o.xl]; }
-var CW_COIN = 1;   // v113 指令百科島沒帶神獸、通過（答對 6 題以上）送的金幣（每天最多考 3 次）
+var CW_COIN = 2, CW_DIA = 1;   // v113 指令百科島沒帶神獸通過送的金幣；v122 改 2 枚，帶神獸通過送 💎1（放不放得上守護都送）
+var CW_N = 20, CW_PASS = 15, CW_TTL = 10 * 60000, CW_GRACE = 30000;   // v122 指令百科島：20 題（簡單 7、中等 7、困難 6）、10 分鐘、答對 15 題通過；交卷寬限 30 秒（網路延遲）
+/* v122 本週榜名次獎勵（每週一結算上一週；最佳成績要通過才發） */
+var CW_PRIZE = [{ dia: 5, coin: 30, bfruit: 3 }, { dia: 3, coin: 20, bfruit: 2 }, { dia: 2, coin: 15, bfruit: 1 }], CW_PRIZE_REST = { coin: 10, wood: 20, stone: 20, iron: 20 };
 var GUARD_MS = 3 * 3600000, GUARD_DROP_MS = 30 * 60000, GUARD_DROPS = 6, GUARD_CD = 3600000, GUARD_PASS = 6, GT_DAY = 3, GUARD_READ_MAX = 20, GQ_N = 8, GQ_TTL = 30 * 60000;
 var SAND_DAY = 3, SAND_ISLES = 2, SAND_LV = 5, SAND_GACHA_P = 0.03, SAND_TOWER_P = 0.15, SAND_CX = 3;
 var SPLIT = [null, null, { lv: 5, pass: 7, cost: { bfruit: 5 } }, { lv: 10, aw: 1, pass: 8, cost: { bfruit: 10, dia: 3 } }];
@@ -351,7 +354,7 @@ function gqPick_(pool, nE, nM, nH) {
   pool.forEach(function (p) { var d = Math.max(1, Math.min(3, num_(p.q.d) || 2)); by[d].push(p); });
   function take(arr, n) { for (var i = 0; i < n && arr.length; i++) out.push(arr.splice(Math.floor(Math.random() * arr.length), 1)[0]); }
   take(by[1], nE); take(by[2], nM); take(by[3], nH);
-  var rest = by[1].concat(by[2], by[3]); take(rest, GQ_N - out.length);
+  var rest = by[1].concat(by[2], by[3]); take(rest, Math.max(GQ_N, nE + nM + nH) - out.length);   // v122 指令百科島 20 題
   for (var i = out.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = out[i]; out[i] = out[j]; out[j] = t; }
   return out;
 }
@@ -1203,6 +1206,7 @@ function handle_(q) {
     } else if (a === 'login' || a === 'me') {
       // 只回傳資料
     } else if (a === 'daily') {
+      try { cwSettle_(r, rows, res); } catch (e) {}   // v122 上週能力試煉名次獎勵
       var t = day_();
       if (Number(r[C.last]) !== t) {
         r[C.streak] = Number(r[C.last]) === day_(-1) ? num_(r[C.streak]) + 1 : 1;
@@ -1520,16 +1524,16 @@ function handle_(q) {
         }
       }
       if (pool.length < GQ_N) return { ok: false, err: 'noqbank', p: me };
-      var paper = gsplit ? gqPick_(pool, 0, 5, 3) : gqPick_(pool, 3, 3, 2);
+      var paper = gsplit ? gqPick_(pool, 0, 5, 3) : gis === 'cmdwiki' ? gqPick_(pool, 7, 7, 6) : gqPick_(pool, 3, 3, 2);   // v122
       gu2.t[gis] = num_(gu2.t[gis]) + 1;
       go.gp = { is: gis, bk: gbk, t: gnow, ids: paper.map(function (p) { return [p.b, p.i]; }), pm: paper.map(function (p) { var o4 = p.q.o.map(function (x, k) { return k; }); for (var z = o4.length - 1; z > 0; z--) { var w = Math.floor(Math.random() * (z + 1)), tt = o4[z]; o4[z] = o4[w]; o4[w] = tt; } return o4; }) };
-      res.paper = { is: gis, bk: gbk, ttl: GQ_TTL, qs: paper.map(function (p, k) { return { q: p.q.q, o: go.gp.pm[k].map(function (ix) { return p.q.o[ix]; }), d: num_(p.q.d) || 2 }; }), left: GT_DAY - gu2.t[gis] };
+      res.paper = { is: gis, bk: gbk, ttl: gis === 'cmdwiki' ? CW_TTL : GQ_TTL, qs: paper.map(function (p, k) { return { q: p.q.q, o: go.gp.pm[k].map(function (ix) { return p.q.o[ix]; }), d: num_(p.q.d) || 2 }; }), left: GT_DAY - gu2.t[gis] };
       r[C.isle] = JSON.stringify(go);
     } else if (a === 'gsubmit') {   // v84 交卷：批改；通過就放上分靈（或換下分數較低的守護者）
       var so = isleOf_(r), su = guOf_(so), sp = so.gp, snow = Date.now(), QB2 = qbank_(), scode = String(r[C.code]).toUpperCase();
       if (!sp) return { ok: false, err: 'nopaper', p: me };
       so.gp = null; r[C.isle] = JSON.stringify(so);   // 同一份考卷只能交一次
-      if (snow - sp.t > GQ_TTL) return { ok: false, err: 'gexpired', p: me };
+      if (snow - sp.t > (sp.is === 'cmdwiki' ? CW_TTL + CW_GRACE : GQ_TTL)) return { ok: false, err: 'gexpired', p: me };
       var ans = Array.isArray(q.ans) ? q.ans : [], score = 0, right = [];
       sp.ids.forEach(function (id, k) { var qq = (QB2[id[0]] || [])[id[1]]; var okk = !!qq && sp.pm[k][num_(ans[k])] === num_(qq.a) && ans[k] != null && ans[k] !== ''; if (okk) score++; right.push({ ok: okk ? 1 : 0, a: qq ? sp.pm[k].indexOf(num_(qq.a)) : -1, why: qq && qq.w ? qq.w : '' }); });
       var sms = snow - sp.t, sres = { score: score, n: sp.ids.length, ms: sms, right: right, is: sp.is };
@@ -1544,14 +1548,15 @@ function handle_(q) {
         }
         r[C.isle] = JSON.stringify(so); res.gres = sres;
       } else {
-        sres.pass = score >= GUARD_PASS ? 1 : 0; sres.need = GUARD_PASS;
+        var spass = sp.is === 'cmdwiki' ? CW_PASS : GUARD_PASS; sres.pass = score >= spass ? 1 : 0; sres.need = spass;   // v122
         if (sp.is === 'cmdwiki') {   // v97 能力試煉排行榜：記錄最佳成績（分數高優先，同分比用時）
           var cwr = so.cwr && typeof so.cwr === 'object' ? so.cwr : { b: -1, ms: 0, n: 0, p: 0 };
           sres.prevb = num_(cwr.b); sres.prevms = num_(cwr.ms); cwr.n = num_(cwr.n) + 1; if (sres.pass) cwr.p = num_(cwr.p) + 1;
           if (cwr.b == null || score > num_(cwr.b) || (score === num_(cwr.b) && sms < num_(cwr.ms))) { sres.newrec = cwr.b >= 0 || cwr.n === 1 ? 1 : 0; cwr.b = score; cwr.ms = sms; cwr.t = snow; }
           so.cwr = cwr; sres.rec = { b: cwr.b, ms: cwr.ms, n: cwr.n, p: cwr.p };
           /* v116 本週最佳、超過幾 % 的船長、擠進前 10 名／拿下第 1 名上喜報 */
-          var cwk = cwWeek_(), cww = so.cww && num_(so.cww.w) === cwk ? so.cww : { w: cwk, b: -1, ms: 0, n: 0 };
+          var cwk = cwWeek_(); if (so.cww && num_(so.cww.w) !== cwk) so.cwwPrev = so.cww;   // v122 換週時把上週成績留著結算
+          var cww = so.cww && num_(so.cww.w) === cwk ? so.cww : { w: cwk, b: -1, ms: 0, n: 0 };
           cww.n = num_(cww.n) + 1; if (score > num_(cww.b) || (score === num_(cww.b) && sms < num_(cww.ms))) { cww.b = score; cww.ms = sms; sres.wkrec = 1; } so.cww = cww;
           var cwL = rows.map(function (rr, x) { var w0 = String(rr[C.code]).toUpperCase() === scode ? cwr : isleOf_(rr).cwr; return { c: String(rr[C.code]).toUpperCase(), ok: rr[C.nick] && rr[C.admin] !== '是' && w0 && num_(w0.n) > 0, b: w0 ? num_(w0.b) : -1, ms: w0 ? num_(w0.ms) : 0 }; }).filter(function (o) { return o.ok; });
           var plNow = cwPlace_(cwL, score, sms, scode); sres.pct = plNow.pct; sres.rk = plNow.rk; sres.total = plNow.total;
@@ -1561,7 +1566,8 @@ function handle_(q) {
           r[C.isle] = JSON.stringify(so);   // 先寫回，後面重讀小島時才不會掉
           try { CacheService.getScriptCache().remove('top7'); } catch (e) {}
         }
-        if (sres.pass && !spet && sp.is === 'cmdwiki') { sres.place = 'nobeast'; sres.coin = CW_COIN; res.add = num_(res.add) + CW_COIN; }   // v113 沒帶神獸：成績上榜，通過送 1 枚
+        if (sres.pass && !spet && sp.is === 'cmdwiki') { sres.place = 'nobeast'; sres.coin = CW_COIN; res.add = num_(res.add) + CW_COIN; }   // v113 沒帶神獸：成績上榜，通過送金幣（v122 2 枚）
+        if (sres.pass && spet && sp.is === 'cmdwiki') { sres.dia = CW_DIA; r[C.dia] = num_(r[C.dia]) + CW_DIA; r[C.tdia] = num_(r[C.tdia]) + CW_DIA; }   // v122 帶神獸通過送 💎1
         if (sres.pass && spet) {
           var SG = guardsGet_(); guardSweep_(SG, rows, touched, snow);
           so = isleOf_(r); su = guOf_(so);   // 掃過期守護時可能改到自己這一列，重新讀一次
@@ -1978,6 +1984,30 @@ function cwTop_(q) {   // v97：前 20 名＋自己的名次（不回傳任何�
   var A = pack(T.cw || []), W = pack((T.cww || []).filter(function (o) { return o.w === cwWeek_(); }));
   return { ok: true, total: A.total, top: A.top, me: A.me, wk: { total: W.total, top: W.top, me: W.me, from: cwWeek_() } };
 }
+/* v122 結算上週能力試煉名次：上週最佳成績有通過、名次在前 10 才發；每人每週只發一次（o.cwPaid） */
+function cwPrevWeek_() { var d = new Date(Date.now() + 8 * 3600000), dow = (d.getUTCDay() + 6) % 7; return day_(-dow - 7); }
+function cwWeekRec_(o, w) { return o.cww && num_(o.cww.w) === w ? o.cww : o.cwwPrev && num_(o.cwwPrev.w) === w ? o.cwwPrev : null; }
+function cwSettle_(r, rows, res) {
+  if (r[C.admin] === '是') return;
+  var pw = cwPrevWeek_(), o = isleOf_(r), me = cwWeekRec_(o, pw);
+  if (!me || num_(o.cwPaid) === pw || num_(me.n) < 1) return;
+  o.cwPaid = pw;
+  if (num_(me.b) >= CW_PASS) {
+    var code = String(r[C.code]), better = 0;
+    rows.forEach(function (rr) { if (String(rr[C.code]) === code || !rr[C.nick] || rr[C.admin] === '是') return; var w = cwWeekRec_(isleOf_(rr), pw); if (!w || num_(w.n) < 1) return; if (num_(w.b) > num_(me.b) || (num_(w.b) === num_(me.b) && num_(w.ms) < num_(me.ms))) better++; });
+    var rk = better + 1;
+    if (rk <= 10) {
+      var pz = CW_PRIZE[rk - 1] || CW_PRIZE_REST, got = {};
+      Object.keys(pz).forEach(function (k) { var n = pz[k]; got[k] = n;
+        if (k === 'coin') res.add = num_(res.add) + n;
+        else if (k === 'dia') { r[C.dia] = num_(r[C.dia]) + n; r[C.tdia] = num_(r[C.tdia]) + n; }
+        else if (k === 'bfruit') btOf_(o).fr = num_(btOf_(o).fr) + n;
+        else r[BAG_COL[k]] = num_(r[BAG_COL[k]]) + n; });
+      res.cwprize = { rk: rk, w: pw, b: num_(me.b), got: got };
+    }
+  }
+  r[C.isle] = JSON.stringify(o);
+}
 /* v116 本週（台北時間週一 0 點起算）的代號，例如 20261130 */
 function cwWeek_() { var d = new Date(Date.now() + 8 * 3600000), dow = (d.getUTCDay() + 6) % 7; return day_(-dow); }
 /* v116 這個成績在排行榜上的位置：比他好的人數、總人數（不含 skip 這位） */
@@ -1986,19 +2016,19 @@ function cwPlace_(L, b, ms, skip) { var better = 0, tie = 0, tot = 0; (L || []).
 function cwGuestPaper_() {
   var pool = []; (qbank_().cmdwiki || []).forEach(function (qq, ix) { pool.push({ b: 'cmdwiki', i: ix, q: qq }); });
   if (pool.length < GQ_N) return { ok: false, err: 'noqbank' };
-  var paper = gqPick_(pool, 3, 3, 2), id = 'G' + Date.now().toString(36) + Math.floor(Math.random() * 1e9).toString(36), t = Date.now();
+  var paper = gqPick_(pool, 7, 7, 6), id = 'G' + Date.now().toString(36) + Math.floor(Math.random() * 1e9).toString(36), t = Date.now();
   var pm = paper.map(function (pp) { var o4 = pp.q.o.map(function (x, k) { return k; }); for (var z = o4.length - 1; z > 0; z--) { var w = Math.floor(Math.random() * (z + 1)), tt = o4[z]; o4[z] = o4[w]; o4[w] = tt; } return o4; });
   cput_('cwg:' + id, { ids: paper.map(function (pp) { return pp.i; }), pm: pm, t: t }, 1800);
-  return { ok: true, paper: { id: id, is: 'cmdwiki', guest: 1, ttl: GQ_TTL, qs: paper.map(function (pp, k) { return { q: pp.q.q, o: pm[k].map(function (ix) { return pp.q.o[ix]; }), d: num_(pp.q.d) || 2 }; }) } };
+  return { ok: true, paper: { id: id, is: 'cmdwiki', guest: 1, ttl: CW_TTL, qs: paper.map(function (pp, k) { return { q: pp.q.q, o: pm[k].map(function (ix) { return pp.q.o[ix]; }), d: num_(pp.q.d) || 2 }; }) } };
 }
 function cwGuestSubmit_(q) {
   var id = String(q.id || ''); if (!/^G[a-z0-9]{6,30}$/.test(id)) return { ok: false, err: 'bad' };
   var sp = cget_('cwg:' + id); if (!sp) return { ok: false, err: 'gexpired' }; cdel_('cwg:' + id);   // 同一份只能交一次
-  var now = Date.now(); if (now - sp.t > GQ_TTL) return { ok: false, err: 'gexpired' };
+  var now = Date.now(); if (now - sp.t > CW_TTL + CW_GRACE) return { ok: false, err: 'gexpired' };
   var QB = qbank_().cmdwiki || [], ans = Array.isArray(q.ans) ? q.ans : [], score = 0, right = [];
   sp.ids.forEach(function (ix, k) { var qq = QB[ix]; var okk = !!qq && ans[k] != null && ans[k] !== '' && sp.pm[k][num_(ans[k])] === num_(qq.a); if (okk) score++; right.push({ ok: okk ? 1 : 0, a: qq ? sp.pm[k].indexOf(num_(qq.a)) : -1, why: qq && qq.w ? qq.w : '' }); });
   var ms = now - sp.t, pl = cwPlace_(topLists_().cw, score, ms, '');
-  return { ok: true, gres: { score: score, n: sp.ids.length, ms: ms, right: right, is: 'cmdwiki', pass: score >= GUARD_PASS ? 1 : 0, need: GUARD_PASS, guest: 1, place: 'guest', rk: pl.rk, pct: pl.pct, total: pl.total } };
+  return { ok: true, gres: { score: score, n: sp.ids.length, ms: ms, right: right, is: 'cmdwiki', pass: score >= CW_PASS ? 1 : 0, need: CW_PASS, guest: 1, place: 'guest', rk: pl.rk, pct: pl.pct, total: pl.total } };
 }
 function voyage_() { return { ok: true, list: topLists_().voy || [] }; }
 function anns_() {
