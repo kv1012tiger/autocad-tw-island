@@ -4480,7 +4480,13 @@ function guideFinish(){
 }
 function guideMaybe(w){if(!w||!w.code||w.starterGuide!==0||GUIDE.prompted===w.code)return;GUIDE.prompted=w.code;GUIDE.step=0;GUIDE.replay=false;setTimeout(function(){if(COINS.get().code===w.code&&COINS.get().starterGuide===0)openPanel('mine',0)},300)}
 COINS.on(function(ev,w){guideMaybe(w)});
-function paintMine(){
+/* v112 在小島按建造／升級等卡片上的按鈕後，畫面重畫時讓剛才點的那張卡片留在原位置（上面的「施工中」清單多一列也不會跳到別張）；使用者自己捲動就不再對齊 */
+var MI_ANC=null;
+pBody.addEventListener('click',function(e){if(V.t!=='mine')return;var b=e.target.closest&&e.target.closest('button'),c=b&&b.closest('.mi-bd'),box=$('miBox');if(!c||!box||!box.contains(c))return;var t=((c.querySelector('b')||{}).textContent||'').trim();MI_ANC={k:t.split(/\s/)[0],top:c.getBoundingClientRect().top,u:Date.now()+4000}},true);
+['wheel','touchstart'].forEach(function(ev){pBody.addEventListener(ev,function(){MI_ANC=null},{passive:true})});
+function miAnchor(){var a=MI_ANC,box=$('miBox');if(!a||!a.k||Date.now()>a.u||!box)return;var hit=null;[].some.call(box.querySelectorAll('.mi-bd'),function(c){var t=((c.querySelector('b')||{}).textContent||'').trim();if(t.split(/\s/)[0]===a.k){hit=c;return true}});if(!hit)return;var d=hit.getBoundingClientRect().top-a.top;if(Math.abs(d)>1)pBody.scrollTop+=d}
+function paintMine(){paintMineRaw();miAnchor()}
+function paintMineRaw(){
   var d=MI.data,box=$('miBox');if(!d||!box||MI.drag)return;
   $('pTitle').textContent=d.nick+' 的小島';
   $('miSub').innerHTML=COINS.av(d)+' 🏝️ 島主分 <b>'+d.score+'</b>・小屋 Lv'+d.h+'・'+d.pets.filter(function(p){return !PV_BEAST[p.k]}).length+' 隻寵物'+(d.pets.some(function(p){return PV_BEAST[p.k]})?'・✨ 神獸 '+d.pets.filter(function(p){return PV_BEAST[p.k]}).length:'');
