@@ -1620,17 +1620,17 @@ function handle_(q) {
       if (od.dr.k.length > 12) od.dr.k = od.dr.k.slice(-12);
       r[C.isle] = JSON.stringify(od);
       res.got = { t: spawn.t, k: dk };
-    } else if (a === 'chest') {   // v72 寶箱
+    } else if (a === 'chest') {   // v72 寶箱（v111 每日紀錄改存 co.chk：原本的 co.ck 和廚房料理撞名，isleOf_ 會清掉、開寶箱也會蓋掉正在煮的料理）
       var cid = String(q.id || '');
       if (!/^[A-Za-z0-9_-]{8,80}$/.test(cid)) return { ok: false, err: 'bad', p: me };
       var co = isleOf_(r), cday = day_(), cnow = Date.now();
-      if (!co.ck || co.ck.d !== cday) co.ck = { d: cday, n: 0, t: num_(co.ck && co.ck.t), rc: [] };
-      co.ck.rc = Array.isArray(co.ck.rc) ? co.ck.rc.slice(-CHEST_DAY) : [];
-      var cold = null; co.ck.rc.forEach(function (x) { if (x.id === cid) cold = x; });
-      if (cold) { res.chest = cold.r; res.ck = { n: num_(co.ck.n), max: CHEST_DAY }; }
+      if (!co.chk || co.chk.d !== cday) co.chk = { d: cday, n: 0, t: num_(co.chk && co.chk.t), rc: [] };
+      co.chk.rc = Array.isArray(co.chk.rc) ? co.chk.rc.slice(-CHEST_DAY) : [];
+      var cold = null; co.chk.rc.forEach(function (x) { if (x.id === cid) cold = x; });
+      if (cold) { res.chest = cold.r; res.ck = { n: num_(co.chk.n), max: CHEST_DAY }; }
       else {
-        if (num_(co.ck.n) >= CHEST_DAY) return { ok: false, err: 'chestmax', p: me, ck: { n: num_(co.ck.n), max: CHEST_DAY } };
-        if (cnow - num_(co.ck.t) < CHEST_GAP) return { ok: false, err: 'chestwait', p: me, wait: Math.ceil((CHEST_GAP - (cnow - num_(co.ck.t))) / 1000) };
+        if (num_(co.chk.n) >= CHEST_DAY) return { ok: false, err: 'chestmax', p: me, ck: { n: num_(co.chk.n), max: CHEST_DAY } };
+        if (cnow - num_(co.chk.t) < CHEST_GAP) return { ok: false, err: 'chestwait', p: me, wait: Math.ceil((CHEST_GAP - (cnow - num_(co.chk.t))) / 1000) };
         if (!r[C.seen] || cnow - new Date(r[C.seen]).getTime() >= ONLINE_WIN) return { ok: false, err: 'chestidle', p: me };
         var cp = chestRoll_(), cn = cp[1] + Math.floor(Math.random() * (cp[2] - cp[1] + 1)), cr = { k: cp[0], n: cn };
         if (cp[0] === 'coin') res.add = cn;
@@ -1639,9 +1639,9 @@ function handle_(q) {
           var cb = btOf_(co), csk = BEASTS[Math.floor(Math.random() * BEASTS.length)], csp = partRoll_();
           cb.sh[csk + '.' + csp] = num_(cb.sh[csk + '.' + csp]) + 1; cr.b = csk; cr.part = csp; cr.name = ANIMALS[csk].name; cr.el = ANIMALS[csk].beast;
         } else r[BAG_COL[cp[0]]] = num_(r[BAG_COL[cp[0]]]) + cn;
-        co.ck.n = num_(co.ck.n) + 1; co.ck.t = cnow; co.ck.rc.push({ id: cid, r: cr });
+        co.chk.n = num_(co.chk.n) + 1; co.chk.t = cnow; co.chk.rc.push({ id: cid, r: cr });
         r[C.isle] = JSON.stringify(co);
-        res.chest = cr; res.ck = { n: co.ck.n, max: CHEST_DAY };
+        res.chest = cr; res.ck = { n: co.chk.n, max: CHEST_DAY };
       }
     } else if (a === 'qclaim') {
       var oq = isleOf_(r);
