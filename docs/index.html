@@ -1178,6 +1178,9 @@ button.lk{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .gd-mk{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:22px;filter:drop-shadow(0 0 6px #fde047);pointer-events:none;z-index:5}
 .gd-mk.shd{filter:drop-shadow(0 0 6px #a78bfa) drop-shadow(0 0 12px #c4b5fd)}
 .gq-ov{position:fixed;inset:0;z-index:9000;background:rgba(2,12,24,.86);overflow:auto;padding:16px}
+/* v117 試煉視窗：右上角 ✕、米白底上的次要按鈕改深色字 */
+.gq-x{position:fixed;top:12px;right:12px;z-index:9001;width:46px;height:46px;border-radius:50%;border:2px solid #fde68a;background:#1e293b;color:#fff;font-size:22px;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.gq-box .btn-ghost{color:#1f2937;background:#fff;border:1.5px solid #94a3b8}.gq-box .btn-ghost:hover{background:#f1f5f9}
 .gq-box{max-width:640px;margin:0 auto;background:#fffbeb;color:#1f2937;border-radius:18px;padding:16px}
 .gq-box h3{margin:0 0 6px}.gq-q{margin:12px 0;padding:10px;border-radius:12px;background:#fff;border:1px solid #fde68a}
 .gq-q b{display:block;margin-bottom:6px}.gq-q label{display:block;padding:6px 8px;margin:4px 0;border-radius:8px;background:#f8fafc;cursor:pointer}
@@ -3739,6 +3742,12 @@ function gqReview(qs,g,sel){
 }
 /* v116 旅人試考每天 3 次（記在這台裝置） */
 function cwgDay(add){var t=new Date(),d=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate(),o={d:d,n:0};try{var x=JSON.parse(localStorage.getItem('cw-guest')||'null');if(x&&x.d===d)o=x}catch(e){}if(add){o.n++;try{localStorage.setItem('cw-guest',JSON.stringify(o))}catch(e){}}return o.n}
+/* v117 試煉視窗右上角 ✕：作答中要先確認（會用掉 1 次），其他畫面直接關 */
+(function(){var x=document.createElement('button');x.type='button';x.className='gq-x';x.setAttribute('aria-label','關閉');x.textContent='✕';x.hidden=true;document.body.appendChild(x);
+  function sync(){x.hidden=!document.querySelector('.gq-ov')}
+  new MutationObserver(sync).observe(document.body,{childList:true});
+  x.addEventListener('click',function(){var ov=document.querySelector('.gq-ov');if(!ov)return;if(ov.querySelector('[data-gsub]')&&!confirm('確定放棄這份考卷嗎？已經用掉 1 次挑戰機會。'))return;ov.remove();sync()});
+})();
 function gdExam(isle,bk,guest){
   if(guest&&cwgDay()>=3){toast('🧭 旅人今天的 3 次試考用完了，⚓ 登島就能每天正式挑戰、上排行榜');return}
   var ov=document.createElement('div');ov.className='gq-ov';   /* v91 考卷視窗先打開，題目到了再填進去 */
