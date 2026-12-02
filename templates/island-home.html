@@ -2380,7 +2380,10 @@ function layout(){
   var port=world.clientWidth<world.clientHeight,f=port?.64:.92,cols=port?5:12,rows=Math.max(port?12:5,Math.ceil(SP.length/cols)),cw=port?290:400,ch=port?312:375,pad=port?150:185,W=cols*cw+pad*2,H=rows*ch+pad*2,cells=spiral(cols,rows);
   SP.forEach(function(s){s.w=Math.round(s.base*f);s.el.style.setProperty('--w',s.w+'px')});
   ['memberb','sponsora'].forEach(function(id,k){var i=SP.findIndex(function(s){return s.id===id}),j=5+k;if(i>=0&&cells[j]){var temp=cells[i];cells[i]=cells[j];cells[j]=temp}});
+  /* v120 指令百科島放在蘋果爸小島（第 0 格）正上方那一格：跟原本在那一格的島交換 */
+  (function(){var i=SP.findIndex(function(s){return s.k==='cmdwiki'}),c0=cells[0],j=cells.findIndex(function(c){return c[0]===c0[0]&&c[1]===c0[1]-1});if(i>=0&&j>=0&&i!==j){var temp=cells[i];cells[i]=cells[j];cells[j]=temp}})();
   SP.forEach(function(s,i){var c=cells[i],jx=(rnd(i,5)-.5)*.3,jy=(rnd(i,6)-.5)*.26;s.x=Math.round(pad+(c[0]+.5+jx)*cw);s.y=Math.round(pad+(c[1]+.5+jy)*ch)});
+  (function(){var w=SP.find(function(s){return s.k==='cmdwiki'}),h=SP[0];if(w&&h&&w.y<h.y)w.x=h.x})();   /* v120 指令百科島對齊蘋果爸小島正上方 */
   /* 同一排的兩座島靠太近（主島放大後燈塔、光圈會疊到旁邊的島）就左右推開，主島不動、兩座一般島各讓一半，多跑幾輪讓旁邊的島也順著讓開 */
   for(var rr=0;rr<10;rr++)SP.forEach(function(a,i){SP.forEach(function(b,j){if(j<=i)return;var dx=b.x-a.x,need=Math.round((a.w+b.w)/2*1.24);if(Math.abs(b.y-a.y)>=160||Math.abs(dx)>=need)return;var sg=dx<0?-1:1,mv=need-Math.abs(dx);if(b.major&&!a.major)a.x-=sg*mv;else if(a.major&&!b.major)b.x+=sg*mv;else{a.x-=sg*mv/2;b.x+=sg*mv/2}})});
   SP.forEach(function(s){s.el.style.left=s.x+'px';s.el.style.top=s.y+'px'});if(typeof gdMarks==='function'&&GD)gdMarks();
