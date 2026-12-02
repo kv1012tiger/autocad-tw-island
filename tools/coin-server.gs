@@ -446,8 +446,8 @@ function bnews_() {
     var v = sh.getRange(Math.max(2, n + 2 - 30), 1, Math.min(n, 30), BN_HEAD.length).getValues();
     for (var x = v.length - 1; x >= 0 && out.length < BN_KEEP; x--) {
       var t = +new Date(v[x][0]), b = String(v[x][2]);
-      if (!t || t < since || !ANIMALS[b]) continue;
-      out.push({ t: t, nick: plain_(v[x][1]), b: b, name: ANIMALS[b].name, dup: v[x][3] === '是' ? 1 : 0, src: String(v[x][4] || '') });
+      if (!t || t < since || (!ANIMALS[b] && b !== 'cw')) continue;   // v116 cw＝能力試煉擠進前 10 名／拿下第 1 名
+      out.push({ t: t, nick: plain_(v[x][1]), b: b, name: b === 'cw' ? '能力試煉' : ANIMALS[b].name, dup: v[x][3] === '是' ? 1 : 0, src: String(v[x][4] || '') });
     }
   }
   cput_('bnews', out, 300);
@@ -912,6 +912,8 @@ function handle_(q) {
   var a = String(q.a || '');
   if (a === 'top') return top_(q);
   if (a === 'cwtop') return cwTop_(q);   // v97 能力試煉排行榜：只讀
+  if (a === 'cwgt') return cwGuestPaper_();   // v116 旅人試考：出題（不用登島、不寫試算表）
+  if (a === 'cwgs') return cwGuestSubmit_(q);   // v116 旅人試考：交卷（成績不上榜）
   if (a === 'visitors') return { ok: true, v: visitors_(String(q.isle || '')) };
   if (a === 'visall') return { ok: true, vs: visStats_() };
   if (a === 'msgs') return msgs_(q);
@@ -1545,9 +1547,17 @@ function handle_(q) {
         sres.pass = score >= GUARD_PASS ? 1 : 0; sres.need = GUARD_PASS;
         if (sp.is === 'cmdwiki') {   // v97 能力試煉排行榜：記錄最佳成績（分數高優先，同分比用時）
           var cwr = so.cwr && typeof so.cwr === 'object' ? so.cwr : { b: -1, ms: 0, n: 0, p: 0 };
-          sres.prevb = num_(cwr.b); cwr.n = num_(cwr.n) + 1; if (sres.pass) cwr.p = num_(cwr.p) + 1;
+          sres.prevb = num_(cwr.b); sres.prevms = num_(cwr.ms); cwr.n = num_(cwr.n) + 1; if (sres.pass) cwr.p = num_(cwr.p) + 1;
           if (cwr.b == null || score > num_(cwr.b) || (score === num_(cwr.b) && sms < num_(cwr.ms))) { sres.newrec = cwr.b >= 0 || cwr.n === 1 ? 1 : 0; cwr.b = score; cwr.ms = sms; cwr.t = snow; }
           so.cwr = cwr; sres.rec = { b: cwr.b, ms: cwr.ms, n: cwr.n, p: cwr.p };
+          /* v116 本週最佳、超過幾 % 的船長、擠進前 10 名／拿下第 1 名上喜報 */
+          var cwk = cwWeek_(), cww = so.cww && num_(so.cww.w) === cwk ? so.cww : { w: cwk, b: -1, ms: 0, n: 0 };
+          cww.n = num_(cww.n) + 1; if (score > num_(cww.b) || (score === num_(cww.b) && sms < num_(cww.ms))) { cww.b = score; cww.ms = sms; sres.wkrec = 1; } so.cww = cww;
+          var cwL = rows.map(function (rr, x) { var w0 = String(rr[C.code]).toUpperCase() === scode ? cwr : isleOf_(rr).cwr; return { c: String(rr[C.code]).toUpperCase(), ok: rr[C.nick] && rr[C.admin] !== '是' && w0 && num_(w0.n) > 0, b: w0 ? num_(w0.b) : -1, ms: w0 ? num_(w0.ms) : 0 }; }).filter(function (o) { return o.ok; });
+          var plNow = cwPlace_(cwL, score, sms, scode); sres.pct = plNow.pct; sres.rk = plNow.rk; sres.total = plNow.total;
+          if (sres.newrec && r[C.admin] !== '是') { var plBest = cwPlace_(cwL, cwr.b, cwr.ms, scode), prevRk = sres.prevb >= 0 ? cwPlace_(cwL, sres.prevb, num_(sres.prevms), scode).rkT : 999;
+            if (plBest.rkT === 1 && prevRk !== 1) { try { bnewsAdd_(r[C.nick], 'cw', 0, 'cw1'); } catch (e) {} }
+            else if (plBest.rkT <= 10 && prevRk > 10) { try { bnewsAdd_(r[C.nick], 'cw', 0, 'cw10'); } catch (e) {} } }
           r[C.isle] = JSON.stringify(so);   // 先寫回，後面重讀小島時才不會掉
           try { CacheService.getScriptCache().remove('top7'); } catch (e) {}
         }
@@ -1952,14 +1962,43 @@ function topLists_() {
     .sort(function (p, q) { return (num_(q.w.b) - num_(p.w.b)) || (num_(p.w.ms) - num_(q.w.ms)); })
     .slice(0, 500)
     .map(function (o) { return { c: String(o.r[C.code]).toUpperCase(), nick: plain_(o.r[C.nick]), av: plain_(o.r[C.av]), fid: String(o.r[C.fid] || ''), b: num_(o.w.b), ms: num_(o.w.ms), n: num_(o.w.n), p: num_(o.w.p) }; });
+  /* v116 本週榜：每人這週的最佳成績 */
+  out.cww = rows.map(function (r, x) { return { r: r, w: isl[x].cww }; })
+    .filter(function (o) { return o.r[C.nick] && o.r[C.admin] !== '是' && o.w && num_(o.w.n) > 0; })
+    .sort(function (p, q) { return (num_(q.w.b) - num_(p.w.b)) || (num_(p.w.ms) - num_(q.w.ms)); })
+    .slice(0, 500)
+    .map(function (o) { return { c: String(o.r[C.code]).toUpperCase(), nick: plain_(o.r[C.nick]), av: plain_(o.r[C.av]), fid: String(o.r[C.fid] || ''), b: num_(o.w.b), ms: num_(o.w.ms), n: num_(o.w.n), p: 0, w: num_(o.w.w) }; });
   try { cache.put('top7', JSON.stringify(out), TOP_TTL); } catch (e) {}
   return out;
 }
-function cwTop_(q) {   // v97：前 20 名＋自己的名次（不回傳任何人的登島碼）
-  var L = topLists_().cw || [], code = String(q.code || '').toUpperCase(), me = null;
+function cwTop_(q) {   // v97：前 20 名＋自己的名次（不回傳任何人的登島碼）；v116 多本週榜、前一名的成績（算「再快幾秒就超過」）
+  var T = topLists_(), code = String(q.code || '').toUpperCase();
   var pub = function (o, i) { return { rk: i + 1, nick: o.nick, av: o.av, fid: o.fid, b: o.b, ms: o.ms, n: o.n, p: o.p, me: !!code && o.c === code }; };
-  if (code) L.forEach(function (o, i) { if (o.c === code) me = pub(o, i); });
-  return { ok: true, total: L.length, top: L.slice(0, 20).map(pub), me: me };
+  var pack = function (L) { var me = null; if (code) L.forEach(function (o, i) { if (o.c === code) { me = pub(o, i); if (i > 0) me.ahead = { rk: i, b: L[i - 1].b, ms: L[i - 1].ms, nick: L[i - 1].nick }; } }); return { total: L.length, top: L.slice(0, 20).map(pub), me: me }; };
+  var A = pack(T.cw || []), W = pack((T.cww || []).filter(function (o) { return o.w === cwWeek_(); }));
+  return { ok: true, total: A.total, top: A.top, me: A.me, wk: { total: W.total, top: W.top, me: W.me, from: cwWeek_() } };
+}
+/* v116 本週（台北時間週一 0 點起算）的代號，例如 20261130 */
+function cwWeek_() { var d = new Date(Date.now() + 8 * 3600000), dow = (d.getUTCDay() + 6) % 7; return day_(-dow); }
+/* v116 這個成績在排行榜上的位置：比他好的人數、總人數（不含 skip 這位） */
+function cwPlace_(L, b, ms, skip) { var better = 0, tie = 0, tot = 0; (L || []).forEach(function (o) { if (skip && o.c === skip) return; tot++; if (o.b > b || (o.b === b && o.ms < ms)) better++; else if (o.b === b && o.ms === ms) tie++; }); return { rk: better + 1, rkT: better + tie + 1, pct: tot ? Math.round((tot - better - tie) / tot * 100) : 100, total: tot }; }   // rkT：同分同秒也算在前面（上喜報要真的超過）
+/* v116 旅人試考：8 題（簡單 3、中等 3、困難 2），考卷暫存 30 分鐘；成績不上榜 */
+function cwGuestPaper_() {
+  var pool = []; (qbank_().cmdwiki || []).forEach(function (qq, ix) { pool.push({ b: 'cmdwiki', i: ix, q: qq }); });
+  if (pool.length < GQ_N) return { ok: false, err: 'noqbank' };
+  var paper = gqPick_(pool, 3, 3, 2), id = 'G' + Date.now().toString(36) + Math.floor(Math.random() * 1e9).toString(36), t = Date.now();
+  var pm = paper.map(function (pp) { var o4 = pp.q.o.map(function (x, k) { return k; }); for (var z = o4.length - 1; z > 0; z--) { var w = Math.floor(Math.random() * (z + 1)), tt = o4[z]; o4[z] = o4[w]; o4[w] = tt; } return o4; });
+  cput_('cwg:' + id, { ids: paper.map(function (pp) { return pp.i; }), pm: pm, t: t }, 1800);
+  return { ok: true, paper: { id: id, is: 'cmdwiki', guest: 1, ttl: GQ_TTL, qs: paper.map(function (pp, k) { return { q: pp.q.q, o: pm[k].map(function (ix) { return pp.q.o[ix]; }), d: num_(pp.q.d) || 2 }; }) } };
+}
+function cwGuestSubmit_(q) {
+  var id = String(q.id || ''); if (!/^G[a-z0-9]{6,30}$/.test(id)) return { ok: false, err: 'bad' };
+  var sp = cget_('cwg:' + id); if (!sp) return { ok: false, err: 'gexpired' }; cdel_('cwg:' + id);   // 同一份只能交一次
+  var now = Date.now(); if (now - sp.t > GQ_TTL) return { ok: false, err: 'gexpired' };
+  var QB = qbank_().cmdwiki || [], ans = Array.isArray(q.ans) ? q.ans : [], score = 0, right = [];
+  sp.ids.forEach(function (ix, k) { var qq = QB[ix]; var okk = !!qq && ans[k] != null && ans[k] !== '' && sp.pm[k][num_(ans[k])] === num_(qq.a); if (okk) score++; right.push({ ok: okk ? 1 : 0, a: qq ? sp.pm[k].indexOf(num_(qq.a)) : -1, why: qq && qq.w ? qq.w : '' }); });
+  var ms = now - sp.t, pl = cwPlace_(topLists_().cw, score, ms, '');
+  return { ok: true, gres: { score: score, n: sp.ids.length, ms: ms, right: right, is: 'cmdwiki', pass: score >= GUARD_PASS ? 1 : 0, need: GUARD_PASS, guest: 1, place: 'guest', rk: pl.rk, pct: pl.pct, total: pl.total } };
 }
 function voyage_() { return { ok: true, list: topLists_().voy || [] }; }
 function anns_() {
