@@ -67,6 +67,8 @@ h2{font-size:1.05rem;margin:0 0 8px;font-weight:900}
 .timer i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--gold),var(--bad));transform-origin:left}
 .prog{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem}
 .drop{display:flex;align-items:center;gap:12px;background:var(--sea);border:1px dashed var(--gold);border-radius:14px;padding:12px;margin-top:10px}
+/* v114 答錯的題目複習 */
+.rv{margin-top:12px;text-align:left}.rv h3{margin:0 0 6px;font-size:16px}.rvq{margin:6px 0;padding:8px 10px;border-radius:10px;background:var(--sea);border-left:4px solid var(--bad)}.rvq b{display:block;margin-bottom:3px}.rvq .y{opacity:.8;font-size:13px}.rvq .c{color:var(--ok);font-weight:700;font-size:14px}
 /* 召喚 */
 .forge{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .fcard{background:var(--sea);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
@@ -397,18 +399,21 @@ function fxEl(cls,txt,x,y){var d=document.createElement('div');d.className='fx'+
 function fxAnim(d,kf,ms,delay){var a=d.animate(kf,{duration:ms,delay:delay||0,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});a.onfinish=function(){d.remove()};return a}
 function sfx(k){try{if(API&&API.sfx)API.sfx(k)}catch(e){}}
 function cardOf(id){var b=document.querySelector('[data-feed="'+id+'"]');return b&&b.closest('.bcard')}
+/* v114 餵完按鈕馬上能再按：每一顆先算好，後台照順序一顆一顆送；後台回來的資料不含還在排隊的那幾顆，要補回去 */
+var FEEDQ={};
+function feedDelta(id,n,doPet,doFr){var p=null;((D.isl&&D.isl.pets)||[]).forEach(function(q){if(q.id===id)p=q});if(doPet&&p){p.aff=(p.aff||0)+5*n;p.bfn=(p.bfn||0)+n;p.lv=Math.min(10,1+Math.floor(p.aff/10))}var b=bt();if(doFr&&b)b.fr=(b.fr||0)-n}
 function feedFast(id,btn){
-  if(FEEDING[id]||D.busy)return;
+  if(D.busy)return;
   var p=null;((D.isl&&D.isl.pets)||[]).forEach(function(q){if(q.id===id)p=q});var b=bt();
+  if(p&&((p.bfn||0)>=((b.max||{}).feed||2)||(p.lv||1)>=10))return;
   if(!p||!(b.fr>0)){act({a:'bfeed',id:id},function(j){return '💕 親密度 +5'+(j.bfed?'・Lv '+j.bfed.lv:'')});return}
   var old={aff:p.aff||0,bfn:p.bfn||0,lv:p.lv||1,fr:b.fr},oldW=(old.lv>=10?100:(old.aff%10)*10);
   var card=cardOf(id),emo=card&&card.querySelector('.bhead .emo'),br=btn.getBoundingClientRect(),er=emo?emo.getBoundingClientRect():br;
   var ex=er.left+er.width/2,ey=er.top+er.height/2;
   /* 先更新數字 */
-  FEEDING[id]=1;b.fr=old.fr-1;p.bfn=old.bfn+1;p.aff=old.aff+5;p.lv=Math.min(10,1+Math.floor(p.aff/10));var up=p.lv>old.lv;
+  FEEDING[id]=(FEEDING[id]||0)+1;b.fr=old.fr-1;p.bfn=old.bfn+1;p.aff=old.aff+5;p.lv=Math.min(10,1+Math.floor(p.aff/10));var up=p.lv>old.lv;
   render();
   card=cardOf(id);emo=card&&card.querySelector('.bhead .emo');
-  var fb=card&&card.querySelector('[data-feed]');if(fb)fb.disabled=true;
   var bar=card&&card.querySelector('.affl .hpbar i');if(bar){var nw=bar.style.width;bar.style.transition='none';bar.style.width=oldW+'%';void bar.offsetWidth;bar.style.transition='';setTimeout(function(){bar.style.width=(up&&p.lv<10?100:parseFloat(nw))+'%';if(up&&p.lv<10)setTimeout(function(){bar.style.transition='none';bar.style.width='0%';void bar.offsetWidth;bar.style.transition='';bar.style.width=nw},750)},420)}
   /* 🍑 飛到頭像 */
   var pe=fxEl('','🍑',br.left+30,br.top+br.height/2),dx=ex-(br.left+30),dy=ey-(br.top+br.height/2);
@@ -424,11 +429,13 @@ function feedFast(id,btn){
     },650);
   },420);
   var t0=Date.now();
-  api({a:'bfeed',id:id}).then(function(j){
-    var wait=Math.max(0,(up?2300:1300)-(Date.now()-t0));
-    setTimeout(function(){delete FEEDING[id];
-      if(!j||!j.ok){var q=null;((D.isl&&D.isl.pets)||[]).forEach(function(x){if(x.id===id)q=x});if(q&&!(j&&j.island)){q.aff=old.aff;q.bfn=old.bfn;q.lv=old.lv}var bb=bt();if(bb&&!(j&&j.p&&j.p.bt))bb.fr=old.fr;toast('⚠️ 這次沒有餵成功：'+errMsg(j));}
-      render()},wait)});
+  FEEDQ[id]=(FEEDQ[id]||Promise.resolve()).then(function(){return api({a:'bfeed',id:id})}).then(function(j){
+    FEEDING[id]--;var newP=!!(j&&j.island),newF=!!(j&&j.p&&j.p.bt),ok=!!(j&&j.ok);
+    if(newP)feedDelta(id,FEEDING[id],true,false);else if(!ok)feedDelta(id,-1,true,false);
+    if(newF)feedDelta(id,FEEDING[id],false,true);else if(!ok)feedDelta(id,-1,false,true);
+    if(!ok)toast('⚠️ 這次沒有餵成功：'+errMsg(j));
+    if(!FEEDING[id]){var wait=Math.max(0,(up?2300:1300)-(Date.now()-t0));setTimeout(function(){if(!FEEDING[id])render()},wait)}
+  });
 }
 function render(){
   if(!API||!API.state().login){$('view').innerHTML='<section class="box empty"><p>登島後才能挑戰試煉、收集神獸碎片。</p>'+(API?'<button class="btn" type="button" id="lg">🏝️ 登島</button>':'')+'</section>';if($('lg'))$('lg').onclick=function(){API.login()};report();return}
@@ -456,7 +463,10 @@ function resultHtml(){
     if(r.shard){var b=BK[r.shard.k];h+=partEl(b,r.shard.p)+'<b>獲得 '+b.n+' 的「'+PN[r.shard.p]+'」碎片！</b>'}
     else h+=r.full?'今天的碎片已經拿滿，明天再來。':r.chance?'這次掉落機率 '+r.chance+'%，可惜沒掉到。':'答對 5 題以上才有機會掉碎片。';
     h+='<div class="sub" style="margin-top:4px">'+(r.fruit?'🍑 獲得神獸果 ×'+r.fruit:'🍑 這次沒有神獸果')+'</div>'}
-  return h+'</div></div>';
+  h+='</div></div>';
+  var ms=g.miss||[];   /* v114 答錯的題目複習 */
+  h+='<div class="rv">'+(ms.length?'<h3>📝 答錯的題目（'+ms.length+' 題），再看一次</h3>'+ms.map(function(m){return '<div class="rvq"><b>'+esc(m.t)+'</b><div class="y">'+(m.y==null?'⏰ 時間到，沒作答':'你選：'+esc(m.y))+'</div><div class="c">✅ 正確答案：'+esc(m.c)+'</div></div>'}).join(''):'<h3>🎉 全對！沒有要複習的題目</h3>')+'</div>';
+  return h;
 }
 /* 每種題型的所有題目（t 題目、a 答案、L＋ai 從哪個清單找錯誤選項、o 固定的錯誤選項） */
 function cands(kd){
@@ -510,7 +520,7 @@ function drawQ(){
 }
 function answer(a){
   if(!game||game.lock)return;game.lock=true;clearTimeout(timer);
-  var q=game.qs[game.i];if(a===q.a)game.right++;
+  var q=game.qs[game.i];if(a===q.a)game.right++;else (game.miss=game.miss||[]).push({t:q.t,y:a,c:q.a});   /* v114 記下答錯的，最後複習 */
   document.querySelectorAll('.opt').forEach(function(b){if(b.dataset.a===q.a)b.classList.add('right');else if(b.dataset.a===a)b.classList.add('wrong');b.disabled=true});
   setTimeout(function(){game.i++;if(game.i<8)drawQ();else finish()},a===q.a?450:1000);
 }
@@ -549,7 +559,7 @@ function readyPop(k){
 
 /* ---------- 召喚 ---------- */
 function vForge(){
-  $('view').innerHTML='<section class="box"><h2>⛩️ 神獸召喚</h2><p class="sub">消耗頭、身、腳各一片。失敗不會白費：同一隻神獸的成功率每次 +20%，最多失敗 3 次後必定成功。已經有同一種神獸時，個體值 IV 高的住小島，另一隻放進收藏。</p><div class="forge">'+
+  $('view').innerHTML='<section class="box"><h2>⛩️ 神獸召喚</h2><p class="sub">消耗頭、身、腳各一片。失敗不會白費：同一隻神獸的成功率每次 +20%，最多失敗 3 次後必定成功。已經有同一種神獸時，個體值 戰力（HP）高的住小島，另一隻放進收藏。</p><div class="forge">'+
    B.map(function(b){var ok=PART.every(function(p){return sh(b.k,p[0])>0}),pt=(bt().pity||{})[b.k]||0;
     return '<div class="fcard'+(ok?' ready':'')+'"><div class="stack">'+PART.map(function(p){return partEl(b,p[0],!sh(b.k,p[0]))}).join('')+'</div><b>'+b.n+'</b>'+
     '<div class="rate">成功率 <b>'+rate(b.k)+'%</b>'+(pt?'<br>（已失敗 '+pt+' 次）':'')+'</div>'+
@@ -583,9 +593,13 @@ function forge(k){
 /* ---------- 神獸 ---------- */
 function vDex(){
   var own=B.filter(function(b){return beasts()[b.k]||coll(b.k).length}),maxHp=hp(BK.tortoise,31,10),b0=bt(),feedMax=(b0.max||{}).feed||2,sellIv=(D.p&&D.p.bsellIv)||2,sell=(D.p&&D.p.bsell)||{wood:66,stone:66,iron:66,dia:6};
-  function clistHTML(b,cl){return (cl.length?'<div class="clist"><b>🗃 收藏中（'+cl.length+' 隻）</b>'+cl.map(function(c,i){var cs=stars(c.iv),g=sell.wood+c.iv*sellIv;return '<div class="citem"><span class="stars">'+starHTML(cs)+'</span><span>IV '+c.iv+'・HP '+hp(b,c.iv,1+Math.min(9,Math.floor((c.aff||0)/10)))+'</span><span class="cbtns"><button class="btn ghost sm" type="button" data-sw="'+b.k+'" data-i="'+i+'">換上小島</button><button class="btn ghost sm" type="button" data-sell="'+b.k+'" data-i="'+i+'" title="換成 🪵'+g+' 🪨'+g+' 🔩'+g+' 💎'+sell.dia+'">🏪 換 🪵🪨🔩'+g+'</button></span></div>'}).join('')+'</div>':'')}
+  function clistHTML(b,cl){return (cl.length?'<div class="clist"><b>🗃 收藏中（'+cl.length+' 隻）</b>'+cl.map(function(c,i){var cs=stars(c.iv),g=sell.wood+c.iv*sellIv;return '<div class="citem"><span class="stars">'+starHTML(cs)+'</span><span>IV '+c.iv+'・Lv '+(1+Math.min(9,Math.floor((c.aff||0)/10)))+'・HP '+hp(b,c.iv,1+Math.min(9,Math.floor((c.aff||0)/10)))+'</span><span class="cbtns"><button class="btn ghost sm" type="button" data-sw="'+b.k+'" data-i="'+i+'">換上小島</button>'+ihBtns(b,c,i)+'<button class="btn ghost sm" type="button" data-sell="'+b.k+'" data-i="'+i+'" title="換成 🪵'+g+' 🪨'+g+' 🔩'+g+' 💎'+sell.dia+'">🏪 換 🪵🪨🔩'+g+'</button></span></div>'}).join('')+'</div>':'')}
+  /* v114 親密度傳承：⬆️ 小島那隻的親密度 80% 傳給收藏這隻（傳完牠住進小島）；⬇️ 收藏這隻的親密度 80% 傳給小島那隻。傳出去的那隻會消失 */
+  function ihBtns(b,c,i){var x=beasts()[b.k];if(!x)return '';var up=(c.aff||0)+Math.floor((x.aff||0)*.8),dn=(x.aff||0)+Math.floor((c.aff||0)*.8),lv=function(a){return Math.min(10,1+Math.floor(a/10))};
+    return (x.aw?'':'<button class="btn ghost sm" type="button" data-ih="'+b.k+'" data-i="'+i+'" data-dir="out" title="小島那隻會消失">💗 小島那隻傳給牠（→Lv '+lv(up)+'）</button>')+
+      '<button class="btn ghost sm" type="button" data-ih="'+b.k+'" data-i="'+i+'" data-dir="in" title="收藏這隻會消失">💗 牠傳給小島那隻（→Lv '+lv(dn)+'）</button>'}
   function emptyCard(b){var cl=coll(b.k);return '<article class="bcard" style="--c:'+b.c+'"><div class="bhead"><div class="emo" style="opacity:.55">'+art(b.k,2)+'</div><div><b class="big">'+b.n+'</b><div class="sub">小島上沒有住'+b.n+'，可以從收藏挑一隻換上去</div></div></div>'+clistHTML(b,cl)+'</article>'}
-  $('view').innerHTML='<section class="box"><h2>📖 我的神獸</h2><p class="sub">每種神獸只有一隻住小島（預設 IV 最高的），其他放收藏，可以換上小島，或換成資源（IV 愈高換愈多）。小島上的也能「📦 收進收藏」，收藏裡的可以送給好友。🍑 神獸果：<b>'+(b0.fr||0)+'</b> 顆，每隻每天最多餵 '+feedMax+' 顆。</p>'+
+  $('view').innerHTML='<section class="box"><h2>📖 我的神獸</h2><p class="sub">每種神獸只有一隻住小島（預設戰力 HP 最高的），其他放收藏，可以換上小島，或換成資源（IV 愈高換愈多）。小島上的也能「📦 收進收藏」，收藏裡的可以送給好友。🍑 神獸果：<b>'+(b0.fr||0)+'</b> 顆，每隻每天最多餵 '+feedMax+' 顆。</p>'+
    (own.length?'<div class="cards">'+own.map(function(b){var x=beasts()[b.k];if(!x)return emptyCard(b);var lv=x.lv||1,h=hp(b,x.iv||0,lv),st=stars(x.iv||0),aff=x.aff||0,fed=x.bfn||0,cl=coll(b.k);
     return '<article class="bcard" style="--c:'+b.c+'"><div class="bhead"><div class="emo">'+art(b.k,2)+'</div><div><b class="big">'+b.n+'</b><div class="stars">'+starHTML(st)+'</div></div></div>'+
     '<div class="hp"><span>HP</span><b>'+h+'</b><span class="sub">最高 '+hp(b,31,10)+'</span></div><div class="hpbar"><i style="width:'+Math.round(h/maxHp*100)+'%"></i></div>'+
@@ -604,6 +618,9 @@ function vDex(){
     if(x.dataset.arm!=='1'){x.dataset.arm='1';x.textContent='確定收進收藏？';setTimeout(function(){if(x.isConnected)render()},3000);return}
     act({a:'bstash',id:x.dataset.stash},function(j){return '📦 '+((j.bstash||{}).name||'神獸')+'收進收藏了'})}});
   document.querySelectorAll('[data-sw]').forEach(function(x){x.onclick=function(){act({a:'bswap',k:x.dataset.sw,i:+x.dataset.i},function(){return '已換上小島'})}});
+  document.querySelectorAll('[data-ih]').forEach(function(x){x.onclick=function(){
+    if(x.dataset.arm!=='1'){x.dataset.arm='1';x.textContent=x.dataset.dir==='out'?'確定？小島那隻會消失':'確定？收藏這隻會消失';setTimeout(function(){if(x.isConnected)render()},3000);return}
+    act({a:'binherit',k:x.dataset.ih,i:+x.dataset.i,dir:x.dataset.dir},function(j){var h=j.inherit||{};return '💗 傳承完成！'+(h.name||'神獸')+' 親密度 +'+(h.got||0)+'，現在 Lv '+(h.lv||1)+'（IV '+(h.iv||0)+'）'})}});
   document.querySelectorAll('[data-sell]').forEach(function(x){x.onclick=function(){
     if(x.dataset.arm!=='1'){x.dataset.arm='1';x.textContent='確定換？';setTimeout(function(){if(x.isConnected)render()},3000);return}
     act({a:'bsell',k:x.dataset.sell,i:+x.dataset.i},function(j){var g=j.sold.got;return '🏪 換到 🪵'+g.wood+' 🪨'+g.stone+' 🔩'+g.iron+' 💎'+g.dia})}});

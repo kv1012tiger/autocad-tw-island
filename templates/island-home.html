@@ -1181,6 +1181,7 @@ button.lk{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .gq-box{max-width:640px;margin:0 auto;background:#fffbeb;color:#1f2937;border-radius:18px;padding:16px}
 .gq-box h3{margin:0 0 6px}.gq-q{margin:12px 0;padding:10px;border-radius:12px;background:#fff;border:1px solid #fde68a}
 .gq-q b{display:block;margin-bottom:6px}.gq-q label{display:block;padding:6px 8px;margin:4px 0;border-radius:8px;background:#f8fafc;cursor:pointer}
+.gq-rh{margin:14px 0 4px;font-size:16px}.gq-okd>summary{cursor:pointer;margin:10px 0 4px;font-weight:700;color:#166534}
 .gq-q label.sel{background:#fde68a}.gq-q.ok{border-color:#22c55e;background:#f0fdf4}.gq-q.ng{border-color:#ef4444;background:#fef2f2}
 .gq-q .ans{font-size:13px;color:#166534;margin-top:4px}
 /* v97 能力試煉：答題互動、結果動畫、排行榜 */
@@ -3532,7 +3533,7 @@ function betStore(k,p){try{if(p)localStorage.setItem(betKey(k),JSON.stringify(p)
 function betId(){var a=new Uint32Array(4);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(var i=0;i<4;i++)a[i]=Math.floor(Math.random()*4294967296);return Array.from(a).map(function(x){return x.toString(36)}).join('-')+'-'+Date.now().toString(36)}
 function betStatus(k){var owner=COINS.get().code;COINS.api({a:'betstatus'}).then(function(j){if(COINS.get().code===owner&&j&&j.ok&&j.betstats){BET.slot.left=j.betstats.slot;BET.rps.left=j.betstats.rps;BET.rps.rs=j.betstats.rs||0;if(V.t===k)betDraw(k)}}).catch(function(){if(V.t===k)toast('⚠️ 暫時無法讀取今日次數')})}
 /* 畫面在 iframe（assets/bet/slot.html、rps.html）裡：拉霸機台、海盜船長猜拳。輸贏與派彩仍由伺服器決定，iframe 透過 window.AIKB_BET 呼叫這裡 */
-var BET_V='2026120101',GACHA_V='2026112306',TRIAL_V='2026112901';
+var BET_V='2026120101',GACHA_V='2026112306',TRIAL_V='2026120201';
 /* 扭蛋島：頁面在 assets/bet/gacha.html（iframe），結果由後台 gacha 決定；網路斷掉時同一個 id 重送，不會重複扣 */
 var GA={owner:null,left:null,log:[],pend:null,err:false};
 function gaKey(){return 'aikb-gacha-pend-'+(COINS.get().code||'')}
@@ -3618,7 +3619,7 @@ function renderTrial(){
   pBody.innerHTML='<div class="ph" style="--c:#34d399"><span class="ph-e">🐲</span><div><div class="p-kicker">BEAST TRIAL・神獸試煉島</div><h3 id="pTitle">神獸試煉島</h3><p>過關拿神獸碎片，湊齊頭、身、腳召喚五行神獸</p></div></div>'+
     '<iframe class="bet-f" id="trF" src="assets/bet/trial.html?v='+TRIAL_V+'" title="神獸試煉島" scrolling="no"></iframe>'+
     '<div class="p-sec" id="twBox"><h4>🏯 五行塔</h4><p class="mi-note">載入中…</p></div>'+
-    '<div class="p-sec"><h4>📖 規則</h4><p>⚔️ 指令快問快答 8 題：答對 5 題起有機會掉神獸碎片（5 題 30%、7 題 60%、全對 100%，每天最多 5 片），還送 🍑 神獸果（5 題 1 顆、全對 2 顆，每天最多 5 顆）。擁有的神獸種類愈多，題目愈難（5 種難度，同一種重複不算）。<br>🔮 同一隻神獸的頭、身、腳各一片就能召喚，成功率 40%，失敗一次 +20%，最多失敗 3 次必成功。<br>⭐ 每隻神獸有個體值 IV（0～31），IV 和等級決定 HP；同一種只有 IV 最高的住小島，其他放收藏，可以換上小島、送好友或換資源（IV 愈高換愈多）。<br>🍑 神獸果只有神獸能吃，親密度 +5，每隻每天 2 顆；也可以從扭蛋島（5%）、拉霸（每轉 8%，每天最多 3 顆）拿到。</p></div>';
+    '<div class="p-sec"><h4>📖 規則</h4><p>⚔️ 指令快問快答 8 題：答對 5 題起有機會掉神獸碎片（5 題 30%、7 題 60%、全對 100%，每天最多 5 片），還送 🍑 神獸果（5 題 1 顆、全對 2 顆，每天最多 5 顆）。擁有的神獸種類愈多，題目愈難（5 種難度，同一種重複不算）。<br>🔮 同一隻神獸的頭、身、腳各一片就能召喚，成功率 40%，失敗一次 +20%，最多失敗 3 次必成功。<br>⭐ 每隻神獸有個體值 IV（0～31），IV 和等級決定 HP；同一種只有戰力（HP，IV＋等級一起算）最高的住小島，同種之間可以「💗 傳承」親密度（傳 80%），其他放收藏，可以換上小島、送好友或換資源（IV 愈高換愈多）。<br>🍑 神獸果只有神獸能吃，親密度 +5，每隻每天 2 顆；也可以從扭蛋島（5%）、拉霸（每轉 8%，每天最多 3 顆）拿到。</p></div>';
   $('pStep').textContent='🐲 神獸試煉島';footSimple('← 回地圖','');pNext.hidden=true;
   twLoad();
 }
@@ -3708,6 +3709,12 @@ function gdTry(isle,btn){
   })});
   if(btn)setTimeout(done,8000);
 }
+/* v114 交卷結果：答錯的排前面（附正確答案和說明），答對的收起來，點開才看 */
+function gqReview(qs,g,sel){
+  function it(q,k){var rt=g.right[k]||{};return '<div class="gq-q '+(rt.ok?'ok':'ng')+'"><b>'+(rt.ok?'✅':'❌')+' '+(k+1)+'. '+esc(q.q)+'</b><div>你選：'+(sel[k]==null?'（沒作答）':'ABCD'[sel[k]]+'. '+esc(q.o[sel[k]]))+'</div>'+(rt.ok?'':'<div class="ans">正確答案：'+'ABCD'[rt.a]+'. '+esc(q.o[rt.a]||'')+'</div>')+(rt.why?'<div class="ans">💡 '+esc(rt.why)+'</div>':'')+'</div>'}
+  var bad=[],good=[];qs.forEach(function(q,k){((g.right[k]||{}).ok?good:bad).push(it(q,k))});
+  return (bad.length?'<h4 class="gq-rh">📝 答錯 '+bad.length+' 題，再看一次</h4>'+bad.join(''):'<h4 class="gq-rh">🎉 全對！沒有要複習的題目</h4>')+(good.length?'<details class="gq-okd"><summary>✅ 答對的 '+good.length+' 題（點開看）</summary>'+good.join('')+'</details>':'');
+}
 function gdExam(isle,bk){
   var ov=document.createElement('div');ov.className='gq-ov';   /* v91 考卷視窗先打開，題目到了再填進去 */
   ov.innerHTML='<div class="gq-box" style="text-align:center"><h3>'+(isle==='*'?'🌌 靈脈試煉':'🐲 守護試煉・'+esc(GDN[isle]||''))+'</h3><p style="font-size:16px;margin:18px 0">⏳ 出題中…</p></div>';
@@ -3740,7 +3747,7 @@ function gdExam(isle,bk){
               '<div class="cw-badge"><span class="e">'+tt[1]+'</span><b>'+tt[2]+'</b><small>這次的能力等級</small></div><div>'+(g.newrec?'<span class="cw-new">🎉 新紀錄！</span>':'')+'<span class="cw-rk" id="cwRk" style="display:none"></span></div>'+
               (nx?'<p class="cw-tip">'+(g.pass?'':'💪 差一點！')+'最佳成績再多答對 '+(nx[0]-bb)+' 題，就升到「'+nx[1]+' '+nx[2]+'」</p>':'<p class="cw-tip">👑 你已經是最高等級「AutoCAD 大師」！</p>')+'</div>'}
           ov.querySelector('.gq-box').innerHTML='<h3>'+(g.pass?'🎉 通過！':'😵 沒通過')+' '+g.score+' / '+g.n+'・'+Math.round(g.ms/1000)+' 秒</h3>'+cwh+'<p>'+msg+'</p>'+
-            P.qs.map(function(q,k){var rt=g.right[k]||{};return '<div class="gq-q '+(rt.ok?'ok':'ng')+'"><b>'+(rt.ok?'✅':'❌')+' '+(k+1)+'. '+esc(q.q)+'</b><div>你選：'+(sel[k]==null?'（沒作答）':'ABCD'[sel[k]]+'. '+esc(q.o[sel[k]]))+'</div>'+(rt.ok?'':'<div class="ans">正確答案：'+'ABCD'[rt.a]+'. '+esc(q.o[rt.a]||'')+'</div>')+(rt.why?'<div class="ans">💡 '+esc(rt.why)+'</div>':'')+'</div>'}).join('')+
+            gqReview(P.qs,g,sel)+
             '<button class="btn btn-primary" type="button" data-gx2>完成</button>';
           if(g.pass){fxAt(ov.querySelector('h3'),['🎉','🛡️','✨']);playSfx('chest')}
           if(cw){var se=$('cwSc'),k0=0,tk=setInterval(function(){if(!se||!se.isConnected||k0>=g.score){clearInterval(tk);return}k0++;se.textContent=k0;playSfx('tap')},110);
@@ -4944,7 +4951,9 @@ pBody.addEventListener('click',function(e){
     fastAct({a:'pethome',id:hid,home:hv},t,function(dd){dd.pets.forEach(function(x){if(x.id===hid)x.home=hv})},function(){var hp=MI.data.pets.filter(function(x){return x.id===hid})[0];toast(hv?'🏠 '+(hp?hp.n:'')+' 回家休息了':'🏝️ '+(hp?hp.n:'')+' 出來玩囉！')});return}
   if(d.pat||patId){var pid=d.pat||patId,pp0=MI.data&&MI.data.pets.filter(function(x){return x.id===pid})[0],pk=pp0&&(ANI[pp0.k]||[])[1];
     fastAct({a:'pat',id:pid},t,function(dd){var q=dd.pets.filter(function(x){return x.id===pid})[0];if(q){q.patted=true;q.aff=(q.aff||0)+1;q.lv=1+Math.floor(q.aff/10)}},function(){petFx(pid,'joy');fxAt(t,['💕','💖','✨']);playSfx(pp0&&pp0.k==='cat'?'cat':'dog');toast('💕 親密度 +1'+(pp0&&pp0.full<50?'（餵飽一點，牠就會送你禮物）':''))},function(j){
-      if(j.gift){var g=GIFT_I[j.gift.k]||['🎁',''];setTimeout(function(){fxAt($('miBox')||t,[g[0],g[0],'🎁','✨'])},100);toast('💕 '+(pp0?pp0.n:'寵物')+' 送你 '+g[0]+' '+g[1]+' ×1！')}});return}
+      if(j.gift){var g=GIFT_I[j.gift.k]||['🎁',''],gf=j.gift,nm=pp0?pp0.n:'寵物';   /* v114 禮物加碼：數量、大豐收、額外驚喜 */
+        setTimeout(function(){fxAt($('miBox')||t,gf.big?[g[0],g[0],g[0],'🎉','🎊','✨']:[g[0],g[0],'🎁','✨']);if(gf.big)playSfx('chest')},100);
+        toast((gf.big?'🎉 '+nm+' 今天特別開心，送你一大堆！':'💕 '+nm+' 送你')+' '+g[0]+' '+g[1]+' ×'+(gf.n||1)+(gf.dia?'，還有 💎 鑽石 ×1！':gf.bf?'，還有 🍑 神獸果 ×1！':'')+'！')}});return}
   if(d.mwater!=null){   /* 澆水：先顯示（水滴、按鈕變成已澆過），後台回來再補上拿到的禮物；失敗就恢復 */
     var wf=MI.fid,wd=MI.data;if(!wf||!wd||wd.watered)return;
     wd.watered=true;fxAt(t,['💧','💧','🌱','✨']);playSfx('flip');toast('💧 澆好水了！'+(wd.nick||'')+' 的菜會提早 1 小時長好');paintMine();

@@ -356,6 +356,9 @@ function gqPick_(pool, nE, nM, nH) {
   return out;
 }
 function beastKinds_(o) { var m = {}; (o.pets || []).forEach(function (p) { if (isBeast_(p.k)) m[p.k] = 1; }); var col = o.bcol && typeof o.bcol === 'object' ? o.bcol : {}; Object.keys(col).forEach(function (k) { if (ANIMALS[k] && Array.isArray(col[k]) && col[k].length) m[k] = 1; }); return Object.keys(m).length; }
+var INHERIT_RATE = 0.8;   // v114 親密度傳承：傳過去 80%
+/* v114 摸寵物送的禮物：一般寵物 3～6 個物資（10% 改送 2 枚金幣）、神獸 6～12 個（15% 改送 3 枚）；親密度每 10 點多 1 個（最多 +5）；10% 大豐收 ×3；另外一般 3% 送 🍑、神獸 5% 送 💎 */
+var PAT_GIFT = { pet: { lo: 3, hi: 6, cp: 0.10, cn: 2, xp: 0.03 }, beast: { lo: 6, hi: 12, cp: 0.15, cn: 3, xp: 0.05 } }, PAT_BIG_P = 0.10, PAT_BIG_X = 3;
 var FEED_AFF_DAY = 2; // 餵食也會加親密度：每隻寵物每天最多 +2
 function decoMs_(kind, tgt) { return kind === 'tree' ? DECO_MS.tree : Math.round(DECO_MS[kind] * LV_MULT[tgt - 1]); }
 function treeStage_(t, now) { var age = now - num_(t.p); return age < TREE_GROW[0] ? 0 : age < TREE_GROW[1] ? 1 : 2; }
@@ -468,10 +471,11 @@ function beastGive_(o, k, iv, aff) {
   var shn = Math.random() < SHINY_P ? 1 : 0;   // v83 異色神獸 1%
   o.lastShiny = shn;
   var cur = null; o.pets.forEach(function (x) { if (x.k === k) cur = x; });
-  if (cur) {   /* v62：已經有同一種 → IV 高的住小島，另一隻（連同親密度）放進收藏；v83 覺醒過的不換下來 */
+  if (cur) {   /* v62：已經有同一種 → 比較強的住小島，另一隻（連同親密度）放進收藏；v83 覺醒過的不換下來；v114 比 HP（IV＋等級一起算），不只比 IV */
     var col = bcolOf_(o), civ = ivOf_(cur);
     col[k] = col[k] || [];
-    if (iv > civ && !cur.aw) { var old = { iv: civ, aff: num_(cur.aff) }; if (cur.sh) old.sh = 1; col[k].push(old); cur.iv = iv; cur.aff = aff; if (shn) cur.sh = 1; else delete cur.sh; bcolSet_(o, col); return 'swap'; }
+    var hpNew = beastHp_(k, iv, Math.min(BEAST_LV_MAX, 1 + Math.floor(aff / 10))), hpCur = beastHp_(k, civ, Math.min(BEAST_LV_MAX, petLv_(cur)));
+    if (hpNew > hpCur && !cur.aw) { var old = { iv: civ, aff: num_(cur.aff) }; if (cur.sh) old.sh = 1; col[k].push(old); cur.iv = iv; cur.aff = aff; if (shn) cur.sh = 1; else delete cur.sh; bcolSet_(o, col); return 'swap'; }
     var nw = { iv: iv, aff: aff }; if (shn) nw.sh = 1; col[k].push(nw); bcolSet_(o, col); return 'bag';
   }
   var t = Date.now(), np = { id: 'P' + t.toString(36).toUpperCase() + 'B' + Math.floor(Math.random() * 1296).toString(36).toUpperCase(), k: k, n: ANIMALS[k].name, full: 80, ft: t, aff: aff, pd: 0, iv: iv };
@@ -1171,6 +1175,19 @@ function handle_(q) {
       else {
       var wit=warr[wi]; warr[wi]={iv:ivOf_(wp),aff:num_(wp.aff)}; wp.iv=wit.iv; wp.aff=num_(wit.aff); bcolSet_(wI,wcol);
       r[C.isle]=JSON.stringify(wI); res.island=islePub_(r,true); }
+    } else if (a === 'binherit') {
+      /* v114 親密度傳承：同一種神獸，一隻把親密度的 80% 傳給另一隻，傳出去的那隻消失。dir=in：收藏第 i 隻 → 小島那隻；dir=out：小島那隻 → 收藏第 i 隻（傳完牠住進小島）。覺醒的不能傳出去 */
+      var hI=isleOf_(r), hk=String(q.k||''), hcol=bcolOf_(hI), harr=hcol[hk]||[], hi=Math.floor(num_(q.i)), hdir=String(q.dir||''), hp0=null;
+      (hI.pets||[]).forEach(function(pp){if(pp.k===hk)hp0=pp});
+      if (!isBeast_(hk)||!hp0||hi<0||hi>=harr.length||(hdir!=='in'&&hdir!=='out')) return {ok:false,err:'bad',p:me};
+      var hc=harr[hi], hgot;
+      if (hdir==='in') { hgot=Math.floor(num_(hc.aff)*INHERIT_RATE); hp0.aff=num_(hp0.aff)+hgot; harr.splice(hi,1); }
+      else {
+        if (hp0.aw) return {ok:false,err:'awsrc',p:me};
+        hgot=Math.floor(num_(hp0.aff)*INHERIT_RATE); hp0.iv=ivOf_(hc); hp0.aff=num_(hc.aff)+hgot; if (hc.sh) hp0.sh=1; else delete hp0.sh; harr.splice(hi,1);
+      }
+      hcol[hk]=harr; bcolSet_(hI,hcol); r[C.isle]=JSON.stringify(hI);
+      res.inherit={k:hk,name:ANIMALS[hk].name,got:hgot,lv:Math.min(BEAST_LV_MAX,petLv_(hp0)),iv:ivOf_(hp0)}; res.island=islePub_(r,true);
     } else if (a === 'bstash') {
       /* v79 小島上的神獸收進收藏（IV、親密度跟著走），之後可以送好友、換資源，或再換上小島 */
       var kI=isleOf_(r), kp=null, kx=-1;
@@ -2467,9 +2484,12 @@ function isleAct_(a, q, r, me) {
     } else {
       if (num_(pet.pd) === day_()) return { err: 'patted' };
       pet.pd = day_(); pet.aff = num_(pet.aff) + 1;
-      if (full >= 50) {
-        if (Math.random() < 0.1) { out.add = 1; out.gift = { k: 'coin', n: 1 }; }
-        else { var gk = RES_KEYS[Math.floor(Math.random() * RES_KEYS.length)]; r[RES[gk].col] = num_(r[RES[gk].col]) + 1; out.gift = { k: gk, n: 1 }; }
+      if (full >= 50) {   // v114 禮物加碼
+        var pbst = isBeast_(pet.k), PG = pbst ? PAT_GIFT.beast : PAT_GIFT.pet, pbig = Math.random() < PAT_BIG_P ? PAT_BIG_X : 1;
+        if (Math.random() < PG.cp) { out.add = PG.cn * pbig; out.gift = { k: 'coin', n: out.add }; }
+        else { var gk = RES_KEYS[Math.floor(Math.random() * RES_KEYS.length)], gn = (PG.lo + Math.floor(Math.random() * (PG.hi - PG.lo + 1)) + Math.min(5, Math.floor(num_(pet.aff) / 10))) * pbig; r[RES[gk].col] = num_(r[RES[gk].col]) + gn; out.gift = { k: gk, n: gn }; }
+        if (pbig > 1) out.gift.big = 1;
+        if (Math.random() < PG.xp) { if (pbst) { r[C.dia] = num_(r[C.dia]) + 1; r[C.tdia] = num_(r[C.tdia]) + 1; out.gift.dia = 1; } else { btOf_(o).fr = num_(btOf_(o).fr) + 1; out.gift.bf = 1; } }
       }
     }
   }
