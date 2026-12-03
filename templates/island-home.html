@@ -349,6 +349,8 @@ html.night .spot .tag{box-shadow:0 0 12px rgba(255,190,90,.55)}
 .mission-box .gift-steps li{margin-bottom:6px}
 .ms-off{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:16px;color:var(--muted);cursor:pointer;user-select:none}
 .ms-off input{width:20px;height:20px;accent-color:#ffd166;cursor:pointer}
+.gqz-tip{margin:4px 0 14px;padding:10px 14px;border:1px solid rgba(255,209,102,.55);border-radius:14px;background:rgba(255,209,102,.1);color:#fff3c4;font-size:15px;font-weight:700;line-height:1.5;transition:opacity .25s}
+.gqz-tip .ms-off{display:flex;margin-top:6px;font-size:14px;font-weight:400}
 .toast{position:fixed;left:50%;bottom:96px;z-index:150;transform:translate(-50%,20px);padding:10px 20px;border-radius:999px;background:rgba(4,46,64,.96);border:1px solid rgba(255,209,102,.6);font-size:14.5px;font-weight:700;opacity:0;pointer-events:none;transition:all .3s;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.long{white-space:normal;width:max-content;max-width:92vw;text-align:center;line-height:1.5;border-radius:18px}   /* 長訊息自動換行，不會被手機畫面切掉 */
@@ -3391,9 +3393,14 @@ function rsDone(rr){
 }
 /* v130 採集小考；v131 進島先拿好下一題（RS.gqzN），採集一完成馬上出題、手機立即對答案（答案記號 h），加碼由後台在背景驗證後發 */
 function gqzH(id,a){var s=String(id)+':'+a,h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)}
-var GQZ_TIP=0;
+/* v139 加碼小考提醒：放在島名下面（不擋採集畫面），勾「今天不再顯示」就到隔天才再提醒 */
+function gqzTip(){try{if(localStorage.getItem('aikb-gqztip-off')===dayKey())return}catch(e){}
+  var ph=pBody.querySelector('.ph');if(!ph||pBody.querySelector('.gqz-tip'))return;
+  var d=document.createElement('div');d.className='gqz-tip';d.innerHTML='<span>📚 採集完成會跳「加碼小考」，答對多送資源！</span><label class="ms-off"><input type="checkbox"> 今天不再顯示</label>';
+  ph.insertAdjacentElement('afterend',d);
+  d.querySelector('input').addEventListener('change',function(){if(!this.checked)return;try{localStorage.setItem('aikb-gqztip-off',dayKey())}catch(e){}d.style.opacity='0';setTimeout(function(){d.remove()},250)})}
 function gqzEnter(){var w=COINS.get();if(!w.code)return;
-  if(Date.now()-GQZ_TIP>60000){GQZ_TIP=Date.now();setTimeout(function(){toast('📚 採集完成會跳「加碼小考」，答對多送資源！')},600)}
+  gqzTip();
   if(!RS.gqzN&&!RS.gqzP)RS.gqzP=COINS.api({a:'gqzpre'}).then(function(j){RS.gqzP=null;if(j&&j.ok&&j.gqz)RS.gqzN=j.gqz}).catch(function(){RS.gqzP=null})}
 /* v133 物資收集動畫跑完，先跳「接受挑戰」；按下去才出題、開始倒數（後台 gqzgo 也從這一刻算 20 秒） */
 function gqzShow(R,z,armP){
