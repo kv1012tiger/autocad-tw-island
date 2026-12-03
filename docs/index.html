@@ -3422,7 +3422,7 @@ function gqzRun(R,z,armP,n0){
   function send(ans){if(done)return;done=true;clearInterval(tm);var te=$('gzT');if(te)te.style.visibility='hidden';
     var labs=ov.querySelectorAll('[data-gz]'),ca=-1;for(var i=0;i<z.o.length;i++)if(gqzH(z.id,i)===z.h)ca=i;
     labs.forEach(function(l){l.style.pointerEvents='none'});if(ans!=='')labs[ans].classList.add('sel');
-    var rb=$('gzR'),ok=ans!==''&&ans===ca;ov.querySelector('[data-gzx]').textContent='繼續採集';
+    var rb=$('gzR'),ok=ans!==''&&ans===ca;ov.querySelector('[data-gzx]').textContent='← 回大海';   /* v138 答完直接回大海 */
     if(labs[ca])labs[ca].classList.add('ok');if(ans!==''&&ans!==ca)labs[ans].classList.add('ng');
     var why=z.w?'<div class="ans">💡 '+esc(z.w)+'</div>':'';
     var est=0,toks=[],k=R.rk;
@@ -3445,7 +3445,7 @@ function gqzRun(R,z,armP,n0){
           resBag();resStock()}
         else undo(g&&g.late?'（超過時間，這題不算加碼）':'（這題沒有算到加碼）')}).catch(function(){if(ok)undo('（網路不穩，加碼沒有送出）')});
     }).catch(function(){if(ok)undo('（網路不穩，加碼沒有送出）')})}
-  ov.addEventListener('click',function(e){var l=e.target.closest('[data-gz]');if(l){send(+l.dataset.gz);return}if(e.target.closest('[data-gzx]'))close()});
+  ov.addEventListener('click',function(e){var l=e.target.closest('[data-gz]');if(l){send(+l.dataset.gz);return}if(e.target.closest('[data-gzx]')){close();if(done)closePanel()}});
   tm=setInterval(function(){var e=$('gzT');if(!e||!ov.isConnected){clearInterval(tm);return}var l=Math.max(0,Math.ceil((z.ttl-(Date.now()-t0))/1000));e.textContent='⏱️ '+l;e.classList.toggle('hot',l<=5);if(l<=0)send('')},250);
 }
 /* 得到的物資：跳出「+2 🍎」，小圖示一個一個飛進下面的背包 */
