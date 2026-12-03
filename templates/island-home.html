@@ -1186,6 +1186,10 @@ button.lk{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .gq-rh{margin:14px 0 4px;font-size:16px}.gq-okd>summary{cursor:pointer;margin:10px 0 4px;font-weight:700;color:#166534}
 .gq-q label.sel{background:#fde68a}.gq-q.ok{border-color:#22c55e;background:#f0fdf4}.gq-q.ng{border-color:#ef4444;background:#fef2f2}
 .gq-q .ans{font-size:13px;color:#166534;margin-top:4px}
+ .wb-note{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#eef2ff;color:#3730a3;font-size:13px;font-weight:700}
+ .wb-r{margin:10px 0;border:1px solid #fde68a;border-radius:12px;background:#fff;padding:0 10px}.wb-r>summary{cursor:pointer;padding:10px 0;font-weight:800;color:#92400e}.wb-r>summary small{font-weight:600;color:#6b7280}
+ .wb-hide .gq-q .ans{filter:blur(6px);cursor:pointer;user-select:none}.wb-hide .gq-q .ans.show{filter:none}
+ .wb-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
 /* v97 能力試煉：答題互動、結果動畫、排行榜 */
 .gq-q label{transition:background .15s,transform .15s}.gq-q label.sel{animation:gqPick .32s ease;box-shadow:inset 0 0 0 2px #f59e0b}
 @keyframes gqPick{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
@@ -1554,6 +1558,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
   <button class="candy" id="candyBtn" type="button" aria-label="金幣收集進度">🪙 <b id="candyN">0</b></button>
   <div class="hud-r">
     <button class="hb" id="missionBtn" type="button" aria-label="使用說明與遊戲規則">📖</button>
+    <button class="hb" id="wbBtn" type="button" aria-label="錯題本">📒</button>
     <button class="hb" id="annBtn" type="button" aria-label="站長公告">📢<span class="hb-dot" id="annDot" hidden></span></button>
     <button class="hb" id="searchBtn2" type="button" aria-label="搜尋文章與問答">🔮</button>
     <button class="hb" id="castleBtn" type="button" data-open="castle" aria-label="AI課程城堡">🏰</button>
@@ -3568,7 +3573,7 @@ function betStore(k,p){try{if(p)localStorage.setItem(betKey(k),JSON.stringify(p)
 function betId(){var a=new Uint32Array(4);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(var i=0;i<4;i++)a[i]=Math.floor(Math.random()*4294967296);return Array.from(a).map(function(x){return x.toString(36)}).join('-')+'-'+Date.now().toString(36)}
 function betStatus(k){var owner=COINS.get().code;COINS.api({a:'betstatus'}).then(function(j){if(COINS.get().code===owner&&j&&j.ok&&j.betstats){BET.slot.left=j.betstats.slot;BET.rps.left=j.betstats.rps;BET.rps.rs=j.betstats.rs||0;if(V.t===k)betDraw(k)}}).catch(function(){if(V.t===k)toast('⚠️ 暫時無法讀取今日次數')})}
 /* 畫面在 iframe（assets/bet/slot.html、rps.html）裡：拉霸機台、海盜船長猜拳。輸贏與派彩仍由伺服器決定，iframe 透過 window.AIKB_BET 呼叫這裡 */
-var BET_V='2026120101',GACHA_V='2026112306',TRIAL_V='2026120201';
+var BET_V='2026120101',GACHA_V='2026112306',TRIAL_V='2026120301';
 /* 扭蛋島：頁面在 assets/bet/gacha.html（iframe），結果由後台 gacha 決定；網路斷掉時同一個 id 重送，不會重複扣 */
 var GA={owner:null,left:null,log:[],pend:null,err:false};
 function gaKey(){return 'aikb-gacha-pend-'+(COINS.get().code||'')}
@@ -3902,6 +3907,19 @@ function gdTry(isle,btn){
   if(btn)setTimeout(done,8000);
 }
 /* v114 交卷結果：答錯的排前面（附正確答案和說明），答對的收起來，點開才看 */
+/* v126 錯題本：每次交卷自動存（含全對），記今天第幾回合；台灣時間隔天 0 點自動清掉；只存在這台裝置 */
+function wbDay(){return new Date(Date.now()+288e5).toISOString().slice(0,10)}
+function wbLoad(){var d=wbDay(),o=null;try{o=JSON.parse(localStorage.getItem('aic-wb')||'null')}catch(e){}if(!o||o.d!==d){o={d:d,n:0,r:[]};try{localStorage.setItem('aic-wb',JSON.stringify(o))}catch(e){}}return o}
+function wbAdd(src,sc,it){var o=wbLoad();o.n++;o.r.push({n:o.n,at:Date.now(),src:src,sc:sc,it:it});while(o.r.length>40)o.r.shift();try{localStorage.setItem('aic-wb',JSON.stringify(o))}catch(e){}return o.n}
+function wbOpen(){var o=wbLoad(),ov=document.createElement('div');ov.className='gq-ov';
+  function hm(t){var d=new Date(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+  var rs=o.r.slice().reverse(),h=rs.length?rs.map(function(r,i){var k=r.it.length;return '<details class="wb-r"'+(i===0?' open':'')+'><summary>第 '+r.n+' 回合・'+esc(r.src)+' <small>'+hm(r.at)+'・成績 '+esc(r.sc)+'・'+(k?'答錯 '+k+' 題':'🎉 全對')+'</small></summary>'+
+    (k?r.it.map(function(x,j){return '<div class="gq-q ng"><b>❌ '+(j+1)+'. '+esc(x.q)+'</b><div>'+(x.y==null?'⏰ 沒作答':'你選：'+esc(x.y))+'</div><div class="ans">✅ 正確答案：'+esc(x.c)+'</div>'+(x.w?'<div class="ans">💡 '+esc(x.w)+'</div>':'')+'</div>'}).join(''):'<p>這回合全對，沒有要複習的題目。</p>')+'</details>'}).join(''):'<p>今天還沒有測試紀錄。到 📚 指令百科島、各島守護試煉或 🐲 神獸試煉島挑戰後，答錯的題目會自動存在這裡。</p>';
+  ov.innerHTML='<div class="gq-box"><h3>📒 錯題本・今天</h3><p style="font-size:13px;margin:0">今天測了 '+o.n+' 回合，每回合答錯的題目都在這裡（只存在這台裝置），明天 0 點自動刪除。</p>'+
+    (rs.length?'<div class="wb-bar"><button class="btn btn-ghost btn-sm" type="button" data-wbh>🙈 遮住答案自己想</button></div>':'')+h+'<button class="btn btn-primary" type="button" data-wbx>關閉</button></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener('click',function(e){var a=e.target.closest('.ans');if(a&&ov.querySelector('.wb-hide')){a.classList.toggle('show');return}var b=e.target.closest('button');if(e.target===ov||(b&&b.dataset.wbx!=null)){ov.remove();return}
+    if(b&&b.dataset.wbh!=null){var bx=ov.querySelector('.gq-box'),on=bx.classList.toggle('wb-hide');b.textContent=on?'👀 顯示答案':'🙈 遮住答案自己想';ov.querySelectorAll('.ans.show').forEach(function(x){x.classList.remove('show')})}})}
 function gqReview(qs,g,sel){
   function it(q,k){var rt=g.right[k]||{};return '<div class="gq-q '+(rt.ok?'ok':'ng')+'"><b>'+(rt.ok?'✅':'❌')+' '+(k+1)+'. '+esc(q.q)+'</b><div>你選：'+(sel[k]==null?'（沒作答）':'ABCD'[sel[k]]+'. '+esc(q.o[sel[k]]))+'</div>'+(rt.ok?'':'<div class="ans">正確答案：'+'ABCD'[rt.a]+'. '+esc(q.o[rt.a]||'')+'</div>')+(rt.why?'<div class="ans">💡 '+esc(rt.why)+'</div>':'')+'</div>'}
   var bad=[],good=[];qs.forEach(function(q,k){((g.right[k]||{}).ok?good:bad).push(it(q,k))});
@@ -3943,6 +3961,8 @@ function gdExam(isle,bk,guest){
               '<div class="cw-badge"><span class="e">'+tt[1]+'</span><b>'+tt[2]+'</b><small>這次的能力等級</small></div>'+(g.pct!=null&&g.total?'<div class="cw-pct">📊 超過 '+g.pct+'% 的船長'+(g.rk?'・這個成績可以排第 '+g.rk+' 名':'')+'</div>':g.pct!=null?'<div class="cw-pct">🏆 排行榜還沒有別人，'+(g.guest?'⚓ 登島考一次就是第 1 名！':'你就是第 1 名！')+'</div>':'')+'<div>'+(g.newrec?'<span class="cw-new">🎉 新紀錄！</span>':'')+'<span class="cw-rk" id="cwRk" style="display:none"></span></div>'+
               (nx?'<p class="cw-tip">'+(g.pass?'':'💪 差一點！')+'最佳成績再多答對 '+(nx[0]-bb)+' 題，就升到「'+nx[1]+' '+nx[2]+'」</p>':'<p class="cw-tip">👑 你已經是最高等級「AutoCAD 大師」！</p>')+'</div>'}
           ov.querySelector('.gq-box').innerHTML='<h3>'+(g.pass?'🎉 通過！':'😵 沒通過')+' '+g.score+' / '+g.n+'・'+Math.round(g.ms/1000)+' 秒</h3>'+cwh+'<p>'+msg+'</p>'+
+            (function(){var it=[];P.qs.forEach(function(q,k){var rt=g.right[k]||{};if(rt.ok)return;it.push({q:q.q,y:sel[k]==null?null:'ABCD'[sel[k]]+'. '+q.o[sel[k]],c:'ABCD'[rt.a]+'. '+(q.o[rt.a]||''),w:rt.why||''})});   /* v126 錯題本 */
+              var n=wbAdd(isle==='*'?'🌌 靈脈試煉':cw?'📚 指令百科島':'🐲 守護試煉・'+(GDN[isle]||''),g.score+' / '+g.n,it);return '<p class="wb-note">📒 已存進錯題本・今天第 '+n+' 回合（按上方 📒 隨時複習，明天 0 點自動刪除）</p>'})()+
             gqReview(P.qs,g,sel)+
             '<button class="btn btn-primary" type="button" data-gx2>完成</button>';
           if(g.pass){fxAt(ov.querySelector('h3'),['🎉','🛡️','✨']);playSfx('chest')}
@@ -6060,6 +6080,7 @@ function musicSync(){var w=window.GBGM,op=SFX_ON&&!document.hidden&&panel.classL
   if((res||tri)&&w){if(!RES_BGM){RES_BGM=true;bgmStop()}if(res){w.res(RESI[V.i].rk);w.start('res')}else w.start('trial')}
   else if(RES_BGM){RES_BGM=false;if(w)w.stop();if(SFX_ON&&!document.hidden)bgmStart()}}
 document.addEventListener('visibilitychange',musicSync);
+$('wbBtn').addEventListener('click',function(){playSfx('tap');wbOpen()});   /* v126 錯題本 */
 document.addEventListener('pointerdown',firstGesture,{once:true});
 document.addEventListener('keydown',firstGesture,{once:true});
 document.addEventListener('visibilitychange',function(){if(!AC)return;if(document.hidden)AC.suspend();else if(SFX_ON)AC.resume()});

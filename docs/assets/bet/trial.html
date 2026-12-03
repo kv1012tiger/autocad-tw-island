@@ -465,6 +465,7 @@ function resultHtml(){
     h+='<div class="sub" style="margin-top:4px">'+(r.fruit?'🍑 獲得神獸果 ×'+r.fruit:'🍑 這次沒有神獸果')+'</div>'}
   h+='</div></div>';
   var ms=g.miss||[];   /* v114 答錯的題目複習 */
+  if(g.wbn)h+='<div class="rv" style="margin-bottom:0"><b>📒 已存進錯題本・今天第 '+g.wbn+' 回合</b><div class="sub">回到地圖按上方 📒 隨時複習，明天 0 點自動刪除</div></div>';
   h+='<div class="rv">'+(ms.length?'<h3>📝 答錯的題目（'+ms.length+' 題），再看一次</h3>'+ms.map(function(m){return '<div class="rvq"><b>'+esc(m.t)+'</b><div class="y">'+(m.y==null?'⏰ 時間到，沒作答':'你選：'+esc(m.y))+'</div><div class="c">✅ 正確答案：'+esc(m.c)+'</div></div>'}).join(''):'<h3>🎉 全對！沒有要複習的題目</h3>')+'</div>';
   return h;
 }
@@ -482,6 +483,10 @@ function cands(kd){
   return BAS.filter(function(x){return kd==='bas'||x[0]===1}).map(function(x){return {t:x[1],a:x[2],o:x[3]}});
 }
 /* 同一天出過的題目記在這台瀏覽器，盡量不重複（某種題型出完了才會再出現） */
+/* v126 錯題本：每次交卷自動存（含全對），記今天第幾回合；台灣時間隔天 0 點自動清掉；只存在這台裝置 */
+function wbDay(){return new Date(Date.now()+288e5).toISOString().slice(0,10)}
+function wbLoad(){var d=wbDay(),o=null;try{o=JSON.parse(localStorage.getItem('aic-wb')||'null')}catch(e){}if(!o||o.d!==d){o={d:d,n:0,r:[]};try{localStorage.setItem('aic-wb',JSON.stringify(o))}catch(e){}}return o}
+function wbAdd(src,sc,it){var o=wbLoad();o.n++;o.r.push({n:o.n,at:Date.now(),src:src,sc:sc,it:it});while(o.r.length>40)o.r.shift();try{localStorage.setItem('aic-wb',JSON.stringify(o))}catch(e){}return o.n}
 function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function seenGet(){try{var o=JSON.parse(localStorage.getItem('trialSeen')||'{}');return o.d===today()?o.k||[]:[]}catch(e){return []}}
 function seenAdd(ts){try{localStorage.setItem('trialSeen',JSON.stringify({d:today(),k:seenGet().concat(ts).slice(-800)}))}catch(e){}}
@@ -525,7 +530,9 @@ function answer(a){
   setTimeout(function(){game.i++;if(game.i<8)drawQ();else finish()},a===q.a?450:1000);
 }
 function finish(n){
-  n=n||0;game.done=true;game.err='';game.retry=n;D.busy=true;render();
+  n=n||0;game.done=true;game.err='';game.retry=n;D.busy=true;
+  if(!game.wbn)game.wbn=wbAdd('🐲 神獸試煉島',game.right+' / 8',(game.miss||[]).map(function(m){return {q:m.t,y:m.y,c:m.c}}));   /* v126 錯題本 */
+  render();
   api({a:'trial',id:game.id,right:game.right}).then(function(j){
     /* 同一個 id 重送只會拿回原本的結果、不會重複給獎勵，所以失敗可以放心自動重送 */
     if(!j.ok&&j.net&&n<2){setTimeout(function(){finish(n+1)},1500*(n+1));return}
