@@ -8,7 +8,7 @@
     if (A.state === 'suspended') { try { A.resume(); } catch (e) {} }
     return A;
   }
-  function out() { if (!M) { M = A.createGain(); M.connect(A.destination); } M.gain.value = kind === 'res' ? 1.1 : kind === 'trial' ? 1.0 : 0.55; return M; }   /* 物資島工作歌大聲一倍，跟大海音樂差不多 */
+  function out() { if (!M) { M = A.createGain(); M.connect(A.destination); } M.gain.value = kind === 'res' ? 1.1 : kind === 'trial' || kind === 'cw' ? 1.0 : 0.55; return M; }   /* 物資島工作歌大聲一倍，跟大海音樂差不多 */
   function osc(f, f2, t, d, type, vol) {
     var o = A.createOscillator(), g = A.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
@@ -70,11 +70,23 @@
     if (i === 0 && bar % 2 === 0) { osc(mtof(86), 0, t, 2.6, 'sine', 0.045); osc(mtof(86) * 2.76, 0, t, 1.3, 'sine', 0.012); }
     var m = TMEL[s % 32]; if (m) { osc(mtof(m), 0, t, 0.65, 'triangle', 0.06); osc(mtof(m + 12), 0, t, 0.25, 'sine', 0.015); }
   }
+  /* v127 指令百科島考場：益智節目風（木琴旋律、時鐘滴答、撥弦低音、小節頭鐘聲），C 大調 ii–V–I，110 BPM */
+  var CMEL = [72, 0, 74, 76, 0, 79, 0, 76, 74, 0, 72, 0, 74, 0, 0, 0, 77, 0, 76, 74, 0, 72, 0, 71, 72, 0, 74, 0, 67, 0, 0, 0], CB = [50, 43, 48, 48];
+  function mar(m, t, v) { osc(mtof(m), 0, t, 0.28, 'sine', v); osc(mtof(m) * 4, 0, t, 0.05, 'sine', v * 0.35); osc(mtof(m) * 2, 0, t, 0.12, 'triangle', v * 0.3); }
+  function cwStep(s, t) {
+    var i = s % 16, bar = Math.floor(s / 16) % 4;
+    if (i % 4 === 0) noise(t, 0.025, i % 8 === 0 ? 0.05 : 0.035, i % 8 === 0 ? 5000 : 7500);   /* 滴、答 */
+    if (i === 0 || i === 6 || i === 8 || i === 14) osc(mtof(CB[bar] - 12 + (i === 6 || i === 14 ? 7 : 0)), 0, t, 0.22, 'triangle', 0.12);
+    if (i === 4 || i === 12) { noise(t, 0.06, 0.04, 2500); osc(220, 120, t, 0.06, 'sine', 0.05); }
+    if (i === 0 && bar === 0) { osc(mtof(96), 0, t, 1.4, 'sine', 0.03); osc(mtof(96) * 2.76, 0, t, 0.6, 'sine', 0.01); }
+    if (i === 2 || i === 10) { osc(mtof(CB[bar] + 4), 0, t, 0.12, 'triangle', 0.02); osc(mtof(CB[bar] + 7), 0, t, 0.12, 'triangle', 0.02); }
+    var m = CMEL[s % 32]; if (m) mar(m, t, 0.07);
+  }
   function tick() {
     if (!on || !A) return;
-    var spb = 60 / ((kind === 'slot' ? 128 : kind === 'res' ? 96 : kind === 'trial' ? 72 : 100) * tempo) / 4;
+    var spb = 60 / ((kind === 'slot' ? 128 : kind === 'res' ? 96 : kind === 'trial' ? 72 : kind === 'cw' ? 110 : 100) * tempo) / 4;
     while (next < A.currentTime + 0.2) {
-      (kind === 'slot' ? slotStep : kind === 'res' ? resStep : kind === 'trial' ? trialStep : rpsStep)(step, next);
+      (kind === 'slot' ? slotStep : kind === 'res' ? resStep : kind === 'trial' ? trialStep : kind === 'cw' ? cwStep : rpsStep)(step, next);
       if (heart && step % 8 === 0) { osc(70, 45, next, 0.12, 'sine', 0.26); osc(60, 40, next + 0.18, 0.12, 'sine', 0.18); }
       next += spb; step++;
     }
@@ -87,6 +99,10 @@
     res: function (k) { rk = k || 'wood'; },
     riser: function (d) { if (!on || !ac()) return; var t = A.currentTime; osc(180, 1400, t, d, 'sawtooth', 0.03); noise(t, d, 0.018, 3000); },
     roll: function (d) { if (!on || !ac()) return; var t = A.currentTime; for (var x = 0; x < d; x += 0.06) noise(t + x, 0.05, 0.03 + x / d * 0.07, 900); },
+    /* v127 考試結果：通過＝勝利號角，沒通過＝短短的低音 */
+    jingle: function (ok) { if (!ac()) return; kind = 'cw'; var t = A.currentTime + 0.05;
+      if (ok) { [60, 64, 67, 72].forEach(function (m, i) { osc(mtof(m), 0, t + i * 0.12, 0.3, 'triangle', 0.12); osc(mtof(m + 12), 0, t + i * 0.12, 0.2, 'square', 0.02); }); [72, 76, 79, 84].forEach(function (m) { osc(mtof(m), 0, t + 0.5, 1.2, 'triangle', 0.07); }); noise(t + 0.5, 0.6, 0.04, 6000); }
+      else { osc(mtof(55), 0, t, 0.35, 'triangle', 0.14); osc(mtof(54), 0, t + 0.32, 0.35, 'triangle', 0.13); osc(mtof(53), mtof(46), t + 0.64, 0.9, 'triangle', 0.13); } },
     boom: function () { if (!on || !ac()) return; var t = A.currentTime; osc(90, 30, t, 0.6, 'sine', 0.35); noise(t, 0.5, 0.12, 200); }
   };
 })();

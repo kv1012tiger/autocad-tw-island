@@ -1175,6 +1175,18 @@ button.lk{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .gdb{border-radius:16px;padding:12px 14px;background:rgba(10,40,60,.82);color:#f8fafc;border:1px solid rgba(253,224,71,.35);font-size:14px;line-height:1.6}
 .gdb h4{margin:0 0 4px;font-size:16px}.gdb .gdr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.gdb small{color:#cbd5e1;font-size:14px}   /* v90 說明文字跟正文一樣大 */
 .gdb.shd{box-shadow:0 0 0 2px #a78bfa,0 0 18px rgba(167,139,250,.6)}
+ /* v127 守護神龕：放大顯示守護神獸 */
+ .gd-top{display:flex;gap:12px;align-items:center;margin:4px 0 2px}.gd-inf{flex:1;min-width:0}
+ .gd-shr{position:relative;flex:0 0 116px;height:116px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(253,224,71,.38),rgba(253,224,71,.08) 58%,transparent 72%)}
+ .gd-shr::before{content:'';position:absolute;inset:4px;border-radius:50%;border:2px solid rgba(253,224,71,.6);box-shadow:0 0 18px rgba(253,224,71,.45);animation:gdGlow 2.4s ease-in-out infinite}
+ .gd-shr svg{position:relative;z-index:1;width:108px;height:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+ .gd-shr .gd-ped{position:absolute;bottom:10px;left:50%;width:72px;height:12px;margin-left:-36px;border-radius:50%;background:rgba(0,0,0,.35)}
+ .gd-shr.sh svg{filter:hue-rotate(150deg) saturate(1.35) drop-shadow(0 0 10px rgba(255,255,255,.6))}
+ .gd-shr.shd::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:3px solid #a78bfa;box-shadow:0 0 22px #a78bfa,inset 0 0 20px rgba(167,139,250,.55);animation:gdGlow 1.6s ease-in-out infinite}
+ .gd-shr .gd-tag{position:absolute;z-index:2;top:-2px;right:-2px;font-size:18px}
+ .gd-shr.emp{background:none}.gd-shr.emp::before{border-style:dashed;border-color:rgba(203,213,225,.55);box-shadow:none;animation:none}
+ .gd-emp{font-size:13px;color:#cbd5e1;text-align:center;line-height:1.4}.gd-emp b{display:block;font-size:30px;opacity:.55}
+ @keyframes gdGlow{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
 .gd-mk{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:22px;filter:drop-shadow(0 0 6px #fde047);pointer-events:none;z-index:5}
 .gd-mk.shd{filter:drop-shadow(0 0 6px #a78bfa) drop-shadow(0 0 12px #c4b5fd)}
 .gq-ov{position:fixed;inset:0;z-index:9000;background:rgba(2,12,24,.86);overflow:auto;padding:16px}
@@ -1787,7 +1799,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 
 <script src="assets/js/pets.js"></script>
 <script src="assets/js/coins.js"></script>
-<script src="assets/bet/bgm.js?v=2026112301"></script>
+<script src="assets/bet/bgm.js?v=2026120301"></script>
 <script>
 (function(){
 'use strict';
@@ -3870,8 +3882,10 @@ function gdMyIsleFast(){var c=miCacheGet();if(c&&c.d){if(Date.now()-c.t>=60000)g
 function gdPaint(s){
   var box=$('sceneGuard');if(!box||!GDS||GDS!==s)return;var cw=s.k==='cmdwiki';var g=GD.g[s.id],now=Date.now(),w=COINS.get();
   var o='<div class="gdb'+(g&&g.shd>now?' shd':'')+'"><h4>🛡️ 守護神獸</h4>';
-  if(g&&g.e>now){var a=ANI[g.bk]||['🐲',''];o+='<div>'+a[0]+' 船長 <b>'+esc(g.nick)+'</b> 的 '+(g.aw?'覺醒':'')+(g.sh?'✨異色':'')+a[1]+' Lv'+g.lv+'（IV '+g.iv+'）</div><small>試煉成績 '+g.sc+' / '+(cw?20:8)+'・用時 '+Math.round(g.ms/1000)+' 秒・守護還剩 '+hms(g.e-now)+(g.shd>now?'・✨ 五行結界中，'+hms(g.shd-now)+' 內不能挑戰':'')+'</small>'}
-  else o+=GD.known?'<div>這座島還沒有守護神獸，第一個通過試煉的船長就能放上神獸分靈！</div>':'<div>⏳ 讀取守護資訊…</div>';
+  if(g&&g.e>now){var a=ANI[g.bk]||['🐲',''],art='';try{art=petArt(g.bk,g.aw?3:2)}catch(e){art='<span style="font-size:56px">'+a[0]+'</span>'}   /* v127 守護神龕 */
+    o+='<div class="gd-top"><div class="gd-shr'+(g.sh?' sh':'')+(g.shd>now?' shd':'')+'"><i class="gd-ped"></i>'+art+(g.aw?'<span class="gd-tag">🌟</span>':g.sh?'<span class="gd-tag">✨</span>':'')+'</div><div class="gd-inf">'+
+      '<div>'+a[0]+' 船長 <b>'+esc(g.nick)+'</b> 的 '+(g.aw?'覺醒':'')+(g.sh?'✨異色':'')+a[1]+' Lv'+g.lv+'（IV '+g.iv+'）</div><small>試煉成績 '+g.sc+' / '+(cw?20:8)+'・用時 '+Math.round(g.ms/1000)+' 秒・守護還剩 '+hms(g.e-now)+(g.shd>now?'・✨ 五行結界中，'+hms(g.shd-now)+' 內不能挑戰':'')+'</small></div></div>'}
+  else o+=GD.known?'<div class="gd-top"><div class="gd-shr emp"><span class="gd-emp"><b>🛡️</b>等你來守護</span></div><div class="gd-inf">這座島還沒有守護神獸，第一個通過試煉的船長就能放上神獸分靈！</div></div>':'<div>⏳ 讀取守護資訊…</div>';
   o+='<small style="display:block;margin-top:4px">'+(cw?'所有船長都能挑戰：回答 AutoCAD 2000～2027 原廠 2D／3D 指令題目（20 題、10 分鐘、答對 15 題通過，每天 3 次），成績都會記上能力試煉榜。帶神獸通過送 💎 1，還能放上神獸分靈守護 3 小時，每 30 分鐘掉一次隨機獎勵，守滿還有寶箱；沒帶神獸的通過送 🪙 2 枚。本週榜前 10 名每週一發獎！':'回答這座島的文章題目（8 題、答對 6 題通過）。通過後放上你的神獸分靈守護 3 小時，期間每 30 分鐘掉一次隨機獎勵、有人來讀文章再加金幣，守滿還有寶箱。')+'分數比現任守護者高（同分比速度）就能換下他。</small>';
   o+='<div class="gdr">'+(w.code?'<button class="btn btn-primary btn-sm" type="button" data-gtry="'+s.id+'">'+(cw?'📚 挑戰能力試煉':'🐲 挑戰守護試煉')+'</button>':cw?'<button class="btn btn-primary btn-sm" type="button" data-gguest>📚 旅人試考（成績不上榜）</button> <button class="btn btn-ghost btn-sm" type="button" data-glogin>⚓ 登島挑戰排行榜</button>':'<button class="btn btn-primary btn-sm" type="button" data-glogin>⚓ 登島後挑戰</button>')+'</div></div>';
   box.innerHTML=o;
@@ -3945,8 +3959,8 @@ function gdExam(isle,bk,guest){
       '<div class="gq-prog"><span class="gq-n">已答 0 / '+P.qs.length+'</span><div class="bar"><i></i></div><span class="gq-tm" id="gqT"></span></div>'+   /* v125 計時放進固定在上方的進度條，往下捲也看得到 */
       P.qs.map(function(q,k){return '<div class="gq-q"><b>'+(k+1)+'. '+esc(q.q)+' <small>'+['','⭐','⭐⭐','⭐⭐⭐'][q.d]+'</small></b>'+q.o.map(function(x,i){return '<label class="'+(sel[k]===i?'sel':'')+'" data-gk="'+k+'" data-gi="'+i+'">'+'ABCD'[i]+'. '+esc(x)+'</label>'}).join('')+'</div>'}).join('')+
       '<button class="btn btn-primary" type="button" data-gsub>📤 交卷</button> <button class="btn btn-ghost btn-sm" type="button" data-gx>放棄</button></div>'}
-    draw();
-    var tm=setInterval(function(){var e=$('gqT');if(!e||!ov.isConnected){clearInterval(tm);return}var l=P.ttl-(Date.now()-t0);e.textContent='⏱️ '+Math.floor(l/60000)+':'+('0'+Math.floor(l%60000/1000)).slice(-2);e.classList.toggle('hot',l<60000);if(l<=0)clearInterval(tm)},500);
+    draw();if(cw){cwMusic(true);var cwW=setInterval(function(){if(!ov.isConnected||!CW_BGM){clearInterval(cwW);cwMusic(false)}},700)}   /* v127 考場曲 */
+    var tm=setInterval(function(){var e=$('gqT');if(!e||!ov.isConnected){clearInterval(tm);return}var l=P.ttl-(Date.now()-t0);if(cw)cwMusicLeft(l);e.textContent='⏱️ '+Math.floor(l/60000)+':'+('0'+Math.floor(l%60000/1000)).slice(-2);e.classList.toggle('hot',l<60000);if(l<=0)clearInterval(tm)},500);
     ov.addEventListener('click',function(e){var lb=e.target.closest('[data-gk]');if(lb){sel[+lb.dataset.gk]=+lb.dataset.gi;lb.parentNode.querySelectorAll('label').forEach(function(x){x.classList.toggle('sel',x===lb)});lb.parentNode.classList.add('done');playSfx('tap');prog();return}
       var b=e.target.closest('button');if(!b)return;
       if(b.dataset.gx!=null){if(confirm('確定放棄這份考卷嗎？已經用掉 1 次挑戰機會。')){ov.remove();clearInterval(tm)}return}
@@ -3954,6 +3968,7 @@ function gdExam(isle,bk,guest){
         (guest?COINS.call({a:'cwgs',id:P.id,ans:sel.map(function(x){return x==null?'':x})}):COINS.api({a:'gsubmit',ans:sel.map(function(x){return x==null?'':x})})).then(function(r){clearInterval(tm);
           if(!r||!r.ok){ov.remove();toast('⚠️ '+COINS.errText(r));return}
           if(r.guards)gdSet(r.guards);if(r.island&&!MI.fid){miCachePut(r.island);if(V.t==='mine'){MI.data=r.island;MI.at=Date.now();paintMine()}}
+          if(cw&&r.gres)cwMusic(false,!!r.gres.pass);
           var g=r.gres,PL={ok:'🛡️ 你的神獸分靈已經開始守護這座島 3 小時！'+(g.beat?'（換下了船長 '+esc(g.beat)+'）':''),lose:'現任守護者成績 '+(g.cur?g.cur.sc+' / '+g.n+'、'+Math.round(g.cur.ms/1000)+' 秒':'')+'，要考得比他好才能換下他。',shield:'這座島正在五行結界中，暫時不能換下守護者。',cool:'你剛卸任這座島，1 小時後才能再守。',nosplit:'這隻神獸的分靈都在守護中，等守護結束，或做靈脈試煉增加分靈。',mine:'你已經在守護這座島。',guest:'🧭 旅人的成績不會留在排行榜，⚓ 登島就能上榜、和船長們一起比！',cwdia:'',nobeast:'📊 成績已記上能力試煉榜'+(g.coin?'，送你 🪙 '+g.coin+' 枚':'')+'！有神獸就能放上去守護、拿資源，到 🐲 神獸試煉島或 🎁 扭蛋島取得神獸。'};
           var msg=isle==='*'?(g.split?'🌌 通過！這隻神獸現在可以分靈 '+g.split+' 隻。':g.miss?'通過了，但材料不夠：'+missText(g.miss):'要答對 '+g.need+' 題才通過。'):(g.pass?(PL[g.place]||''):'要答對 '+g.need+' 題才通過，'+(isle==='cmdwiki'?'再翻翻 AutoCAD 的 F1 說明吧！':'再讀讀這座島的文章吧！'));if(g.guest&&!g.pass)msg+='<br>'+PL.guest;if(g.dia)msg='💎 帶神獸通過，送你鑽石 ×'+g.dia+'！<br>'+msg;   /* v122 */   /* v116 旅人沒通過也提醒登島能上榜 */
           var cwh='';if(cw){var tt=cwTitle(g.score),bb=g.rec?g.rec.b:g.score,nx=cwNext(bb);
@@ -6061,7 +6076,7 @@ function bgmTick(a){
 }
 
 function bgmStart(){
-  if(!SFX_ON||BGM.on||RES_BGM||(!reader.hidden&&reader.classList.contains('game'))||(panel.classList.contains('open')&&(V.t==='slot'||V.t==='rps'||V.t==='gacha')))return;var a=ac();if(!a)return;BGM.on=true;
+  if(!SFX_ON||BGM.on||RES_BGM||CW_BGM||(!reader.hidden&&reader.classList.contains('game'))||(panel.classList.contains('open')&&(V.t==='slot'||V.t==='rps'||V.t==='gacha')))return;var a=ac();if(!a)return;BGM.on=true;
   BGM.master=a.createGain();BGM.master.gain.setValueAtTime(0,a.currentTime);BGM.master.gain.linearRampToValueAtTime(BGM_VOL,a.currentTime+2.5);BGM.master.connect(a.destination);
   try{bgmInit(a)}catch(e){}
   BGM.timer=setInterval(function(){if(!document.hidden)try{bgmTick(a)}catch(e){}},BGM_STEP);
@@ -6075,8 +6090,12 @@ function bgmStop(){
 var intro=$('intro');
 function firstGesture(){if(!intro.hidden)return;musicSync();if(SFX_ON)bgmStart()}
 /* 物資島專屬背景音樂（bgm.js 的 res 曲目，敲擊聲依島的物資種類）：進物資島時大海音樂淡出，離開再切回來 */
-var RES_BGM=false;
-function musicSync(){var w=window.GBGM,op=SFX_ON&&!document.hidden&&panel.classList.contains('open')&&reader.hidden,res=op&&V.t==='res'&&RESI[V.i],tri=op&&V.t==='trial';   /* 物資島工作歌／神獸試煉島神殿音樂 */
+var RES_BGM=false,CW_BGM=false;
+/* v127 指令百科島考場曲：作答時接手大海音樂；最後 2 分鐘加速＋心跳、最後 30 秒再快；交卷播結果音效再切回大海 */
+function cwMusic(on,ok){var w=window.GBGM;if(on){if(CW_BGM)return;CW_BGM=true;bgmStop();if(w){w.tempo(1);w.heart(false);if(SFX_ON&&!document.hidden)w.start('cw')}return}
+  if(!CW_BGM)return;CW_BGM=false;if(w){w.stop();w.tempo(1);w.heart(false);if(ok!=null&&SFX_ON)w.jingle(ok)}setTimeout(function(){if(SFX_ON&&!document.hidden&&!CW_BGM)bgmStart()},ok!=null?2200:600)}
+function cwMusicLeft(l){var w=window.GBGM;if(!CW_BGM||!w)return;w.tempo(l<30000?1.3:l<120000?1.15:1);w.heart(l<120000)}
+function musicSync(){var w=window.GBGM;if(CW_BGM){if(w){if(SFX_ON&&!document.hidden)w.start('cw');else w.stop()}return}w=window.GBGM;var op=SFX_ON&&!document.hidden&&panel.classList.contains('open')&&reader.hidden,res=op&&V.t==='res'&&RESI[V.i],tri=op&&V.t==='trial';   /* 物資島工作歌／神獸試煉島神殿音樂 */
   if((res||tri)&&w){if(!RES_BGM){RES_BGM=true;bgmStop()}if(res){w.res(RESI[V.i].rk);w.start('res')}else w.start('trial')}
   else if(RES_BGM){RES_BGM=false;if(w)w.stop();if(SFX_ON&&!document.hidden)bgmStart()}}
 document.addEventListener('visibilitychange',musicSync);
