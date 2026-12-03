@@ -2095,7 +2095,7 @@ function gqzNext_(code, r) { var zn = cget_('gqzn:' + code); if (!zn) { var o = 
 function gqzArm_(code, k, n, res, o) {
   if (!(n > 0)) return; var zn = cget_('gqzn:' + code), pre = !!zn; if (!zn) zn = gqzNew_(o); if (!zn) return;
   zn.t = Date.now(); zn.k = k; zn.n = n; cput_('gqz:' + code, zn, 300); cdel_('gqzn:' + code); res.gqzA = zn.id;
-  if (!pre) res.gqz = gqzPub_(zn);
+  res.gqz = gqzPub_(zn);   // v141 一律帶回這一題：前台還沒拿到預先題目就開挖時，也能出加碼小考（前台已有預先題目就不會重複出）
   var nn = gqzNew_(o); if (nn) { cput_('gqzn:' + code, nn, 1800); res.gqzN = gqzPub_(nn); }
 }
 function cwGuestPaper_(q) {

@@ -350,6 +350,7 @@ html.night .spot .tag{box-shadow:0 0 12px rgba(255,190,90,.55)}
 .ms-off{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:16px;color:var(--muted);cursor:pointer;user-select:none}
 .ms-off input{width:20px;height:20px;accent-color:#ffd166;cursor:pointer}
 .gqz-tip{margin:4px 0 14px;padding:10px 14px;border:1px solid rgba(255,209,102,.55);border-radius:14px;background:rgba(255,209,102,.1);color:#fff3c4;font-size:15px;font-weight:700;line-height:1.5;transition:opacity .25s}
+.gqz-tip>span{display:block}.gqz-tip>span+span{margin-top:4px;font-weight:400;font-size:14px}
 .gqz-tip .ms-off{display:flex;margin-top:6px;font-size:14px;font-weight:400}
 .toast{position:fixed;left:50%;bottom:96px;z-index:150;transform:translate(-50%,20px);padding:10px 20px;border-radius:999px;background:rgba(4,46,64,.96);border:1px solid rgba(255,209,102,.6);font-size:14.5px;font-weight:700;opacity:0;pointer-events:none;transition:all .3s;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -2371,7 +2372,7 @@ SP.forEach(function(s,i){
   var b=document.createElement('button');b.type='button';
   var isl=s.k==='isle',frm=s.k==='forum',num=isl||frm;
   var cnt=isl?'💬 AI 問答・'+s.rows.length+' 則':frm?'📖 '+s.total+' 篇教學・'+(s.subs.length+1)+' 間小屋':s.k==='search'?'🔍 搜尋文章・🃏 抽塔羅牌':s.sub;
-  s.base=frm?220+9*Math.min(s.subs.length+1,10):isl?205:s.k==='home'?255:s.k==='search'?285:s.k==='res'?170:s.k==='msg'?215:s.k==='game'?225:s.k==='mine'?230:s.k==='pets'?320:s.k==='cmdwiki'?425:s.k==='shop'||s.k==='link'||s.k==='trial'?340:235;   /* v90 指令百科島跟神獸試煉島一樣大；v116 指令百科島再大 25%、金色光環 */
+  s.base=frm?220+9*Math.min(s.subs.length+1,10):isl?205:s.k==='home'?255:s.k==='search'?285:s.k==='res'?170:s.k==='msg'?215:s.k==='game'?225:s.k==='mine'?230:s.k==='pets'?320:s.k==='shop'||s.k==='link'||s.k==='trial'||s.k==='cmdwiki'?340:235;   /* v90 指令百科島跟神獸試煉島一樣大；v116 指令百科島再大 25%、金色光環；v141 改回跟神獸試煉島一樣大（光環保留） */
   if(s.major)s.base=Math.round(s.base*1.4);
   if(s.member){var ref=FORUM.find(function(x){return x.id==='courses'});s.base=ref?Math.round((220+9*Math.min(ref.subs.length+1,10))*1.4):320;}
   b.className='spot'+(num?'':' sp')+(s.k==='home'?' home':'')+(s.k==='search'?' oracle':'')+(isl?' qai':'')+(frm?' fi':'')+(s.major?' major':'')+(s.k==='cmdwiki'?' cwk':'')+(s.k==='cmdwiki'||s.k==='trial'?' sky':'');   /* v119 空中島：指令百科島、神獸試煉島 */
@@ -3138,7 +3139,6 @@ function renderRes(n){
   $('pStep').textContent=R.e+' 物資島';
   footSimple('← 回大海','');
   resBag();resStock();rsGameInit(R);
-  try{if(!localStorage.getItem('aikb-star-hint')){localStorage.setItem('aikb-star-hint','1');setTimeout(function(){toast('⭐ 島上的星星 = 現在資源多不多：★ 少、★★ 普通、★★★ 多，每 1～3 分鐘會變')},900)}}catch(e){}
   var my=++RS.seq,w=COINS.get();
   (w.code?COINS.api({a:'isles',isle:R.id}):COINS.call({a:'isles'})).then(function(j){if(j&&j.nx!=null&&j.nxi)RS.nx[j.nxi]=j.nx;if(my===RS.seq&&j&&j.isles){setSt(j.isles);resStock()}}).catch(function(){if(my===RS.seq&&$('rsStock'))$('rsStock').textContent='⚠️ 暫時連不上物資島，請稍後再試'});
 }
@@ -3393,14 +3393,13 @@ function rsDone(rr){
 }
 /* v130 採集小考；v131 進島先拿好下一題（RS.gqzN），採集一完成馬上出題、手機立即對答案（答案記號 h），加碼由後台在背景驗證後發 */
 function gqzH(id,a){var s=String(id)+':'+a,h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)}
-/* v139 加碼小考提醒：放在島名下面（不擋採集畫面），勾「今天不再顯示」就到隔天才再提醒 */
-function gqzTip(){try{if(localStorage.getItem('aikb-gqztip-off')===dayKey())return}catch(e){}
+/* v139 加碼小考提醒（v141 星星提示也併進來）：放在島名下面（不擋採集畫面），勾「今天不再顯示」就到隔天才再提醒 */
+function gqzTip(cap){try{if(localStorage.getItem('aikb-gqztip-off')===dayKey())return}catch(e){}
   var ph=pBody.querySelector('.ph');if(!ph||pBody.querySelector('.gqz-tip'))return;
-  var d=document.createElement('div');d.className='gqz-tip';d.innerHTML='<span>📚 採集完成會跳「加碼小考」，答對多送資源！</span><label class="ms-off"><input type="checkbox"> 今天不再顯示</label>';
+  var d=document.createElement('div');d.className='gqz-tip';d.innerHTML=(cap?'<span>📚 採集完成會跳「加碼小考」，答對多送資源！</span>':'')+'<span>⭐ 島上的星星＝現在資源多不多：★ 少、★★ 普通、★★★ 多，每 1～3 分鐘會變</span><label class="ms-off"><input type="checkbox"> 今天不再顯示</label>';
   ph.insertAdjacentElement('afterend',d);
   d.querySelector('input').addEventListener('change',function(){if(!this.checked)return;try{localStorage.setItem('aikb-gqztip-off',dayKey())}catch(e){}d.style.opacity='0';setTimeout(function(){d.remove()},250)})}
-function gqzEnter(){var w=COINS.get();if(!w.code)return;
-  gqzTip();
+function gqzEnter(){var w=COINS.get();gqzTip(!!w.code);if(!w.code)return;
   if(!RS.gqzN&&!RS.gqzP)RS.gqzP=COINS.api({a:'gqzpre'}).then(function(j){RS.gqzP=null;if(j&&j.ok&&j.gqz)RS.gqzN=j.gqz}).catch(function(){RS.gqzP=null})}
 /* v133 物資收集動畫跑完，先跳「接受挑戰」；按下去才出題、開始倒數（後台 gqzgo 也從這一刻算 20 秒） */
 function gqzShow(R,z,armP){
