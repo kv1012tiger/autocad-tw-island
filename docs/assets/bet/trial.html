@@ -490,7 +490,9 @@ function wbAdd(src,sc,it){var o=wbLoad();o.n++;o.r.push({n:o.n,at:Date.now(),src
 function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function seenGet(){try{var o=JSON.parse(localStorage.getItem('trialSeen')||'{}');return o.d===today()?o.k||[]:[]}catch(e){return []}}
 function seenAdd(ts){try{localStorage.setItem('trialSeen',JSON.stringify({d:today(),k:seenGet().concat(ts).slice(-800)}))}catch(e){}}
-function startGame(){
+function quizFlag(b){try{window.top.__aicQuiz=!!b}catch(e){}}   /* v129 告訴上層：作答中先不要跳訊息 */
+addEventListener('pagehide',function(){quizFlag(false)});
+function startGame(){quizFlag(true);
   if(isFull())return render();
   var d=diff(),Dd=DIFF[d],seen=seenGet(),qs=[],pools={};
   Dd.kinds.forEach(function(k){var all=cands(k),fresh=all.filter(function(c){return seen.indexOf(c.t)<0});pools[k]=sh4(fresh.length>=3?fresh:all)});
@@ -530,7 +532,7 @@ function answer(a){
   setTimeout(function(){game.i++;if(game.i<8)drawQ();else finish()},a===q.a?450:1000);
 }
 function finish(n){
-  n=n||0;game.done=true;game.err='';game.retry=n;D.busy=true;
+  n=n||0;game.done=true;game.err='';game.retry=n;D.busy=true;quizFlag(false);
   if(!game.wbn)game.wbn=wbAdd('🐲 神獸試煉島',game.right+' / 8',(game.miss||[]).map(function(m){return {q:m.t,y:m.y,c:m.c}}));   /* v126 錯題本 */
   render();
   api({a:'trial',id:game.id,right:game.right}).then(function(j){

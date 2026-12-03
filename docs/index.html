@@ -1799,7 +1799,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 <div class="toast" id="toast" role="status"></div>
 
 <script src="assets/js/pets.js?v=76f5fb78"></script>
-<script src="assets/js/coins.js?v=7a727b02"></script>
+<script src="assets/js/coins.js?v=f214e1cd"></script>
 <script src="assets/bet/bgm.js?v=2026120301"></script>
 <script>
 (function(){
@@ -2025,7 +2025,11 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function br(s){return esc(s).replace(/\n/g,'<br>')}
 var toastT;
-function toast(msg){var t=$('toast'),lg=String(msg).length>22;t.textContent=msg;t.classList.toggle('long',lg);t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},lg?4000:2000)}
+/* v129 作答中（試煉考卷、神獸試煉島關卡）不跳訊息泡泡：先排隊，測完再一則一則顯示 */
+var TQ=[],TQT=0;function quizOn(){return !!document.querySelector('.gq-ov [data-gsub]')||(!!window.__aicQuiz&&!reader.hidden)}
+function tqHold(msg){if(!quizOn())return false;msg=String(msg);if(TQ.indexOf(msg)<0)TQ.push(msg);if(!TQT)TQT=setInterval(function(){if(quizOn())return;clearInterval(TQT);TQT=0;(function nx(){var m=TQ.shift();if(m==null||quizOn())return;toast(m);setTimeout(nx,m.length>22?4300:2400)})()},800);return true}
+window.__quizHold=tqHold;
+function toast(msg){if(tqHold(msg))return;var t=$('toast'),lg=String(msg).length>22;t.textContent=msg;t.classList.toggle('long',lg);t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},lg?4000:2000)}
 
 /* ---------- 報名碼頭：場次、費用、付款（與 AI 知識島相同） ---------- */
 var COURSE='https://kv1012tiger.github.io/ai-course/',PDF_URL=COURSE+encodeURI('AI幫你做_課程大綱與主題介紹.pdf'),PREP_FILE=COURSE+encodeURI('AI幫你做_課前準備.pdf');
@@ -2699,7 +2703,7 @@ function openReader(href,title){
   readerF.contentWindow.location.replace(href);
   history.pushState({reader:1},'');
 }
-function closeReader(){if(reader.hidden)return;var wasGame=reader.classList.contains('game');reader.hidden=true;readerF.contentWindow.location.replace('about:blank');if(wasGame&&SFX_ON)bgmStart()}
+function closeReader(){window.__aicQuiz=false;if(reader.hidden)return;var wasGame=reader.classList.contains('game');reader.hidden=true;readerF.contentWindow.location.replace('about:blank');if(wasGame&&SFX_ON)bgmStart()}
 readerF.addEventListener('load',function(){try{var t=readerF.contentDocument.title.split(' | ')[0];if(t&&!reader.hidden)readerT.textContent=t}catch(e){}});
 $('readerBack').addEventListener('click',function(){history.back()});
 window.addEventListener('popstate',closeReader);
@@ -3586,7 +3590,7 @@ function betStore(k,p){try{if(p)localStorage.setItem(betKey(k),JSON.stringify(p)
 function betId(){var a=new Uint32Array(4);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(var i=0;i<4;i++)a[i]=Math.floor(Math.random()*4294967296);return Array.from(a).map(function(x){return x.toString(36)}).join('-')+'-'+Date.now().toString(36)}
 function betStatus(k){var owner=COINS.get().code;COINS.api({a:'betstatus'}).then(function(j){if(COINS.get().code===owner&&j&&j.ok&&j.betstats){BET.slot.left=j.betstats.slot;BET.rps.left=j.betstats.rps;BET.rps.rs=j.betstats.rs||0;if(V.t===k)betDraw(k)}}).catch(function(){if(V.t===k)toast('⚠️ 暫時無法讀取今日次數')})}
 /* 畫面在 iframe（assets/bet/slot.html、rps.html）裡：拉霸機台、海盜船長猜拳。輸贏與派彩仍由伺服器決定，iframe 透過 window.AIKB_BET 呼叫這裡 */
-var BET_V='2026120101',GACHA_V='2026112306',TRIAL_V='2026120301';
+var BET_V='2026120101',GACHA_V='2026112306',TRIAL_V='2026120302';
 /* 扭蛋島：頁面在 assets/bet/gacha.html（iframe），結果由後台 gacha 決定；網路斷掉時同一個 id 重送，不會重複扣 */
 var GA={owner:null,left:null,log:[],pend:null,err:false};
 function gaKey(){return 'aikb-gacha-pend-'+(COINS.get().code||'')}

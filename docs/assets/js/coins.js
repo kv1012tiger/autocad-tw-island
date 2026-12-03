@@ -281,6 +281,7 @@
   var toastEl, toastT;
   function toast(msg) {
     if (!TOP) { try { window.top.postMessage({ cw: 'toast', msg: msg }, location.origin); return; } catch (e) {} }
+    if (window.__quizHold && window.__quizHold(msg)) return;   // v129 作答中先排隊，測完再顯示
     if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'cw-toast'; document.body.appendChild(toastEl); }
     toastEl.textContent = msg; toastEl.classList.add('on');
     clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('on'); }, 3400);
