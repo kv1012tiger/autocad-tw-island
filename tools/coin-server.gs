@@ -289,7 +289,16 @@ var CW_COIN = 2, CW_DIA = 1;   // v113 指令百科島沒帶神獸通過送的�
 var CW_N = 20, CW_PASS = 15, CW_TTL = 10 * 60000, CW_GRACE = 30000;   // v122 指令百科島：20 題（簡單 7、中等 7、困難 6）、10 分鐘、答對 15 題通過；交卷寬限 30 秒（網路延遲）
 /* v122 本週榜名次獎勵（每週一結算上一週；最佳成績要通過才發） */
 var CW_PRIZE = [{ dia: 5, coin: 30, bfruit: 3 }, { dia: 3, coin: 20, bfruit: 2 }, { dia: 2, coin: 15, bfruit: 1 }], CW_PRIZE_REST = { coin: 10, wood: 20, stone: 20, iron: 20 };
-var GUARD_MS = 3 * 3600000, GUARD_DROP_MS = 30 * 60000, GUARD_DROPS = 6, GUARD_CD = 3600000, GUARD_PASS = 6, GT_DAY = 3, GUARD_READ_MAX = 20, GQ_N = 8, GQ_TTL = 30 * 60000;
+var GUARD_MS = 3 * 3600000, GUARD_DROP_MS = 30 * 60000, GUARD_DROPS = 6, GUARD_CD = 3600000, GUARD_PASS = 6, GT_DAY = 1, GUARD_READ_MAX = 20, GQ_N = 8, GQ_TTL = 30 * 60000;
+/* v137 取消分靈：每隻神獸每天只能守護 1 次；每天最多守護 4 座一般守護島＋1 座指令百科島。一般守護島獎勵減半（每 1 小時掉一次、共 3 次，寶箱加送減半） */
+var GUARD_DAY_MAX = 4, GUARD_CW_DAY = 1;
+function gdr_(is) { return is === 'cmdwiki' ? { ms: GUARD_DROP_MS, n: GUARD_DROPS, half: 0 } : { ms: 2 * GUARD_DROP_MS, n: Math.floor(GUARD_DROPS / 2), half: 1 }; }
+function gDayErr_(u, G, code, bk, is, now) {
+  if (Object.keys(G).some(function (k) { return G[k] && G[k].code === code && G[k].bk === bk && num_(G[k].e) > now; })) return 'gbusy';
+  if (u.bd[bk]) return 'gbeastday';
+  if (is === 'cmdwiki' ? num_(u.gc) >= GUARD_CW_DAY : num_(u.gn) >= GUARD_DAY_MAX) return 'gdaymax';
+  return '';
+}
 var SAND_DAY = 3, SAND_ISLES = 2, SAND_LV = 5, SAND_GACHA_P = 0.03, SAND_TOWER_P = 0.15, SAND_CX = 3;
 var SPLIT = [null, null, { lv: 5, pass: 7, cost: { bfruit: 5 } }, { lv: 10, aw: 1, pass: 8, cost: { bfruit: 10, dia: 3 } }];
 var GUARD_DROP = [['coin', 30], ['res', 30], ['bfruit', 14], ['shard', 10], ['dia', 8], ['sand', 8]];
@@ -301,7 +310,8 @@ function guardsPut_(g) { PropertiesService.getScriptProperties().setProperty('gu
 function guOf_(o) {
   var u = o.gu && typeof o.gu === 'object' ? o.gu : {}, td = day_();
   u.sp = u.sp && typeof u.sp === 'object' ? u.sp : {}; u.gh = Array.isArray(u.gh) ? u.gh : []; u.cd = u.cd && typeof u.cd === 'object' ? u.cd : {}; u.sand = num_(u.sand);
-  if (u.d !== td) { u.d = td; u.t = {}; u.sd = 0; }
+  if (u.d !== td) { u.d = td; u.t = {}; u.sd = 0; u.bd = {}; u.gn = 0; u.gc = 0; }
+  u.bd = u.bd && typeof u.bd === 'object' ? u.bd : {};   // v137 今天守護過的神獸、一般守護島／指令百科島各守了幾座
   u.t = u.t && typeof u.t === 'object' ? u.t : {}; o.gu = u; return u;
 }
 function guardPub_(G, now) { var m = {}; Object.keys(G).forEach(function (is) { var g = G[is]; if (!g || num_(g.e) <= now) return; m[is] = { nick: g.nick, fid: g.fid, bk: g.bk, iv: g.iv, aw: g.aw ? 1 : 0, sh: g.sh ? 1 : 0, lv: g.lv, sc: g.sc, ms: g.ms, s: g.s, e: g.e, shd: num_(g.shd) > now ? g.shd : 0 }; }); return m; }
@@ -317,7 +327,7 @@ function guardEnd_(G, is, rows, touched, endT) {
   if (endT >= g.e) { try { guardMail_(rows[j], '🛡️ 你在「' + (BOARD_NAME[is] || is) + '」的守護神獸守滿 3 小時回來了！帶回 ' + guardRecN_(u.gh[u.gh.length - 1]) + ' 份守護獎勵（含守護寶箱），點 🏝️ 我的小島天空中飄著的 🎁 守護禮物包領取。'); rows[j][C.unread] = num_(rows[j][C.unread]) + 1; } catch (e) {} }   // v134 守滿寄信通知
 }
 /* v134 一筆守護紀錄還沒領的份數（隨機獎勵＋讀文章金幣＋寶箱） */
-function guardRecN_(rec) { if (!rec) return 0; return Math.max(0, Math.min(GUARD_DROPS, Math.floor((num_(rec.e) - num_(rec.s)) / GUARD_DROP_MS)) - num_(rec.c)) + Math.max(0, Math.min(GUARD_READ_MAX, num_(rec.rd)) - num_(rec.rp)) + (rec.full && !rec.chest ? 1 : 0); }
+function guardRecN_(rec) { if (!rec) return 0; var DR = gdr_(rec.is); return Math.max(0, Math.min(DR.n, Math.floor((num_(rec.e) - num_(rec.s)) / DR.ms)) - num_(rec.c)) + Math.max(0, Math.min(GUARD_READ_MAX, num_(rec.rd)) - num_(rec.rp)) + (rec.full && !rec.chest ? 1 : 0); }
 /* v134 守護神獸寄的通知（系統信，不能編輯、收回） */
 function guardMail_(toRow, text) { sheet_('悄悄話', N_HEAD).appendRow([new Date(), 'GUARD', '🛡️ 守護神獸', toRow[C.fid], toRow[C.nick], text]); }
 function guardSweep_(G, rows, touched, now) { Object.keys(G).forEach(function (is) { if (G[is] && num_(G[is].e) <= now) guardEnd_(G, is, rows, touched, num_(G[is].e)); }); }
@@ -333,7 +343,7 @@ function guardDrop_(r, o, rr) {
 }
 /* 領一筆守護的獎勵（到 upto 為止該掉的隨機獎勵＋讀文章金幣＋守滿 3 小時的寶箱）；同一筆紀錄的每一次掉落是固定的（用種子算），不會重複拿 */
 function guardPay_(r, o, rec, upto, got) {
-  var due = Math.min(GUARD_DROPS, Math.floor((Math.min(upto, rec.e || upto) - rec.s) / GUARD_DROP_MS));
+  var DR = gdr_(rec.is), due = Math.min(DR.n, Math.floor((Math.min(upto, rec.e || upto) - rec.s) / DR.ms));
   for (var i = num_(rec.c); i < due; i++) got.push(guardDrop_(r, o, rng_(hash_('gd|' + rec.code + '|' + rec.is + '|' + rec.s + '|' + i))));
   rec.c = Math.max(num_(rec.c), due);
   var rc = Math.min(GUARD_READ_MAX, num_(rec.rd)) - num_(rec.rp);
@@ -341,17 +351,18 @@ function guardPay_(r, o, rec, upto, got) {
   if (rec.full && !rec.chest) {
     rec.chest = 1; r[C.dia] = num_(r[C.dia]) + 1; got.push({ k: 'chest', n: 1 });
     var cr = rng_(hash_('gc|' + rec.code + '|' + rec.is + '|' + rec.s)), big = Math.floor(cr() * 4);
-    if (big === 0) { r[C.bal] = num_(r[C.bal]) + 20; r[C.earned] = num_(r[C.earned]) + 20; got.push({ k: 'coin', n: 20 }); }
-    else if (big === 1) { ['wood', 'stone', 'iron'].forEach(function (k) { r[BAG_COL[k]] = num_(r[BAG_COL[k]]) + 30; }); got.push({ k: 'res3', n: 30 }); }
-    else if (big === 2) { btOf_(o).fr += 5; got.push({ k: 'bfruit', n: 5 }); }
+    var cc = DR.half ? 10 : 20, cr3 = DR.half ? 15 : 30, cf = DR.half ? 3 : 5;   // v137 一般守護島寶箱加送減半（💎1 不變）
+    if (big === 0) { r[C.bal] = num_(r[C.bal]) + cc; r[C.earned] = num_(r[C.earned]) + cc; got.push({ k: 'coin', n: cc }); }
+    else if (big === 1) { ['wood', 'stone', 'iron'].forEach(function (k) { r[BAG_COL[k]] = num_(r[BAG_COL[k]]) + cr3; }); got.push({ k: 'res3', n: cr3 }); }
+    else if (big === 2) { btOf_(o).fr += cf; got.push({ k: 'bfruit', n: cf }); }
     else { guOf_(o).sand++; got.push({ k: 'sand', n: 1 }); }
   }
 }
 function guardPend_(o, G, code, now) {
   var u = guOf_(o), n = 0;
-  function cnt(rec, upto) { n += Math.max(0, Math.min(GUARD_DROPS, Math.floor((Math.min(upto, rec.e) - rec.s) / GUARD_DROP_MS)) - num_(rec.c)) + Math.max(0, Math.min(GUARD_READ_MAX, num_(rec.rd)) - num_(rec.rp)) + (rec.full && !rec.chest ? 1 : 0); }
+  function cnt(rec, upto) { var DR = gdr_(rec.is); n += Math.max(0, Math.min(DR.n, Math.floor((Math.min(upto, rec.e) - rec.s) / DR.ms)) - num_(rec.c)) + Math.max(0, Math.min(GUARD_READ_MAX, num_(rec.rd)) - num_(rec.rp)) + (rec.full && !rec.chest ? 1 : 0); }
   u.gh.forEach(function (h) { cnt(h, h.e); });
-  Object.keys(G).forEach(function (is) { var g = G[is]; if (g && g.code === code && num_(g.e) > now) cnt(g, now); else if (g && g.code === code) cnt({ s: g.s, e: g.e, c: g.c, rd: g.rd, rp: g.rp, full: 1 }, g.e); });
+  Object.keys(G).forEach(function (is) { var g = G[is]; if (g && g.code === code && num_(g.e) > now) cnt({ is: is, s: g.s, e: g.e, c: g.c, rd: g.rd, rp: g.rp }, now); else if (g && g.code === code) cnt({ is: is, s: g.s, e: g.e, c: g.c, rd: g.rd, rp: g.rp, full: 1 }, g.e); });
   return n;
 }
 /* v132 同一位船長題目不重複：每個題庫記「這一輪做過哪些題」（o.qs[題庫].s）和「答錯過哪些題」（.w），用 16 進位位元字串存在小島資料裡。
@@ -1548,6 +1559,8 @@ function handle_(q) {
       var gpet = null; go.pets.forEach(function (p) { if (p.k === gbk && isBeast_(p.k)) gpet = p; });
       if (!gpet && !gcw) return { ok: false, err: 'nobeast2', p: me };
       if (num_(gu2.t[gis]) >= GT_DAY) return { ok: false, err: 'gtmax', p: me };
+      if (gsplit) return { ok: false, err: 'nosplit2', p: me };   // v137 取消靈脈試煉（分靈）
+      if (gpet) { var gde = gDayErr_(gu2, guardsGet_(), gcode, gbk, gis, gnow); if (gde) return { ok: false, err: gde, p: me }; }   // v137 先擋，免得浪費今天唯一一次
       var pool = [];
       if (gsplit) {
         var tg2 = num_(gu2.sp[gbk]) + 1; if (tg2 < 2) tg2 = 2;
@@ -1617,10 +1630,10 @@ function handle_(q) {
         if (sres.pass && spet) {
           var SG = guardsGet_(); guardSweep_(SG, rows, touched, snow);
           so = isleOf_(r); su = guOf_(so);   // 掃過期守護時可能改到自己這一列，重新讀一次
-          var cap = Math.max(1, num_(su.sp[sp.bk])), used = Object.keys(SG).filter(function (k) { return SG[k].code === scode && SG[k].bk === sp.bk; }).length, cur = SG[sp.is];
+          var cur = SG[sp.is], gde2 = gDayErr_(su, SG, scode, sp.bk, sp.is, snow);   // v137 每隻神獸每天 1 次、每天 4＋1 座
           if (cur && cur.code === scode) sres.place = 'mine';
           else if (num_(su.cd[sp.is]) > snow) sres.place = 'cool';
-          else if (used >= cap) sres.place = 'nosplit';
+          else if (gde2) sres.place = gde2.slice(1);
           else if (cur && num_(cur.shd) > snow) sres.place = 'shield';
           else if (cur && !(score > num_(cur.sc) || (score === num_(cur.sc) && sms < num_(cur.ms)))) { sres.place = 'lose'; sres.cur = { nick: cur.nick, sc: cur.sc, ms: cur.ms }; }
           else {
@@ -1632,7 +1645,7 @@ function handle_(q) {
               so = isleOf_(r); su = guOf_(so);
             }
             SG[sp.is] = { code: scode, nick: plain_(r[C.nick]), fid: String(r[C.fid] || ''), bk: sp.bk, iv: ivOf_(spet), aw: spet.aw ? 1 : 0, sh: spet.sh ? 1 : 0, lv: Math.min(BEAST_LV_MAX, petLv_(spet)), sc: score, ms: sms, s: snow, e: snow + GUARD_MS, c: 0, rd: 0, rp: 0, shd: 0 };
-            sres.place = 'ok';
+            sres.place = 'ok'; su.bd[sp.bk] = 1; if (sp.is === 'cmdwiki') su.gc = num_(su.gc) + 1; else su.gn = num_(su.gn) + 1;
           }
           guardsPut_(SG); res.guards = guardPub_(SG, snow);
         }
@@ -2359,7 +2372,7 @@ function islePub_(r, mine, viewer) {
     out.cx = o.cx; out.cxc = o.cxc; out.bfr = num_(btOf_(o).fr); out.bsh = btOf_(o).sh;
     out.tw = { fl: twp.fl, top: num_(twp.top), lost: num_(twp.lost) === tdy ? 1 : 0, next: twp.fl < TW_FLOORS ? twGuard_(twp.wk, twp.fl + 1) : null };
     var gG = guardsGet_(), gu = guOf_(o), myCode = String(r[C.code]).toUpperCase();   // v84 守護
-    out.gu = { sand: gu.sand, sd: gu.sd, sp: gu.sp, t: gu.t, cd: gu.cd, pend: guardPend_(o, gG, myCode, now), mine: Object.keys(gG).filter(function (is) { return gG[is].code === myCode && num_(gG[is].e) > now; }).map(function (is) { return { is: is, bk: gG[is].bk, e: gG[is].e, shd: num_(gG[is].shd) > now ? gG[is].shd : 0 }; }) };
+    out.gu = { sand: gu.sand, sd: gu.sd, sp: gu.sp, t: gu.t, cd: gu.cd, bd: gu.bd, gn: num_(gu.gn), gc: num_(gu.gc), gmax: GUARD_DAY_MAX, pend: guardPend_(o, gG, myCode, now), mine: Object.keys(gG).filter(function (is) { return gG[is].code === myCode && num_(gG[is].e) > now; }).map(function (is) { return { is: is, bk: gG[is].bk, e: gG[is].e, shd: num_(gG[is].shd) > now ? gG[is].shd : 0 }; }) };
     out.skills = EL_KEYS.map(function (el) { return { el: el, pct: Math.round(skillPct_(o, el) * 100) }; }).filter(function (x) { return x.pct > 0; });
     out.twChance = {}; o.pets.forEach(function (p) { if (isBeast_(p.k) && out.tw.next) out.twChance[p.id] = { p: Math.round(twChance_(p, out.tw.next) * 100), pw: beastPow_(p) }; });
   }
@@ -2563,9 +2576,9 @@ function isleAct_(a, q, r, me) {
     out.log = ['加速', rk2 + ' 💎' + rc];
   } else if (a === 'diaretry') {   // v85 用 💎 2 再挑戰一次（五行塔輸了、守護試煉次數用完）
     var dk2 = String(q.k || '');
+    if (dk2 === 'guard') return { err: 'noretry' };   // v137 守護試煉每天 1 次，不能花鑽石重考
     if (num_(r[C.dia]) < RETRY_DIA) return { err: 'few', miss: { dia: RETRY_DIA - num_(r[C.dia]) } };
     if (dk2 === 'tower') { var dtw = twOf_(o); if (num_(dtw.lost) !== day_()) return { err: 'bad' }; dtw.lost = 0; }
-    else if (dk2 === 'guard') { var dgu = guOf_(o), dis = String(q.isle || ''); if (num_(dgu.t[dis]) < GT_DAY) return { err: 'bad' }; dgu.t[dis] = num_(dgu.t[dis]) - 1; }
     else return { err: 'bad' };
     r[C.dia] = num_(r[C.dia]) - RETRY_DIA; out.log = ['再挑戰', dk2 + ' 💎' + RETRY_DIA];
   } else if (a === 'buysand') {   // v85 用 💎 3 換 1 把五行結界砂
