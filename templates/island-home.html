@@ -1198,6 +1198,9 @@ button.lk{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .gq-rh{margin:14px 0 4px;font-size:16px}.gq-okd>summary{cursor:pointer;margin:10px 0 4px;font-weight:700;color:#166534}
 .gq-q label.sel{background:#fde68a}.gq-q.ok{border-color:#22c55e;background:#f0fdf4}.gq-q.ng{border-color:#ef4444;background:#fef2f2}
 .gq-q .ans{font-size:13px;color:#166534;margin-top:4px}
+ .gqz-box{max-width:460px;margin-top:12vh}.gqz-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}.gqz-sub{margin:2px 0 0;font-size:13px;color:#92400e;font-weight:700}
+ .gq-q label.ok{background:#dcfce7;border-color:#22c55e;font-weight:800}.gq-q label.ng{background:#fee2e2;border-color:#ef4444;text-decoration:line-through}
+ .gqz-res{margin:8px 0;font-size:14px;line-height:1.6}.gqz-res .ans{font-size:13px;color:#166534}.gqz-ok{color:#15803d;font-size:16px}.gqz-ng{color:#b91c1c}
  .wb-note{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#eef2ff;color:#3730a3;font-size:13px;font-weight:700}
  .wb-r{margin:10px 0;border:1px solid #fde68a;border-radius:12px;background:#fff;padding:0 10px}.wb-r>summary{cursor:pointer;padding:10px 0;font-weight:800;color:#92400e}.wb-r>summary small{font-weight:600;color:#6b7280}
  .wb-hide .gq-q .ans{filter:blur(6px);cursor:pointer;user-select:none}.wb-hide .gq-q .ans.show{filter:none}
@@ -3340,6 +3343,7 @@ function rsDone(rr){
         if(!guess&&gs.n<fast.n&&sx2&&sx2.left<=0)toast('📦 實際採到 '+gs.n+' 個（島上剩的不夠了）');
       }
       resBag();resStock();
+      if(j.gqz&&V.t==='res'&&RESI[V.i]===R)setTimeout(function(){gqzShow(R,j.gqz,gs.n||fast.n)},700);   /* v130 採集小考 */
     }).catch(function(){unOpt();rsDrop(toks,fast.n);toast('⚠️ 網路不穩，剛才那次採集可能沒有記上，正在重新同步');COINS.api({a:'me'}).then(function(){resBag()}).catch(function(){});resBag();resStock()});
     return;
   }
@@ -3356,7 +3360,33 @@ function rsDone(rr){
     rsSound(g.dia?'dia':'win');
     rsGain(R,g,cx,cy);if(g.pf)rsPerfFx(cx,cy);
     resStock();
+    if(j.gqz)setTimeout(function(){if(V.t==='res'&&RESI[V.i]===R)gqzShow(R,j.gqz,g.n)},700);   /* v130 採集小考 */
   }).catch(function(){RS.busy=false;rsReset();toast('⚠️ 暫時連不上物資島，請稍後再試');resStock()});
+}
+/* v130 採集小考：採集完成跳一題指令百科島題目，20 秒內作答；答對加碼（後台算），答錯看正解並存進錯題本 */
+function gqzShow(R,z,n){
+  if(!z||document.querySelector('.gqz-ov'))return;
+  var gold=R.rk==='gold',half=Math.max(1,Math.round(n*.5)),ov=document.createElement('div'),t0=Date.now(),done=false,tm=0;
+  ov.className='gq-ov gqz-ov';
+  ov.innerHTML='<div class="gq-box gqz-box"><div class="gqz-hd"><h3>📚 加碼小考</h3><span class="gq-tm" id="gzT">⏱️ 20</span></div>'+
+    '<p class="gqz-sub">'+esc(R.name)+' 採集完成！答對再送 '+(gold?'🪙 +1（困難題 +2）':R.it+' +'+half+'（困難題 +'+n+'）')+'</p>'+
+    '<div class="gq-q"><b>'+esc(z.q)+' <small>'+['','⭐','⭐⭐','⭐⭐⭐'][z.d||2]+'</small></b>'+z.o.map(function(x,i){return '<label data-gz="'+i+'">'+'ABCD'[i]+'. '+esc(x)+'</label>'}).join('')+'</div>'+
+    '<div class="gqz-res" id="gzR"></div><button class="btn btn-ghost btn-sm" type="button" data-gzx>跳過（物資照拿）</button></div>';
+  document.body.appendChild(ov);playSfx('tap');
+  function close(){clearInterval(tm);ov.remove()}
+  function send(ans){if(done)return;done=true;clearInterval(tm);var te=$('gzT');if(te)te.style.visibility='hidden';
+    var labs=ov.querySelectorAll('[data-gz]');labs.forEach(function(l){l.style.pointerEvents='none'});if(ans!=='')labs[ans].classList.add('sel');
+    var rb=$('gzR');rb.innerHTML='⏳ 對答案中…';ov.querySelector('[data-gzx]').textContent='繼續採集';
+    COINS.api({a:'gquiz',id:z.id,ans:ans}).then(function(j){
+      if(!ov.isConnected)return;
+      if(!j||!j.ok||!j.gq){rb.innerHTML='⚠️ '+(j&&j.err==='gqzx'?'這題已經過期了，下次採集再挑戰！':COINS.errText(j));return}
+      var g=j.gq;if(labs[g.a])labs[g.a].classList.add('ok');if(ans!==''&&ans!==g.a)labs[ans].classList.add('ng');
+      if(g.ok){rb.innerHTML='<b class="gqz-ok">🎉 答對了！加碼 '+(gold?'🪙 +'+g.b:R.it+' +'+g.b)+'</b>'+(g.why?'<div class="ans">💡 '+esc(g.why)+'</div>':'');playSfx('chest');fxAt(rb,[gold?'🪙':R.it,'✨','🎉']);resBag();resStock()}
+      else{var it=[{q:z.q,y:ans===''?null:'ABCD'[ans]+'. '+z.o[ans],c:'ABCD'[g.a]+'. '+(z.o[g.a]||''),w:g.why||''}],wn=wbAdd('📚 採集小考・'+R.name,'0 / 1',it);
+        rb.innerHTML='<b class="gqz-ng">'+(ans===''||g.late?'⏰ 時間到！':'❌ 答錯了')+'</b> 正確答案：'+'ABCD'[g.a]+'. '+esc(z.o[g.a]||'')+(g.why?'<div class="ans">💡 '+esc(g.why)+'</div>':'')+'<div class="wb-note">📒 已存進錯題本・今天第 '+wn+' 回合</div>';playSfx('tap')}
+    }).catch(function(){if(ov.isConnected)rb.innerHTML='⚠️ 網路不穩，這題沒有送出'})}
+  ov.addEventListener('click',function(e){var l=e.target.closest('[data-gz]');if(l){send(+l.dataset.gz);return}if(e.target.closest('[data-gzx]'))close()});
+  tm=setInterval(function(){var e=$('gzT');if(!e||!ov.isConnected){clearInterval(tm);return}var l=Math.max(0,Math.ceil((z.ttl-(Date.now()-t0))/1000));e.textContent='⏱️ '+l;e.classList.toggle('hot',l<=5);if(l<=0)send('')},250);
 }
 /* 得到的物資：跳出「+2 🍎」，小圖示一個一個飛進下面的背包 */
 function rsGain(R,g,cx,cy){
