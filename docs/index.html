@@ -3424,6 +3424,11 @@ function gqzRun(R,z,armP,n0){
     '<div class="gq-q"><b>'+esc(z.q)+' <small>'+['','⭐','⭐⭐','⭐⭐⭐'][z.d||2]+'</small></b>'+z.o.map(function(x,i){return '<label data-gz="'+i+'">'+'ABCD'[i]+'. '+esc(x)+'</label>'}).join('')+'</div>'+
     '<div class="gqz-res" id="gzR"></div><button class="btn btn-ghost btn-sm" type="button" data-gzx>跳過（物資照拿）</button></div>';
   document.body.appendChild(ov);playSfx('tap');
+  /* v143 先用「答對」的結果量好高度、把位置固定：答完版面不跳動，跳過／回大海按鈕留在同一個地方 */
+  (function(){var rb=$('gzR'),bx=ov.querySelector('.gqz-box');if(!rb||!bx)return;rb.style.visibility='hidden';
+    rb.innerHTML='<b class="gqz-ok">🎉 答對了！</b><div class="gqz-big" style="animation:none">+'+Math.max(1,n0)+' '+(gold?'🪙 金幣':R.it+' '+esc(R.item))+'</div><div class="gqz-bsub">加碼已放進背包！</div>'+(z.w?'<div class="ans">💡 '+esc(z.w)+'</div>':'')+'<div class="wb-note">&nbsp;</div>';
+    rb.style.minHeight=rb.offsetHeight+'px';rb.innerHTML='';rb.style.visibility='';
+    var r=bx.getBoundingClientRect();bx.style.margin=Math.max(0,r.top-16)+'px auto 0'})();
   function close(){clearInterval(tm);ov.remove()}
   function send(ans){if(done)return;done=true;clearInterval(tm);var te=$('gzT');if(te)te.style.visibility='hidden';
     var labs=ov.querySelectorAll('[data-gz]'),ca=-1;for(var i=0;i<z.o.length;i++)if(gqzH(z.id,i)===z.h)ca=i;
