@@ -28,7 +28,7 @@
   function apply(p) {
     if (!p) return;
     P.code = p.code; P.nick = p.nick; P.bal = p.bal; P.earned = p.earned; P.streak = p.streak; P.admin = !!p.admin; P.qa = p.qa || [];
-    ['av', 'fid', 'bag', 'dia', 'tres', 'tdia', 'today', 'grd', 'gLast', 'trades', 'tradeMax', 'swaps', 'swapMax', 'diaSells', 'diaSellMax', 'buys', 'buyMax', 'diaBuyMax', 'bbag', 'bsell', 'bsellIv', 'bcol', 'bt', 'bin', 'unread', 'friends', 'fl', 'veg', 'score', 'open', 'annSeen', 'ann', 'dr', 'drMax', 'qs', 'qCoin', 'ship', 'cd', 'pg', 'starterGuide'].forEach(function (k) { if (p[k] !== undefined) P[k] = p[k]; });
+    ['av', 'fid', 'bag', 'dia', 'tres', 'tdia', 'today', 'grd', 'gLast', 'trades', 'tradeMax', 'swaps', 'swapMax', 'diaSells', 'diaSellMax', 'buys', 'buyMax', 'diaBuyMax', 'bbag', 'bsell', 'bsellIv', 'bcol', 'bt', 'bin', 'unread', 'friends', 'fl', 'veg', 'score', 'open', 'annSeen', 'ann', 'dr', 'drMax', 'qs', 'qCoin', 'ship', 'cd', 'pg', 'starterGuide', 'gpend'].forEach(function (k) { if (p[k] !== undefined) P[k] = p[k]; });
     if (p.cd !== undefined) P.cdT = Date.now();
     save(); emit({ t: 'sync' });
   }
@@ -706,9 +706,9 @@
           if (!INBOX.length) return '<small>還沒有悄悄話。</small>';
           var IN_PER = 5, pages = Math.ceil(INBOX.length / IN_PER); if (inPg >= pages) inPg = pages - 1; if (inPg < 0) inPg = 0;   /* 悄悄話 5 則一頁 */
           return INBOX.slice(inPg * IN_PER, inPg * IN_PER + IN_PER).map(function (n, i) {
-            var ix = inPg * IN_PER + i, isFr = !n.mine && n.fid && (P.fl || []).indexOf(String(n.fid)) >= 0, dock = !n.mine && String(n.text || '').indexOf('📮 回覆了你的留言：') === 0;
+            var ix = inPg * IN_PER + i, isFr = !n.mine && n.fid && (P.fl || []).indexOf(String(n.fid)) >= 0, dock = !n.mine && String(n.text || '').indexOf('📮 回覆了你的留言：') === 0, gdn = !n.mine && String(n.text || '').indexOf('🛡️ 你在「') === 0;   /* v134 守護通知：直接去領 */
             /* v77 每則悄悄話可以直接回覆（對方要是好友；就是寄一則悄悄話給他） */
-            var btns = (dock ? '<button class="cw-mini" type="button" data-msgdock>📮 前往留言碼頭</button>' : '') + (isFr ? '<button class="cw-mini" type="button" data-rp="' + ix + '">↩️ 回覆</button>' : '') +
+            var btns = (dock ? '<button class="cw-mini" type="button" data-msgdock>📮 前往留言碼頭</button>' : '') + (gdn ? '<button class="cw-mini p" type="button" data-ggo>🎁 去領守護獎勵</button>' : '') + (isFr ? '<button class="cw-mini" type="button" data-rp="' + ix + '">↩️ 回覆</button>' : '') +
               /* v81 自己傳的可以編輯、收回；收到的可以從自己的收件匣刪掉 */
               (n.id && n.mine && !n.sys ? '<button class="cw-mini" type="button" data-ned="' + ix + '">✏️ 編輯</button><button class="cw-mini" type="button" data-ndel="' + ix + '">🗑️ 收回</button>' : '') +
               (n.id && !n.mine ? '<button class="cw-mini" type="button" data-ndel="' + ix + '">🗑️ 刪除</button>' : '');
@@ -728,6 +728,7 @@
           var t = e.target.closest('button'); if (!t || !box.contains(t)) return;
           var d = t.dataset;
           if (d.inpg != null) { inPg += +d.inpg; paint(); var pg = ov.querySelector('.cw-pager'), nt = pg && pg.parentNode.querySelector('.cw-note'); if (nt) nt.scrollIntoView({ block: 'nearest' }); return; }
+          if (d.ggo != null) { close(); if (window.COINS && COINS.goGuard) COINS.goGuard(); return; }   // v134
           if (d.msgdock != null) { close(); if (location.hash !== '#msg') location.hash = '#msg'; else window.dispatchEvent(new Event('hashchange')); }
           else if (d.qclaim) {   // v113 按下馬上算好（已領＋金幣），後台在背景確認；沒成功再收回
             var qid = d.qclaim, qc = P.qCoin || 1, qq = (P.qs || []).filter(function (x) { return x.id === qid; })[0];

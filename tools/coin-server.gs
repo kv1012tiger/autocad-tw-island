@@ -314,7 +314,12 @@ function guardEnd_(G, is, rows, touched, endT) {
   if (u.gh.length > 30) u.gh = u.gh.slice(-30);
   u.cd[is] = endT + GUARD_CD;
   rows[j][C.isle] = JSON.stringify(o); touched[j] = 1;
+  if (endT >= g.e) { try { guardMail_(rows[j], '🛡️ 你在「' + (BOARD_NAME[is] || is) + '」的守護神獸守滿 3 小時回來了！帶回 ' + guardRecN_(u.gh[u.gh.length - 1]) + ' 份守護獎勵（含守護寶箱），點 🏝️ 我的小島天空中飄著的 🎁 守護禮物包領取。'); rows[j][C.unread] = num_(rows[j][C.unread]) + 1; } catch (e) {} }   // v134 守滿寄信通知
 }
+/* v134 一筆守護紀錄還沒領的份數（隨機獎勵＋讀文章金幣＋寶箱） */
+function guardRecN_(rec) { if (!rec) return 0; return Math.max(0, Math.min(GUARD_DROPS, Math.floor((num_(rec.e) - num_(rec.s)) / GUARD_DROP_MS)) - num_(rec.c)) + Math.max(0, Math.min(GUARD_READ_MAX, num_(rec.rd)) - num_(rec.rp)) + (rec.full && !rec.chest ? 1 : 0); }
+/* v134 守護神獸寄的通知（系統信，不能編輯、收回） */
+function guardMail_(toRow, text) { sheet_('悄悄話', N_HEAD).appendRow([new Date(), 'GUARD', '🛡️ 守護神獸', toRow[C.fid], toRow[C.nick], text]); }
 function guardSweep_(G, rows, touched, now) { Object.keys(G).forEach(function (is) { if (G[is] && num_(G[is].e) <= now) guardEnd_(G, is, rows, touched, num_(G[is].e)); }); }
 function guardDrop_(r, o, rr) {
   var tot = 0, x, k = GUARD_DROP[0][0]; GUARD_DROP.forEach(function (d) { tot += d[1]; }); x = rr() * tot;
@@ -1622,7 +1627,7 @@ function handle_(q) {
             if (cur) {
               var oldNick = cur.nick, jo = find_(rows, cur.code);
               guardEnd_(SG, sp.is, rows, touched, snow);
-              if (jo >= 0) { rows[jo][C.unread] = num_(rows[jo][C.unread]) + 1; touched[jo] = 1; try { giftNote_(r, rows[jo], '🛡️ 你在「' + BOARD_NAME[sp.is] + '」的守護神獸，被船長「' + plain_(r[C.nick]) + '」用 ' + score + '/' + GQ_N + ' 題的成績換下了。已經累積的守護獎勵還在，到 🏝️ 我的小島「🛡️ 守護」領取。'); } catch (e) {} }
+              if (jo >= 0) { rows[jo][C.unread] = num_(rows[jo][C.unread]) + 1; touched[jo] = 1; try { giftNote_(r, rows[jo], '🛡️ 你在「' + BOARD_NAME[sp.is] + '」的守護神獸，被船長「' + plain_(r[C.nick]) + '」用 ' + score + '/' + GQ_N + ' 題的成績換下了。已經累積的守護獎勵還在（' + guardRecN_((guOf_(isleOf_(rows[jo])).gh || []).slice(-1)[0]) + ' 份），點 🏝️ 我的小島天空中飄著的 🎁 守護禮物包領取。'); } catch (e) {} }
               sres.beat = oldNick;
               so = isleOf_(r); su = guOf_(so);
             }
@@ -1930,11 +1935,16 @@ function handle_(q) {
       shopRecords.push({id:shopId,sig:shopSig,time:Date.now()}); shopSaved.shopReceipts = shopRecords;
       r[C.isle] = JSON.stringify(shopSaved);
     }
+    var gpendV = -1;   // v134 可領的守護獎勵份數（我的小島紅點、泡泡、守護面板用）；順便把時間到的守護結束掉、寄信
+    if (a === 'me' || a === 'login' || a === 'daily' || a === 'gclaim' || a === 'gsubmit' || a === 'island') {
+      try { var PG = guardsGet_(), pgn = Date.now(); if (Object.keys(PG).some(function (k) { return PG[k] && num_(PG[k].e) <= pgn; })) { guardSweep_(PG, rows, touched, pgn); guardsPut_(PG); }
+        gpendV = guardPend_(isleOf_(r), PG, String(r[C.code]).toUpperCase(), pgn); } catch (e) {}
+    }
     if (res.add) { r[C.bal] = num_(r[C.bal]) + res.add; r[C.earned] = num_(r[C.earned]) + res.add; }
     if (!num_(q.idle)) r[C.seen] = new Date();   // v66：網頁閒置時的自動同步（idle=1）不算在線，有實際操作才算
     sh.getRange(i + 2, 1, 1, P_HEAD.length).setValues([r]);
     Object.keys(touched).forEach(function (jx) { jx = Number(jx); sh.getRange(jx + 2, 1, 1, P_HEAD.length).setValues([rows[jx]]); });
-    res.p = profile_(r);
+    res.p = profile_(r); if (gpendV >= 0) res.p.gpend = gpendV;
     return res;
   } finally {
     lock.releaseLock();
@@ -2751,7 +2761,7 @@ function noteRow_(id) {
   for (var x = vals.length - 1; x >= 0; x--) { var v = vals[x]; if (String(v[1]) === m[1] && String(new Date(v[0]).getTime()) === m[2]) return { sh: sh, row: 2 + from + x, v: v }; }
   return null;
 }
-function sysNote_(t) { return /^(🎁 送你|📮 回覆了你的留言：|🐲 想送你一隻神獸|🙏 收下了你送的神獸|↩️ 你送的神獸|↩️ 婉拒了你送的神獸)/.test(String(t || '')); }   // 系統代發的通知：不能編輯、不能收回
+function sysNote_(t) { return /^(🛡️ 你在「|🎁 送你|📮 回覆了你的留言：|🐲 想送你一隻神獸|🙏 收下了你送的神獸|↩️ 你送的神獸|↩️ 婉拒了你送的神獸)/.test(String(t || '')); }   // 系統代發的通知：不能編輯、不能收回
 function msgImgRows_(sh, mid) {
   var n = sh.getLastRow() - 1, rows = [];
   if (n > 0) sh.getRange(2, 1, n, 2).getValues().forEach(function (v, x) { if (String(v[0]) === mid) rows.push({ row: x + 2, part: num_(v[1]) }); });

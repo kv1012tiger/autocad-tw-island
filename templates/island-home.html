@@ -108,6 +108,18 @@ h1,h2,h3,h4{margin:0;line-height:1.25}
 .bubble::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-9px;border:9px solid transparent;border-left:0;border-right-color:#fff6e6}
 .bubble.pop{animation:pop .4s ease}
 .quest{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:24px}
+.mi-gpk{position:absolute;left:50%;top:1.5%;z-index:60;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0;cursor:pointer;animation:gpkFloat 3.2s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.mi-gpk .gpk-b{font-size:34px;line-height:1;animation:gpkSway 2.4s ease-in-out infinite;transform-origin:50% 100%}.mi-gpk .gpk-x{font-size:52px;line-height:1;margin-top:-4px}
+.mi-gpk b{position:absolute;top:30px;right:-10px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#ef4444;color:#fff;font:900 13px/24px system-ui,sans-serif;box-shadow:0 0 0 2px #fff}
+.mi-gpk em{font-style:normal;margin-top:2px;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#fde047,#f59e0b);color:#422006;font:900 13px/1.3 "Noto Sans TC",sans-serif;white-space:nowrap;box-shadow:0 0 14px rgba(253,224,71,.8)}
+@keyframes gpkFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-12px)}}@keyframes gpkSway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.gpk-ov{display:flex;align-items:center;justify-content:center}.gpk-card{width:min(360px,92vw);padding:18px 18px 16px;border-radius:22px;background:linear-gradient(160deg,#fffbeb,#fef3c7);color:#422006;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:gpkIn .45s cubic-bezier(.2,1.5,.4,1) both}
+.gpk-box{font-size:76px;line-height:1;animation:gpkPop .8s cubic-bezier(.2,1.6,.4,1) both}.gpk-card h3{margin:6px 0 10px;font-size:22px;font-weight:900;color:#b45309}
+.gpk-list{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.gpk-it{font:800 19px/1.3 "Noto Sans TC",sans-serif;opacity:0;animation:gpkIt .5s cubic-bezier(.2,1.4,.4,1) forwards}.gpk-it span{font-size:28px;vertical-align:-4px;margin-right:6px}.gpk-it b{font-size:26px;color:#15803d}
+@keyframes gpkIn{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes gpkPop{0%{transform:scale(.3) rotate(-20deg)}50%{transform:scale(1.35) rotate(10deg)}100%{transform:scale(1)}}@keyframes gpkIt{0%{opacity:0;transform:translateY(14px) scale(.6)}100%{opacity:1;transform:none}}
+.gd-claim{margin:10px 0 4px;padding:8px 10px;border-radius:12px;background:rgba(253,224,71,.1);border:1px dashed rgba(253,224,71,.45)}.gd-claim small{display:block;font-size:12.5px;line-height:1.55;color:#fde68a}.gd-cbtn{background:linear-gradient(135deg,#fde047,#f59e0b);color:#422006;border:0;font-weight:900;margin-bottom:6px;animation:gpPulse 1.6s infinite}
+.gp-dot{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ef4444;color:#fff;font:900 12px/20px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff,0 0 10px rgba(239,68,68,.8);animation:gpPulse 1.6s infinite}#mineQb{position:relative}@keyframes gpPulse{50%{transform:scale(1.18)}}   /* v134 可領的守護獎勵 */
+.mi-gflash{animation:miGf 1.6s 2}@keyframes miGf{50%{box-shadow:0 0 0 3px #fde047,0 0 22px rgba(253,224,71,.9)}}
 .qbtn{padding:11px 18px;border-radius:999px;border:1.5px solid rgba(255,138,42,.7);background:rgba(6,58,80,.9);font-weight:900;font-size:15.5px;cursor:pointer;transition:transform .2s,background .2s}
 .qbtn:hover{transform:translateY(-2px);background:rgba(255,138,42,.22)}
 .qbtn.hot{background:linear-gradient(135deg,#ffb347,#ff6a3d);border-color:#ffd9a0;color:#fff}
@@ -1201,7 +1213,7 @@ button.lk{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .gq-q .ans{font-size:13px;color:#166534;margin-top:4px}
  .gqz-box{max-width:460px;margin-top:12vh}.gqz-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}.gqz-sub{margin:2px 0 0;font-size:13px;color:#92400e;font-weight:700}
  .gq-q label.ok{background:#dcfce7;border-color:#22c55e;font-weight:800}.gq-q label.ng{background:#fee2e2;border-color:#ef4444;text-decoration:line-through}
- body:has(.gqz-ov) #fx{z-index:9500}   /* v133 加碼小考開著時，特效和飛進背包的動畫在彈窗上面 */
+ body:has(.gqz-ov) #fx,body:has(.gpk-ov) #fx{z-index:9500}   /* v133 加碼小考開著時，特效和飛進背包的動畫在彈窗上面 */
  .gqz-big{margin:6px 0 2px;font:900 40px/1.15 "Noto Sans TC",sans-serif;color:#15803d;text-shadow:0 2px 0 #fde68a,0 0 18px rgba(250,204,21,.8);animation:gqzBig .7s cubic-bezier(.2,1.6,.4,1) both}.gqz-big.void{color:#9ca3af;text-decoration:line-through;text-shadow:none;font-size:28px}
  .gqz-bsub{font-size:14px;font-weight:800;color:#166534}@keyframes gqzBig{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.25);opacity:1}100%{transform:scale(1)}}
  .gqz-note{margin:6px 0 10px;font-size:13px;color:#57534e}.gqz-ask .row2{gap:8px;flex-wrap:wrap}.gqz-go{background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;border:0;font-weight:800}
@@ -1605,7 +1617,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 <nav class="quest mini" id="quest" aria-label="快速功能">
   <button class="qtog" type="button" id="questTog" aria-label="展開選單" aria-expanded="false"><i>⛵</i>選單</button>
   <button class="qfold" type="button" id="questFold" aria-label="收起選單">⌄</button>
-  <button class="qbtn" type="button" data-open="mine"><i>🏝️</i>我的小島</button>
+  <button class="qbtn" type="button" data-open="mine" id="mineQb"><i>🏝️</i>我的小島<b class="gp-dot" id="gpDot" hidden></b></button>
   <button class="qbtn" type="button" id="boardBtn"><i>🏆</i>排行榜</button>
   <button class="qbtn" type="button" id="bagBtn"><i>🎒</i>背包<span class="hb-dot" id="bagDot" hidden></span></button>
   <button class="qbtn" type="button" id="favBtn"><i>⭐</i>收藏</button>
@@ -2539,9 +2551,16 @@ $('logClose').addEventListener('click',closeLog);
 var gb=$('guideBox'),gbT;
 /* 進場第一則泡泡：新增神獸試煉島（點了直接去試煉島）；收起後恢復原本的金幣提示 */
 var GB_ANN='🆕 神獸分靈守護島上線！到論壇教學島回答文章題目，放上你的神獸守護 3 小時、領豐盛獎勵；小島擴地、生產設施、鑽石新用途也都更新了 👉 點我到留言碼頭看細節',gbAnn=false;
-function gbClose(){gb.hidden=true;if(gbAnn){gbAnn=false;refresh()}}
+var gbGd=false;
+function gbClose(){var wasGd=gbGd;gb.hidden=true;gbGd=false;if(gbAnn){gbAnn=false;refresh()}if(!wasGd)setTimeout(function(){try{gpPaint(COINS.get())}catch(e){}},800)}
+/* v134 守護神獸帶回獎勵：跳泡泡（點了直接去領）＋我的小島按鈕掛紅點 */
+var GP_SEEN=0;
+function gpPaint(w){var n=+(w&&w.code&&w.gpend)||0,dt=$('gpDot');if(dt){dt.hidden=!n;dt.textContent=n>99?'99+':n}
+  if(n>GP_SEEN&&!panel.classList.contains('open')&&gb.hidden&&!document.querySelector('.gq-ov,.cw-ov')){gbAnn=false;gbGd=true;$('guideTxt').textContent='🎁 你的守護神獸帶回 '+n+' 份獎勵，禮物包飄在你的小島天空，點我去領！';gb.hidden=false;clearTimeout(gbT);gbT=setTimeout(gbClose,12000);GP_SEEN=n}
+  if(n<GP_SEEN)GP_SEEN=n}   /* 真的跳出泡泡才記下；面板開著時先不跳，關掉面板再檢查 */
+COINS.goGuard=function(){MI_GG=Date.now();if(location.hash!=='#mine')location.hash='#mine';else if(V.t==='mine'&&MI.data)paintMine();else window.dispatchEvent(new Event('hashchange'))};
 function showGuide(ann){gbAnn=!!ann;if(gbAnn)$('guideTxt').textContent=GB_ANN;gb.hidden=false;clearTimeout(gbT);gbT=setTimeout(gbClose,gbAnn?12000:9000)}
-gb.addEventListener('click',function(e){var x=e.target.closest('#guideX'),go=gbAnn&&!x;clearTimeout(gbT);gbClose();if(go)location.hash='#msg'});   /* v94 按 ✕ 只關掉泡泡，不跳頁 */
+gb.addEventListener('click',function(e){var x=e.target.closest('#guideX'),go=gbAnn&&!x,gg=gbGd&&!x;clearTimeout(gbT);gbClose();if(go)location.hash='#msg';if(gg)COINS.goGuard()});   /* v94 按 ✕ 只關掉泡泡，不跳頁 */
 $('guideX').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();clearTimeout(gbT);gbClose()}});
 
 /* ---------- 島上場景：每間小屋是一個子版區 ---------- */
@@ -4000,6 +4019,7 @@ function gdPaint(s){
       '<div>'+a[0]+' 船長 <b>'+esc(g.nick)+'</b> 的 '+(g.aw?'覺醒':'')+(g.sh?'✨異色':'')+a[1]+' Lv'+g.lv+'（IV '+g.iv+'）</div><small>試煉成績 '+g.sc+' / '+(cw?20:8)+'・用時 '+Math.round(g.ms/1000)+' 秒・守護還剩 '+hms(g.e-now)+(g.shd>now?'・✨ 五行結界中，'+hms(g.shd-now)+' 內不能挑戰':'')+'</small></div></div>'}
   else o+=GD.known?'<div class="gd-top"><div class="gd-shr emp"><span class="gd-emp"><b>🛡️</b>等你來守護</span></div><div class="gd-inf">這座島還沒有守護神獸，第一個通過試煉的船長就能放上神獸分靈！</div></div>':'<div>⏳ 讀取守護資訊…</div>';
   o+='<small style="display:block;margin-top:4px">'+(cw?'所有船長都能挑戰：回答 AutoCAD 2000～2027 原廠 2D／3D 指令題目（20 題、10 分鐘、答對 15 題通過，每天 3 次），成績都會記上能力試煉榜。帶神獸通過送 💎 1，還能放上神獸分靈守護 3 小時，每 30 分鐘掉一次隨機獎勵，守滿還有寶箱；沒帶神獸的通過送 🪙 2 枚。本週榜前 10 名每週一發獎！':'回答這座島的文章題目（8 題、答對 6 題通過）。通過後放上你的神獸分靈守護 3 小時，期間每 30 分鐘掉一次隨機獎勵、有人來讀文章再加金幣，守滿還有寶箱。')+'分數比現任守護者高（同分比速度）就能換下他。</small>';
+  if(w.code)o+='<div class="gd-claim">'+(w.gpend?'<button class="btn btn-sm gd-cbtn" type="button" data-gdclaim>🎁 領守護獎勵（'+w.gpend+' 份）</button>':'')+'<small>🎁 守護獎勵每 30 分鐘累積一份，守滿 3 小時加送寶箱；會變成 🎁 守護禮物包，飄在 🏝️ 我的小島天空，點一下就領（這裡也能直接領）；有獎勵時「我的小島」按鈕會出現紅點，守滿也會寄信通知你。</small></div>';   /* v134 */
   o+='<div class="gdr">'+(w.code?'<button class="btn btn-primary btn-sm" type="button" data-gtry="'+s.id+'">'+(cw?'📚 挑戰能力試煉':'🐲 挑戰守護試煉')+'</button>':cw?'<button class="btn btn-primary btn-sm" type="button" data-gguest>📚 旅人試考（成績不上榜）</button> <button class="btn btn-ghost btn-sm" type="button" data-glogin>⚓ 登島挑戰排行榜</button>':'<button class="btn btn-primary btn-sm" type="button" data-glogin>⚓ 登島後挑戰</button>')+'</div></div>';
   box.innerHTML=o;
 }
@@ -4108,6 +4128,17 @@ function gdExam(isle,bk,guest){
     });
   }).catch(function(){ov.remove();toast('⚠️ 暫時連不上，請稍後再試')});
 }
+/* v134 守護禮物包打開：盒子彈開、獎勵一項一項大字跳出來 */
+var GPK_K={coin:['🪙','金幣'],wood:['🪵','木材'],stone:['🪨','石頭'],iron:['🔩','鐵礦'],bfruit:['🍑','神獸果'],shard:['🧩','神獸碎片'],dia:['💎','鑽石'],sand:['✨','五行結界砂'],chest:['🎁','守護寶箱'],res3:['📦','木材、石頭、鐵礦各']};
+function gpkOpen(j){var m={};(j.ggot||[]).forEach(function(g){var k=g.k==='read'?'coin':g.k;m[k]=(m[k]||0)+g.n});
+  var ov=document.createElement('div');ov.className='gq-ov gpk-ov';
+  ov.innerHTML='<div class="gpk-card"><div class="gpk-box">🎁</div><h3>守護禮物包打開了！</h3><div class="gpk-list">'+Object.keys(m).map(function(k,i){var x=GPK_K[k]||['🎁',k];return '<div class="gpk-it" style="animation-delay:'+(0.35+i*0.18).toFixed(2)+'s"><span>'+x[0]+'</span>'+esc(x[1])+' <b>+'+m[k]+'</b></div>'}).join('')+'</div><button class="btn btn-primary btn-sm" type="button" data-gpkx>收下</button></div>';
+  document.body.appendChild(ov);playSfx('chest');setTimeout(function(){try{burst(innerWidth/2,innerHeight/2-60,['🎁','🪙','✨','💎','🎉'])}catch(e){}},250);
+  ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('[data-gpkx]'))ov.remove()})}
+/* v134 守護面板直接領獎勵 */
+document.addEventListener('click',function(e){var t=e.target.closest('[data-gdclaim]');if(!t)return;t.disabled=true;t.textContent='⏳ 領取中…';
+  COINS.api({a:'gclaim'}).then(function(j){if(!j||!j.ok){toast('⚠️ '+COINS.errText(j||{}));if(GDS)gdPaint(GDS);return}
+    if(j.island)miCachePut(j.island);gpkOpen(j);if(GDS)gdPaint(GDS)}).catch(function(){toast('⚠️ 暫時連不上，請稍後再試');if(GDS)gdPaint(GDS)})});
 document.addEventListener('click',function(e){var t=e.target.closest('[data-gtry],[data-glogin],[data-gguest]');if(!t)return;if(t.hasAttribute('data-gguest')){gdExam('cmdwiki','',true);return}   /* v116 旅人試考 */if(t.dataset.glogin!=null){COINS.need(function(){if(GDS)gdPaint(GDS)});return}gdTry(t.dataset.gtry,t)});
 /* v83 五行塔：每週一重置 30 層、每 5 層魔王；神殿 Lv3 才能挑戰（沒到的人點了會提示去升級神殿） */
 var TW={d:null,busy:false};
@@ -4617,6 +4648,8 @@ function sceneHTML(d){
   if(t>=2)o+='<span class="mi-sc" style="left:40%;top:76%;font-size:22px">🌸</span><span class="mi-sc" style="left:79%;top:66%;font-size:26px">🪨</span>';
   if(t>=3)o+='<span class="mi-sc" style="left:88%;top:46%;font-size:40px">🌴</span><span class="mi-sc" style="left:28%;top:86%;font-size:20px">🌷</span><span class="mi-sc" style="left:9%;top:64%;font-size:34px">🌴</span>';
   o+=templeHTML(d);
+  var gpn=d.mine&&d.gu?+d.gu.pend||0:0;   /* v134 守護獎勵：禮物包掛著氣球飄在小島天空，點了就領（不受神殿等級限制，指令百科島的守護也在這裡領） */
+  if(gpn)o+='<button class="mi-gpk" type="button" data-gclaim aria-label="領守護禮物包（'+gpn+' 份）"><span class="gpk-b">🎈</span><span class="gpk-x">🎁</span><b>'+gpn+'</b><em>守護禮物包・點我領</em></button>';
   o+='<div class="mi-house lv'+d.h+'" data-info="house" role="button" aria-label="小屋說明"><span>'+HOUSEI[d.h]+'</span><em>'+(d.hb?'🔨 Lv'+d.hb.t+' <b class="mi-hbt" data-k="house">'+hbText(d)+'</b>':d.h?'小屋 Lv'+d.h:'空地')+'</em></div>';
   o+='<div class="mi-fields">'+d.f.map(function(c,i){if(!c)return '<i class="mi-plot"></i>';var cv=cropView(c);return '<i class="mi-plot'+(cv.ready?' ready':'')+'"'+(cv.ready&&d.mine?' data-harvest="'+i+'" role="button" aria-label="收成第 '+(i+1)+' 塊田"':'')+'><b>'+cv.e+'</b></i>'}).join('')+(d.bb&&d.bb.field!=null?'<i class="mi-plot bld"><b>🚧</b></i>':'')+'</div>';
   var dp={tower:[52,8],fountain:[14,54]},dl=d.dl||{};   /* 瞭望塔在小屋右上、噴水池在小屋正下方，都緊靠小屋 */
@@ -4843,7 +4876,9 @@ var MI_ANC=null;
 pBody.addEventListener('click',function(e){if(V.t!=='mine')return;var b=e.target.closest&&e.target.closest('button'),c=b&&b.closest('.mi-bd'),box=$('miBox');if(!c||!box||!box.contains(c))return;var t=((c.querySelector('b')||{}).textContent||'').trim();MI_ANC={k:t.split(/\s/)[0],top:c.getBoundingClientRect().top,u:Date.now()+4000}},true);
 ['wheel','touchstart'].forEach(function(ev){pBody.addEventListener(ev,function(){MI_ANC=null},{passive:true})});
 function miAnchor(){var a=MI_ANC,box=$('miBox');if(!a||!a.k||Date.now()>a.u||!box)return;var hit=null;[].some.call(box.querySelectorAll('.mi-bd'),function(c){var t=((c.querySelector('b')||{}).textContent||'').trim();if(t.split(/\s/)[0]===a.k){hit=c;return true}});if(!hit)return;var d=hit.getBoundingClientRect().top-a.top;if(Math.abs(d)>1)pBody.scrollTop+=d}
-function paintMine(){paintMineRaw();miAnchor()}
+var MI_GG=0;
+function paintMine(){paintMineRaw();miAnchor();miGoGuard()}
+function miGoGuard(){if(!MI_GG||Date.now()-MI_GG>20000)return;var box=$('miBox');if(!box)return;var gk=box.querySelector('.mi-gpk');if(gk){MI_GG=0;setTimeout(function(){gk.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});rsAnim(gk,'mi-gflash')},80);return}var h=[].filter.call(box.querySelectorAll('h4'),function(x){return x.textContent.indexOf('神獸分靈守護')>=0})[0];if(!h)return;MI_GG=0;var sec=h.closest('.p-sec')||h;sec.hidden=false;setTimeout(function(){sec.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});rsAnim(sec,'mi-gflash')},80)}
 function paintMineRaw(){
   var d=MI.data,box=$('miBox');if(!d||!box||MI.drag)return;
   $('pTitle').textContent=d.nick+' 的小島';
@@ -5280,8 +5315,7 @@ pBody.addEventListener('click',function(e){
   if(d.fish!=null){var fm=$('fzM'),bar=fm&&fm.parentNode;if(!fm)return;var fb=bar.getBoundingClientRect(),fr=fm.getBoundingClientRect(),pos=(fr.left+fr.width/2-fb.left)/fb.width,hit=pos>=.38&&pos<=.62?1:0;fm.style.animationPlayState='paused';
     var FG={fish:['🐟','魚'],wood:['🪵','木材'],stone:['🪨','石頭'],iron:['🔩','鐵礦'],coin:['🪙','金幣'],bfruit:['🍑','神獸果'],dia:['💎','鑽石']};
     mineAct({a:'fish',hit:hit},t,function(j){var g=j.got||{};if(g.k==='miss'){toast('💨 太早或太晚了，魚跑掉了…');return}var gi=FG[g.k]||['🎁',''];fxAt(t,[gi[0],gi[0],'✨','🎣']);playSfx('candy');toast('🎣 釣到 '+gi[0]+' '+gi[1]+' ×'+g.n+'！')});return}
-  if(d.gclaim!=null){var GK={coin:['🪙','金幣'],wood:['🪵','木材'],stone:['🪨','石頭'],iron:['🔩','鐵礦'],bfruit:['🍑','神獸果'],shard:['🧩','神獸碎片'],dia:['💎','鑽石'],sand:['✨','五行結界砂'],read:['📖','讀文章金幣'],chest:['🎁','守護寶箱'],res3:['📦','木石鐵各']};
-    mineAct({a:'gclaim'},t,function(j){var m={};(j.ggot||[]).forEach(function(g){var k=g.k==='read'?'coin':g.k;m[k]=(m[k]||0)+g.n});fxAt(t,['🎁','🪙','✨','💎']);playSfx('chest');toast('🛡️ 守護獎勵：'+Object.keys(m).map(function(k){var x=GK[k]||['🎁',k];return x[0]+' '+x[1]+' ×'+m[k]}).join('、'))});return}
+  if(d.gclaim!=null){mineAct({a:'gclaim'},t,function(j){gpkOpen(j)});return}   /* v134 禮物包打開動畫 */
   if(d.gshd){mineAct({a:'gshield',isle:d.gshd},t,function(j){if(j.guards)gdSet(j.guards);fxAt(t,['✨','🔮','✨']);playSfx('chest');toast('✨ 結界張開了！守護結束前別人都不能挑戰')});return}
   if(d.gsplit!=null){gdTry('*');return}
   if(d.cook){var cn=d.cook;mineAct({a:'cook',d:cn},t,function(){fxAt(t,[DISHI[cn],'🔥','✨']);playSfx('chest');toast('🍳 開始煮 '+DISHI[cn]+'，煮好會自動放進料理庫存')});return}
@@ -5997,7 +6031,7 @@ function openPanel(t,i,dir){
   musicSync();
   playSfx('tap');
 }
-function closePanel(){
+function closePanel(){setTimeout(function(){try{gpPaint(COINS.get())}catch(e){}},400);
   var wasBet=panel.classList.contains('open')&&(V.t==='slot'||V.t==='rps'||V.t==='gacha');
   var hh=location.hash,mm=hh.match(/^(#isle-[^/]+)\/\d+$/);
   if(/^#(qa-\d+|res-\d+|home|castle|search|tarot|dock|msg|game|slot|rps|mine|pets|shop)$/.test(hh))history.replaceState(history.state,'',location.pathname+location.search);
@@ -6083,7 +6117,7 @@ function socialPaint(w){
   if(V.t==='msg'&&!$('mbText')&&w.code)msgForm();
   if(w.admin&&!pendAsked){pendAsked=true;COINS.call({a:'msgs',code:w.code}).then(function(j){if(j&&j.pending){markPending(j.pending);toast('📮 有 '+j.pending+' 則留言還沒回覆')}}).catch(function(){})}
 }
-COINS.on(function(ev,w){socialPaint(w);resPre()});
+COINS.on(function(ev,w){socialPaint(w);resPre();gpPaint(w)});
 socialPaint(COINS.get());
 COINS.on(function(ev,w){(w.qa||[]).forEach(function(k){var i=+String(k).slice(1);if(ISLES[i]&&!ST.c[i]){ST.c[i]=1;save()}});refresh();if(ev.t==='add'){var cb=$('candyBtn');cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump');if(w.earned>=5&&!ST.chest){ST.chest=1;save();setTimeout(function(){toast('🎁 累積拿滿 5 枚了！到背包花 5 枚金幣，就能領「提示詞禮物包」')},1400)}}});
 $('resetBtn').addEventListener('click',function(){if(!confirm('要清除這台裝置上的探險進度嗎？'))return;ST={f:{},c:{},chest:0};save();refresh();toast('已清除進度，重新出發！')});
