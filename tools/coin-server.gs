@@ -1321,12 +1321,18 @@ function handle_(q) {
       }
     } else if (a === 'gqzpre') {   // v131 進物資島先拿下一題
       try { res.gqz = gqzNext_(String(r[C.code]), r); } catch (e) {}
+    } else if (a === 'gqzgo') {   // v133 按「接受挑戰」才開始算 20 秒（採集完 2 分鐘內要接受）
+      var gc = String(r[C.code]), gz = cget_('gqz:' + gc);
+      if (!gz || gz.id !== String(q.id || '')) return { ok: false, err: 'gqzx', p: me };
+      if (!gz.g) { if (Date.now() - num_(gz.t) > GQZ_ACC) return { ok: false, err: 'gqzx', p: me }; gz.g = Date.now(); cput_('gqz:' + gc, gz, 300); }
+      res.go = 1;
     } else if (a === 'gquiz') {   // v130 採集小考作答
       var zc = String(r[C.code]), zp = cget_('gqz:' + zc);
       if (!zp || zp.id !== String(q.id || '')) return { ok: false, err: 'gqzx', p: me };
       cdel_('gqz:' + zc);
       var zq = (qbank_().cmdwiki || [])[zp.i]; if (!zq) return { ok: false, err: 'gqzx', p: me };
-      var za = zp.pm.indexOf(num_(zq.a)), zlate = Date.now() - num_(zp.t) > GQZ_TTL + GQZ_GRACE, zd = num_(zq.d) || 2;
+      var za = zp.pm.indexOf(num_(zq.a)), zlate = Date.now() - num_(zp.g || zp.t) > GQZ_TTL + GQZ_GRACE,   // v133 從接受挑戰算起
+        zd = num_(zq.d) || 2;
       var zok = !zlate && q.ans !== '' && q.ans != null && num_(q.ans) === za, zb = 0;
       if (zok) {
         zb = zp.k === 'gold' ? (zd >= 3 ? 2 : 1) : (zd >= 3 ? num_(zp.n) : Math.max(1, Math.round(num_(zp.n) * GQZ_RATE)));
@@ -2049,7 +2055,7 @@ function cwWeek_() { var d = new Date(Date.now() + 8 * 3600000), dow = (d.getUTC
 function cwPlace_(L, b, ms, skip) { var better = 0, tie = 0, tot = 0; (L || []).forEach(function (o) { if (skip && o.c === skip) return; tot++; if (o.b > b || (o.b === b && o.ms < ms)) better++; else if (o.b === b && o.ms === ms) tie++; }); return { rk: better + 1, rkT: better + tie + 1, pct: tot ? Math.round((tot - better - tie) / tot * 100) : 100, total: tot }; }   // rkT：同分同秒也算在前面（上喜報要真的超過）
 /* v116 旅人試考：8 題（簡單 3、中等 3、困難 2），考卷暫存 30 分鐘；成績不上榜 */
 /* v130 採集小考：每次採集完成出一題指令百科島題目（後台記答案，玩家一次只有一題，20 秒＋10 秒寬限）；答對加碼這次採集量的 50%（困難題 100%），金礦答對 +1 枚（困難 +2） */
-var GQZ_TTL = 20000, GQZ_GRACE = 10000, GQZ_RATE = 0.5;
+var GQZ_TTL = 20000, GQZ_GRACE = 10000, GQZ_RATE = 0.5, GQZ_ACC = 120000;
 /* v131 改成「預先出題」：進物資島（gqzpre）或每次採集完，先把下一題（gqzn:登島碼，30 分鐘）給前台；採集完成時把它啟用成可作答（gqz:登島碼，從這一刻算 20 秒）。
    題目帶答案記號 h（站長同意：讓手機立即顯示對錯；加碼仍由後台驗證後發） */
 function gqzH_(id, a) { var s = String(id) + ':' + a, h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
