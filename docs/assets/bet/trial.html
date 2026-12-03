@@ -482,20 +482,29 @@ function cands(kd){
   if(kd==='ctrl2')return by(CK,1,0,function(t){return '「'+t+'」要按什麼？'});
   return BAS.filter(function(x){return kd==='bas'||x[0]===1}).map(function(x){return {t:x[1],a:x[2],o:x[3]}});
 }
-/* 同一天出過的題目記在這台瀏覽器，盡量不重複（某種題型出完了才會再出現） */
+/* v132 每位船長做過的題目都記在這台瀏覽器（不再只記當天）：某種題型全部做過一輪才重新開始，新一輪答錯過的先出 */
 /* v126 錯題本：每次交卷自動存（含全對），記今天第幾回合；台灣時間隔天 0 點自動清掉；只存在這台裝置 */
 function wbDay(){return new Date(Date.now()+288e5).toISOString().slice(0,10)}
 function wbLoad(){var d=wbDay(),o=null;try{o=JSON.parse(localStorage.getItem('aic-wb')||'null')}catch(e){}if(!o||o.d!==d){o={d:d,n:0,r:[]};try{localStorage.setItem('aic-wb',JSON.stringify(o))}catch(e){}}return o}
 function wbAdd(src,sc,it){var o=wbLoad();o.n++;o.r.push({n:o.n,at:Date.now(),src:src,sc:sc,it:it});while(o.r.length>40)o.r.shift();try{localStorage.setItem('aic-wb',JSON.stringify(o))}catch(e){}return o.n}
 function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-function seenGet(){try{var o=JSON.parse(localStorage.getItem('trialSeen')||'{}');return o.d===today()?o.k||[]:[]}catch(e){return []}}
-function seenAdd(ts){try{localStorage.setItem('trialSeen',JSON.stringify({d:today(),k:seenGet().concat(ts).slice(-800)}))}catch(e){}}
+function seenKey(){var c='';try{c=(JSON.parse(localStorage.getItem('aikb-player')||'null')||{}).code||''}catch(e){}var h=5381;for(var i=0;i<c.length;i++)h=((h<<5)+h+c.charCodeAt(i))|0;return 'trialSeen2:'+(c?(h>>>0).toString(36):'guest')}
+function seenObj(){try{var o=JSON.parse(localStorage.getItem(seenKey())||'null');if(o&&Array.isArray(o.k)){if(!Array.isArray(o.w))o.w=[];return o}}catch(e){}return {k:[],w:[]}}
+function seenPut(o){try{localStorage.setItem(seenKey(),JSON.stringify({k:o.k.slice(-3000),w:o.w.slice(-600)}))}catch(e){}}
+function seenAdd(ts){var o=seenObj();o.k=o.k.concat(ts);seenPut(o)}
+function seenWrong(tx,bad){var o=seenObj();o.w=o.w.filter(function(x){return x!==tx});if(bad)o.w.push(tx);seenPut(o)}
 function quizFlag(b){try{window.top.__aicQuiz=!!b}catch(e){}}   /* v129 告訴上層：作答中先不要跳訊息 */
 addEventListener('pagehide',function(){quizFlag(false)});
 function startGame(){quizFlag(true);
   if(isFull())return render();
-  var d=diff(),Dd=DIFF[d],seen=seenGet(),qs=[],pools={};
-  Dd.kinds.forEach(function(k){var all=cands(k),fresh=all.filter(function(c){return seen.indexOf(c.t)<0});pools[k]=sh4(fresh.length>=3?fresh:all)});
+  var d=diff(),Dd=DIFF[d],so=seenObj(),qs=[],pools={},cyc=false;
+  Dd.kinds.forEach(function(k){var all=cands(k),fresh=all.filter(function(c){return so.k.indexOf(c.t)<0});
+    if(fresh.length>=3){pools[k]=sh4(fresh.filter(function(c){return so.w.indexOf(c.t)>=0})).concat(sh4(fresh.filter(function(c){return so.w.indexOf(c.t)<0})));return}   /* 答錯過的先出 */
+    /* 這種題型都做過一輪了：重新開始，上一輪剩下的先出，接著是答錯過的 */
+    var ts={};all.forEach(function(c){ts[c.t]=1});so.k=so.k.filter(function(x){return !ts[x]});cyc=true;
+    var old=all.filter(function(c){return fresh.indexOf(c)<0});
+    pools[k]=sh4(fresh).concat(sh4(old.filter(function(c){return so.w.indexOf(c.t)>=0})),sh4(old.filter(function(c){return so.w.indexOf(c.t)<0})))});
+  if(cyc)seenPut(so);
   var kinds=sh4(Dd.kinds),guard=0;
   while(qs.length<8&&guard++<300){
     var c=pools[kinds[guard%kinds.length]].shift();if(!c)continue;
@@ -528,6 +537,7 @@ function drawQ(){
 function answer(a){
   if(!game||game.lock)return;game.lock=true;clearTimeout(timer);
   var q=game.qs[game.i];if(a===q.a)game.right++;else (game.miss=game.miss||[]).push({t:q.t,y:a,c:q.a});   /* v114 記下答錯的，最後複習 */
+  seenWrong(q.t,a!==q.a);   /* v132 答錯的題目，新一輪先出 */
   document.querySelectorAll('.opt').forEach(function(b){if(b.dataset.a===q.a)b.classList.add('right');else if(b.dataset.a===a)b.classList.add('wrong');b.disabled=true});
   setTimeout(function(){game.i++;if(game.i<8)drawQ();else finish()},a===q.a?450:1000);
 }

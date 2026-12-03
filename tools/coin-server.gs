@@ -349,12 +349,27 @@ function guardPend_(o, G, code, now) {
   Object.keys(G).forEach(function (is) { var g = G[is]; if (g && g.code === code && num_(g.e) > now) cnt(g, now); else if (g && g.code === code) cnt({ s: g.s, e: g.e, c: g.c, rd: g.rd, rp: g.rp, full: 1 }, g.e); });
   return n;
 }
+/* v132 同一位船長題目不重複：每個題庫記「這一輪做過哪些題」（o.qs[題庫].s）和「答錯過哪些題」（.w），用 16 進位位元字串存在小島資料裡。
+   指令百科島考試、守護／靈脈試煉、採集加碼小考共用同一份紀錄；一輪做完才重新開始，新一輪答錯過的題目先出 */
+function qsB_(o, b) { if (!o.qs || typeof o.qs !== 'object') o.qs = {}; var e = o.qs[b]; if (!e || typeof e !== 'object') e = o.qs[b] = { s: '', w: '', c: 0 }; return e; }
+function bGet_(h, i) { var c = parseInt(String(h || '').charAt(i >> 2) || '0', 16) || 0; return (c >> (i & 3)) & 1; }
+function bSet_(h, i, v) { h = String(h || ''); var k = i >> 2; while (h.length <= k) h += '0'; var c = parseInt(h.charAt(k), 16) || 0; c = v ? (c | (1 << (i & 3))) : (c & ~(1 << (i & 3))); return h.substr(0, k) + c.toString(16) + h.substr(k + 1); }
+function qsTier_(o, pool, need) {
+  var un = 0; pool.forEach(function (p) { var e = qsB_(o, p.b); p.r = bGet_(e.s, p.i) ? 2 : bGet_(e.w, p.i) ? -1 : 0; if (p.r <= 0) un++; });
+  if (un >= need) return 0;
+  var bs = {}; pool.forEach(function (p) { var e = qsB_(o, p.b); if (p.r > 0) { e.s = bSet_(e.s, p.i, 0); p.r = bGet_(e.w, p.i) ? 1 : 2; } bs[p.b] = e; });
+  Object.keys(bs).forEach(function (b) { bs[b].c = num_(bs[b].c) + 1; });   // 第幾輪
+  return 1;
+}
+function qsMark_(o, picked) { picked.forEach(function (p) { var e = qsB_(o, p.b); e.s = bSet_(e.s, p.i, 1); }); }
+function qsWrong_(o, b, i, bad) { var e = qsB_(o, b); e.w = bSet_(e.w, i, bad ? 1 : 0); }
 function gqPick_(pool, nE, nM, nH) {
   var by = { 1: [], 2: [], 3: [] }, out = [];
   pool.forEach(function (p) { var d = Math.max(1, Math.min(3, num_(p.q.d) || 2)); by[d].push(p); });
-  function take(arr, n) { for (var i = 0; i < n && arr.length; i++) out.push(arr.splice(Math.floor(Math.random() * arr.length), 1)[0]); }
-  take(by[1], nE); take(by[2], nM); take(by[3], nH);
-  var rest = by[1].concat(by[2], by[3]); take(rest, Math.max(GQ_N, nE + nM + nH) - out.length);   // v122 指令百科島 20 題
+  function take(arr, n, t) { for (var i = 0; i < n; i++) { var lo = 9, c = []; arr.forEach(function (p) { var r = p.r || 0; if (r <= t && r < lo) lo = r; }); if (lo > t) break; arr.forEach(function (p, j) { if ((p.r || 0) === lo) c.push(j); }); out.push(arr.splice(c[Math.floor(Math.random() * c.length)], 1)[0]); } }   // 層級小的先挑（-1＝還沒做過的答錯題）
+  take(by[1], nE, 0); take(by[2], nM, 0); take(by[3], nH, 0);
+  var rest = by[1].concat(by[2], by[3]), m = Math.max(GQ_N, nE + nM + nH);   // v122 指令百科島 20 題
+  for (var t = 0; t <= 2; t++) take(rest, m - out.length, t);   // v132 先出這一輪還沒做過的，不夠才用新一輪（答錯過的優先）
   for (var i = out.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = out[i]; out[i] = out[j]; out[j] = t; }
   return out;
 }
@@ -915,7 +930,7 @@ function handle_(q) {
   var a = String(q.a || '');
   if (a === 'top') return top_(q);
   if (a === 'cwtop') return cwTop_(q);   // v97 能力試煉排行榜：只讀
-  if (a === 'cwgt') return cwGuestPaper_();   // v116 旅人試考：出題（不用登島、不寫試算表）
+  if (a === 'cwgt') return cwGuestPaper_(q);   // v116 旅人試考：出題（不用登島、不寫試算表）
   if (a === 'cwgs') return cwGuestSubmit_(q);   // v116 旅人試考：交卷（成績不上榜）
   if (a === 'visitors') return { ok: true, v: visitors_(String(q.isle || '')) };
   if (a === 'visall') return { ok: true, vs: visStats_() };
@@ -1305,7 +1320,7 @@ function handle_(q) {
         if (dirtyN) r[C.isle] = JSON.stringify(aio);
       }
     } else if (a === 'gqzpre') {   // v131 進物資島先拿下一題
-      try { res.gqz = gqzNext_(String(r[C.code])); } catch (e) {}
+      try { res.gqz = gqzNext_(String(r[C.code]), r); } catch (e) {}
     } else if (a === 'gquiz') {   // v130 採集小考作答
       var zc = String(r[C.code]), zp = cget_('gqz:' + zc);
       if (!zp || zp.id !== String(q.id || '')) return { ok: false, err: 'gqzx', p: me };
@@ -1318,6 +1333,7 @@ function handle_(q) {
         if (zp.k === 'gold') res.add = num_(res.add) + zb;
         else if (RES[zp.k]) { r[RES[zp.k].col] = num_(r[RES[zp.k].col]) + zb; r[C.tres] = num_(r[C.tres]) + zb; }
       }
+      try { var zo = isleOf_(r); qsWrong_(zo, 'cmdwiki', zp.i, !(q.ans !== '' && q.ans != null && num_(q.ans) === za)); r[C.isle] = JSON.stringify(zo); } catch (e) {}   // v132
       res.gq = { ok: zok ? 1 : 0, late: zlate ? 1 : 0, a: za, why: zq.w || '', b: zb, k: zp.k, d: zd };
     } else if (a === 'gather') {
       var rk = String(q.isle || '');
@@ -1363,7 +1379,7 @@ function handle_(q) {
         if (dia) { r[C.dia] = num_(r[C.dia]) + dia; r[C.tdia] = num_(r[C.tdia]) + dia; }
       }
       res.got = { k: il.t, n: got, dia: dia, isle: rk, pf: pf ? 1 : 0 };
-      try { gqzArm_(String(r[C.code]), il.t, got, res); } catch (e) {}   // v130 採集小考（v131 預先出題）
+      try { gqzArm_(String(r[C.code]), il.t, got, res, gio); r[C.isle] = JSON.stringify(gio); } catch (e) {}   // v130 採集小考（v131 預先出題、v132 不重複）
       res.nx = gio.nx[rk]; res.nxi = rk;
       res.isles = islesPub_(st, r);
     /* ----- 商店島：買船、換船、金幣換物資 ----- */
@@ -1540,7 +1556,9 @@ function handle_(q) {
         }
       }
       if (pool.length < GQ_N) return { ok: false, err: 'noqbank', p: me };
-      var paper = gsplit ? gqPick_(pool, 0, 5, 3) : gis === 'cmdwiki' ? gqPick_(pool, 7, 7, 6) : gqPick_(pool, 3, 3, 2);   // v122
+      var gmix = gsplit ? [0, 5, 3] : gis === 'cmdwiki' ? [7, 7, 6] : [3, 3, 2];   // v122
+      res.qcyc = qsTier_(go, pool, Math.max(GQ_N, gmix[0] + gmix[1] + gmix[2]));   // v132 題目不重複
+      var paper = gqPick_(pool, gmix[0], gmix[1], gmix[2]); qsMark_(go, paper);
       gu2.t[gis] = num_(gu2.t[gis]) + 1;
       go.gp = { is: gis, bk: gbk, t: gnow, ids: paper.map(function (p) { return [p.b, p.i]; }), pm: paper.map(function (p) { var o4 = p.q.o.map(function (x, k) { return k; }); for (var z = o4.length - 1; z > 0; z--) { var w = Math.floor(Math.random() * (z + 1)), tt = o4[z]; o4[z] = o4[w]; o4[w] = tt; } return o4; }) };
       res.paper = { is: gis, bk: gbk, ttl: gis === 'cmdwiki' ? CW_TTL : GQ_TTL, qs: paper.map(function (p, k) { return { q: p.q.q, o: go.gp.pm[k].map(function (ix) { return p.q.o[ix]; }), d: num_(p.q.d) || 2 }; }), left: GT_DAY - gu2.t[gis] };
@@ -1552,6 +1570,7 @@ function handle_(q) {
       if (snow - sp.t > (sp.is === 'cmdwiki' ? CW_TTL + CW_GRACE : GQ_TTL)) return { ok: false, err: 'gexpired', p: me };
       var ans = Array.isArray(q.ans) ? q.ans : [], score = 0, right = [];
       sp.ids.forEach(function (id, k) { var qq = (QB2[id[0]] || [])[id[1]]; var okk = !!qq && sp.pm[k][num_(ans[k])] === num_(qq.a) && ans[k] != null && ans[k] !== ''; if (okk) score++; right.push({ ok: okk ? 1 : 0, a: qq ? sp.pm[k].indexOf(num_(qq.a)) : -1, why: qq && qq.w ? qq.w : '' }); });
+      try { sp.ids.forEach(function (id, k) { qsWrong_(so, id[0], id[1], !right[k].ok); }); r[C.isle] = JSON.stringify(so); } catch (e) {}   // v132 答錯的題目，新一輪先出
       var sms = snow - sp.t, sres = { score: score, n: sp.ids.length, ms: sms, right: right, is: sp.is };
       var spet = null; so.pets.forEach(function (p) { if (p.k === sp.bk && isBeast_(p.k)) spet = p; });
       if (sp.is === '*') {
@@ -2034,28 +2053,31 @@ var GQZ_TTL = 20000, GQZ_GRACE = 10000, GQZ_RATE = 0.5;
 /* v131 改成「預先出題」：進物資島（gqzpre）或每次採集完，先把下一題（gqzn:登島碼，30 分鐘）給前台；採集完成時把它啟用成可作答（gqz:登島碼，從這一刻算 20 秒）。
    題目帶答案記號 h（站長同意：讓手機立即顯示對錯；加碼仍由後台驗證後發） */
 function gqzH_(id, a) { var s = String(id) + ':' + a, h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
-function gqzNew_() {
-  var pool = qbank_().cmdwiki || []; if (!pool.length) return null;
-  var ix = Math.floor(Math.random() * pool.length), qq = pool[ix]; if (!qq || !qq.o) return null;
+function gqzNew_(o) {
+  var QB = qbank_().cmdwiki || [], pool = []; QB.forEach(function (qq, ix) { if (qq && qq.o) pool.push({ b: 'cmdwiki', i: ix, q: qq }); }); if (!pool.length) return null;
+  qsTier_(o, pool, 1); var lo = 9; pool.forEach(function (p) { if (p.r < lo) lo = p.r; });   // v132 題目不重複（和指令百科島考試共用紀錄）
+  var cs = pool.filter(function (p) { return p.r === lo; }), pk = cs[Math.floor(Math.random() * cs.length)], ix = pk.i, qq = pk.q; qsMark_(o, [pk]);
   var pm = qq.o.map(function (x, j) { return j; }); for (var z = pm.length - 1; z > 0; z--) { var w = Math.floor(Math.random() * (z + 1)), tt = pm[z]; pm[z] = pm[w]; pm[w] = tt; }
   return { id: 'Z' + Date.now().toString(36) + Math.floor(Math.random() * 1e9).toString(36), i: ix, pm: pm };
 }
 function gqzPub_(z) { var qq = (qbank_().cmdwiki || [])[z.i]; if (!qq) return undefined; return { id: z.id, q: qq.q, o: z.pm.map(function (j) { return qq.o[j]; }), d: num_(qq.d) || 2, ttl: GQZ_TTL, h: gqzH_(z.id, z.pm.indexOf(num_(qq.a))), w: qq.w || '' }; }
-function gqzNext_(code) { var zn = cget_('gqzn:' + code); if (!zn) { zn = gqzNew_(); if (zn) cput_('gqzn:' + code, zn, 1800); } return zn ? gqzPub_(zn) : undefined; }
+function gqzNext_(code, r) { var zn = cget_('gqzn:' + code); if (!zn) { var o = isleOf_(r); zn = gqzNew_(o); if (zn) { cput_('gqzn:' + code, zn, 1800); r[C.isle] = JSON.stringify(o); } } return zn ? gqzPub_(zn) : undefined; }
 /* 採集完成：啟用預先給的那一題（沒有就現出一題，回 res.gqz），再準備下一題 res.gqzN */
-function gqzArm_(code, k, n, res) {
-  if (!(n > 0)) return; var zn = cget_('gqzn:' + code), pre = !!zn; if (!zn) zn = gqzNew_(); if (!zn) return;
+function gqzArm_(code, k, n, res, o) {
+  if (!(n > 0)) return; var zn = cget_('gqzn:' + code), pre = !!zn; if (!zn) zn = gqzNew_(o); if (!zn) return;
   zn.t = Date.now(); zn.k = k; zn.n = n; cput_('gqz:' + code, zn, 300); cdel_('gqzn:' + code); res.gqzA = zn.id;
   if (!pre) res.gqz = gqzPub_(zn);
-  var nn = gqzNew_(); if (nn) { cput_('gqzn:' + code, nn, 1800); res.gqzN = gqzPub_(nn); }
+  var nn = gqzNew_(o); if (nn) { cput_('gqzn:' + code, nn, 1800); res.gqzN = gqzPub_(nn); }
 }
-function cwGuestPaper_() {
+function cwGuestPaper_(q) {
   var pool = []; (qbank_().cmdwiki || []).forEach(function (qq, ix) { pool.push({ b: 'cmdwiki', i: ix, q: qq }); });
   if (pool.length < GQ_N) return { ok: false, err: 'noqbank' };
+  var ex = {}, un = 0; String((q && q.ex) || '').split('.').forEach(function (x) { if (/^\d{1,4}$/.test(x)) ex[+x] = 1; });   // v132 旅人：這台瀏覽器做過的題號
+  pool.forEach(function (p) { p.r = ex[p.i] ? 2 : 0; if (!p.r) un++; }); var cyc = un < 20 ? 1 : 0; if (cyc) pool.forEach(function (p) { p.r = ex[p.i] ? 1 : 0; });
   var paper = gqPick_(pool, 7, 7, 6), id = 'G' + Date.now().toString(36) + Math.floor(Math.random() * 1e9).toString(36), t = Date.now();
   var pm = paper.map(function (pp) { var o4 = pp.q.o.map(function (x, k) { return k; }); for (var z = o4.length - 1; z > 0; z--) { var w = Math.floor(Math.random() * (z + 1)), tt = o4[z]; o4[z] = o4[w]; o4[w] = tt; } return o4; });
   cput_('cwg:' + id, { ids: paper.map(function (pp) { return pp.i; }), pm: pm, t: t }, 1800);
-  return { ok: true, paper: { id: id, is: 'cmdwiki', guest: 1, ttl: CW_TTL, qs: paper.map(function (pp, k) { return { q: pp.q.q, o: pm[k].map(function (ix) { return pp.q.o[ix]; }), d: num_(pp.q.d) || 2 }; }) } };
+  return { ok: true, paper: { id: id, is: 'cmdwiki', guest: 1, ttl: CW_TTL, ix: paper.map(function (pp) { return pp.i; }), cyc: cyc, qs: paper.map(function (pp, k) { return { q: pp.q.q, o: pm[k].map(function (ix) { return pp.q.o[ix]; }), d: num_(pp.q.d) || 2 }; }) } };
 }
 function cwGuestSubmit_(q) {
   var id = String(q.id || ''); if (!/^G[a-z0-9]{6,30}$/.test(id)) return { ok: false, err: 'bad' };

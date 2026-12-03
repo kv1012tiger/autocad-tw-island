@@ -3631,7 +3631,7 @@ function betStore(k,p){try{if(p)localStorage.setItem(betKey(k),JSON.stringify(p)
 function betId(){var a=new Uint32Array(4);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(var i=0;i<4;i++)a[i]=Math.floor(Math.random()*4294967296);return Array.from(a).map(function(x){return x.toString(36)}).join('-')+'-'+Date.now().toString(36)}
 function betStatus(k){var owner=COINS.get().code;COINS.api({a:'betstatus'}).then(function(j){if(COINS.get().code===owner&&j&&j.ok&&j.betstats){BET.slot.left=j.betstats.slot;BET.rps.left=j.betstats.rps;BET.rps.rs=j.betstats.rs||0;if(V.t===k)betDraw(k)}}).catch(function(){if(V.t===k)toast('⚠️ 暫時無法讀取今日次數')})}
 /* 畫面在 iframe（assets/bet/slot.html、rps.html）裡：拉霸機台、海盜船長猜拳。輸贏與派彩仍由伺服器決定，iframe 透過 window.AIKB_BET 呼叫這裡 */
-var BET_V='2026120101',GACHA_V='2026112306',TRIAL_V='2026120302';
+var BET_V='2026120101',GACHA_V='2026112306',TRIAL_V='2026120303';
 /* 扭蛋島：頁面在 assets/bet/gacha.html（iframe），結果由後台 gacha 決定；網路斷掉時同一個 id 重送，不會重複扣 */
 var GA={owner:null,left:null,log:[],pend:null,err:false};
 function gaKey(){return 'aikb-gacha-pend-'+(COINS.get().code||'')}
@@ -4021,14 +4021,18 @@ function gqReview(qs,g,sel){
   return (bad.length?'<h4 class="gq-rh">📝 答錯 '+bad.length+' 題，再看一次</h4>'+bad.join(''):'<h4 class="gq-rh">🎉 全對！沒有要複習的題目</h4>')+(good.length?'<details class="gq-okd"><summary>✅ 答對的 '+good.length+' 題（點開看）</summary>'+good.join('')+'</details>':'');
 }
 /* v116 旅人試考每天 3 次（記在這台裝置） */
+/* v132 旅人試考：這台瀏覽器做過的題號，盡量不重複；後台說全部做過（cyc）就重新一輪 */
+function cwgSeen(){try{var x=JSON.parse(localStorage.getItem('cw-gseen')||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
+function cwgSeenAdd(ix,cyc){var a=(cyc?[]:cwgSeen()).concat(ix||[]);try{localStorage.setItem('cw-gseen',JSON.stringify(a.slice(-400)))}catch(e){}}
 function cwgDay(add){var t=new Date(),d=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate(),o={d:d,n:0};try{var x=JSON.parse(localStorage.getItem('cw-guest')||'null');if(x&&x.d===d)o=x}catch(e){}if(add){o.n++;try{localStorage.setItem('cw-guest',JSON.stringify(o))}catch(e){}}return o.n}
 function gdExam(isle,bk,guest){
   if(guest&&cwgDay()>=3){toast('🧭 旅人今天的 3 次試考用完了，⚓ 登島就能每天正式挑戰、上排行榜');return}
   var ov=document.createElement('div');ov.className='gq-ov';   /* v91 考卷視窗先打開，題目到了再填進去 */
   ov.innerHTML='<div class="gq-box" style="text-align:center"><h3>'+(isle==='*'?'🌌 靈脈試煉':'🐲 守護試煉・'+esc(GDN[isle]||''))+'</h3><p style="font-size:16px;margin:18px 0">⏳ 出題中…</p></div>';
   document.body.appendChild(ov);
-  (guest?COINS.call({a:'cwgt'}):COINS.api({a:'gtest',isle:isle,bk:bk})).then(function(j){
-    if(guest&&j&&j.ok){j.paper.left=3-cwgDay(true)}
+  (guest?COINS.call({a:'cwgt',ex:cwgSeen().join('.')}):COINS.api({a:'gtest',isle:isle,bk:bk})).then(function(j){
+    if(guest&&j&&j.ok){j.paper.left=3-cwgDay(true);cwgSeenAdd(j.paper.ix,j.paper.cyc)}
+    if(j&&j.ok&&(j.qcyc||(guest&&j.paper.cyc)))toast('🔄 這裡的題目你都做過一輪了，開始新的一輪'+(guest?'':'（答錯過的先出）'));   /* v132 */
     if(!ov.isConnected)return;
     if(!(j&&j.ok))ov.remove();
     if(j&&j.err==='gtmax'&&isle!=='*'){if(confirm('今天這座島的挑戰次數用完了，要花 💎 2 再考一次嗎？'))COINS.api({a:'diaretry',k:'guard',isle:isle}).then(function(x){if(x&&x.ok){if(x.island)miCachePut(x.island);gdExam(isle,bk)}else toast('⚠️ '+COINS.errText(x))});return}
