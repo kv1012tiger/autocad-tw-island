@@ -1499,6 +1499,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 .mz-x{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.55);color:#fff;font-size:26px;line-height:1;cursor:pointer;z-index:2}
 .mz-bar{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:10px;z-index:2}
 .mz-bar button{min-width:48px;height:48px;border-radius:999px;border:2px solid rgba(255,255,255,.6);background:rgba(0,0,0,.55);color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:0 12px}
+.mz-ov.iz .mz-in{border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .mz-tip{position:absolute;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));text-align:center;color:#fff;font:14px/1.4 sans-serif;opacity:.85;pointer-events:none;transition:opacity .6s}
 .mi-deco[data-pick]{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .mi-deco[data-pick]::before{content:'';position:absolute;inset:-3px}
@@ -3806,9 +3807,44 @@ var CW_VID=[
  {id:'pGRorFJ-TYg',t:'AutoCAD 2000～2022 各版本新功能報告｜下集',len:'18 分 15 秒',d:'接續上集，一路講到 AutoCAD 2022，挑出比較符合工作需求、也最有代表性的各版本新功能，邊講邊示範。'}
 ];
 
+/* v128 文章圖片原頁放大：先顯示小圖、背景換高清原圖；雙指縮放、拖曳、雙擊放大、－／還原／＋、✕ 或 Esc 關閉 */
+function imgZoom(full,sm,alt){
+  if(document.querySelector('.mz-ov'))return;
+  var W=1024,H=683,ov=document.createElement('div'),inn=document.createElement('div'),im=new Image();
+  ov.className='mz-ov iz';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',alt||'放大圖片');
+  inn.className='mz-in';inn.style.width=W+'px';inn.style.height=H+'px';im.src=sm;im.alt=alt||'';im.draggable=false;im.style.cssText='display:block;width:100%;height:100%;border-radius:8px;background:#fff';inn.appendChild(im);ov.appendChild(inn);
+  var st={s:1,x:0,y:0},base=1,ptrs={},pinch=null,drag=null,moved=false,lastTap=0;
+  function cl2(v,a,b){return Math.max(a,Math.min(b,v))}
+  function bounds(){var vw=innerWidth,vh=innerHeight,w=W*base*st.s,h=H*base*st.s;st.x=w<=vw?(vw-w)/2:cl2(st.x,vw-w-30,30);st.y=h<=vh?(vh-h)/2:cl2(st.y,vh-h-30,30)}
+  function apply(){inn.style.transform='translate('+st.x.toFixed(1)+'px,'+st.y.toFixed(1)+'px) scale('+(base*st.s).toFixed(4)+')'}
+  function fit(){base=Math.min(innerWidth*.98/W,innerHeight*.8/H);st={s:1,x:0,y:0};bounds();apply()}
+  function zoomAt(ns,cx,cy){ns=cl2(ns,1,6);var f=ns/st.s;st.x=cx-(cx-st.x)*f;st.y=cy-(cy-st.y)*f;st.s=ns;bounds();apply()}
+  var x=document.createElement('button');x.className='mz-x';x.type='button';x.setAttribute('aria-label','關閉');x.textContent='×';
+  var bar=document.createElement('div');bar.className='mz-bar';
+  [['－',function(){zoomAt(st.s/1.5,innerWidth/2,innerHeight/2)}],['還原',function(){zoomAt(1,innerWidth/2,innerHeight/2)}],['＋',function(){zoomAt(st.s*1.5,innerWidth/2,innerHeight/2)}]].forEach(function(b){
+    var bt=document.createElement('button');bt.type='button';bt.textContent=b[0];if(b[0]==='還原')bt.style.fontSize='15px';
+    bt.addEventListener('click',function(e){e.stopPropagation();b[1]()});bt.addEventListener('pointerdown',function(e){e.stopPropagation()});bar.appendChild(bt)});
+  var tip=document.createElement('div');tip.className='mz-tip';tip.textContent='⏳ 載入高清圖…・雙指放大・拖曳移動';
+  ov.appendChild(tip);ov.appendChild(bar);ov.appendChild(x);document.body.appendChild(ov);document.documentElement.classList.add('mz-on');fit();
+  var hd=new Image();hd.onload=function(){if(ov.isConnected){im.src=full;tip.textContent='雙指放大・拖曳移動・點兩下放大';setTimeout(function(){tip.style.opacity='0'},3000)}};hd.onerror=function(){tip.textContent='雙指放大・拖曳移動'};hd.src=full;
+  function close(){ov.remove();document.documentElement.classList.remove('mz-on');removeEventListener('resize',fit);removeEventListener('keydown',key)}
+  function key(e){if(e.key==='Escape')close()}
+  x.addEventListener('click',close);x.addEventListener('pointerdown',function(e){e.stopPropagation()});addEventListener('resize',fit);addEventListener('keydown',key);
+  ov.addEventListener('wheel',function(e){e.preventDefault();zoomAt(st.s*(e.deltaY<0?1.15:1/1.15),e.clientX,e.clientY)},{passive:false});
+  ov.addEventListener('pointerdown',function(e){ptrs[e.pointerId]={x:e.clientX,y:e.clientY};try{ov.setPointerCapture(e.pointerId)}catch(_){}var k=Object.keys(ptrs);
+    if(k.length===2){var a=ptrs[k[0]],b=ptrs[k[1]];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:st.s};drag=null}else{drag={x:e.clientX,y:e.clientY,sx:st.x,sy:st.y};moved=false}});
+  ov.addEventListener('pointermove',function(e){if(!ptrs[e.pointerId])return;ptrs[e.pointerId]={x:e.clientX,y:e.clientY};var k=Object.keys(ptrs);
+    if(pinch&&k.length>=2){var a=ptrs[k[0]],b=ptrs[k[1]],d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt(pinch.s*d/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2);moved=true}
+    else if(drag){var dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;st.x=drag.sx+dx;st.y=drag.sy+dy;bounds();apply()}});
+  function up(e){delete ptrs[e.pointerId];if(Object.keys(ptrs).length<2)pinch=null;
+    if(!Object.keys(ptrs).length&&drag){var onImg=e.target===im||inn.contains(e.target);
+      if(!moved){var now=Date.now();if(onImg&&now-lastTap<320){zoomAt(st.s>1.2?1:2.5,e.clientX,e.clientY);lastTap=0}else{lastTap=now;if(!onImg&&st.s<=1.01)close()}}drag=null}}
+  ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',up);
+}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-zoom]');if(!a)return;e.preventDefault();var i=a.querySelector('img');imgZoom(a.getAttribute('href'),i?i.getAttribute('src'):a.getAttribute('href'),i?i.alt:'')});
 function cwArtHTML(){
   var G=[['new','🆕 2025～2027 最新'],['mid','📘 2015～2024'],['old','📜 2000～2014 經典']],grp=function(v){var y=parseInt(v,10);return y>=2025?'new':y>=2015?'mid':'old'};
-  var one=function(a){var img='assets/images/autocad-'+a.v+'-concepts.png',sm=img.replace(/\.png$/,'.webp');   /* v124 文章顯示 WebP 小圖，點圖開原圖 */return '<details class="cwa"><summary><b>AutoCAD '+a.v+'</b><small>'+esc(a.h)+'</small></summary><figure style="margin:16px 0"><a href="'+img+'" target="_blank" rel="noopener"><img src="'+sm+'" alt="AutoCAD '+a.v+' 功能概念圖解" width="1024" height="683" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;border-radius:12px"></a></figure><ul>'+a.p.map(function(x){return '<li><b>'+esc(x[0])+'</b>'+(x[1]?' <code>'+esc(x[1])+'</code>':'')+'<br>'+esc(x[2])+'</li>'}).join('')+'</ul></details>'};
+  var one=function(a){var img='assets/images/autocad-'+a.v+'-concepts.png',sm=img.replace(/\.png$/,'.webp');   /* v124 文章顯示 WebP 小圖，點圖開原圖 */return '<details class="cwa"><summary><b>AutoCAD '+a.v+'</b><small>'+esc(a.h)+'</small></summary><figure style="margin:16px 0"><a href="'+img+'" data-zoom target="_blank" rel="noopener" style="cursor:zoom-in"><img src="'+sm+'" alt="AutoCAD '+a.v+' 功能概念圖解" width="1024" height="683" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;border-radius:12px"></a></figure><ul>'+a.p.map(function(x){return '<li><b>'+esc(x[0])+'</b>'+(x[1]?' <code>'+esc(x[1])+'</code>':'')+'<br>'+esc(x[2])+'</li>'}).join('')+'</ul></details>'};
   return '<p class="mi-note" style="margin:0 0 6px">從最新的 2027 版往回看，每一版挑最具代表性的新功能。考題裡「哪一版開始有這個功能」也會用到！</p>'+
     G.map(function(g,i){var L=CW_ART.filter(function(a){return grp(a.v)===g[0]});return '<details class="cwg"'+(i?'':' open')+'><summary>'+g[1]+'（'+L.length+' 篇）</summary>'+L.map(one).join('')+'</details>'}).join('')+
     '<details class="cwg"><summary>🎬 影片導讀（'+CW_VID.length+' 篇）</summary>'+CW_VID.map(function(x){return '<details class="cwa"><summary><b>🎬 '+esc(x.t)+'</b><small>'+x.len+'</small></summary><p>'+esc(x.d)+'</p><a class="btn btn-primary btn-sm" href="https://www.youtube.com/watch?v='+x.id+'" target="_blank" rel="noopener">▶ 到 YouTube 觀看</a></details>'}).join('')+'</details>';
