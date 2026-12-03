@@ -1225,7 +1225,7 @@ button.lk{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 #cwRank .cw-n{font-weight:900;text-align:center;font-size:18px}#cwRank .cw-a{font-size:24px;text-align:center}
 #cwRank .cw-nm b{display:block;font-size:15px}#cwRank .cw-nm small{font-size:12px;opacity:.85}
 #cwRank .cw-s{text-align:right;font-weight:900;font-size:16px}#cwRank .cw-s small{display:block;font-weight:400;font-size:11px;opacity:.8}
-#cwRank .cw-me{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(253,224,71,.16);border:1px dashed #fde047;font-size:14px}.gq-tm{float:right;font-weight:800;color:#b45309}.tw-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#cwRank .cw-me{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(253,224,71,.16);border:1px dashed #fde047;font-size:14px}.gq-tm{font-weight:900;font-size:15px;color:#b45309;white-space:nowrap;font-variant-numeric:tabular-nums}.tw-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 /* 五行神殿：島的右上角，擁有哪一種神獸就點亮那顆光球；沒有神獸時整座是灰暗的石頭，五種到齊整座發金光 */
 .mi-temple{position:absolute;left:75%;top:7%;width:150px;margin-left:-75px;text-align:center;line-height:1;pointer-events:none;z-index:1}
 .mi-temple svg{display:block;width:150px;height:auto;overflow:visible;filter:drop-shadow(0 6px 5px rgba(0,0,0,.35))}
@@ -3922,9 +3922,9 @@ function gdExam(isle,bk,guest){
     if(!j||!j.ok){toast('⚠️ '+COINS.errText(j)+(j&&j.left?'（還要 '+hms(j.left)+'）':''));return}
     var P=j.paper,t0=Date.now(),sel=P.qs.map(function(){return null});
     var cw=isle==='cmdwiki',rk0=cw&&CW.me?CW.me.rk:null;   /* v97 交卷前的名次，用來算「排名 ↑」 */
-    function prog(){var n=sel.filter(function(x){return x!=null}).length,pb=ov.querySelector('.gq-prog');if(!pb)return;pb.querySelector('i').style.width=(n/P.qs.length*100)+'%';pb.querySelector('span').textContent='已答 '+n+' / '+P.qs.length}
-    function draw(){ov.innerHTML='<div class="gq-box"><span class="gq-tm" id="gqT"></span><h3>'+(isle==='*'?'🌌 靈脈試煉':cw?'📚 能力試煉・指令百科島':'🐲 守護試煉・'+esc(GDN[isle]||''))+'</h3><p style="font-size:13px">共 '+P.qs.length+' 題，'+Math.round(P.ttl/60000)+' 分鐘內交卷；同分時比答題速度。今天這座島還可以再考 '+P.left+' 次。</p>'+
-      '<div class="gq-prog"><span>已答 0 / '+P.qs.length+'</span><div class="bar"><i></i></div></div>'+
+    function prog(){var n=sel.filter(function(x){return x!=null}).length,pb=ov.querySelector('.gq-prog');if(!pb)return;pb.querySelector('i').style.width=(n/P.qs.length*100)+'%';pb.querySelector('.gq-n').textContent='已答 '+n+' / '+P.qs.length}
+    function draw(){ov.innerHTML='<div class="gq-box"><h3>'+(isle==='*'?'🌌 靈脈試煉':cw?'📚 能力試煉・指令百科島':'🐲 守護試煉・'+esc(GDN[isle]||''))+'</h3><p style="font-size:13px">共 '+P.qs.length+' 題，'+Math.round(P.ttl/60000)+' 分鐘內交卷；同分時比答題速度。今天這座島還可以再考 '+P.left+' 次。</p>'+
+      '<div class="gq-prog"><span class="gq-n">已答 0 / '+P.qs.length+'</span><div class="bar"><i></i></div><span class="gq-tm" id="gqT"></span></div>'+   /* v125 計時放進固定在上方的進度條，往下捲也看得到 */
       P.qs.map(function(q,k){return '<div class="gq-q"><b>'+(k+1)+'. '+esc(q.q)+' <small>'+['','⭐','⭐⭐','⭐⭐⭐'][q.d]+'</small></b>'+q.o.map(function(x,i){return '<label class="'+(sel[k]===i?'sel':'')+'" data-gk="'+k+'" data-gi="'+i+'">'+'ABCD'[i]+'. '+esc(x)+'</label>'}).join('')+'</div>'}).join('')+
       '<button class="btn btn-primary" type="button" data-gsub>📤 交卷</button> <button class="btn btn-ghost btn-sm" type="button" data-gx>放棄</button></div>'}
     draw();
