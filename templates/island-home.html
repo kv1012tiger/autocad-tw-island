@@ -6,7 +6,7 @@
 <title>論壇資源島｜蘋果爸的 AutoCAD 教學大島群</title>
 <meta name="description" content="蘋果爸的 AutoCAD 教學大島群：12 座論壇教學島、9 座 AI 問答島，還有蘋果爸小島與AI課程城堡，邊玩邊學。">
 <meta property="og:title" content="論壇資源島｜蘋果爸的 AutoCAD 教學大島群">
-<meta property="og:description" content="點一座島開始探險，翻開問答卡拿金幣，累積 5 枚就能花 5 枚金幣兌換提示詞禮物包。">
+<meta property="og:description" content="點一座島開始探險，讀 AutoCAD 教學文章、翻開問答卡拿金幣，採集物資、養神獸、挑戰指令百科能力試煉。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kv1012tiger.github.io/autocad-tw-island/">
 <meta property="og:image" content="https://kv1012tiger.github.io/autocad-tw-island/assets/og-sea.jpg">
@@ -1632,9 +1632,9 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
   <div class="wrap">
     <span class="eyebrow">Forum Resource Islands</span>
     <h1><span class="grad-fire">論壇</span> <span class="grad">資源島</span></h1>
-    <p class="lead">蘋果爸的 AutoCAD 教學大島群。開船到論壇島，走進島上的主題小屋讀文章；到問答島翻開 3 張問答卡就拿到 1 枚金幣，累積拿到 5 枚，就能花 5 枚金幣兌換「🎁 提示詞禮物包」！</p>
-    <p class="howto"><b>🪙 怎麼拿金幣？</b> ① 點一座問答島　② 翻開 3 張問答卡　③ 拿到 1 枚金幣。<br>累積拿滿 <b>5 枚</b>，就能花 <b>5 枚金幣</b>兌換 <b>🎁 提示詞禮物包</b>（在背包裡領取）：教你做出自己的資源島，主題與風格自己設定。</p>
-    <div class="quest-log"><button class="qbtn hot" type="button" id="giftBtn" hidden>🎁 提示詞禮物包</button></div>
+    <p class="lead">蘋果爸的 AutoCAD 教學大島群。開船到論壇島，走進島上的主題小屋讀文章；到問答島翻開 3 張問答卡就拿到 1 枚金幣，金幣可以下載教學資源、在各座島上玩遊戲！</p>
+    <p class="howto"><b>🪙 怎麼拿金幣？</b> ① 點一座問答島　② 翻開 3 張問答卡　③ 拿到 1 枚金幣。<br>金幣可以用來<b>下載教學資源</b>（每次 1 枚）、到商店島買東西、玩扭蛋和小遊戲。</p>
+    <div class="quest-log"><button class="qbtn hot" type="button" id="giftBtn" hidden>🎁 提示詞禮物包</button></div><!-- v136 不再顯示（保留元素給舊程式用） -->
     <div class="stats"><span><b id="stF">12</b>座論壇島</span><span><b id="stI">9</b>座問答島</span><span><b id="stQ">0</b>則學員提問</span><span><b>6</b>隻毛孩陪你逛</span></div>
   </div>
 </section>
@@ -1757,7 +1757,6 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
         <li>⏱️ <b>在線</b>：在島上每待 5 分鐘送 1 枚（每天最多 3 枚）。</li>
         <li>💬 <b>問答島</b>：翻開一座島的 3 張問答卡，拿 1 枚（每座島每個帳號一次）。</li>
         <li>📦 <b>下載</b>文章附件或下載連結，登島後每次扣 1 枚金幣。</li>
-        <li>🎁 累積拿滿 5 枚，可以到背包<b>花 5 枚金幣</b>領「提示詞禮物包」（領一次，之後免費重複查看）。</li>
         <li>✨ 地圖上的島嶼會隨機浮出發亮的 <b>🪙 金幣</b>或 <b>💎 鑽石</b>（每 15 分鐘換一批），點一下就能撿；每天最多撿 4 枚金幣、4 顆鑽石。</li>
         <li>💎 常來玩鑽石就多：在線寶箱每天 6 個（12% 開出鑽石）、每日任務 3 個都完成再送 💎1、連續登島每滿 7 天送 💎3。</li>
         <li>📋 <b>🎒 背包</b>最上面有「今日任務」，每天 3 個，完成一個領 1 枚金幣。</li>
@@ -2772,14 +2771,14 @@ function favListPaint(){
   SP.forEach(function(s){if(s.li)s.li.classList.toggle('fav',isFav(s))});
 }
 function refresh(){
-  var CW=COINS.get(),n=CW.bal;var gf=CW.earned>=5;$('candyN').textContent=n;$('giftBtn').hidden=!gf;
+  var CW=COINS.get(),n=CW.bal;var gf=CW.earned>=5;$('candyN').textContent=n;$('giftBtn').hidden=true;   /* v136 提示詞禮物包拿掉 */
   var nextSet=false;
   ISLES.forEach(function(s,i){
     var done=!!ST.c[i];s.el.classList.toggle('done',done);
     var nx=!done&&!nextSet;if(nx)nextSet=true;s.el.classList.toggle('next',nx);
     s.li.classList.toggle('done',done);s.li.querySelector('.st').textContent=done?'🪙 已拿到':'翻開 '+flippedIn(i)+'/'+need(i);
   });
-  if(!gbAnn)$('guideTxt').textContent=candyCount()===ISLES.length?'太厲害了！所有問答島的金幣都拿到了，可以到背包花 5 枚金幣領 🎁 提示詞禮物包！':gf?'你有 '+n+' 枚金幣，🎁 可以到背包花 5 枚金幣領提示詞禮物包！爬文、翻問答卡還能再賺！':n?'你有 '+n+' 枚金幣 🪙，爬文、翻問答卡還能再賺，下載資源每次 1 枚。':'嗨！我是蘋果爸。點下面的 ⛵ 展開選單，或直接點一座島出發吧 👇';
+  if(!gbAnn)$('guideTxt').textContent=candyCount()===ISLES.length?'太厲害了！所有問答島的金幣都拿到了 🎉 金幣可以下載教學資源、玩小島遊戲！':n?'你有 '+n+' 枚金幣 🪙，爬文、翻問答卡還能再賺，下載資源每次 1 枚。':'嗨！我是蘋果爸。點下面的 ⛵ 展開選單，或直接點一座島出發吧 👇';
   tdPaint();dropPaint();resPaint();
 }
 $('stQ').textContent=TOTAL;$('stI').textContent=ISLES.length;$('stF').textContent=FORUM.length;
@@ -6125,7 +6124,7 @@ $('resetBtn').addEventListener('click',function(){if(!confirm('要清除這台�
 function giftAsk(onCancel){
   var w=COINS.get();
   if(!w.code){COINS.need(function(){});return}
-  if(w.pg){openChest();return}
+  toast('🎁 提示詞禮物包已經不再開放');return;   /* v136 提示詞禮物包整個拿掉（站長：不用留重看） */
   if((w.earned||0)<5){toast('🎁 累積拿滿 5 枚金幣，才能領提示詞禮物包');return}
   if((w.bal||0)<5){toast('🎁 領提示詞禮物包要花 5 枚金幣，你現在有 '+(w.bal||0)+' 枚，再賺 '+(5-(w.bal||0))+' 枚就能領');return}
   if(!confirm('🎁 領取「提示詞禮物包」要花 5 枚金幣'+'\n'+'（你現在有 '+w.bal+' 枚，領完剩 '+(w.bal-5)+' 枚）。'+'\n'+'領一次之後，可以免費重複查看。'+'\n\n'+'要領取嗎？')){if(typeof onCancel==='function')onCancel();return;}
