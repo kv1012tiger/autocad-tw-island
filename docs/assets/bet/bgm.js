@@ -1,5 +1,5 @@
 /* 拉霸島、猜拳島的背景音樂：全部用 Web Audio 即時合成（原創旋律，不用任何音檔）
-   GBGM.start('slot'|'rps'|'res') 開始（res＝物資島工作歌，GBGM.res(物資種類) 換敲擊聲）、stop() 停；tempo(x) 改速度；heart(true) 加心跳；riser／roll／boom 是緊張感音效 */
+   GBGM.start('slot'|'rps'|'res'|'trial'|'cw'|'lib') 開始（res＝物資島工作歌，GBGM.res(物資種類) 換敲擊聲）、stop() 停；tempo(x) 改速度；heart(true) 加心跳；riser／roll／boom 是緊張感音效 */
 (function () {
   'use strict';
   var A = null, M = null, N = null, on = false, kind = '', step = 0, next = 0, timer = 0, tempo = 1, heart = false, rk = 'wood';
@@ -8,7 +8,7 @@
     if (A.state === 'suspended') { try { A.resume(); } catch (e) {} }
     return A;
   }
-  function out() { if (!M) { M = A.createGain(); M.connect(A.destination); } M.gain.value = kind === 'res' ? 1.1 : kind === 'trial' || kind === 'cw' ? 1.0 : 0.55; return M; }   /* 物資島工作歌大聲一倍，跟大海音樂差不多 */
+  function out() { if (!M) { M = A.createGain(); M.connect(A.destination); } M.gain.value = kind === 'res' ? 1.1 : kind === 'trial' || kind === 'cw' || kind === 'lib' ? 1.0 : 0.55; return M; }   /* 物資島工作歌大聲一倍，跟大海音樂差不多 */
   function osc(f, f2, t, d, type, vol) {
     var o = A.createOscillator(), g = A.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
@@ -82,11 +82,22 @@
     if (i === 2 || i === 10) { osc(mtof(CB[bar] + 4), 0, t, 0.12, 'triangle', 0.02); osc(mtof(CB[bar] + 7), 0, t, 0.12, 'triangle', 0.02); }
     var m = CMEL[s % 32]; if (m) mar(m, t, 0.07);
   }
+  /* v142 指令百科島（島上）：安靜的圖書館風（音樂盒旋律、柔和鋼琴和弦、輕輕的低音），F 大調 I–vi–IV–V，76 BPM */
+  var LMEL = [77, 0, 81, 0, 84, 0, 81, 79, 77, 0, 0, 0, 74, 0, 76, 0, 77, 0, 79, 0, 81, 0, 79, 77, 76, 0, 0, 0, 72, 0, 0, 0], LB = [41, 38, 46, 48], LCH = [[0, 4, 7], [0, 3, 7], [0, 4, 7], [0, 4, 7]];
+  function mbox(m, t, v) { osc(mtof(m), 0, t, 1.1, 'sine', v); osc(mtof(m) * 3, 0, t, 0.25, 'sine', v * 0.18); osc(mtof(m) * 5.4, 0, t, 0.08, 'sine', v * 0.08); }
+  function libStep(s, t) {
+    var i = s % 16, bar = Math.floor(s / 16) % 4, r = LB[bar];
+    if (i === 0) osc(mtof(r - 12), 0, t, 2.4, 'sine', 0.12);
+    if (i === 8) osc(mtof(r - 5), 0, t, 1.4, 'sine', 0.06);
+    if (i === 0 || i === 6 || i === 10) LCH[bar].forEach(function (d, k) { osc(mtof(r + 12 + d), 0, t + k * 0.03, 1.2, 'triangle', 0.022); });
+    if (i % 8 === 4) noise(t, 0.02, 0.008, 9000);   /* 輕輕的翻書沙沙 */
+    var m = LMEL[s % 32]; if (m) mbox(m, t, 0.06);
+  }
   function tick() {
     if (!on || !A) return;
-    var spb = 60 / ((kind === 'slot' ? 128 : kind === 'res' ? 96 : kind === 'trial' ? 72 : kind === 'cw' ? 110 : 100) * tempo) / 4;
+    var spb = 60 / ((kind === 'slot' ? 128 : kind === 'res' ? 96 : kind === 'trial' ? 72 : kind === 'cw' ? 110 : kind === 'lib' ? 76 : 100) * tempo) / 4;
     while (next < A.currentTime + 0.2) {
-      (kind === 'slot' ? slotStep : kind === 'res' ? resStep : kind === 'trial' ? trialStep : kind === 'cw' ? cwStep : rpsStep)(step, next);
+      (kind === 'slot' ? slotStep : kind === 'res' ? resStep : kind === 'trial' ? trialStep : kind === 'cw' ? cwStep : kind === 'lib' ? libStep : rpsStep)(step, next);
       if (heart && step % 8 === 0) { osc(70, 45, next, 0.12, 'sine', 0.26); osc(60, 40, next + 0.18, 0.12, 'sine', 0.18); }
       next += spb; step++;
     }
