@@ -350,7 +350,7 @@ html.night .spot .tag{box-shadow:0 0 12px rgba(255,190,90,.55)}
 .ms-off{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:16px;color:var(--muted);cursor:pointer;user-select:none}
 .ms-off input{width:20px;height:20px;accent-color:#ffd166;cursor:pointer}
 .gqz-tip{margin:4px 0 14px;padding:10px 14px;border:1px solid rgba(255,209,102,.55);border-radius:14px;background:rgba(255,209,102,.1);color:#fff3c4;font-size:15px;font-weight:700;line-height:1.5;transition:opacity .25s}
-.gdl-box{max-width:520px}.gdl-note{margin:2px 0 10px;font-size:13px;color:#57534e}.gdl-it{padding:8px 0;border-top:1px dashed #e7e5e4;font-size:14px}.gdl-it>b{display:block;color:#92400e;font-size:13px}.gdl-it>div{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:3px}.gdl-cut{color:#a8a29e;font-size:12px}.gpk-card [data-gdlog]{margin-top:8px}
+.gdl-box{max-width:520px}.gdl-note{margin:2px 0 10px;font-size:13px;color:#57534e}.gdl-it{padding:8px 0;border-top:1px dashed #e7e5e4;font-size:14px}.gdl-it>b{display:block;color:#92400e;font-size:13px}.gdl-it>div{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:3px}.gdl-cut{color:#a8a29e;font-size:12px}.gpk-card [data-gdlog]{margin-top:8px}.gdl-is{flex-basis:100%;font-style:normal;font-weight:800;color:#0f766e;font-size:13px}.gpk-sub{margin:-4px 0 8px;font-size:14px;font-weight:700;color:#92400e}.gpk-hint{margin:6px 0;color:#a8a29e;font-size:14px}.gpk-bxs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}.gpk-bx{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:2px dashed #f59e0b;border-radius:14px;background:#fff7ed;color:#7c2d12;font:800 14px/1.25 "Noto Sans TC",sans-serif;cursor:pointer}.gpk-bx span{font-size:38px;line-height:1;animation:gpkSway 2.4s ease-in-out infinite}.gpk-bx.done{border-style:solid;border-color:#d6d3d1;background:#fafaf9}.gpk-bx.done span{animation:gpkPop .6s cubic-bezier(.2,1.6,.4,1) both}.gpk-bx.on{border-color:#15803d;background:#f0fdf4}.gpk-multi .gpk-list{min-height:120px}.gpk-multi [data-gpkall]{margin-right:6px}.gpk-card .btn-ghost{color:#92400e;border:1.5px solid #f59e0b;background:#fff7ed}.gpk-ov:has(.gpk-multi){align-items:flex-start;padding:12px 0}.gpk-multi{margin:auto}.gpk-multi .gpk-list{gap:3px}.gpk-multi .gpk-it{font-size:17px}.gpk-multi .gpk-it span{font-size:23px}.gpk-multi .gpk-it b{font-size:22px}.gpk-multi .gpk-bx span{font-size:32px}
 .gqz-tip>span{display:block}.gqz-tip>span+span{margin-top:4px;font-weight:400;font-size:14px}
 .gqz-tip .ms-off{display:flex;margin-top:6px;font-size:14px;font-weight:400}
 /* v145 物資島：我的背包和物資小卡往上（縮小上下間距） */
@@ -4147,12 +4147,26 @@ var GPK_K={coin:['🪙','金幣'],wood:['🪵','木材'],stone:['🪨','石頭']
 /* v147 碎片寫出是哪隻神獸的哪個部位；守護獎勵紀錄也用同一個整理方式 */
 var GPK_BN={dragon:'🐉 水靈龍',phoenix:'🔥 火鳳凰',qilin:'🦌 木麒麟',tiger:'🐯 金白虎',tortoise:'🐢 土靈龜'},GPK_PT={head:'頭',body:'身',foot:'腳'};
 function gpkN(x){x=Number(x);return isFinite(x)?x:0}
-function gpkSum(list){var m={},od=[];(list||[]).forEach(function(g){if(!g||!g.k)return;var k=g.k==='read'?'coin':g.k==='shard'&&g.b?'sh:'+g.b+'.'+(g.part||''):g.k;if(!(k in m)){m[k]=0;od.push(k)}m[k]+=gpkN(g.n)});
+function gpkSum(list){var m={},od=[];(list||[]).forEach(function(g){if(!g||!g.k)return;var ks=g.k==='res3'?['wood','stone','iron']:[g.k==='read'?'coin':g.k==='shard'&&g.b?'sh:'+g.b+'.'+(g.part||''):g.k];ks.forEach(function(k){if(!(k in m)){m[k]=0;od.push(k)}m[k]+=gpkN(g.n)})});   /* v148 寶箱送的「三種物資各 +N」直接加進木材、石頭、鐵礦 */
   return od.map(function(k){var x;if(k.indexOf('sh:')===0){var bp=k.slice(3).split('.');x=['🧩',(GPK_BN[bp[0]]||'神獸')+' 碎片・'+(GPK_PT[bp[1]]||'')]}else x=GPK_K[k]||['🎁',k];return {i:x[0],t:x[1],n:m[k]}})}
-function gpkOpen(j){var m=gpkSum(j.ggot);
+/* v148 依島分組：每座守護島一包（舊紀錄沒有島名就合成一包） */
+function gpkGrp(list){var g={},od=[];(list||[]).forEach(function(x){if(!x||!x.k)return;var k=x.is||'';if(!(k in g)){g[k]=[];od.push(k)}g[k].push(x)});return od.map(function(k){return {is:k,got:g[k]}})}
+function gpkItems(m,d0){return m.map(function(x,i){return '<div class="gpk-it" style="animation-delay:'+(d0+i*0.15).toFixed(2)+'s"><span>'+x.i+'</span>'+esc(x.t)+' <b>+'+x.n+'</b></div>'}).join('')}
+function gpkOpen(j){var G=gpkGrp(j.ggot),nm=j.gnm||{};
   var ov=document.createElement('div');ov.className='gq-ov gpk-ov';
-  ov.innerHTML='<div class="gpk-card"><div class="gpk-box">🎁</div><h3>守護禮物包打開了！</h3><div class="gpk-list">'+m.map(function(x,i){return '<div class="gpk-it" style="animation-delay:'+(0.35+i*0.18).toFixed(2)+'s"><span>'+x.i+'</span>'+esc(x.t)+' <b>+'+x.n+'</b></div>'}).join('')+'</div><button class="btn btn-primary btn-sm" type="button" data-gpkx>收下</button><button class="btn btn-ghost btn-sm" type="button" data-gdlog>📜 守護獎勵紀錄</button></div>';
-  document.body.appendChild(ov);playSfx('chest');setTimeout(function(){try{burst(innerWidth/2,innerHeight/2-60,['🎁','🪙','✨','💎','🎉'])}catch(e){}},250);
+  var tail='<button class="btn btn-primary btn-sm" type="button" data-gpkx>收下</button><button class="btn btn-ghost btn-sm" type="button" data-gdlog>📜 守護獎勵紀錄</button>';
+  if(G.length<2){ov.innerHTML='<div class="gpk-card"><div class="gpk-box">🎁</div><h3>守護禮物包打開了！</h3>'+(G[0]&&nm[G[0].is]?'<p class="gpk-sub">📍 '+esc(nm[G[0].is])+'</p>':'')+'<div class="gpk-list">'+gpkItems(gpkSum(j.ggot),0.35)+'</div>'+tail+'</div>';
+    document.body.appendChild(ov);playSfx('chest');setTimeout(function(){try{burst(innerWidth/2,innerHeight/2-60,['🎁','🪙','✨','💎','🎉'])}catch(e){}},250)}
+  else{ov.innerHTML='<div class="gpk-card gpk-multi"><h3>🎁 守護禮物包 × '+G.length+'</h3><p class="gpk-sub">每座守護島一包，點一下打開</p><div class="gpk-bxs">'+G.map(function(x,i){return '<button class="gpk-bx" type="button" data-gpkb="'+i+'"><span>🎁</span>'+esc(nm[x.is]||'守護島')+'</button>'}).join('')+'</div><div class="gpk-list" id="gpkL"><p class="gpk-hint">👆 先點上面的禮物包</p></div><button class="btn btn-ghost btn-sm" type="button" data-gpkall>全部打開</button>'+tail+'</div>';
+    document.body.appendChild(ov);playSfx('tap');
+    var op={};function show(i){var b=ov.querySelector('[data-gpkb="'+i+'"]'),L=ov.querySelector('#gpkL');if(!b||!L)return;ov.querySelectorAll('.gpk-bx').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+      if(!op[i]){op[i]=1;b.classList.add('done');b.firstChild.textContent='🎉';playSfx('chest');try{var r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,['🪙','✨','💎','🎉'])}catch(e){}}
+      L.innerHTML='<p class="gpk-sub">📍 '+esc(nm[G[i].is]||'守護島')+'</p>'+gpkItems(gpkSum(G[i].got),0.1);
+      if(Object.keys(op).length===G.length){var a=ov.querySelector('[data-gpkall]');if(a)a.textContent='📦 '+G.length+' 包合計'}}
+    ov.addEventListener('click',function(e){var b=e.target.closest('[data-gpkb]');if(b){show(+b.dataset.gpkb);return}
+      if(e.target.closest('[data-gpkall]')){if(Object.keys(op).length<G.length){G.forEach(function(x,i){if(!op[i])show(i)})}
+        var L=ov.querySelector('#gpkL');ov.querySelectorAll('.gpk-bx').forEach(function(x){x.classList.remove('on')});e.target.closest('[data-gpkall]').textContent='📦 '+G.length+' 包合計';
+        if(L)L.innerHTML='<p class="gpk-sub">📦 '+G.length+' 包合計</p>'+gpkItems(gpkSum(j.ggot),0.1)}})}
   ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('[data-gpkx]'))ov.remove()})}
 /* v147 守護獎勵紀錄：最近 30 次領了什麼（後台從小島紀錄找） */
 document.addEventListener('click',function(e){var t=e.target.closest('[data-gdlog]');if(!t)return;playSfx('tap');document.querySelectorAll('.gpk-ov').forEach(function(x){x.remove()});
@@ -4161,7 +4175,7 @@ document.addEventListener('click',function(e){var t=e.target.closest('[data-gdlo
   COINS.api({a:'glog'}).then(function(j){var L=$('gdlL');if(!L)return;if(!j||!j.ok){L.textContent='⚠️ '+COINS.errText(j||{});return}
     var a=j.glog||[];if(!a.length){L.innerHTML='<p>還沒有領過守護獎勵。</p>';return}
     L.innerHTML=a.map(function(x){var d=new Date(x.t+288e5),ts=(d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2);
-      return '<div class="gdl-it"><b>'+ts+'</b><div>'+gpkSum(x.got).map(function(y){return '<span>'+y.i+' '+esc(y.t)+' <b>+'+y.n+'</b></span>'}).join('')+(x.cut?'<span class="gdl-cut">（這次領得多，舊紀錄只存到這裡）</span>':'')+'</div></div>'}).join('')}).catch(function(){var L=$('gdlL');if(L)L.textContent='⚠️ 暫時連不上，請稍後再試'})});
+      var nm=j.gnm||{};return '<div class="gdl-it"><b>'+ts+'</b>'+gpkGrp(x.got).map(function(gr){return '<div>'+(gr.is?'<i class="gdl-is">📍 '+esc(nm[gr.is]||'守護島')+'</i>':'')+gpkSum(gr.got).map(function(y){return '<span>'+y.i+' '+esc(y.t)+' <b>+'+y.n+'</b></span>'}).join('')+'</div>'}).join('')+(x.cut?'<div><span class="gdl-cut">（這次領得多，舊紀錄只存到這裡）</span></div>':'')+'</div>'}).join('')}).catch(function(){var L=$('gdlL');if(L)L.textContent='⚠️ 暫時連不上，請稍後再試'})});
 /* v134 守護面板直接領獎勵 */
 document.addEventListener('click',function(e){var t=e.target.closest('[data-gdclaim]');if(!t)return;t.disabled=true;t.textContent='⏳ 領取中…';
   COINS.api({a:'gclaim'}).then(function(j){if(!j||!j.ok){toast('⚠️ '+COINS.errText(j||{}));if(GDS)gdPaint(GDS);return}

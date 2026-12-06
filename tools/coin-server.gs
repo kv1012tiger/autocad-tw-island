@@ -305,6 +305,7 @@ var GUARD_DROP = [['coin', 30], ['res', 30], ['bfruit', 14], ['shard', 10], ['di
 var BOARD_NAME = { beginner: '初階入門島', cad2d: '2D 討論島', quiz: '測驗練習島', cad3d: '3D 討論島', f44: '專案報告島', videos: '影片教學島', advanced: '進階討論島',
   courses: '光碟課程島', realtime: '即時動態島', announce: '最新公告島', career: '職場交流島', plugins: '外掛工具島', memberb: '專屬 B 資源島', sponsora: '贊助 A 資源島', cmdwiki: '指令百科島' };   // v88 第 15 座：指令百科島（沒有文章，只考 AutoCAD 原廠指令）
 function qbank_() { return typeof QBANK !== 'undefined' && QBANK ? QBANK : {}; }
+function gnm_(list) { var m = {}; (list || []).forEach(function (g) { if (g && g.is && BOARD_NAME[g.is]) m[g.is] = BOARD_NAME[g.is]; }); return m; }   // v148 禮物包／紀錄要顯示的島名
 function guardsGet_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('guards') || '{}') || {}; } catch (e) { return {}; } }
 function guardsPut_(g) { PropertiesService.getScriptProperties().setProperty('guards', JSON.stringify(g)); CacheService.getScriptCache().remove('guardsPub'); }
 function guOf_(o) {
@@ -1656,13 +1657,14 @@ function handle_(q) {
     } else if (a === 'gclaim') {   // v84 領守護獎勵
       var co = isleOf_(r), cu = guOf_(co), cnow = Date.now(), ccode = String(r[C.code]).toUpperCase(), CG = guardsGet_(), cgot = [];
       guardSweep_(CG, rows, touched, cnow); co = isleOf_(r); cu = guOf_(co);
-      cu.gh.forEach(function (h) { h.code = h.code || ccode; guardPay_(r, co, h, h.e, cgot); });
+      function ctag(st, is) { for (var ct = st; ct < cgot.length; ct++) cgot[ct].is = is; }   // v148 每樣獎勵記上是哪座島給的（禮物包一島一箱）
+      cu.gh.forEach(function (h) { h.code = h.code || ccode; var cst = cgot.length; guardPay_(r, co, h, h.e, cgot); ctag(cst, h.is); });
       cu.gh = [];
-      Object.keys(CG).forEach(function (is) { var g = CG[is]; if (g.code !== ccode) return; var rec = { code: ccode, is: is, s: g.s, e: g.e, c: g.c, rd: g.rd, rp: g.rp }; guardPay_(r, co, rec, cnow, cgot); g.c = rec.c; g.rp = rec.rp; });
+      Object.keys(CG).forEach(function (is) { var g = CG[is]; if (g.code !== ccode) return; var rec = { code: ccode, is: is, s: g.s, e: g.e, c: g.c, rd: g.rd, rp: g.rp }, cst = cgot.length; guardPay_(r, co, rec, cnow, cgot); ctag(cst, is); g.c = rec.c; g.rp = rec.rp; });
       guardsPut_(CG);
       if (!cgot.length) return { ok: false, err: 'nogpend', p: me };
-      r[C.isle] = JSON.stringify(co); res.ggot = cgot; res.island = islePub_(r, true);
-      sheet_('小島紀錄', L_HEAD).appendRow([new Date(), r[C.nick], r[C.code], '守護獎勵', JSON.stringify(cgot).slice(0, 3000)]);   // v147 記完整一點（守護獎勵紀錄會讀這裡）
+      r[C.isle] = JSON.stringify(co); res.ggot = cgot; res.gnm = gnm_(cgot); res.island = islePub_(r, true);
+      sheet_('小島紀錄', L_HEAD).appendRow([new Date(), r[C.nick], r[C.code], '守護獎勵', JSON.stringify(cgot).slice(0, 6000)]);   // v147 記完整一點（守護獎勵紀錄會讀這裡）；v148 多記島名，放寬到 6000 字
     } else if (a === 'glog') {   // v147 守護獎勵紀錄：從「小島紀錄」找這位船長最近 30 次領的守護獎勵（只讀）
       var lsh = sheet_('小島紀錄', L_HEAD), ln = lsh.getLastRow(), lcode = String(r[C.code]).toUpperCase(), lout = [];
       if (ln > 1) {
@@ -1673,7 +1675,7 @@ function handle_(q) {
           lout.push({ t: lr[0] instanceof Date ? lr[0].getTime() : (new Date(lr[0]).getTime() || 0), got: Array.isArray(lg) ? lg : [], cut: lx.length >= 300 && lx.charAt(lx.length - 1) !== ']' ? 1 : 0 });
         }
       }
-      res.glog = lout;
+      res.glog = lout; res.gnm = gnm_([].concat.apply([], lout.map(function (x) { return x.got; })));
     } else if (a === 'gshield') {   // v84 撒五行結界砂
       var ho = isleOf_(r), hu = guOf_(ho), hnow = Date.now(), hcode = String(r[C.code]).toUpperCase(), HG = guardsGet_(), his = String(q.isle || ''), hg = HG[his];
       if (!hg || hg.code !== hcode || num_(hg.e) <= hnow) return { ok: false, err: 'notguard', p: me };
