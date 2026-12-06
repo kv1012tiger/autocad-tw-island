@@ -278,8 +278,8 @@ function twQ_(o, tw, lvIn, now) {
   if (!(lv >= 1 && lv <= 3)) return { err: 'bad' };
   var g = twGuard_(tw.wk, b.fl);
   if (g.noEasy && lv === 1) return { err: 'twnoeasy' };
-  var QB = qbank_(), pool = [];
-  Object.keys(QB).forEach(function (bk) { (QB[bk] || []).forEach(function (qq, ix) { if (qq && qq.o && Math.max(1, Math.min(3, num_(qq.d) || 2)) === lv) pool.push({ b: bk, i: ix, q: qq }); }); });
+  var QB = qbank_(), pool = [];   // v152 只抽 AutoCAD 原生題（n:1）＋蘋果爸實務觀念題（practice）
+  Object.keys(QB).forEach(function (bk) { (QB[bk] || []).forEach(function (qq, ix) { if (qq && qq.o && (qq.n || bk === 'practice') && Math.max(1, Math.min(3, num_(qq.d) || 2)) === lv) pool.push({ b: bk, i: ix, q: qq }); }); });
   if (!pool.length) return { err: 'noq' };
   qsTier_(o, pool, 1); var lo = 9; pool.forEach(function (pq) { if (pq.r < lo) lo = pq.r; });
   var cs = pool.filter(function (pq) { return pq.r === lo; }), pk = cs[Math.floor(Math.random() * cs.length)]; qsMark_(o, [pk]);
@@ -389,6 +389,7 @@ function gDayErr_(u, G, code, bk, is, now) {
 var SAND_DAY = 3, SAND_ISLES = 2, SAND_LV = 5, SAND_GACHA_P = 0.03, SAND_TOWER_P = 0.15, SAND_CX = 3;
 var SPLIT = [null, null, { lv: 5, pass: 7, cost: { bfruit: 5 } }, { lv: 10, aw: 1, pass: 8, cost: { bfruit: 10, dia: 3 } }];
 var GUARD_DROP = [['coin', 30], ['res', 30], ['bfruit', 14], ['shard', 10], ['dia', 8], ['sand', 8]];
+var NO_GUARD = { career: 1, announce: 1, courses: 1, memberb: 1, plugins: 1, sponsora: 1 };   // v152 這 6 座島沒有守護（題目不是 AutoCAD 原生，或原生題太少）
 var BOARD_NAME = { beginner: '初階入門島', cad2d: '2D 討論島', quiz: '測驗練習島', cad3d: '3D 討論島', f44: '專案報告島', videos: '影片教學島', advanced: '進階討論島',
   courses: '光碟課程島', realtime: '即時動態島', announce: '最新公告島', career: '職場交流島', plugins: '外掛工具島', memberb: '專屬 B 資源島', sponsora: '贊助 A 資源島', cmdwiki: '指令百科島' };   // v88 第 15 座：指令百科島（沒有文章，只考 AutoCAD 原廠指令）
 function qbank_() { return typeof QBANK !== 'undefined' && QBANK ? QBANK : {}; }
@@ -1659,10 +1660,11 @@ function handle_(q) {
         var SP2 = SPLIT[tg2];
         if (petLv_(gpet) < SP2.lv) return { ok: false, err: 'splitlv', need: SP2.lv, p: me };
         if (SP2.aw && !gpet.aw) return { ok: false, err: 'splitaw', p: me };
-        Object.keys(QB).forEach(function (b) { (QB[b] || []).forEach(function (qq, ix) { if (num_(qq.d) >= 2) pool.push({ b: b, i: ix, q: qq }); }); });
+        Object.keys(QB).forEach(function (b) { if (!BOARD_NAME[b] || NO_GUARD[b]) return; (QB[b] || []).forEach(function (qq, ix) { if (qq.n && num_(qq.d) >= 2) pool.push({ b: b, i: ix, q: qq }); }); });
       } else {
         if (!BOARD_NAME[gis]) return { ok: false, err: 'bad', p: me };
-        (QB[gis] || []).forEach(function (qq, ix) { pool.push({ b: gis, i: ix, q: qq }); });
+        if (NO_GUARD[gis]) return { ok: false, err: 'noguard', p: me };
+        (QB[gis] || []).forEach(function (qq, ix) { if (qq.n) pool.push({ b: gis, i: ix, q: qq }); });   // v152 守護試煉只考 AutoCAD 原生題
         if (gpet) {   // v113 只考排行榜（沒帶神獸）不受守護冷卻、結界限制
           if (num_(gu2.cd[gis]) > gnow) return { ok: false, err: 'gcool', left: num_(gu2.cd[gis]) - gnow, p: me };
           var GG = guardsGet_(), gc = GG[gis];
@@ -2504,7 +2506,7 @@ function islePub_(r, mine, viewer) {
   }
   if (mine) { out.open = r[C.open] !== '否'; out.vis = o.vis.map(function (x) { return { n: x.n, a: x.a, t: x.t, f: x.f }; }); out.veg = o.veg; out.rules = { house: HOUSE, houseMs: HOUSE_MS, fieldMs: FIELD_MS, decoMs: DECO_MS, field: FIELD, deco: DECO,
     up: UPC, upPts: FT_PTS, upMult: LV_MULT, treeMax: TREE_MAX, treeCost: Array.apply(null, Array(TREE_MAX)).map(function (x, n) { return o.starterTree && n===0 ? {} : treeCost_(n); }), treeGrow: TREE_GROW, treeEvery: TREE_EVERY, treeCap: TREE_CAP, veg: VEG, animals: ANIMALS, fruitFood: FRUIT_FOOD,
-    guard: { ms: GUARD_MS, drop: GUARD_DROP_MS, drops: GUARD_DROPS, pass: GUARD_PASS, n: GQ_N, day: GT_DAY, cd: GUARD_CD, readMax: GUARD_READ_MAX, sandDay: SAND_DAY, sandIsles: SAND_ISLES, sandLv: SAND_LV, split: SPLIT, boards: Object.keys(qbank_()).filter(function (k) { return (qbank_()[k] || []).length >= GQ_N; }) },
+    guard: { ms: GUARD_MS, drop: GUARD_DROP_MS, drops: GUARD_DROPS, pass: GUARD_PASS, n: GQ_N, day: GT_DAY, cd: GUARD_CD, readMax: GUARD_READ_MAX, sandDay: SAND_DAY, sandIsles: SAND_ISLES, sandLv: SAND_LV, split: SPLIT, boards: Object.keys(qbank_()).filter(function (k) { return BOARD_NAME[k] && !NO_GUARD[k] && (qbank_()[k] || []).filter(function (qq) { return qq.n; }).length >= GQ_N; }) },
     fishDay: FISH_DAY, fishFood: FISH_FOOD, dish: DISH, jobs: JOBS, jobDay: JOB_DAY, skill: SKILL, cxRow: CX_ROW, cxCol: CX_COL, cxAll: CX_ALL, awCost: AW_COST, twFloors: TW_FLOORS, tw: { tries: TW_TRIES, heart: TW_HEART, awHeart: TW_AW_HEART, atk: TW_ATK, hurt: TW_HURT, sec: TW_SEC, boss: TW_BOSS, prize: TW_PRIZE, retry: RETRY_DIA }, beastLvMax: BEAST_LV_MAX,
     land: LAND, landMs: LAND_MS, landShip: LAND_SHIP, templeShip: TEMPLE_SHIP, shipNames: SHIPS.map(function (x) { return x.name; }), houseCap: HOUSE_CAP, decoCap: DECO_CAP, rushDia: RUSH_DIA, rushMax: RUSH_MAX, rushBigMin: RUSH_BIG_MIN, retryDia: RETRY_DIA, sandDia: SAND_DIA, temple: TEMPLE, templeNeed: TEMPLE_NEED, templeMs: TEMPLE_MS, templeOpen: TEMPLE_OPEN, garden: GARDEN, facMs: FAC_MS, depotPct: DEPOT_PCT,
     fac: (function () { var m = {}; Object.keys(FAC).forEach(function (k) { var x = FAC[k], c = [null]; for (var l = 1; l <= x.max; l++) c.push(facCost_(k, l)); m[k] = { name: x.name, res: x.res || '', xl: x.xl, max: x.max, cost: c, r: x.r || null, cap: x.cap || null }; }); return m; })() }; }
