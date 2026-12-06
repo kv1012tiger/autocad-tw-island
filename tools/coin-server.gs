@@ -312,6 +312,34 @@ function twSettle_(r, rows, res) {
   }
   r[C.isle] = JSON.stringify(o);
 }
+/* v150 CAD 總積分：守護試煉（一般島每答對 1 題 +1、通過 +5）、能力試煉（指令百科島每答對 1 題 +1、通過 +10）、五行塔（每過 1 層 +3、魔王 +10、困難題答對 +1）。
+   o.cad = { wk 這週, p 本週積分, t 累計積分, at 最後得分時間（同分比誰先到）, last 上週, paid 已結算到哪週 }；每週一重置本週，前 3 名發 💎5／3／2 */
+var CAD_G_PASS = 5, CAD_CW_PASS = 10, CAD_TW_FL = 3, CAD_TW_BOSS = 10, CAD_TW_HARD = 1, CAD_PRIZE = [5, 3, 2];
+function cadOf_(o) {
+  var wk = twWeek_(), c = o.cad && typeof o.cad === 'object' ? o.cad : { t: 0 };
+  if (c.wk !== wk) { if (num_(c.p) > 0) c.last = { wk: c.wk, p: num_(c.p), at: num_(c.at) }; c.wk = wk; c.p = 0; c.at = 0; }
+  o.cad = c; return c;
+}
+function cadAdd_(o, n, now) { var c = cadOf_(o); n = Math.max(0, Math.floor(num_(n))); if (n) { c.p = num_(c.p) + n; c.t = num_(c.t) + n; c.at = now || Date.now(); } return { n: n, p: c.p, t: c.t }; }
+function cadRec_(o, w) { var c = o.cad || {}; return num_(c.wk) === w ? { p: num_(c.p), at: num_(c.at) } : c.last && num_(c.last.wk) === w ? c.last : null; }
+function cadBetter_(a, b) { return num_(a.p) - num_(b.p) || num_(b.at) - num_(a.at); }
+function cadSettle_(r, rows, res) {
+  if (r[C.admin] === '是') return;
+  var pw = twWeek_() - 1, o = isleOf_(r), c = cadOf_(o), me = cadRec_(o, pw);
+  if (num_(c.paid) >= pw) return;
+  c.paid = pw;
+  if (me && num_(me.p) > 0) {
+    var code = String(r[C.code]), better = 0;
+    rows.forEach(function (rr) { if (String(rr[C.code]) === code || !rr[C.nick] || rr[C.admin] === '是') return; var w = cadRec_(isleOf_(rr), pw); if (w && num_(w.p) > 0 && cadBetter_(w, me) > 0) better++; });
+    var rk = better + 1;
+    if (rk <= CAD_PRIZE.length) {
+      var n = CAD_PRIZE[rk - 1]; r[C.dia] = num_(r[C.dia]) + n; r[C.tdia] = num_(r[C.tdia]) + n;
+      res.cadprize = { rk: rk, p: num_(me.p), dia: n };
+      try { sheet_('悄悄話', N_HEAD).appendRow([new Date(), 'CAD', '🎓 CAD 總積分', r[C.fid], r[C.nick], '🏆 恭喜！你上週 CAD 總積分 ' + num_(me.p) + ' 分，拿下第 ' + rk + ' 名' + (rk === 1 ? '（👑 本週冠軍）' : '') + '，獎勵 💎' + n + ' 已經放進背包。']); r[C.unread] = num_(r[C.unread]) + 1; } catch (e) {}
+    }
+  }
+  r[C.isle] = JSON.stringify(o);
+}
 /* v83 覺醒（神殿 Lv4）：神獸 Lv10 才能覺醒，花神獸果、同種碎片頭身腳各 2、鑽石 */
 var AW_COST = { bfruit: 10, shard: 2, dia: 5 };
 /* v83 榮譽紀念碑：完成成就就自動變高，不能花錢買 */
@@ -1284,6 +1312,7 @@ function handle_(q) {
     } else if (a === 'daily') {
       try { cwSettle_(r, rows, res); } catch (e) {}   // v122 上週能力試煉名次獎勵
       try { twSettle_(r, rows, res); } catch (e) {}   // v149 上週五行塔名次獎勵
+      try { cadSettle_(r, rows, res); } catch (e) {}   // v150 上週 CAD 總積分名次獎勵
       var t = day_();
       if (Number(r[C.last]) !== t) {
         r[C.streak] = Number(r[C.last]) === day_(-1) ? num_(r[C.streak]) + 1 : 1;
@@ -1695,6 +1724,8 @@ function handle_(q) {
           }
           guardsPut_(SG); res.guards = guardPub_(SG, snow);
         }
+        sres.cad = cadAdd_(so, score + (sres.pass ? (sp.is === 'cmdwiki' ? CAD_CW_PASS : CAD_G_PASS) : 0), snow);   // v150 CAD 總積分
+        try { CacheService.getScriptCache().remove('top8'); } catch (e) {}
         r[C.isle] = JSON.stringify(so); res.gres = sres;
       }
       sheet_('小島紀錄', L_HEAD).appendRow([new Date(), r[C.nick], r[C.code], sp.is === '*' ? '靈脈試煉' : '守護試煉', (BOARD_NAME[sp.is] || '綜合') + ' ' + score + '/' + GQ_N + (sres.place ? ' ' + sres.place : '') + (sres.split ? ' 分靈' + sres.split : '')]);
@@ -2102,6 +2133,13 @@ function topLists_() {
     .sort(function (p, q) { return twBetter_(q.t, p.t); }).slice(0, n)
     .map(function (o) { return { c: String(o.r[C.code]).toUpperCase(), nick: plain_(o.r[C.nick]), av: plain_(o.r[C.av]), fid: String(o.r[C.fid] || ''), fl: num_(o.t.fl), hq: num_(o.t.hq), t: num_(o.t.t), bk: String(o.t.bk || '') }; }); };
   out.tw = twList(twk, 500); out.twp = twList(twk - 1, 3);
+  /* v150 CAD 總積分：本週榜（同分比誰先到）、累計榜、上週前 3 名 */
+  var cadRow = function (r0, x, c) { return { c: String(r0[C.code]).toUpperCase(), nick: plain_(r0[C.nick]), av: plain_(r0[C.av]), fid: String(r0[C.fid] || ''), v: num_(c.p), at: num_(c.at) }; };
+  var cadOk = function (r0) { return r0[C.nick] && r0[C.admin] !== '是'; };
+  var cadW = function (w, n) { var L = []; rows.forEach(function (r0, x) { var c = cadRec_(isl[x], w); if (cadOk(r0) && c && num_(c.p) > 0) L.push(cadRow(r0, x, c)); }); return L.sort(function (p, q) { return cadBetter_({ p: q.v, at: q.at }, { p: p.v, at: p.at }); }).slice(0, n); };
+  out.cad = cadW(twk, 500); out.cadp = cadW(twk - 1, 3);
+  out.cadt = rows.map(function (r0, x) { return { r: r0, c: isl[x].cad }; }).filter(function (o) { return cadOk(o.r) && o.c && num_(o.c.t) > 0; })
+    .sort(function (p, q) { return num_(q.c.t) - num_(p.c.t); }).slice(0, 20).map(function (o) { return { c: String(o.r[C.code]).toUpperCase(), nick: plain_(o.r[C.nick]), av: plain_(o.r[C.av]), fid: String(o.r[C.fid] || ''), v: num_(o.c.t) }; });
   try { cache.put('top8', JSON.stringify(out), TOP_TTL); } catch (e) {}
   return out;
 }
@@ -2210,7 +2248,7 @@ function top_(q) {
   var lists = topLists_(), code = String(q.code || '').toUpperCase();
   function pub(list) { return list.map(function (o) { var x = {}; for (var k in o) if (k !== 'c') x[k] = o[k]; x.me = !!code && o.c === code; return x; }); }
   function twv(list) { return list.map(function (o) { var x = {}; for (var k in o) if (k !== 't') x[k] = o[k]; x.v = o.fl; return x; }); }
-  if (q.k === 'all') return { ok: true, n: lists.n, on: lists.on || 0, all: { coin: pub(lists.coin), res: pub(lists.res), dia: pub(lists.dia), isle: pub(lists.isle || []), beast: pub(lists.beast || []), tw: pub(twv((lists.tw || []).slice(0, 20))), twp: pub(twv(lists.twp || [])) } };   // v149 五行塔週榜（v＝層數）
+  if (q.k === 'all') return { ok: true, n: lists.n, on: lists.on || 0, all: { coin: pub(lists.coin), res: pub(lists.res), dia: pub(lists.dia), isle: pub(lists.isle || []), beast: pub(lists.beast || []), tw: pub(twv((lists.tw || []).slice(0, 20))), twp: pub(twv(lists.twp || [])), cad: pub((lists.cad || []).slice(0, 20)), cadt: pub(lists.cadt || []), cadp: pub(lists.cadp || []) }, cadme: (function () { var L = lists.cad || []; for (var i = 0; i < L.length; i++) if (code && L[i].c === code) return { rk: i + 1, p: L[i].v }; return null; })() };   // v149 五行塔週榜（v＝層數）
   var k = q.k === 'res' || q.k === 'dia' ? q.k : 'coin';
   return { ok: true, k: k, n: lists.n, on: lists.on || 0, top: pub(lists[k]) };
 }
@@ -2445,6 +2483,7 @@ function islePub_(r, mine, viewer) {
     var gG = guardsGet_(), gu = guOf_(o), myCode = String(r[C.code]).toUpperCase();   // v84 守護
     out.gu = { sand: gu.sand, sd: gu.sd, sp: gu.sp, t: gu.t, cd: gu.cd, bd: gu.bd, gn: num_(gu.gn), gc: num_(gu.gc), gmax: GUARD_DAY_MAX, pend: guardPend_(o, gG, myCode, now), mine: Object.keys(gG).filter(function (is) { return gG[is].code === myCode && num_(gG[is].e) > now; }).map(function (is) { return { is: is, bk: gG[is].bk, e: gG[is].e, shd: num_(gG[is].shd) > now ? gG[is].shd : 0 }; }) };
     out.skills = EL_KEYS.map(function (el) { return { el: el, pct: Math.round(skillPct_(o, el) * 100) }; }).filter(function (x) { return x.pct > 0; });
+    var cdm = cadOf_(o); out.cad = { p: num_(cdm.p), t: num_(cdm.t) };   // v150
     out.twHeart = {}; o.pets.forEach(function (p) { if (isBeast_(p.k)) out.twHeart[p.id] = Math.min(10, twHearts_(p)); });
   }
   if (mine) { out.open = r[C.open] !== '否'; out.vis = o.vis.map(function (x) { return { n: x.n, a: x.a, t: x.t, f: x.f }; }); out.veg = o.veg; out.rules = { house: HOUSE, houseMs: HOUSE_MS, fieldMs: FIELD_MS, decoMs: DECO_MS, field: FIELD, deco: DECO,
@@ -2644,7 +2683,7 @@ function isleAct_(a, q, r, me) {
     var beat = EL_BEAT[b.el] === b.gel, beaten = EL_BEAT[b.gel] === b.el, r1 = { ok: right, late: late ? 1 : 0, ans: z.pm.indexOf(num_(qq.a)), w: qq.w || '', lv: z.lv };
     if (right) {
       r1.dmg = TW_ATK[z.lv] + (beat ? 1 : 0) + (b.aw ? 1 : 0); b.ghp = Math.max(0, b.ghp - r1.dmg);
-      if (z.lv === 3) { b.hard = num_(b.hard) + 1; tw.hq = num_(tw.hq) + 1; } else b.allH = 0;
+      if (z.lv === 3) { b.hard = num_(b.hard) + 1; tw.hq = num_(tw.hq) + 1; r1.cad = cadAdd_(o, CAD_TW_HARD, now); } else b.allH = 0;
       qsWrong_(o, z.b, z.i, false);
     } else {
       r1.hurt = TW_HURT[z.lv] + (beaten ? 1 : 0) + g.hurt; b.hp = Math.max(0, b.hp - r1.hurt); b.allH = 0;
@@ -2669,6 +2708,7 @@ function isleAct_(a, q, r, me) {
         else { guOf_(o).sand++; gl.push({ k: 'sand', n: 1 }); }
         btOf_(o).fr += 3; gl.push({ k: 'bfruit', n: 3, top: 1 });
       }
+      r1.cad = cadAdd_(o, CAD_TW_FL + (g.boss ? CAD_TW_BOSS : 0), now);   // v150 CAD 總積分
       r1.win = 1; r1.got = gl; out.log = ['五行塔', '第 ' + tw.fl + ' 層過關' + (b.allH ? '（全困難）' : '')];
       try { CacheService.getScriptCache().remove('top8'); } catch (e) {}
     } else if (b.hp <= 0) {   // 落敗：用掉一次

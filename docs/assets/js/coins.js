@@ -107,6 +107,7 @@
       if (!j.ok) { if (j.err === 'nocode') logout(); return; }
       apply(j.p);
       if (j.add) { emit({ t: 'add', n: j.add }); toast('🪙 +' + j.add + '　' + (j.p.streak > 1 ? '每日登島（連續 ' + j.p.streak + ' 天）' : '每日登島') + (j.sdia ? '・連續滿 ' + j.p.streak + ' 天，送 💎' + j.sdia + '！' : '')); }
+      if (j.cadprize) { var cz2 = j.cadprize; setTimeout(function () { toast('🎓 上週 CAD 總積分第 ' + cz2.rk + ' 名（' + cz2.p + ' 分）' + (cz2.rk === 1 ? '👑 冠軍' : '') + '！獎勵 💎' + cz2.dia + ' 已發放'); }, 5800); }   // v150
       if (j.twprize) { var tz = j.twprize; setTimeout(function () { toast('🏯 上週五行塔第 ' + tz.rk + ' 名（第 ' + tz.fl + ' 層）' + (tz.rk === 1 ? '👑 冠軍' : '') + '！獎勵 💎' + tz.dia + ' 已發放'); }, 4200); }   // v149
       if (j.cwprize) { var cz = j.cwprize, g = cz.got || {}, NM = { dia: '💎', coin: '🪙', bfruit: '🍑', wood: '🪵', stone: '🪨', iron: '🔩' };   // v122 上週能力試煉名次獎勵
         setTimeout(function () { toast('🏆 上週能力試煉第 ' + cz.rk + ' 名（' + cz.b + ' / 20）！獎勵已發放：' + Object.keys(g).map(function (k) { return (NM[k] || k) + ' ' + g[k]; }).join('、')); }, 2600); }
@@ -470,17 +471,17 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pwPaint); else pwPaint();
 
   /* ---------- 排行榜 ---------- */
-  var TABS = [['coin', '🪙 金幣'], ['res', '🧺 物資'], ['dia', '💎 鑽石'], ['isle', '🏝️ 島主'], ['beast', '🐲 神獸'], ['tw', '🏯 五行塔']];
-  var TAB_NOTE = { tw: '五行塔本週爬到的層數（同層比本週困難題答對數，再比誰先到）；每週一重置，前 3 名發 💎5／💎3／💎2', beast: '神獸戰力＝小島上每隻神獸的 HP 加總（個體值 IV、等級愈高，種類愈多，戰力愈高）', coin: '依目前金幣排名', res: '依累計採集的物資排名（兌換、送禮不會掉名次）', dia: '依你現在手上有幾顆鑽石排名（拉霸、扭蛋、撿到的都算；換成金幣或送人就會少）', isle: '島主分＝小屋等級×10＋裝飾＋寵物親密度' };
+  var TABS = [['coin', '🪙 金幣'], ['res', '🧺 物資'], ['dia', '💎 鑽石'], ['isle', '🏝️ 島主'], ['beast', '🐲 神獸'], ['tw', '🏯 五行塔'], ['cad', '🎓 總積分']];
+  var TAB_NOTE = { cad: 'CAD 總積分：守護試煉答對 1 題 +1、通過 +5；能力試煉答對 1 題 +1、通過 +10；五行塔每過 1 層 +3、魔王 +10、困難題答對 +1。本週榜每週一重置，前 3 名發 💎5／💎3／💎2', tw: '五行塔本週爬到的層數（同層比本週困難題答對數，再比誰先到）；每週一重置，前 3 名發 💎5／💎3／💎2', beast: '神獸戰力＝小島上每隻神獸的 HP 加總（個體值 IV、等級愈高，種類愈多，戰力愈高）', coin: '依目前金幣排名', res: '依累計採集的物資排名（兌換、送禮不會掉名次）', dia: '依你現在手上有幾顆鑽石排名（拉霸、扭蛋、撿到的都算；換成金幣或送人就會少）', isle: '島主分＝小屋等級×10＋裝飾＋寵物親密度' };
   /* 排行榜快取：三頁一次拿回來，存在這台裝置；打開時先顯示，再背景更新 */
-  var TKEY = 'cw-top', TOPC = null, topReq = null;
+  var TKEY = 'cw-top', TOPC = null, topReq = null, CADM = 'w';
   try { TOPC = JSON.parse(localStorage.getItem(TKEY) || 'null'); } catch (e) { TOPC = null; }
   function fetchTop() {
     if (topReq) return topReq;
     topReq = call({ a: 'top', k: 'all', code: P.code }).then(function (j) {
       topReq = null;
       if (!j || !j.all) throw new Error('top');
-      TOPC = { t: Date.now(), all: j.all, n: j.n != null ? j.n : (TOPC && TOPC.n), on: j.on != null ? j.on : (TOPC && TOPC.on) };
+      TOPC = { t: Date.now(), all: j.all, cadme: j.cadme || null, n: j.n != null ? j.n : (TOPC && TOPC.n), on: j.on != null ? j.on : (TOPC && TOPC.on) };
       try { localStorage.setItem(TKEY, JSON.stringify(TOPC)); } catch (e) {}
       return TOPC;
     }, function (e) { topReq = null; throw e; });
@@ -518,12 +519,14 @@
         function paint(k) {
           var nn = ov.querySelector('.cw-nn'); // 登島船長總人數（沒有數字就不顯示）
           if (nn) nn.textContent = TOPC && TOPC.n != null ? (TOPC.on != null ? '🟢 現在 ' + TOPC.on + ' 位在線・' : '') + '⚓ 共 ' + TOPC.n + ' 位船長' : '';
-          var rows = TOPC && TOPC.all && TOPC.all[k];
+          var rows = TOPC && TOPC.all && TOPC.all[k === 'cad' && CADM === 't' ? 'cadt' : k];
+          var cadSw = k === 'cad' ? '<div class="cw-tabs" style="margin:0 0 6px"><button type="button" data-cadm="w" class="' + (CADM === 'w' ? 'on' : '') + '">本週</button><button type="button" data-cadm="t" class="' + (CADM === 't' ? 'on' : '') + '">累計</button></div>' + (CADM === 'w' && TOPC && TOPC.cadme ? '<p style="margin:0 0 6px;font-size:13px">📍 我的本週名次：第 ' + TOPC.cadme.rk + ' 名（' + TOPC.cadme.p + ' 分）</p>' : '') : '';   // v150
           if (!rows) { body.innerHTML = '<p>載入中…</p>'; return; }
-          var hall = k === 'tw' && TOPC.all.twp && TOPC.all.twp.length ? '<p style="margin:0 0 6px;font-size:13px">🏛️ 上週名人堂：' + TOPC.all.twp.map(function (x, i) { return ['👑', '🥈', '🥉'][i] + ' ' + esc(x.nick) + '（' + x.fl + ' 層）'; }).join('、') + '</p>' : '';   // v149
-          if (!rows.length) { body.innerHTML = (k === 'tw' ? hall : '') + '<p>' + (k === 'coin' ? '還沒有人上榜，你來當第一名！' : k === 'isle' ? '還沒有人蓋小島，去我的小島蓋一間小屋吧！' : k === 'beast' ? '還沒有人擁有神獸，去神獸試煉島合成第一隻吧！' : k === 'tw' ? '這週還沒有人爬五行塔，去 🐲 神獸試煉島挑戰吧！' : '還沒有人上榜，去物資島採集吧！') + '</p>'; return; }
+          var hp = k === 'cad' && CADM === 'w' ? TOPC.all.cadp : k === 'tw' ? TOPC.all.twp : null;
+          var hall = cadSw + (hp && hp.length ? '<p style="margin:0 0 6px;font-size:13px">🏛️ 上週名人堂：' + hp.map(function (x, i) { return ['👑', '🥈', '🥉'][i] + ' ' + esc(x.nick) + '（' + (k === 'cad' ? x.v + ' 分' : x.fl + ' 層') + '）'; }).join('、') + '</p>' : '');   // v149 五行塔／v150 總積分名人堂
+          if (!rows.length) { body.innerHTML = hall + '<p>' + (k === 'coin' ? '還沒有人上榜，你來當第一名！' : k === 'isle' ? '還沒有人蓋小島，去我的小島蓋一間小屋吧！' : k === 'beast' ? '還沒有人擁有神獸，去神獸試煉島合成第一隻吧！' : k === 'tw' ? '這週還沒有人爬五行塔，去 ⛩️ 五行神殿島挑戰吧！' : k === 'cad' ? '還沒有人拿到積分，去守護試煉、能力試煉或五行塔挑戰吧！' : '還沒有人上榜，去物資島採集吧！') + '</p>'; return; }
           body.innerHTML = hall + '<ol class="cw-lb">' + rows.map(function (r, i) {
-            var v = k === 'res' ? '🧺 ' + r.v : k === 'dia' ? '💎 ' + r.v : k === 'isle' ? '🏝️ ' + r.v : k === 'beast' ? '⚔️ ' + r.v : k === 'tw' ? '🏯 ' + r.v + ' 層' : '🪙 ' + r.v;
+            var v = k === 'res' ? '🧺 ' + r.v : k === 'dia' ? '💎 ' + r.v : k === 'isle' ? '🏝️ ' + r.v : k === 'beast' ? '⚔️ ' + r.v : k === 'tw' ? '🏯 ' + r.v + ' 層' : k === 'cad' ? '🎓 ' + r.v + ' 分' : '🪙 ' + r.v;
             var go = r.fid && window.ISLE_VISIT, sail = go ? '<span class="go" aria-hidden="true">⛵</span>' : '';   // 整列可點：航向他的小島參觀
             var isFr = r.fid && (P.fl || []).indexOf(String(r.fid)) >= 0, tg = (isFr ? '<span class="fr">👥 好友</span>' : '') + (r.on ? '<span class="on">🟢 在線</span>' : '');   // 標記放在名字下方一行，名字不會被擠掉
             return '<li class="' + (r.nick === P.nick ? 'me' : '') + (isFr ? ' frd' : '') + '"' + (go ? ' data-sail="' + esc(r.fid) + '" data-n="' + esc(r.nick) + '" role="button" tabindex="0"' : '') + '><span class="r">' + (['🥇', '🥈', '🥉'][i] || (i + 1)) + '</span><span class="a">' + av(r) + '</span><span class="n">' + esc(r.nick) + (tg ? '<span class="lbtg">' + tg + '</span>' : '') +
@@ -537,6 +540,7 @@
           paint(k);
         }
         ov.addEventListener('click', function (e) {
+          var cm = e.target.closest('[data-cadm]'); if (cm) { CADM = cm.dataset.cadm; paint('cad'); return; }   // v150 本週／累計
           var b = e.target.closest('[data-tab]'); if (b) { show(b.dataset.tab); return; }
           var sl = e.target.closest('[data-sail]'); if (sl) { close(); if (sl.dataset.sail === P.fid) location.hash = '#mine'; else window.ISLE_VISIT(sl.dataset.sail, sl.dataset.n, cur); }
         });
