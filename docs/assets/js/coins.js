@@ -69,7 +69,7 @@
     trademax: '今天的兌換次數用完了，明天再來', nobeast: '神獸收藏裡沒有這隻了', awsrc: '覺醒過的神獸不能把親密度傳出去', nogift: '這份神獸禮物已經處理過或退回了', binfull: '對方還有 10 份神獸禮物沒處理，等他處理完再送', noshard: '碎片不夠，要同一隻神獸的頭、身、腳各一片', nobfruit: '沒有神獸果了：神獸試煉島、扭蛋島、拉霸都拿得到', bfedmax: '這隻神獸今天已經吃了 2 顆神獸果，明天再餵', gamecool: '太快了，休息幾秒再試', gachamax: '今天 3 次扭蛋抽完了，明天再來', swapmax: '今天的物資互換次數用完了（每天 5 次），明天再來', diamax: '今天的鑽石換金幣次數用完了（每天 3 次），明天再來', buymax: '今天買這樣東西的次數用完了，明天再來', notemax: '今天的悄悄話已經用完了，明天再聊',
     busy: '伺服器忙線中，請稍等一下再試', likeself: '不能幫自己按讚喔', likefast: '按太快了，等一下再按', likemax: '今天按讚次數用完了，明天再來', msgshort: '留言至少要 2 個字', imgbad: '圖片格式不對或太大，換一張試試', imgfail: '圖片存檔失敗，請稍後再試', msgmax: '今天的留言次數用完了，明天再來', admin: '只有站長可以這樣做',
     tired: '這一回合採完了，休息一下再來', closed: '這座島的資源剛消失了，每 20 分鐘會隨機換一批，到地圖上找有徽章的島吧', empty: '這座島今天的物資被採光了，明天會再長出來',
-    maxed: '已經蓋到最高級了', needland: '要先擴地才能升級（擴地後上限會提高）', needship: '要先在 🏪 商店島買到指定的船', needmax: '要先把小屋、噴水池、瞭望塔升到這塊地的最高等級', bigbusy: '擴地和五行神殿一次只能施工一項', nobeast2: '小島上沒有這隻神獸', gtmax: '這座島今天的挑戰次數用完了，明天再來', gbusy: '這隻神獸正在守護別的島，等守護結束才能再派', gbeastday: '這隻神獸今天已經守護過了，明天再派牠出門', gdaymax: '今天的守護名額用完了（每天最多 4 座守護島＋1 座指令百科島），明天再來', nosplit2: '靈脈試煉（分靈）已經取消了，現在每隻神獸每天守護 1 次', noretry: '守護試煉每天只能考 1 次，明天再來', splitlv: '神獸等級不夠，還不能做靈脈試煉', splitaw: '要先讓神獸覺醒，才能分靈第 3 隻', gcool: '你剛卸任這座島，過一會兒才能再挑戰', gmine: '你已經在守護這座島了', shielded: '這座島正在五行結界中，暫時不能挑戰', noqbank: '這座島的題庫還在準備中', nopaper: '找不到考卷，請重新開始試煉', gexpired: '考試時間已經超過了，請重新挑戰', nogpend: '目前沒有可以領的守護獎勵', notguard: '你沒有在守護這座島', sandlv: '守護的神獸要 Lv5 以上才能撒結界砂', shielded2: '這座島已經有結界了', nosand: '沒有五行結界砂', sandmax: '今天撒結界砂的次數用完了', sandisles: '同時最多只能保護 2 座島', fishmax: '今天的釣魚次數用完了，升級釣魚碼頭可以多釣幾次', cooking: '料理小屋正在煮，等煮好再煮下一道', needlv: '設施等級不夠，先升級', jobbusy: '手上的案子還沒交稿', jobmax: '今天已經接滿案子了，明天再來', claimed: '這個獎勵已經領過了', cxno: '還沒集滿，繼續收集吧', needtemple: '五行神殿等級不夠，先到我的小島升級神殿', twlost: '今天在五行塔輸了，明天再來挑戰', twtop: '這週已經爬到塔頂了！下週一重置', awlv: '神獸要到 Lv10 才能覺醒', beastonly: '這道料理只有神獸能吃', needbeast: '要先收集更多種神獸，才能升級五行神殿', planted: '這塊田已經種了東西', notyet: '還沒長好喔，再等等', nohouse: '要先蓋小屋才能領養寵物',
+    maxed: '已經蓋到最高級了', needland: '要先擴地才能升級（擴地後上限會提高）', needship: '要先在 🏪 商店島買到指定的船', needmax: '要先把小屋、噴水池、瞭望塔升到這塊地的最高等級', bigbusy: '擴地和五行神殿一次只能施工一項', nobeast2: '小島上沒有這隻神獸', gtmax: '這座島今天的挑戰次數用完了，明天再來', gbusy: '這隻神獸正在守護別的島，等守護結束才能再派', gbeastday: '這隻神獸今天已經守護過了，明天再派牠出門', gdaymax: '今天的守護名額用完了（每天最多 4 座守護島＋1 座指令百科島），明天再來', nosplit2: '靈脈試煉（分靈）已經取消了，現在每隻神獸每天守護 1 次', noretry: '守護試煉每天只能考 1 次，明天再來', splitlv: '神獸等級不夠，還不能做靈脈試煉', splitaw: '要先讓神獸覺醒，才能分靈第 3 隻', gcool: '你剛卸任這座島，過一會兒才能再挑戰', gmine: '你已經在守護這座島了', shielded: '這座島正在五行結界中，暫時不能挑戰', noqbank: '這座島的題庫還在準備中', nopaper: '找不到考卷，請重新開始試煉', gexpired: '考試時間已經超過了，請重新挑戰', nogpend: '目前沒有可以領的守護獎勵', notguard: '你沒有在守護這座島', sandlv: '守護的神獸要 Lv5 以上才能撒結界砂', shielded2: '這座島已經有結界了', nosand: '沒有五行結界砂', sandmax: '今天撒結界砂的次數用完了', sandisles: '同時最多只能保護 2 座島', fishmax: '今天的釣魚次數用完了，升級釣魚碼頭可以多釣幾次', cooking: '料理小屋正在煮，等煮好再煮下一道', needlv: '設施等級不夠，先升級', jobbusy: '手上的案子還沒交稿', jobmax: '今天已經接滿案子了，明天再來', claimed: '這個獎勵已經領過了', cxno: '還沒集滿，繼續收集吧', needtemple: '五行神殿等級不夠，先到我的小島升級神殿', twlost: '今天的五行塔挑戰次數用完了，明天再來（或花 💎2 多挑戰一次）', twnob: '這場戰鬥已經結束了', twnoeasy: '這隻魔王不能選簡單題', twtop: '這週已經爬到塔頂了！下週一重置', awlv: '神獸要到 Lv10 才能覺醒', beastonly: '這道料理只有神獸能吃', needbeast: '要先收集更多種神獸，才能升級五行神殿', planted: '這塊田已經種了東西', notyet: '還沒長好喔，再等等', nohouse: '要先蓋小屋才能領養寵物',
     petowned: '這種動物已經領養過了', petmax: '小屋住滿了，升級小屋就能多養一隻', nocoin: '金幣不夠喔', petfull: '牠已經吃得飽飽的了', patted: '今天已經摸過牠了',
     watered: '今天已經幫他澆過水了', nocrop: '他的田裡現在沒有在長的菜', closed: '這座島的主人沒有開放參觀', nodrop: '這個寶物已經被海浪沖走了', chestmax: '今天的寶箱都撿完了，明天再來', chestidle: '要在島上有動作才撿得到寶箱', got: '你已經領過了', dropmax: '今天撿到的寶物夠多了，明天再來', notyet: '這個任務還沒完成喔', annshort: '公告內容至少要 2 個字'
   };
@@ -107,6 +107,7 @@
       if (!j.ok) { if (j.err === 'nocode') logout(); return; }
       apply(j.p);
       if (j.add) { emit({ t: 'add', n: j.add }); toast('🪙 +' + j.add + '　' + (j.p.streak > 1 ? '每日登島（連續 ' + j.p.streak + ' 天）' : '每日登島') + (j.sdia ? '・連續滿 ' + j.p.streak + ' 天，送 💎' + j.sdia + '！' : '')); }
+      if (j.twprize) { var tz = j.twprize; setTimeout(function () { toast('🏯 上週五行塔第 ' + tz.rk + ' 名（第 ' + tz.fl + ' 層）' + (tz.rk === 1 ? '👑 冠軍' : '') + '！獎勵 💎' + tz.dia + ' 已發放'); }, 4200); }   // v149
       if (j.cwprize) { var cz = j.cwprize, g = cz.got || {}, NM = { dia: '💎', coin: '🪙', bfruit: '🍑', wood: '🪵', stone: '🪨', iron: '🔩' };   // v122 上週能力試煉名次獎勵
         setTimeout(function () { toast('🏆 上週能力試煉第 ' + cz.rk + ' 名（' + cz.b + ' / 20）！獎勵已發放：' + Object.keys(g).map(function (k) { return (NM[k] || k) + ' ' + g[k]; }).join('、')); }, 2600); }
     }).catch(function () {});
@@ -469,8 +470,8 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pwPaint); else pwPaint();
 
   /* ---------- 排行榜 ---------- */
-  var TABS = [['coin', '🪙 金幣'], ['res', '🧺 物資'], ['dia', '💎 鑽石'], ['isle', '🏝️ 島主'], ['beast', '🐲 神獸']];
-  var TAB_NOTE = { beast: '神獸戰力＝小島上每隻神獸的 HP 加總（個體值 IV、等級愈高，種類愈多，戰力愈高）', coin: '依目前金幣排名', res: '依累計採集的物資排名（兌換、送禮不會掉名次）', dia: '依你現在手上有幾顆鑽石排名（拉霸、扭蛋、撿到的都算；換成金幣或送人就會少）', isle: '島主分＝小屋等級×10＋裝飾＋寵物親密度' };
+  var TABS = [['coin', '🪙 金幣'], ['res', '🧺 物資'], ['dia', '💎 鑽石'], ['isle', '🏝️ 島主'], ['beast', '🐲 神獸'], ['tw', '🏯 五行塔']];
+  var TAB_NOTE = { tw: '五行塔本週爬到的層數（同層比本週困難題答對數，再比誰先到）；每週一重置，前 3 名發 💎5／💎3／💎2', beast: '神獸戰力＝小島上每隻神獸的 HP 加總（個體值 IV、等級愈高，種類愈多，戰力愈高）', coin: '依目前金幣排名', res: '依累計採集的物資排名（兌換、送禮不會掉名次）', dia: '依你現在手上有幾顆鑽石排名（拉霸、扭蛋、撿到的都算；換成金幣或送人就會少）', isle: '島主分＝小屋等級×10＋裝飾＋寵物親密度' };
   /* 排行榜快取：三頁一次拿回來，存在這台裝置；打開時先顯示，再背景更新 */
   var TKEY = 'cw-top', TOPC = null, topReq = null;
   try { TOPC = JSON.parse(localStorage.getItem(TKEY) || 'null'); } catch (e) { TOPC = null; }
@@ -519,13 +520,14 @@
           if (nn) nn.textContent = TOPC && TOPC.n != null ? (TOPC.on != null ? '🟢 現在 ' + TOPC.on + ' 位在線・' : '') + '⚓ 共 ' + TOPC.n + ' 位船長' : '';
           var rows = TOPC && TOPC.all && TOPC.all[k];
           if (!rows) { body.innerHTML = '<p>載入中…</p>'; return; }
-          if (!rows.length) { body.innerHTML = '<p>' + (k === 'coin' ? '還沒有人上榜，你來當第一名！' : k === 'isle' ? '還沒有人蓋小島，去我的小島蓋一間小屋吧！' : k === 'beast' ? '還沒有人擁有神獸，去神獸試煉島合成第一隻吧！' : '還沒有人上榜，去物資島採集吧！') + '</p>'; return; }
-          body.innerHTML = '<ol class="cw-lb">' + rows.map(function (r, i) {
-            var v = k === 'res' ? '🧺 ' + r.v : k === 'dia' ? '💎 ' + r.v : k === 'isle' ? '🏝️ ' + r.v : k === 'beast' ? '⚔️ ' + r.v : '🪙 ' + r.v;
+          var hall = k === 'tw' && TOPC.all.twp && TOPC.all.twp.length ? '<p style="margin:0 0 6px;font-size:13px">🏛️ 上週名人堂：' + TOPC.all.twp.map(function (x, i) { return ['👑', '🥈', '🥉'][i] + ' ' + esc(x.nick) + '（' + x.fl + ' 層）'; }).join('、') + '</p>' : '';   // v149
+          if (!rows.length) { body.innerHTML = (k === 'tw' ? hall : '') + '<p>' + (k === 'coin' ? '還沒有人上榜，你來當第一名！' : k === 'isle' ? '還沒有人蓋小島，去我的小島蓋一間小屋吧！' : k === 'beast' ? '還沒有人擁有神獸，去神獸試煉島合成第一隻吧！' : k === 'tw' ? '這週還沒有人爬五行塔，去 🐲 神獸試煉島挑戰吧！' : '還沒有人上榜，去物資島採集吧！') + '</p>'; return; }
+          body.innerHTML = hall + '<ol class="cw-lb">' + rows.map(function (r, i) {
+            var v = k === 'res' ? '🧺 ' + r.v : k === 'dia' ? '💎 ' + r.v : k === 'isle' ? '🏝️ ' + r.v : k === 'beast' ? '⚔️ ' + r.v : k === 'tw' ? '🏯 ' + r.v + ' 層' : '🪙 ' + r.v;
             var go = r.fid && window.ISLE_VISIT, sail = go ? '<span class="go" aria-hidden="true">⛵</span>' : '';   // 整列可點：航向他的小島參觀
             var isFr = r.fid && (P.fl || []).indexOf(String(r.fid)) >= 0, tg = (isFr ? '<span class="fr">👥 好友</span>' : '') + (r.on ? '<span class="on">🟢 在線</span>' : '');   // 標記放在名字下方一行，名字不會被擠掉
             return '<li class="' + (r.nick === P.nick ? 'me' : '') + (isFr ? ' frd' : '') + '"' + (go ? ' data-sail="' + esc(r.fid) + '" data-n="' + esc(r.nick) + '" role="button" tabindex="0"' : '') + '><span class="r">' + (['🥇', '🥈', '🥉'][i] || (i + 1)) + '</span><span class="a">' + av(r) + '</span><span class="n">' + esc(r.nick) + (tg ? '<span class="lbtg">' + tg + '</span>' : '') +
-              (k === 'res' ? '<span class="s">' + bagLine(r.bag) + '</span>' : '') + (k === 'beast' && r.bs ? '<span class="bsl">' + r.bs.map(function (b) { return '<i><u>' + ({ dragon: '🐉 水靈龍', phoenix: '🔥 火鳳凰', qilin: '🦌 木麒麟', tiger: '🐯 金白虎', tortoise: '🐢 土靈龜' }[b.k] || '🐲 神獸') + '</u> <u>IV' + b.iv + '・Lv' + b.lv + '</u>' + (b.hp != null ? ' <b>HP ' + b.hp + '</b>' : '') + '</i>'; }).join('') + '</span>' : '') + '</span><span class="c">' + v + '</span>' + sail + '</li>';
+              (k === 'res' ? '<span class="s">' + bagLine(r.bag) + '</span>' : '') + (k === 'beast' && r.bs ? '<span class="bsl">' + r.bs.map(function (b) { return '<i><u>' + ({ dragon: '🐉 水靈龍', phoenix: '🔥 火鳳凰', qilin: '🦌 木麒麟', tiger: '🐯 金白虎', tortoise: '🐢 土靈龜' }[b.k] || '🐲 神獸') + '</u> <u>IV' + b.iv + '・Lv' + b.lv + '</u>' + (b.hp != null ? ' <b>HP ' + b.hp + '</b>' : '') + '</i>'; }).join('') + '</span>' : '') + (k === 'tw' ? '<span class="s">' + ({ dragon: '🐉', phoenix: '🔥', qilin: '🦌', tiger: '🐯', tortoise: '🐢' }[r.bk] || '🐲') + ' 帶這隻爬・困難答對 ' + (r.hq || 0) + ' 題</span>' : '') + '</span><span class="c">' + v + '</span>' + sail + '</li>';
           }).join('') + '</ol>';
         }
         function show(k) {

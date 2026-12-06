@@ -1181,6 +1181,24 @@ button.lk{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .mi-pet.shn .sv,.mi-pet.shn u{filter:hue-rotate(150deg) saturate(1.5) drop-shadow(0 0 6px #f0abfc)}
 .mi-pet.aw .sv{filter:drop-shadow(0 0 6px #fde047) drop-shadow(0 0 14px #f59e0b)}
 .tw-st{font-size:13px;margin:4px 0}
+/* v149 五行塔答題戰鬥 */
+.tw-rk{margin:6px 0 8px;padding:8px 10px;border-radius:12px;background:rgba(253,224,71,.14);border:1px dashed #f59e0b}
+.tw-rk ol{list-style:none;margin:4px 0 0;padding:0}.tw-rk li{display:flex;align-items:center;gap:6px;padding:3px 0;cursor:pointer}.tw-rk li.me b{color:#b45309}.tw-rk li small{opacity:.75;margin-left:auto}.tw-rk li i{font-style:normal}
+.tw-ar{display:flex;align-items:stretch;justify-content:space-between;gap:6px;margin:8px 0}
+.tw-f{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;background:rgba(52,211,153,.12);border:2px solid #34d399;text-align:center}
+.tw-f.gd{background:rgba(248,113,113,.12);border-color:#f87171}.tw-f b{font-size:14px}.tw-f small{font-size:12px;opacity:.8}
+.tw-e{font-size:44px;line-height:1.1;display:inline-block}.tw-f.gd .tw-e{transform:scaleX(-1)}
+.tw-h{font-size:13px;letter-spacing:-1px;line-height:1.2;word-break:break-all}
+.tw-hp{position:relative;width:100%;height:16px;border-radius:9px;background:#fee2e2;overflow:hidden}.tw-hp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ef4444,#f97316);transition:width .5s}.tw-hp span{position:relative;font-size:11px;font-weight:800;color:#7f1d1d}
+.tw-vs{align-self:center;font-weight:900;font-size:20px;color:#b45309;text-align:center}.tw-vs small{display:block;font-size:11px;font-weight:700}
+.tw-lv{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.tw-lv .btn{display:flex;flex-direction:column;align-items:center;min-width:86px}.tw-lv small{font-size:11px;font-weight:600}
+.tw-q p{font-size:15px;margin:6px 0}.tw-o{display:block;width:100%;text-align:left;margin:5px 0;padding:9px 12px;border-radius:10px;border:2px solid #cbd5e1;background:#fff;font-size:14px;cursor:pointer;color:#0f172a}
+.tw-o.sel{border-color:#3b82f6}.tw-o.ok{border-color:#16a34a;background:#dcfce7}.tw-o.bad{border-color:#dc2626;background:#fee2e2}
+.tw-tb{position:relative;height:18px;border-radius:9px;background:#e2e8f0;overflow:hidden}.tw-tb i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#22c55e;transition:width .2s linear}.tw-tb i.hot{background:#ef4444}.tw-tb span{position:relative;display:block;text-align:center;font-size:12px;font-weight:800;color:#0f172a}
+.tw-atk .tw-e{animation:twAtk .5s}.tw-atk2 .tw-e{animation:twAtk2 .5s}.tw-hit{animation:twHit .5s}.tw-shake{animation:twShake .5s}
+@keyframes twAtk{50%{transform:translateX(40px) scale(1.2)}}@keyframes twAtk2{50%{transform:scaleX(-1) translateX(40px) scale(1.2)}}
+@keyframes twHit{30%{filter:brightness(2);transform:translateX(6px)}60%{transform:translateX(-4px)}}
+@keyframes twShake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 /* v85 分類選單、Lv9 以上徽章、可點的小屋／神殿／紀念碑 */
 .mi-cats{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
 .mi-cat{border:1px solid rgba(253,224,71,.55);background:rgba(255,255,255,.08);color:inherit;border-radius:999px;padding:6px 11px;font-weight:800;font-size:13px;cursor:pointer}
@@ -1798,7 +1816,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
         <li>好友可以：🎁 每天送對方 1 個物資、✉️ 傳悄悄話（100 字）、🏝️ 參觀小島、💧 澆水。</li>
         <li>📮 <b>留言碼頭</b>：公開留言與互相回覆（300 字，每天合計 10 則，可貼網址）。</li>
         <li>📢 <b>公告</b>：站長發的最新消息，登島時會通知你，也能按上方 📢 重看。</li>
-        <li>🏆 <b>排行榜</b>有四頁：金幣、物資、鑽石、島主。</li>
+        <li>🏆 <b>排行榜</b>有六頁：金幣、物資、鑽石、島主、神獸、五行塔（每週一重置）。</li>
       </ul></section>
       <section class="hp" data-p="5" hidden><ul>
         <li>🎮 <b>指令快打島</b>（60 秒點指令）和 <b>指令跑酷島</b>（看提示跑向正確指令）各有一個 AutoCAD 指令遊戲和全站排行榜。</li>
@@ -3998,13 +4016,13 @@ function miInfo(t,kind){
   if(kind==='house'){var HC=((R.houseCap||[0,10])[d.xl||1])||10;ttl=HOUSEI[d.h]+' 小屋 Lv'+d.h;em=['🏠','✨','🔨'];
     h='<p>小屋越高級，能養的寵物越多（現在最多 '+Math.min(d.h,8)+' 隻，Lv8 以上養 8 隻），島主分也越高（每級 +10）。</p><p>這塊地小屋最高 Lv'+HC+'；擴地到 Lv2／Lv3／Lv4 後，最高可以升到 Lv12／Lv14／Lv16（Lv11 以上要 💎）。</p>'+(d.hb?'<p>🔨 正在升 Lv'+d.hb.t+'，可以在施工中按「💎 立即完成」。</p>':'')}
   else if(kind==='temple'){var have={};(d.pets||[]).forEach(function(p){var e=PV_BEAST[p.k];if(e)have[e]=1});var tl=d.tl||1;ttl='⛩️ 五行神殿 Lv'+tl;em=['💧','🔥','🌿','⚙️','⛰️'];
-    h='<p>島上有哪一種神獸，就點亮那一顆光球（'+TEMPLE_EL.map(function(e){return (have[e[0]]?'●':'○')+e[2]}).join(' ')+'），五種到齊整座發金光。</p><div class="mi-chk">'+[1,2,3,4].map(function(l){return '<span class="'+(tl>=l?'ok':'')+'">'+(tl>=l?'✅':'🔒')+' Lv'+l+'：'+TEMPLE_ABOUT[l]+'</span>'}).join('')+'</div><p>升級條件：Lv2 要 1 種神獸、Lv3 要 3 種、Lv4 要 5 種＋⛵ 皇家旗艦。到下方「🏗️ 建造」升級。</p>'}
+    h='<p>島上有哪一種神獸，就點亮那一顆光球（'+TEMPLE_EL.map(function(e){return (have[e[0]]?'●':'○')+e[2]}).join(' ')+'），五種到齊整座發金光。</p><div class="mi-chk">'+[1,2,3].map(function(l){return '<span class="'+(tl>=l?'ok':'')+'">'+(tl>=l?'✅':'🔒')+' Lv'+l+'：'+TEMPLE_ABOUT[l]+'</span>'}).join('')+'</div><p>升級條件：Lv2 要 1 種神獸、Lv3 要 5 種＋⛵ 皇家旗艦。到下方「🏗️ 建造」升級。</p><p>🔥 <b>覺醒</b>：神獸練到 Lv10 後，花 🍑 神獸果 ×10、同種碎片頭／身／腳各 ×2、💎 ×5 就能覺醒——戴上王冠、技能效果加倍，帶去五行塔多 2 顆心、每次攻擊 +1。</p>'}
   else if(kind==='ship'){var sk=+(t.dataset.sk||0),SN=R.shipNames||['小木帆船','彩旗帆船','海盜大帆船','商賈雙桅船','皇家旗艦','鑽石龍船'],own=(d.ships||[]),me=own.filter(function(x){return x.k===sk})[0];
     ttl='⛵ '+esc(me?me.n:SN[sk]||'小船');em=['⛵','🌊','💦','✨'];
     var needs=[];(R.landShip||[]).forEach(function(v,l){if(v===sk&&v)needs.push('擴地 Lv'+l)});(R.templeShip||[]).forEach(function(v,l){if(v===sk&&v)needs.push('五行神殿 Lv'+l)});
     h='<p>'+(me&&me.n!==me.d?'船型：'+esc(me.d)+'。':'')+(sk===d.shipCur?'這是你現在出航用的船，停在小島的碼頭邊。':'這艘船停在港口。')+'</p>'+
       (needs.length?'<p>擁有這艘船，才能升級：<b>'+needs.join('、')+'</b>。</p>':'')+
-      '<p>船可以在 🏪 商店島用金幣購買、取名字，航向別人的小島時就會開這艘船。擁有的船也是小島升級的門檻：擴地 Lv2／Lv3／Lv4 要彩旗帆船／海盜大帆船／商賈雙桅船，五行神殿 Lv4 要皇家旗艦。</p>'+
+      '<p>船可以在 🏪 商店島用金幣購買、取名字，航向別人的小島時就會開這艘船。擁有的船也是小島升級的門檻：擴地 Lv2／Lv3／Lv4 要彩旗帆船／海盜大帆船／商賈雙桅船，五行神殿 Lv3 要皇家旗艦。</p>'+
       '<b>船隊（'+own.length+' / '+SN.length+'）</b><div class="gq-ships">'+SN.map(function(n,i){var o=own.filter(function(x){return x.k===i})[0];return '<span class="'+(o?'':'off')+'">'+(o?'⛵ '+esc(o.n):'🔒 '+n)+'</span>'}).join('')+'</div>';
     t.classList.remove('rock');void t.offsetWidth;t.classList.add('rock');setTimeout(function(){t.classList.remove('rock')},1800);playSfx('row')}
   else{var M=d.mon||[],n=M.filter(function(m){return m[2]}).length;ttl='🏆 榮譽紀念碑 '+n+' / '+M.length;em=['🏆','👑','✨','🎉'];
@@ -4033,7 +4051,7 @@ function gdPaint(s){
     o+='<div class="gd-top"><div class="gd-shr'+(g.sh?' sh':'')+(g.shd>now?' shd':'')+'"><i class="gd-ped"></i>'+art+(g.aw?'<span class="gd-tag">🌟</span>':g.sh?'<span class="gd-tag">✨</span>':'')+'</div><div class="gd-inf">'+
       '<div>'+a[0]+' 船長 <b>'+esc(g.nick)+'</b> 的 '+(g.aw?'覺醒':'')+(g.sh?'✨異色':'')+a[1]+' Lv'+g.lv+'（IV '+g.iv+'）</div><small>試煉成績 '+g.sc+' / '+(cw?20:8)+'・用時 '+Math.round(g.ms/1000)+' 秒・守護還剩 '+hms(g.e-now)+(g.shd>now?'・✨ 五行結界中，'+hms(g.shd-now)+' 內不能挑戰':'')+'</small></div></div>'}
   else o+=GD.known?'<div class="gd-top"><div class="gd-shr emp"><span class="gd-emp"><b>🛡️</b>等你來守護</span></div><div class="gd-inf">這座島還沒有守護神獸，第一個通過試煉的船長就能放上神獸！</div></div>':'<div>⏳ 讀取守護資訊…</div>';
-  o+='<small style="display:block;margin-top:4px">'+(cw?'所有船長都能挑戰：回答 AutoCAD 2000～2027 原廠 2D／3D 指令題目（20 題、10 分鐘、答對 15 題通過，每天 1 次），成績都會記上能力試煉榜。帶神獸通過送 💎 1，還能放上神獸守護 3 小時，每 30 分鐘掉一次隨機獎勵（共 6 次），守滿還有寶箱；沒帶神獸的通過送 🪙 2 枚。本週榜前 10 名每週一發獎！':'回答這座島的文章題目（8 題、答對 6 題通過，每天 1 次）。通過後放上你的神獸守護 3 小時，期間每 1 小時掉一次隨機獎勵（共 3 次）、有人來讀文章再加金幣，守滿還有寶箱。')+'分數比現任守護者高（同分比速度）就能換下他。</small>';
+  o+='<small style="display:block;margin-top:4px">'+(cw?'所有船長都能挑戰：回答 AutoCAD 2000～2027 原廠 2D／3D 指令題目（20 題、10 分鐘、答對 15 題通過，每天 1 次），成績都會記上能力試煉榜。帶神獸通過送 💎 1，還能放上神獸守護 3 小時，每 30 分鐘掉一次隨機獎勵（共 6 次），守滿還有寶箱；沒帶神獸的通過送 🪙 2 枚。本週榜前 10 名每週一發獎！':'回答這座島的文章題目（10 題、3 分鐘、答對 8 題通過，每天 1 次；時間到會自動交卷）。通過後放上你的神獸守護 3 小時，期間每 1 小時掉一次隨機獎勵（共 3 次）、有人來讀文章再加金幣，守滿還有寶箱。')+'分數比現任守護者高（同分比速度）就能換下他。</small>';
   if(w.code)o+='<div class="gd-claim">'+(w.gpend?'<button class="btn btn-sm gd-cbtn" type="button" data-gdclaim>🎁 領守護獎勵（'+w.gpend+' 份）</button>':'')+'<small>🎁 守護獎勵每 '+(cw?'30 分鐘':'1 小時')+'累積一份，守滿 3 小時加送寶箱；會變成 🎁 守護禮物包，飄在 🏝️ 我的小島天空，點一下就領（這裡也能直接領）；有獎勵時「我的小島」按鈕會出現紅點，守滿也會寄信通知你。</small><button class="btn btn-ghost btn-sm" type="button" data-gdlog>📜 守護獎勵紀錄</button></div>';   /* v134；v147 紀錄 */
   o+='<div class="gdr">'+(w.code?'<button class="btn btn-primary btn-sm" type="button" data-gtry="'+s.id+'">'+(cw?'📚 挑戰能力試煉':'🐲 挑戰守護試煉')+'</button>':cw?'<button class="btn btn-primary btn-sm" type="button" data-gguest>📚 旅人試考（成績不上榜）</button> <button class="btn btn-ghost btn-sm" type="button" data-glogin>⚓ 登島挑戰排行榜</button>':'<button class="btn btn-primary btn-sm" type="button" data-glogin>⚓ 登島後挑戰</button>')+'</div></div>';
   box.innerHTML=o;
@@ -4103,7 +4121,7 @@ function gdExam(isle,bk,guest){
     if(!ov.isConnected)return;
     if(!(j&&j.ok))ov.remove();
     if(!j||!j.ok){toast('⚠️ '+COINS.errText(j)+(j&&j.left?'（還要 '+hms(j.left)+'）':''));return}
-    var P=j.paper,t0=Date.now(),sel=P.qs.map(function(){return null});
+    var P=j.paper,t0=Date.now(),sel=P.qs.map(function(){return null}),gAuto=0;
     var cw=isle==='cmdwiki',rk0=cw&&CW.me?CW.me.rk:null;   /* v97 交卷前的名次，用來算「排名 ↑」 */
     function prog(){var n=sel.filter(function(x){return x!=null}).length,pb=ov.querySelector('.gq-prog');if(!pb)return;pb.querySelector('i').style.width=(n/P.qs.length*100)+'%';pb.querySelector('.gq-n').textContent='已答 '+n+' / '+P.qs.length}
     function draw(){ov.innerHTML='<div class="gq-box"><h3>'+(isle==='*'?'🌌 靈脈試煉':cw?'📚 能力試煉・指令百科島':'🐲 守護試煉・'+esc(GDN[isle]||''))+'</h3><p style="font-size:13px">共 '+P.qs.length+' 題，'+Math.round(P.ttl/60000)+' 分鐘內交卷；同分時比答題速度。'+(P.left>0?'今天這座島還可以再考 '+P.left+' 次。':'每座島每天只能挑戰 1 次，好好作答！')+'</p>'+
@@ -4111,11 +4129,11 @@ function gdExam(isle,bk,guest){
       P.qs.map(function(q,k){return '<div class="gq-q"><b>'+(k+1)+'. '+esc(q.q)+' <small>'+['','⭐','⭐⭐','⭐⭐⭐'][q.d]+'</small></b>'+q.o.map(function(x,i){return '<label class="'+(sel[k]===i?'sel':'')+'" data-gk="'+k+'" data-gi="'+i+'">'+'ABCD'[i]+'. '+esc(x)+'</label>'}).join('')+'</div>'}).join('')+
       '<button class="btn btn-primary" type="button" data-gsub>📤 交卷</button> <button class="btn btn-ghost btn-sm" type="button" data-gx>放棄</button></div>'}
     draw();if(cw){cwMusic(true);var cwW=setInterval(function(){if(!ov.isConnected||!CW_BGM){clearInterval(cwW);cwMusic(false)}},700)}   /* v127 考場曲 */
-    var tm=setInterval(function(){var e=$('gqT');if(!e||!ov.isConnected){clearInterval(tm);return}var l=P.ttl-(Date.now()-t0);if(cw)cwMusicLeft(l);e.textContent='⏱️ '+Math.floor(l/60000)+':'+('0'+Math.floor(l%60000/1000)).slice(-2);e.classList.toggle('hot',l<60000);if(l<=0)clearInterval(tm)},500);
+    var tm=setInterval(function(){var e=$('gqT');if(!e||!ov.isConnected){clearInterval(tm);return}var l=P.ttl-(Date.now()-t0);if(cw)cwMusicLeft(l);e.textContent='⏱️ '+Math.floor(l/60000)+':'+('0'+Math.floor(l%60000/1000)).slice(-2);e.classList.toggle('hot',l<60000);if(l<=0){clearInterval(tm);e.textContent='⏱️ 0:00';var sb=ov.querySelector('[data-gsub]');if(sb&&!sb.disabled&&!guest){gAuto=1;toast('⏰ 時間到，自動交卷');sb.click()}}},500);   /* v149 時間到自動交卷 */
     ov.addEventListener('click',function(e){var lb=e.target.closest('[data-gk]');if(lb){sel[+lb.dataset.gk]=+lb.dataset.gi;lb.parentNode.querySelectorAll('label').forEach(function(x){x.classList.toggle('sel',x===lb)});lb.parentNode.classList.add('done');playSfx('tap');prog();return}
       var b=e.target.closest('button');if(!b)return;
       if(b.dataset.gx!=null){if(confirm('確定放棄這份考卷嗎？已經用掉 1 次挑戰機會。')){ov.remove();clearInterval(tm)}return}
-      if(b.dataset.gsub!=null){if(sel.some(function(x){return x==null})&&!confirm('還有題目沒作答，確定交卷？'))return;b.disabled=true;
+      if(b.dataset.gsub!=null){if(!gAuto&&sel.some(function(x){return x==null})&&!confirm('還有題目沒作答，確定交卷？'))return;b.disabled=true;
         (guest?COINS.call({a:'cwgs',id:P.id,ans:sel.map(function(x){return x==null?'':x})}):COINS.api({a:'gsubmit',ans:sel.map(function(x){return x==null?'':x})})).then(function(r){clearInterval(tm);
           if(!r||!r.ok){ov.remove();toast('⚠️ '+COINS.errText(r));return}
           if(r.guards)gdSet(r.guards);if(r.island&&!MI.fid){miCachePut(r.island);if(V.t==='mine'){MI.data=r.island;MI.at=Date.now();paintMine()}}
@@ -4181,35 +4199,78 @@ document.addEventListener('click',function(e){var t=e.target.closest('[data-gdcl
   COINS.api({a:'gclaim'}).then(function(j){if(!j||!j.ok){toast('⚠️ '+COINS.errText(j||{}));if(GDS)gdPaint(GDS);return}
     if(j.island)miCachePut(j.island);gpkOpen(j);if(GDS)gdPaint(GDS)}).catch(function(){toast('⚠️ 暫時連不上，請稍後再試');if(GDS)gdPaint(GDS)})});
 document.addEventListener('click',function(e){var t=e.target.closest('[data-gtry],[data-glogin],[data-gguest]');if(!t)return;if(t.hasAttribute('data-gguest')){gdExam('cmdwiki','',true);return}   /* v116 旅人試考 */if(t.dataset.glogin!=null){COINS.need(function(){if(GDS)gdPaint(GDS)});return}gdTry(t.dataset.gtry,t)});
-/* v83 五行塔：每週一重置 30 層、每 5 層魔王；神殿 Lv3 才能挑戰（沒到的人點了會提示去升級神殿） */
-var TW={d:null,busy:false};
+/* v149 五行塔（神殿 Lv2 起）：答題戰鬥。每回合自己選難度（簡單 1／普通 2／困難 4 攻擊，答錯扣 1／2／3 心），神獸的心看等級；
+   每週一重置 30 層、每 5 層一隻大魔王；每天 3 次挑戰；每週排行榜前 3 名發 💎 */
+var TW={d:null,busy:false,tm:0,qEnd:0,rk:null,fb:null};
+var TW_GEM={water:'🦀',fire:'🦎',wood:'🐗',metal:'🦂',earth:'🦏'},TW_BOSSE={5:'🌳',10:'🦁',15:'🗿',20:'🐍',25:'🛡️',30:'👹'};
+var TW_LV=[null,['簡單','🟢'],['普通','🟡'],['困難','🔴']];
+var TW_RULE={10:'答錯多扣 1 心',15:'不能選簡單題',20:'每題只有 12 秒',25:'答錯時魔王回 2 血',30:'每題換屬性＋以上全部規則'};
+function twHearts(n,mx){var o='';for(var i=0;i<mx;i++)o+=i<n?'❤️':'🖤';return o}
+function twGotTxt(gl){var NM={coin:'🪙',bfruit:'🍑 神獸果',sand:'✨ 結界砂',dia:'💎',chest:'🎁 守護寶箱',res3:'🪵🪨🔩 各'};return (gl||[]).map(function(g){if(g.k==='shard')return '🧩 '+((ANI[g.b]||[])[1]||'神獸')+'的'+({head:'頭',body:'身',foot:'腳'}[g.part]||'')+'碎片 ×1';return (NM[g.k]||g.k)+' ×'+g.n+(g.x2?'（全困難加倍）':'')+(g.top?'（登頂）':'')}).join('、')}
+function twRankHtml(){var j=TW.rk;if(!j)return '<div class="tw-rk"><small>🏆 本週排行榜載入中…</small></div>';
+  var row=function(x){return '<li class="'+(x.me?'me':'')+'"'+(x.fid?' data-twsail="'+esc(x.fid)+'" data-n="'+esc(x.nick)+'"':'')+'><span>'+(['🥇','🥈','🥉'][x.rk-1]||x.rk)+'</span><b>'+esc(x.nick)+'</b><small>'+(ANI[x.bk]?ANI[x.bk][0]:'')+' 第 '+x.fl+' 層・困難答對 '+x.hq+'</small>'+(x.fid?'<i>⛵</i>':'')+'</li>'};
+  var o='<div class="tw-rk"><b>🏆 本週排行榜</b>'+(j.top.length?'<ol>'+j.top.slice(0,3).map(row).join('')+'</ol>':'<p class="mi-note">這週還沒有人過關，你來搶第一！</p>');
+  o+='<p class="mi-note" style="margin:4px 0">'+(j.me?'📍 我的名次：第 <b>'+j.me.rk+'</b> 名（第 '+j.me.fl+' 層）':'📍 我還沒上榜，過第 1 層就上榜')+'・共 '+j.total+' 人・每週一結算：🥇 💎5＋👑 冠軍、🥈 💎3、🥉 💎2</p>';
+  if(j.prev&&j.prev.length)o+='<p class="mi-note" style="margin:0">🏛️ 上週名人堂：'+j.prev.map(function(x){return (['👑','🥈','🥉'][x.rk-1])+' '+esc(x.nick)+'（'+x.fl+' 層）'}).join('、')+'</p>';
+  return o+'</div>'}
+function twRankLoad(){COINS.api({a:'twtop'}).then(function(j){if(j&&j.ok){TW.rk=j;var r=$('twRk');if(r)r.innerHTML=twRankHtml()}}).catch(function(){})}
+function twGuardEm(g){return g.boss?(TW_BOSSE[g.fl]||'👹'):(TW_GEM[g.el]||'👾')}
 function twPaint(){
-  var b=$('twBox');if(!b||V.t!=='trial')return;var d=TW.d,w=COINS.get();
-  var head='<h4>🏯 五行塔</h4><p class="mi-note">帶一隻神獸往上爬，每層守著一隻屬性隨機的守衛神獸，每 5 層一個魔王。勝率看你的神獸戰力（IV、等級、覺醒）和五行相剋：💧水剋🔥火、🔥火剋⚙️金、⚙️金剋🌿木、🌿木剋⛰️土、⛰️土剋💧水。每過一層拿 🪙，打倒魔王再送 🍑 ×2；輸了當天就不能再爬，隔天從那層繼續；每週一重置。</p>';
-  if(!w.code){b.innerHTML=head+'<button class="btn btn-primary btn-sm" type="button" data-twlogin>⚓ 登島後挑戰</button>';return}
-  if(!d){b.innerHTML=head+'<p class="mi-note">載入中…</p>';return}
-  if((d.tl||1)<3){b.innerHTML=head+'<p class="mi-note">🔒 你的五行神殿是 Lv'+(d.tl||1)+'，要升到 <b>Lv3</b> 才能挑戰五行塔。</p><button class="btn btn-primary btn-sm need" type="button" data-twlock>🏯 挑戰五行塔</button>';return}
-  var T=d.tw||{},g=T.next,bp=d.pets.filter(function(p){return PV_BEAST[p.k]});
-  var o=head+'<p class="tw-st">本週已爬到第 <b>'+(T.fl||0)+'</b> / '+((d.rules&&d.rules.twFloors)||30)+' 層・最高紀錄 '+(T.top||0)+' 層'+(T.lost?'・<b style="color:#b91c1c">今天輸了，明天再來</b>':'')+'</p>';
-  if(T.lost)o+='<div class="tw-b"><button class="btn btn-primary btn-sm" type="button" data-twretry>💎'+((d.rules&&d.rules.retryDia)||2)+' 再挑戰一次</button></div>';
-  if(g)o+='<p class="tw-st">下一層：第 '+g.fl+' 層'+(g.boss?' 👹 魔王':'')+'・守衛 '+ELN[g.el][0]+' '+ELN[g.el][1]+'屬性・戰力 '+g.pw+'</p>';else o+='<p class="tw-st">🎉 這週已經爬到塔頂了！</p>';
+  var bx=$('twBox');if(!bx||V.t!=='trial')return;var d=TW.d,w=COINS.get();clearInterval(TW.tm);
+  var head='<h4>🏯 五行塔</h4><p class="mi-note">帶一隻神獸答題闖關！每回合自己選題目難度：🟢 簡單攻擊 1、🟡 普通攻擊 2、🔴 困難攻擊 4；答錯扣自己的心（1／2／3 顆），每題 20 秒。神獸等級越高心越多（Lv1 3 顆～Lv10 8 顆，覺醒再 +2）。五行相剋：💧水剋🔥火、🔥火剋⚙️金、⚙️金剋🌿木、🌿木剋⛰️土、⛰️土剋💧水——剋對手攻擊 +1，被剋答錯多扣 1 心。每 5 層一隻大魔王，每天 3 次挑戰，每週一重置。</p>';
+  if(!w.code){bx.innerHTML=head+'<button class="btn btn-primary btn-sm" type="button" data-twlogin>⚓ 登島後挑戰</button>';return}
+  if(!d){bx.innerHTML=head+'<p class="mi-note">載入中…</p>';return}
+  var rk='<div id="twRk">'+twRankHtml()+'</div>';
+  if((d.tl||1)<2){bx.innerHTML=head+rk+'<p class="mi-note">🔒 你的五行神殿是 Lv'+(d.tl||1)+'，要升到 <b>Lv2</b> 才能挑戰五行塔。</p><button class="btn btn-primary btn-sm need" type="button" data-twlock>🏯 挑戰五行塔</button>';return}
+  var T=d.tw||{},B=T.b,R=(d.rules&&d.rules.tw)||{},o='';
+  if(B){var g=B.g||{},me=d.pets.filter(function(p){return p.id===B.id})[0]||{k:B.k,n:(ANI[B.k]||[])[1]},beat=TWB[B.el]===B.gel,beaten=TWB[B.gel]===B.el;
+    o+='<div class="tw-ar"><div class="tw-f me" id="twMe"><span class="tw-e">'+(ANI[B.k]||['🐲'])[0]+'</span><b>'+(B.aw?'👑 ':'')+esc(me.n||'')+'</b><small>'+ELN[B.el][0]+' '+ELN[B.el][1]+'</small><div class="tw-h">'+twHearts(B.hp,B.mx)+'</div></div>'+
+      '<div class="tw-vs">VS<small>第 '+B.fl+' 層</small></div>'+
+      '<div class="tw-f gd" id="twGd"><span class="tw-e">'+twGuardEm(g)+'</span><b>'+esc(g.n||'守衛')+'</b><small>'+ELN[B.gel][0]+' '+ELN[B.gel][1]+'</small><div class="tw-hp"><i style="width:'+(B.ghp/B.gmx*100)+'%"></i><span>'+B.ghp+' / '+B.gmx+'</span></div></div></div>';
+    o+='<p class="tw-st" style="text-align:center">'+(beat?'✨ 你剋對手：攻擊 +1':beaten?'⚠️ 對手剋你：答錯多扣 1 心':'屬性不相剋')+(B.aw?'・👑 覺醒攻擊 +1':'')+(g.boss&&TW_RULE[g.fl]?'・👹 '+TW_RULE[g.fl]:'')+'</p>';
+    if(B.q){var q=B.q;
+      o+='<div class="tw-q"><div class="tw-tb"><i id="twTb"></i><span id="twTs"></span></div><p><b>'+TW_LV[q.lv][1]+' '+TW_LV[q.lv][0]+'</b>　'+esc(q.q)+'</p>'+q.o.map(function(x,i){return '<button class="tw-o" type="button" data-twa="'+i+'">'+'ABCD'[i]+'. '+esc(x)+'</button>'}).join('')+'</div>';
+    }else{var atk=R.atk||[0,1,2,4],hu=R.hurt||[0,1,2,3];
+      o+='<p class="tw-st" style="text-align:center;font-weight:800">選這回合的題目難度：</p><div class="tw-lv">'+[1,2,3].map(function(l){var no=l===1&&g.noEasy;return '<button class="btn btn-sm '+(l===3?'btn-primary':'btn-ghost')+'" type="button" data-twlv="'+l+'"'+(no?' disabled':'')+'>'+TW_LV[l][1]+' '+TW_LV[l][0]+'<small>⚔️ '+(atk[l]+(beat?1:0)+(B.aw?1:0))+'・💔 '+(hu[l]+(beaten?1:0)+((g.boss&&(g.fl===10||g.fl===30))?1:0))+'</small></button>'}).join('')+'</div>'+
+        '<p class="mi-note" style="text-align:center">這層全部選 🔴 困難並過關，🪙 加倍！'+(B.qn?'（已答 '+B.qn+' 題）':'')+'</p><div class="tw-b" style="justify-content:center"><button class="btn btn-ghost btn-sm" type="button" data-twquit>🏳️ 放棄這層（算輸一次）</button></div>';}
+    bx.innerHTML=head+o;
+    if(B.q){TW.qEnd=Date.now()+B.q.left;var sec=B.q.sec*1000;TW.tm=setInterval(function(){var l=TW.qEnd-Date.now(),tb=$('twTb'),ts=$('twTs');if(!tb||V.t!=='trial'){clearInterval(TW.tm);return}tb.style.width=Math.max(0,l/sec*100)+'%';tb.classList.toggle('hot',l<5000);ts.textContent='⏱️ '+Math.max(0,Math.ceil(l/1000))+' 秒';if(l<=0){clearInterval(TW.tm);twAnswer(-1,null)}},200)}
+    return}
+  var g=T.next,bp=d.pets.filter(function(p){return PV_BEAST[p.k]}),left=T.left||0;
+  o+='<p class="tw-st">本週已爬到第 <b>'+(T.fl||0)+'</b> / '+((d.rules&&d.rules.twFloors)||30)+' 層・本週困難答對 '+(T.hq||0)+' 題・最高紀錄 '+(T.top||0)+' 層・今天還能挑戰 <b>'+left+'</b> 次</p>';
+  if(g)o+='<p class="tw-st">下一層：第 '+g.fl+' 層 '+twGuardEm(g)+' <b>'+(g.boss?'👹 魔王 ':'')+esc(g.n)+'</b>・'+ELN[g.el==='*'?'water':g.el][0]+(g.el==='*'?' 五行變幻':' '+ELN[g.el][1]+'屬性')+'・血量 '+g.hp+(g.boss&&TW_RULE[g.fl]?'・'+TW_RULE[g.fl]:'')+'</p>';else o+='<p class="tw-st">🎉 這週已經爬到塔頂了！下週一重置。</p>';
+  if(g&&!left)o+='<p class="mi-note" style="color:#b91c1c">今天的 3 次挑戰用完了，明天再來，或：</p><div class="tw-b"><button class="btn btn-primary btn-sm" type="button" data-twretry>💎'+(R.retry||2)+' 多挑戰一次</button></div>';
   if(!bp.length)o+='<p class="mi-note">你的小島上還沒有神獸，先到上面試煉，或到 🎁 扭蛋島抽一隻。</p>';
-  else if(g&&!T.lost)o+='<div class="tw-b">'+bp.map(function(p){var c=(d.twChance||{})[p.id]||{};return '<button class="btn btn-primary btn-sm" type="button" data-tw="'+esc(p.id)+'">⚔️ '+(ANI[p.k]||['🐲'])[0]+' '+(p.aw?'覺醒':'')+esc(p.n)+'（戰力 '+(c.pw||'?')+'・勝率 '+(c.p||'?')+'%）</button>'}).join('')+'</div>';
-  b.innerHTML=o;
+  else if(g&&left)o+='<p class="tw-st">選一隻神獸出戰：</p><div class="tw-b">'+bp.map(function(p){var h=(d.twHeart||{})[p.id]||3,el=PV_BEAST[p.k],bt=g.el!=='*'&&TWB[el]===g.el?' ✨剋':g.el!=='*'&&TWB[g.el]===el?' ⚠️被剋':'';return '<button class="btn btn-primary btn-sm" type="button" data-tw="'+esc(p.id)+'">⚔️ '+(ANI[p.k]||['🐲'])[0]+' '+(p.aw?'👑':'')+esc(p.n)+' Lv'+p.lv+'（❤️'+h+bt+'）</button>'}).join('')+'</div>';
+  o+='<p class="mi-note">🎁 每層 🪙 2＋（層數÷5）；魔王送 🍑 ×2、15% ✨ 結界砂；第 10 層 🧩 碎片、第 20 層 💎2、第 30 層 🎁 守護寶箱＋🍑 ×3。</p>';
+  bx.innerHTML=head+rk+o;
 }
-function twLoad(){TW.d=null;twPaint();if(!COINS.get().code)return;COINS.api({a:'island'}).then(function(j){if(j&&j.ok&&j.island){TW.d=j.island;if(!MI.fid)miCachePut(j.island)}twPaint()}).catch(function(){var b=$('twBox');if(b)b.innerHTML='<h4>🏯 五行塔</h4><p class="mi-note">⚠️ 暫時連不上，請稍後再試</p>'})}
+var TWB={water:'fire',fire:'metal',metal:'wood',wood:'earth',earth:'water'};
+function twLoad(){TW.d=null;twPaint();if(!COINS.get().code)return;twRankLoad();COINS.api({a:'island'}).then(function(j){if(j&&j.ok&&j.island){TW.d=j.island;if(!MI.fid)miCachePut(j.island)}twPaint()}).catch(function(){var b=$('twBox');if(b)b.innerHTML='<h4>🏯 五行塔</h4><p class="mi-note">⚠️ 暫時連不上，請稍後再試</p>'})}
+function twAct(q,cb){if(TW.busy)return;TW.busy=true;COINS.api(q).then(function(j){TW.busy=false;if(!j||!j.ok){toast('⚠️ '+COINS.errText(j));twLoad();return}if(j.island)TW.d=j.island;if(cb)cb(j);else twPaint()}).catch(function(){TW.busy=false;toast('⚠️ 暫時連不上，請稍後再試');twLoad()})}
+function twAnswer(k,btn){clearInterval(TW.tm);if(TW.busy)return;
+  [].forEach.call(pBody.querySelectorAll('[data-twa]'),function(x){x.disabled=true});if(btn)btn.classList.add('sel');
+  twAct({a:'twa',k:k},function(j){var r=j.tw||{},os=pBody.querySelectorAll('[data-twa]');
+    if(os[r.ans])os[r.ans].classList.add('ok');if(!r.ok&&btn)btn.classList.add('bad');
+    var me=$('twMe'),gd=$('twGd');
+    if(r.ok){if(me)me.classList.add('tw-atk');if(gd){gd.classList.add('tw-hit');fxAt(gd,['⚔️','💥'])}playSfx('row')}
+    else{if(gd)gd.classList.add('tw-atk2');if(me){me.classList.add('tw-shake');fxAt(me,['💢','💔'])}playSfx('flip')}
+    var msg=r.ok?'⚔️ 答對！造成 '+r.dmg+' 點傷害':(r.late||k<0?'⏰ 時間到！':'❌ 答錯了！')+'扣 '+r.hurt+' 顆心'+(r.heal?'，魔王回了 '+r.heal+' 血':'');
+    if(r.w&&!r.ok)msg+='（'+r.w+'）';toast(msg);
+    setTimeout(function(){
+      if(r.win){var b=$('twBox');if(b)fxAt(b,['🏯','🎉','🪙','✨']);playSfx('chest');toast('🏯 過關！獲得 '+twGotTxt(r.got));twRankLoad()}
+      else if(r.lose)toast('💥 你的神獸倒下了……今天還能挑戰 '+(((TW.d||{}).tw||{}).left||0)+' 次');
+      twPaint()},r.win||r.lose?1500:1300)})}
 pBody.addEventListener('click',function(e){
-  if(V.t!=='trial')return;var t=e.target.closest('[data-tw],[data-twlock],[data-twlogin],[data-twretry]');if(!t)return;
-  if(t.dataset.twretry!=null){t.disabled=true;COINS.api({a:'diaretry',k:'tower'}).then(function(j){if(!j||!j.ok){toast('⚠️ '+COINS.errText(j));t.disabled=false;return}if(j.island)TW.d=j.island;toast('💎 可以再挑戰一次了！');twPaint()}).catch(function(){t.disabled=false;toast('⚠️ 暫時連不上')});return}
+  if(V.t!=='trial')return;var t=e.target.closest('[data-tw],[data-twlock],[data-twlogin],[data-twretry],[data-twlv],[data-twa],[data-twquit],[data-twsail]');if(!t)return;
+  if(t.dataset.twsail!=null){if(t.dataset.twsail===COINS.get().fid)location.hash='#mine';else window.ISLE_VISIT(t.dataset.twsail,t.dataset.n);return}
+  if(t.dataset.twretry!=null){twAct({a:'diaretry',k:'tower'},function(){toast('💎 多一次挑戰機會！');twPaint()});return}
   if(t.dataset.twlogin!=null){COINS.need(function(){twLoad()});return}
-  if(t.dataset.twlock!=null){toast('⛩️ 五行神殿要升到 Lv3 才能挑戰五行塔，先到 🏝️ 我的小島升級神殿');return}
-  if(TW.busy)return;TW.busy=true;t.disabled=true;
-  COINS.api({a:'tower',id:t.dataset.tw}).then(function(j){TW.busy=false;
-    if(!j||!j.ok){toast('⚠️ '+COINS.errText(j));twLoad();return}
-    var r=j.tw;if(j.island)TW.d=j.island;
-    if(r.win){fxAt(t,['⚔️','🎉','🪙','✨']);playSfx('chest');toast('🏯 第 '+r.g.fl+' 層過關！🪙 +'+((j.got||{}).n||0)+((j.got||{}).bfruit?'・打倒魔王 🍑 ×'+j.got.bfruit:''))}
-    else{fxAt(t,['💥','😵']);toast('💥 第 '+r.g.fl+' 層落敗（勝率 '+r.p+'%），明天再來挑戰')}
-    twPaint()}).catch(function(){TW.busy=false;toast('⚠️ 暫時連不上，請稍後再試');twLoad()});
+  if(t.dataset.twlock!=null){toast('⛩️ 五行神殿要升到 Lv2 才能挑戰五行塔，先到 🏝️ 我的小島升級神殿');return}
+  if(t.dataset.twa!=null){twAnswer(+t.dataset.twa,t);return}
+  if(t.dataset.twlv!=null){playSfx('tap');twAct({a:'twq',lv:+t.dataset.twlv});return}
+  if(t.dataset.twquit!=null){if(!confirm('確定放棄這層嗎？會用掉今天 1 次挑戰。'))return;twAct({a:'twquit'},function(){toast('🏳️ 已放棄這層');twPaint()});return}
+  if(t.dataset.tw!=null){playSfx('tap');twAct({a:'twgo',id:t.dataset.tw})}
 });
 function betDraw(k){var f=$('betF');if(!f||V.t!==k)return;try{if(f.contentWindow&&f.contentWindow.betSync)f.contentWindow.betSync()}catch(e){}}
 window.AIKB_BET={
@@ -4583,7 +4644,7 @@ FACI.fish=['🎣','釣魚碼頭','',''];
 var FAC_SVG={lumber:'<svg class="fac-svg" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58" rx="27" ry="4" fill="rgba(0,0,0,.2)"/><rect x="12" y="28" width="36" height="28" rx="2" fill="#c2834a" stroke="#6b3d16" stroke-width="2"/><path d="M13 35h34M13 42h34M13 49h34" stroke="#8d5a2b" stroke-width="1.5"/><path d="M6 31 30 11 54 31Z" fill="#8a3f17" stroke="#5a2a0e" stroke-width="2" stroke-linejoin="round"/><path d="M14 26 30 13 46 26" stroke="#b45309" stroke-width="2" fill="none"/><rect x="24" y="40" width="11" height="16" rx="1.5" fill="#5b3414"/><circle cx="32" cy="48" r="1" fill="#fbbf24"/><rect x="38" y="34" width="8" height="7" fill="#fde68a" stroke="#6b3d16" stroke-width="1.5"/><path d="M14 33h8l-1 3h-7z" fill="#e2e8f0" stroke="#64748b" stroke-width=".8"/><rect x="21.5" y="31.5" width="3" height="5" rx="1" fill="#92400e"/><g stroke="#6b3d16" stroke-width="1.5"><circle cx="50" cy="53" r="5" fill="#e0a96d"/><circle cx="59" cy="53" r="4.5" fill="#e0a96d"/><circle cx="54.5" cy="45" r="4.5" fill="#e0a96d"/></g><g fill="none" stroke="#a16207" stroke-width="1"><circle cx="50" cy="53" r="2"/><circle cx="59" cy="53" r="1.8"/><circle cx="54.5" cy="45" r="1.8"/></g></svg>',quarry:'<svg class="fac-svg" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58" rx="27" ry="4" fill="rgba(0,0,0,.2)"/><rect x="10" y="28" width="36" height="28" rx="2" fill="#a8adb5" stroke="#4b5563" stroke-width="2"/><path d="M11 36h34M11 44h34M11 52h34M20 28v8M34 28v8M14 36v8M28 36v8M40 36v8M20 44v8M38 44v8" stroke="#6b7280" stroke-width="1.3"/><path d="M4 31 28 12 52 31Z" fill="#475569" stroke="#1f2937" stroke-width="2" stroke-linejoin="round"/><path d="M12 26 28 14 44 26" stroke="#64748b" stroke-width="2" fill="none"/><rect x="22" y="41" width="11" height="15" rx="1.5" fill="#374151"/><path d="M44 57l3-9 6-3 5 3 3 9z" fill="#9ca3af" stroke="#4b5563" stroke-width="1.5" stroke-linejoin="round"/><path d="M50 57l2-5 4-1 3 6z" fill="#d6d3d1" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/><path d="M57 46 47 30" stroke="#92400e" stroke-width="3" stroke-linecap="round"/><path d="M40 33q7-7 15-2" stroke="#cbd5e1" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>',forge:'<svg class="fac-svg" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58" rx="27" ry="4" fill="rgba(0,0,0,.2)"/><rect x="40" y="9" width="8" height="18" fill="#78716c" stroke="#44403c" stroke-width="1.5"/><g class="fac-smoke" fill="#e2e8f0"><circle cx="44" cy="6" r="3" opacity=".8"/><circle cx="48" cy="2" r="2.2" opacity=".6"/></g><rect x="10" y="28" width="38" height="28" rx="2" fill="#c2410c" stroke="#7c2d12" stroke-width="2"/><path d="M11 35h36M11 42h36M11 49h36M18 28v7M30 28v7M42 28v7M24 35v7M36 35v7M18 42v7M42 42v7M24 49v7M36 49v7" stroke="#9a3412" stroke-width="1.2"/><path d="M4 31 29 13 54 31Z" fill="#57534e" stroke="#292524" stroke-width="2" stroke-linejoin="round"/><path d="M20 56V46a9 9 0 0 1 18 0v10z" fill="#1c1917" stroke="#7c2d12" stroke-width="1.5"/><ellipse class="fac-fire" cx="29" cy="52" rx="6" ry="4" fill="#f97316"/><ellipse class="fac-fire" cx="29" cy="52.5" rx="3.2" ry="2.2" fill="#fde047"/><path d="M50 49h12l-3 3h-2v4h4v2H51v-2h4v-4h-2z" fill="#4b5563" stroke="#1f2937" stroke-width="1"/></svg>'};FACI.kitchen=['🍳','料理小屋','',''];FACI.studio=['📐','CAD 繪圖工作室','',''];
 var DISHI={pie:'🥧',salad:'🥗',soup:'🍲',grill:'🍤',feast:'🍱'},NEEDI={fruit:['🍎','水果'],carrot:['🥕','胡蘿蔔'],cabbage:['🥬','高麗菜'],pumpkin:['🎃','南瓜'],fish:['🐟','魚'],bfruit:['🍑','神獸果']};
 var ELN={water:['💧','水'],fire:['🔥','火'],wood:['🌿','木'],metal:['⚙️','金'],earth:['⛰️','土']},BEAST_OF={water:'dragon',fire:'phoenix',wood:'qilin',metal:'tiger',earth:'tortoise'};
-var TEMPLE_ABOUT=[null,'📖 神獸圖鑑','🧬 神獸技能','🏯 五行塔（在 🐲 神獸試煉島）','🔥 神獸覺醒'];
+var TEMPLE_ABOUT=[null,'📖 神獸圖鑑','🧬 神獸技能＋🏯 五行塔（在 🐲 神獸試煉島）＋✨ 結界砂','🔥 神獸覺醒（Lv10 神獸變成覺醒型態：戴上王冠、技能效果加倍，五行塔多 2 顆心、攻擊 +1）'];   /* v149 神殿改 3 級 */
 function foodPlus(fd){var R=MI.data&&MI.data.rules||{};return fd==='fruit'?10:fd==='fish'?(R.fishFood||45):/^d_/.test(fd)?((R.dish||{})[fd.slice(2)]||{}).food||50:VEGI[fd][5]}
 function foodEm(fd){return fd==='fruit'?'🍎':fd==='fish'?'🐟':/^d_/.test(fd)?DISHI[fd.slice(2)]||'🍽️':VEGI[fd][0]}
 var GDI={flower:'🌷',sunflower:'🌻',lantern:'🏮',bench:'🪑',flag:'🚩',mailbox:'📮',parasol:'⛱️',statue:'🗿'};
@@ -4999,7 +5060,7 @@ function paintMineRaw(){
       '<div class="mi-build">'+JB.slice(1).map(function(x,i){var j=i+1,lock=sl<j;return '<div class="mi-bd'+(lock?' done':'')+'"><span class="mi-be">📐</span><div><b>'+x.name+'</b><small>畫 '+leftText(x.min*60000)+'・🪙 '+x.coin+(x.dia?' 💎 '+x.dia:'')+'</small>'+(lock?'<div class="mi-lock">🔒 工作室 Lv'+j+' 解鎖</div>':'<button class="btn btn-primary btn-sm" type="button" data-job="'+j+'"'+((d.jd||0)>=jday?' disabled':'')+'>✏️ 接案</button>')+'</div></div>'}).join('')+'</div>')+'</div>'}
   /* v83 五行神殿與神獸：技能、圖鑑、覺醒、紀念碑 */
   var tl2=d.tl||1,bpets=d.pets.filter(function(p){return PV_BEAST[p.k]}),SK=R.skill||{};
-  o+='<div class="p-sec" id="miBeast"><h4>⛩️ 五行神殿 Lv'+tl2+'・神獸玩法</h4><div class="mi-chk">'+[1,2,3,4].map(function(l){return '<span class="'+(tl2>=l?'ok':'')+'">'+(tl2>=l?'✅':'🔒')+' 神殿 Lv'+l+'：'+TEMPLE_ABOUT[l]+'</span>'}).join('')+'</div><p class="mi-note">神殿在上面「🏗️ 建造」升級，要先收集到足夠種類的神獸。</p>';
+  o+='<div class="p-sec" id="miBeast"><h4>⛩️ 五行神殿 Lv'+tl2+'・神獸玩法</h4><div class="mi-chk">'+[1,2,3].map(function(l){return '<span class="'+(tl2>=l?'ok':'')+'">'+(tl2>=l?'✅':'🔒')+' 神殿 Lv'+l+'：'+TEMPLE_ABOUT[l]+'</span>'}).join('')+'</div><p class="mi-note">神殿在上面「🏗️ 建造」升級，要先收集到足夠種類的神獸。</p>';
   o+='<h4>🧬 神獸技能</h4>'+(tl2<2?'<p class="mi-note">🔒 五行神殿升到 Lv2，島上的神獸就會發揮技能。</p>':'<div class="mi-chk">'+Object.keys(SK).map(function(el){var x=(d.skills||[]).filter(function(q){return q.el===el})[0];return '<span class="'+(x?'ok':'')+'">'+ELN[el][0]+' '+(ANI[BEAST_OF[el]]||['',''])[1]+'・'+SK[el].name+'：'+SK[el].d+(x?' <b>+'+x.pct+'%</b>':'（島上還沒有這種神獸）')+'</span>'}).join('')+'</div><p class="mi-note">效果看 IV 和等級（8%～20%），覺醒後加倍。</p>');
   var CX=d.cx||{},CXC=d.cxc||{},BK=['dragon','phoenix','qilin','tiger','tortoise'],VV=[['n','普通'],['iv','高 IV'],['aw','覺醒'],['sh','✨異色']];
   o+='<h4>📖 神獸圖鑑（'+Object.keys(CX).length+' / 20）</h4><div class="cx-g"><span></span>'+BK.map(function(k){return '<b>'+(ANI[k]||['',k])[1]+'</b>'}).join('')+VV.map(function(v){return '<b>'+v[1]+'</b>'+BK.map(function(k){var on=CX[k+'.'+v[0]];return '<span class="cx'+(on?' on':'')+(v[0]==='sh'?' sh':'')+'">'+(on||v[0]!=='sh'?(ANI[k]||['🐲'])[0]:'❔')+'</span>'}).join('')}).join('')+'</div>';
@@ -5008,12 +5069,12 @@ function paintMineRaw(){
   if(BK.every(function(k){return ['n','iv','aw'].every(function(v){return CX[k+'.'+v]})}))cxBtn.push(['all','全部 15 格（神獸大師）',' 💎'+((R.cxAll||{}).dia||10)]);
   o+='<p class="mi-note">拿到過就點亮，之後送人也不會熄。集滿一排（同一版本 5 種）送 💎'+((R.cxRow||{}).dia||3)+'、一列（同一種 3 個版本）送 🍑'+((R.cxCol||{}).bfruit||5)+'、全滿 15 格送 💎'+((R.cxAll||{}).dia||10)+'；異色是隱藏格（召喚時 1% 機率）。</p>'+(cxBtn.length?'<div class="tw-b">'+cxBtn.map(function(b){return CXC[b[0]]?'<button class="btn btn-ghost btn-sm" type="button" disabled>✅ '+b[1]+' 已領</button>':'<button class="btn btn-primary btn-sm" type="button" data-cx="'+b[0]+'">🎁 領 '+b[1]+b[2]+'</button>'}).join('')+'</div>':'');
   var AC=R.awCost||{bfruit:10,shard:2,dia:5},LVM=R.beastLvMax||10;
-  o+='<h4>🔥 神獸覺醒</h4>'+(tl2<4?'<p class="mi-note">🔒 五行神殿升到 Lv4 才能覺醒。覺醒要神獸 Lv'+LVM+'，花 🍑 神獸果 ×'+AC.bfruit+'、同種碎片頭身腳各 ×'+AC.shard+'、💎 ×'+AC.dia+'。</p>':
-    (bpets.length?'<div class="mi-build">'+bpets.map(function(p){var a=ANI[p.k]||['🐲',''];return '<div class="mi-bd'+(p.aw?' done':'')+'"><span class="mi-be">'+a[0]+'</span><div><b>'+(p.aw?'覺醒':'')+esc(p.n)+' Lv'+p.lv+'</b><small>'+(p.aw?'已經覺醒・技能加倍、五行塔戰力 ×1.3':'要 Lv'+LVM+'・🍑 ×'+AC.bfruit+'（有 '+(d.bfr||0)+'）・碎片頭身腳各 ×'+AC.shard+'・💎 ×'+AC.dia)+'</small>'+(p.aw?'':'<button class="btn btn-primary btn-sm" type="button" data-awaken="'+esc(p.id)+'"'+(p.lv<LVM?' disabled':'')+'>🔥 覺醒</button>')+'</div></div>'}).join('')+'</div>':'<p class="mi-note">島上還沒有神獸。</p>'));
+  o+='<h4>🔥 神獸覺醒</h4>'+(tl2<3?'<p class="mi-note">🔒 五行神殿升到 Lv3 才能覺醒（要 5 種神獸＋⛵ 皇家旗艦）。覺醒後戴上王冠、技能效果加倍，五行塔多 2 顆心、攻擊 +1。覺醒要神獸 Lv'+LVM+'，花 🍑 神獸果 ×'+AC.bfruit+'、同種碎片頭身腳各 ×'+AC.shard+'、💎 ×'+AC.dia+'。</p>':
+    (bpets.length?'<div class="mi-build">'+bpets.map(function(p){var a=ANI[p.k]||['🐲',''];return '<div class="mi-bd'+(p.aw?' done':'')+'"><span class="mi-be">'+a[0]+'</span><div><b>'+(p.aw?'覺醒':'')+esc(p.n)+' Lv'+p.lv+'</b><small>'+(p.aw?'已經覺醒・技能加倍、五行塔 +2 心、攻擊 +1':'要 Lv'+LVM+'・🍑 ×'+AC.bfruit+'（有 '+(d.bfr||0)+'）・碎片頭身腳各 ×'+AC.shard+'・💎 ×'+AC.dia)+'</small>'+(p.aw?'':'<button class="btn btn-primary btn-sm" type="button" data-awaken="'+esc(p.id)+'"'+(p.lv<LVM?' disabled':'')+'>🔥 覺醒</button>')+'</div></div>'}).join('')+'</div>':'<p class="mi-note">島上還沒有神獸。</p>'));
   var GU=d.gu||{},GRu=(R.guard)||{};   /* v84 守護 */
   o+='<h4>🛡️ 神獸守護</h4>'+(tl2<2?'<p class="mi-note">🔒 五行神殿升到 Lv2，就能到論壇教學島挑戰守護試煉，放上神獸守護 3 小時。</p>':
     '<div class="mi-chk">'+((GU.mine||[]).length?(GU.mine||[]).map(function(m){return '<span class="ok">'+(ANI[m.bk]||['🐲'])[0]+' 守護 '+esc(GDN[m.is]||m.is)+'・還剩 '+hms(m.e-Date.now())+(m.shd?'・✨ 結界中':'')+'</span>'+(m.shd?'':'<button class="btn btn-ghost btn-sm" type="button" data-gshd="'+m.is+'"'+(GU.sand?'':' disabled')+'>✨ 撒五行結界砂</button>')}).join(''):'<span>目前沒有守護任何島。到地圖上的論壇教學島，點「🐲 挑戰守護試煉」。</span>')+'</div>'+
-    '<p class="mi-note">✨ 五行結界砂 ×'+(GU.sand||0)+'（今天撒了 '+(GU.sd||0)+' / '+(GRu.sandDay||3)+'）：撒在你守護的島上，結界期間別人不能挑戰。要神殿 Lv3、守護的神獸 Lv'+(GRu.sandLv||5)+' 以上，同時最多保護 '+(GRu.sandIsles||2)+' 座島。結界砂從守護獎勵、五行塔魔王、扭蛋、釣魚、圖鑑全滿隨機取得。</p>'+
+    '<p class="mi-note">✨ 五行結界砂 ×'+(GU.sand||0)+'（今天撒了 '+(GU.sd||0)+' / '+(GRu.sandDay||3)+'）：撒在你守護的島上，結界期間別人不能挑戰。要神殿 Lv2、守護的神獸 Lv'+(GRu.sandLv||5)+' 以上，同時最多保護 '+(GRu.sandIsles||2)+' 座島。結界砂從守護獎勵、五行塔魔王、扭蛋、釣魚、圖鑑全滿隨機取得。</p>'+
     '<button class="btn btn-ghost btn-sm" type="button" data-gbuysand>💎'+((R.sandDia)||3)+' 換 1 把結界砂</button> '+(GU.pend?'<button class="btn btn-primary btn-sm" type="button" data-gclaim>🎁 領守護獎勵（'+GU.pend+' 份）</button>':'<p class="mi-note">守護期間會累積獎勵（指令百科島每 30 分鐘、其他守護島每 1 小時），回來這裡領。</p>')+
     '<p class="mi-note">🐲 今天派出：'+(bpets.map(function(p){return (GU.bd||{})[p.k]?(ANI[p.k]||['🐲'])[0]:''}).join('')||'還沒有')+'（守護島 '+(GU.gn||0)+' / '+(GU.gmax||4)+'、指令百科島 '+(GU.gc||0)+' / 1）。每隻神獸每天守護 1 次，有幾隻神獸就能守幾座島。</p>');
   var MON=d.mon||[],mn=MON.filter(function(m){return m[2]}).length;
@@ -5362,7 +5423,7 @@ pBody.addEventListener('click',function(e){
   if(d.job){var jn=+d.job;mineAct({a:'job',j:jn},t,function(){fxAt(t,['📐','✏️','✨']);playSfx('chest');toast('✏️ 接下案子，開始畫圖！')});return}
   if(d.jobdone!=null){mineAct({a:'jobdone'},t,function(j){var g=j.got||{};fxAt(t,['🪙','🪙','📤','✨']);playSfx('candy');toast('📤 交稿完成！拿到 🪙 '+(g.n||0)+(g.dia?' 💎 '+g.dia:''))});return}
   if(d.cx){mineAct({a:'cxclaim',c:d.cx},t,function(j){var g=j.got||{};fxAt(t,[g.k==='dia'?'💎':'🍑','🎉','✨']);playSfx('chest');toast('📖 圖鑑獎勵：'+(g.k==='dia'?'💎 鑽石':'🍑 神獸果')+' ×'+g.n)});return}
-  if(d.awaken){if(!confirm('確定要讓這隻神獸覺醒嗎？會用掉神獸果、碎片和鑽石。'))return;mineAct({a:'awaken',id:d.awaken},t,function(){fxAt(t,['🔥','✨','👑','🎉']);playSfx('chest');toast('🔥 覺醒成功！技能加倍、五行塔戰力提升')});return}
+  if(d.awaken){if(!confirm('確定要讓這隻神獸覺醒嗎？會用掉神獸果、碎片和鑽石。'))return;mineAct({a:'awaken',id:d.awaken},t,function(){fxAt(t,['🔥','✨','👑','🎉']);playSfx('chest');toast('🔥 覺醒成功！技能加倍，五行塔多 2 顆心、攻擊 +1')});return}
   if(d.collect){var ck=d.collect,cv=MI.data&&facView(MI.data,ck),ci=FACI[ck];if(!cv||!cv.n||!ci){toast('⏳ 還沒有產出，再等一下');return}
     fastAct({a:'collect',k:ck},t,function(dd,w){var f=dd.fac&&dd.fac[ck],el=Date.now()-MI.at;if(f){f.nx=(cv.n>=cv.cap?f.per:cv.nx)+el;f.n=0}if(w.bag)w.bag[ci[3]]=(w.bag[ci[3]]||0)+cv.n},function(){fxAt(t,[ci[2],ci[2],'✨','🧺']);playSfx('candy');toast('🧺 '+ci[1]+'：收到 '+ci[2]+' '+COSTN[ci[3]]+' ×'+cv.n)});return}
   if(d.chop!=null){var id=d.chop;fastAct({a:'chopwood',id:id},t,function(dd,w){(dd.wild||[]).forEach(function(x){if(String(x.id)===id){x.stage=0;x.count=(x.count||0)+1}});if(w.bag)w.bag.wood=(w.bag.wood||0)+3;w.tres=(w.tres||0)+3},function(){fxAt(t,['🪵','🪵','✨']);playSfx('candy');toast('🪓 採收木材 ×3')});return}
