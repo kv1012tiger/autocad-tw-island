@@ -1,0 +1,28 @@
+<div class="video-frame"><iframe src="https://www.youtube.com/embed/lcbpLwfJCXk" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+<p>一般在工作上常常有一些指令的副選項重複使用的機會很高，也就是要先輸入主指令再來輸入副選項，雖然只是多KEY一個鍵盤，但是對於每天使用CAD畫圖的朋友，在工作上能少輸入一個鍵就是效率的提升，這也就是為何會有別名(精簡指令)的緣故。</p>
+<p>所以在這裡寫了幾個簡單的LISP，把平常輸入的指令動作，從2個動作簡化為1個動作，以下提供二個範例供各位看倌參考，有問題請隨時提出來討論，也請多多推文支持一下喔~</p>
+<p>一、關於指令 LENGTHEN → 差值(DE)，以後使用 LN 即可完成這2個組合動作，並且可以直接輸入差值再來碰選物件。</p>
+<p>步驟1.如果要使用 LN (LISP快捷鍵)，則必須透過 LISP才行，而語法也非常簡單，語法如下:</p>
+<p>(DEFUN C:LN  ()    (SETVAR &quot;CMDECHO&quot; 0) (PROMPT &quot;調整長度差值&quot;) (COMMAND &quot;LENGTHEN&quot; &quot;DE&quot;) (PRIN1))</p>
+<p>步驟2.將語法寫到系統的程式檔最下一行，以AutoCAD 2009版本為例，使用記事本開啟 acad2009.lsp 即可</p>
+<p>程式檔路徑如下:</p>
+<p>C:\Program Files\AutoCAD 2009\Support\acad2009.lsp</p>
+<p>步驟3.請在指令行輸入(LOAD &quot;acad2009.lsp&quot;)，即可使用剛剛設定的 LN (LISP快捷鍵)，以後重新啟動AutoCAD程式時，不需要再輸入(LOAD &quot;acad2009.lsp&quot;)， LN 即變成常駐式指令，可以直接使用 LN 來輸入差值。</p>
+<div class="video-frame"><iframe src="https://www.youtube.com/embed/8xOa23cTzZ8" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+<p>註：若不想使用LISP快捷鍵方式，也可以使用自訂工具列按鈕的方式，指令巨集如下:</p>
+<p>^C^CLENGTHEN;DE;</p>
+<p>二、關於指令 STRETCH → 框選(C)，以後使用 SS 即可完成這2個組合動作，讓滑鼠不管從任何方向選取物件都可以 框選 物件。</p>
+<p>步驟1.如果要使用 SS (LISP快捷鍵)，則必須透過 LISP才行，而語法也非常簡單，語法如下:</p>
+<p>(DEFUN C:SS  ()    (SETVAR &quot;CMDECHO&quot; 0) (PROMPT &quot;以「框選窗」選取要拉伸的物件...&quot;) (COMMAND &quot;STRETCH&quot; &quot;C&quot;) (PRIN1))</p>
+<p>步驟2.將語法寫到系統的程式檔最下一行，以AutoCAD 2009版本為例，使用記事本開啟 acad2009.lsp 即可</p>
+<p>程式檔路徑如下:</p>
+<p>C:\Program Files\AutoCAD 2009\Support\acad2009.lsp</p>
+<p>步驟3.請在指令行輸入(LOAD &quot;acad2009.lsp&quot;)，即可使用剛剛設定的 SS (LISP快捷鍵)，以後重新啟動AutoCAD程式時，不需要再輸入(LOAD &quot;acad2009.lsp&quot;)， SS 即變成常駐式指令，可以直接使用 SS 以「框選窗」選取要拉伸的物件。</p>
+<div class="video-frame"><iframe src="https://www.youtube.com/embed/5EF0NG-E85I" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+<p>註：若不想使用LISP快捷鍵方式，也可以使用自訂工具列按鈕的方式，指令巨集如下:</p>
+<p>^C^CSTRETCH;C;</p>
+<p>相關文章：<a href="../../f44/t384/">[教學]LISP快捷鍵-視窗工具</a></p>
+<p>📌 一般會員的語法下載請看論壇原文（已不需密碼）。</p>
+<p>👇專屬B請直接前往專屬資源下載：</p>
+<p>[專屬分享]acaddoc.lsp 自訂LISP快捷鍵+視窗指令語法</p>
+<p><a href="../../memberb/t26798/">🔒 專屬B：acaddoc.lsp 自訂LISP快捷鍵+視窗指令語法</a></p>
