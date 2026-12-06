@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>[知識]cad的剪貼簿無法使用 | 論壇資源島</title>
+<meta name="theme-color" content="#053049">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🏝️%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://kv1012tiger.github.io/autocad-tw-island/cad2d/t4055/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="論壇資源島">
+<meta property="og:title" content="[知識]cad的剪貼簿無法使用｜論壇資源島">
+<meta property="og:description" content="有人mail圖檔給我">
+<meta property="og:url" content="https://kv1012tiger.github.io/autocad-tw-island/cad2d/t4055/">
+<meta property="og:image" content="https://kv1012tiger.github.io/autocad-tw-island/assets/og-sea.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="brand" href="../../index.html"><span>🏝️</span>論壇資源島</a>
+    <div class="top-r"><a class="back-pill" href="../../index.html#isle-cad2d">← 回2D 討論島</a><button class="fs-btn" id="fsBtn" type="button" aria-label="全螢幕"></button></div>
+  </header>
+  <section class="t-hero" style="--c:#7ee081;--g1:#9be86f;--g2:#2f8f3a">
+    <div class="res-band" aria-hidden="true"><span class="rs w b0" style="--t:9s;--d:-0.0s"><i><b>🐌</b></i></span><span class="rs w b1" style="--t:12s;--d:-2.3s"><i><b>🦗</b></i></span><span class="rs f b2" style="--t:15s;--d:-4.6s"><i><b>🐝</b></i></span></div>
+    <span class="topic-badge">📐 2D 討論島・已解決主題精華區</span>
+    <h1 class="topic-title">📘 [知識]cad的剪貼簿無法使用</h1>
+    <p class="topic-tagline">有人mail圖檔給我</p>
+    <p class="t-meta">✍ Tiger&amp;蘋果爸 · 2009-09-22</p>
+    <div class="topic-acts"><button class="topic-act" id="tShare" type="button" aria-label="複製這篇文章的連結">🔗 分享連結</button><button class="topic-act" id="tFav" type="button" aria-pressed="false">☆ 收藏</button></div>
+    <div class="tag-row">
+
+    </div>
+  </section>
+  <article class="card content">
+<p>有人mail圖檔給我</p>
+<p>但為何無法利用剪貼簿功能將所需要用到的資料轉貼到另一個檔</p>
+<p>試了好幾次</p>
+<p>做成圖塊也沒辨法</p>
+<p>想請問這裡的大師該如何解決才好呢</p>
+<p>都快被弄瘋了</p>
+<p>使用的版本是2000i</p>
+<p>這張圖面缺少了部份的ObjectARX 應用程式，當您開啟一個含有自訂物件的圖面，而建立這些自訂物件的應用程式不存在時，會建立一個代理物件。</p>
+<p>而主要的問題是 標註 的原因，在使用 Ctrl+C 複製時除了 標註物件 外都可以正常複製，</p>
+<p>並到另一張圖面使用 Ctrl+V 貼上，而 標註 本身是由 ObjectARX 應用程式 所產生的物件，</p>
+<p>早期的版本 處理 ObjectARX 應用程式 有隱藏錯誤資訊，而你應該是使用 AutoCAD 2000版本所以會造成 無法複製貼上 的狀況。</p>
+<p>解決方法依照版本分為2種處理模式：</p>
+<p>▲.2000或2002版本：</p>
+<p>1.使用NEW指令開啟一張新圖(選擇acadiso.dwt)</p>
+<p>2.在新圖中使用INSERT插入 PERFIL SU_50.dwg圖檔</p>
+<p>3.以後這張圖的所有物件即可正常使用  複製貼上 的功能。</p>
+<p>▲.2004以上版本：</p>
+<p>新版本可以處理 ObjectARX 應用程式 有隱藏錯誤資訊，而關鍵就在標註物件，當使用新版本時可以正常使用 複製貼上 的功能。。</p>
+<p>ps:如果你是使用2008版本建議在收到圖面時都進行 修復 的動作會比較好~</p>
+<p>請參考以下相關說明：</p>
+<p>■ObjectARX 應用程式</p>
+<p><a href="http://tw.myblog.yahoo.com/tiger-apple/article?mid=1708" target="_blank" rel="noopener">http://tw.myblog.yahoo.com/tiger-apple/article?mid=1708</a></p>
+<p>■修復損毀的圖檔 RECOVER</p>
+<p><a href="http://tw.myblog.yahoo.com/tiger-apple/article?mid=1092" target="_blank" rel="noopener">http://tw.myblog.yahoo.com/tiger-apple/article?mid=1092</a></p>
+
+  </article>
+  <nav class="topic-nav">
+    <a class="btn-ghost" href="../t4151/index.html">← 建立3D地形 斷面混成 LOFT指令</a>
+    <a class="btn-ghost" href="../t3845/index.html">關於機電系統的3D管線圖使用軟體!! →</a>
+  </nav>
+  <footer class="site-footer">
+    整理自 AutoCAD顧問論壇 · <a href="https://www.autocad-tw.com/t4055-topic" target="_blank" rel="noopener">論壇原文 ↗</a>
+    <div class="license">© 蘋果爸／AutoCAD顧問論壇｜歡迎參考學習，禁止商業用途｜<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hant" target="_blank" rel="noopener license">CC BY-NC-ND 4.0 ↗</a></div>
+  </footer>
+</div>
+<script>
+(function () {
+  if (window.parent === window) return;
+  document.documentElement.classList.add("in-reader");
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest(".topic-nav a");
+    if (!a) return;
+    e.preventDefault();
+    if (a.getAttribute("href").indexOf("index.html") === 0 || a.getAttribute("href").indexOf("../../index.html") === 0) {
+      window.parent.postMessage("close-reader", location.origin);
+    } else {
+      location.replace(a.href);
+    }
+  });
+})();
+</script>
+<script src="../../assets/js/coins.js?v=c936826a"></script>
+<script>if(window.COINS&&window.top===window){COINS.start({ask:false});COINS.read(location.pathname)}</script>
+<script src="../../assets/js/fullscreen.js?v=698a99d5"></script>
+<script src="../../assets/js/lightbox.js?v=91070f28"></script>
+<script src="../../assets/js/topic-actions.js?v=a5d36a54"></script>
+</body>
+</html>

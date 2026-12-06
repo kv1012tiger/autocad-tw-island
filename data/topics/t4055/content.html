@@ -1,0 +1,24 @@
+<p>有人mail圖檔給我</p>
+<p>但為何無法利用剪貼簿功能將所需要用到的資料轉貼到另一個檔</p>
+<p>試了好幾次</p>
+<p>做成圖塊也沒辨法</p>
+<p>想請問這裡的大師該如何解決才好呢</p>
+<p>都快被弄瘋了</p>
+<p>使用的版本是2000i</p>
+<p>這張圖面缺少了部份的ObjectARX 應用程式，當您開啟一個含有自訂物件的圖面，而建立這些自訂物件的應用程式不存在時，會建立一個代理物件。</p>
+<p>而主要的問題是 標註 的原因，在使用 Ctrl+C 複製時除了 標註物件 外都可以正常複製，</p>
+<p>並到另一張圖面使用 Ctrl+V 貼上，而 標註 本身是由 ObjectARX 應用程式 所產生的物件，</p>
+<p>早期的版本 處理 ObjectARX 應用程式 有隱藏錯誤資訊，而你應該是使用 AutoCAD 2000版本所以會造成 無法複製貼上 的狀況。</p>
+<p>解決方法依照版本分為2種處理模式：</p>
+<p>▲.2000或2002版本：</p>
+<p>1.使用NEW指令開啟一張新圖(選擇acadiso.dwt)</p>
+<p>2.在新圖中使用INSERT插入 PERFIL SU_50.dwg圖檔</p>
+<p>3.以後這張圖的所有物件即可正常使用  複製貼上 的功能。</p>
+<p>▲.2004以上版本：</p>
+<p>新版本可以處理 ObjectARX 應用程式 有隱藏錯誤資訊，而關鍵就在標註物件，當使用新版本時可以正常使用 複製貼上 的功能。。</p>
+<p>ps:如果你是使用2008版本建議在收到圖面時都進行 修復 的動作會比較好~</p>
+<p>請參考以下相關說明：</p>
+<p>■ObjectARX 應用程式</p>
+<p><a href="http://tw.myblog.yahoo.com/tiger-apple/article?mid=1708" target="_blank" rel="noopener">http://tw.myblog.yahoo.com/tiger-apple/article?mid=1708</a></p>
+<p>■修復損毀的圖檔 RECOVER</p>
+<p><a href="http://tw.myblog.yahoo.com/tiger-apple/article?mid=1092" target="_blank" rel="noopener">http://tw.myblog.yahoo.com/tiger-apple/article?mid=1092</a></p>
