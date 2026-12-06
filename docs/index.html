@@ -350,6 +350,7 @@ html.night .spot .tag{box-shadow:0 0 12px rgba(255,190,90,.55)}
 .ms-off{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:16px;color:var(--muted);cursor:pointer;user-select:none}
 .ms-off input{width:20px;height:20px;accent-color:#ffd166;cursor:pointer}
 .gqz-tip{margin:4px 0 14px;padding:10px 14px;border:1px solid rgba(255,209,102,.55);border-radius:14px;background:rgba(255,209,102,.1);color:#fff3c4;font-size:15px;font-weight:700;line-height:1.5;transition:opacity .25s}
+.gdl-box{max-width:520px}.gdl-note{margin:2px 0 10px;font-size:13px;color:#57534e}.gdl-it{padding:8px 0;border-top:1px dashed #e7e5e4;font-size:14px}.gdl-it>b{display:block;color:#92400e;font-size:13px}.gdl-it>div{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:3px}.gdl-cut{color:#a8a29e;font-size:12px}.gpk-card [data-gdlog]{margin-top:8px}
 .gqz-tip>span{display:block}.gqz-tip>span+span{margin-top:4px;font-weight:400;font-size:14px}
 .gqz-tip .ms-off{display:flex;margin-top:6px;font-size:14px;font-weight:400}
 /* v145 物資島：我的背包和物資小卡往上（縮小上下間距） */
@@ -4033,7 +4034,7 @@ function gdPaint(s){
       '<div>'+a[0]+' 船長 <b>'+esc(g.nick)+'</b> 的 '+(g.aw?'覺醒':'')+(g.sh?'✨異色':'')+a[1]+' Lv'+g.lv+'（IV '+g.iv+'）</div><small>試煉成績 '+g.sc+' / '+(cw?20:8)+'・用時 '+Math.round(g.ms/1000)+' 秒・守護還剩 '+hms(g.e-now)+(g.shd>now?'・✨ 五行結界中，'+hms(g.shd-now)+' 內不能挑戰':'')+'</small></div></div>'}
   else o+=GD.known?'<div class="gd-top"><div class="gd-shr emp"><span class="gd-emp"><b>🛡️</b>等你來守護</span></div><div class="gd-inf">這座島還沒有守護神獸，第一個通過試煉的船長就能放上神獸！</div></div>':'<div>⏳ 讀取守護資訊…</div>';
   o+='<small style="display:block;margin-top:4px">'+(cw?'所有船長都能挑戰：回答 AutoCAD 2000～2027 原廠 2D／3D 指令題目（20 題、10 分鐘、答對 15 題通過，每天 1 次），成績都會記上能力試煉榜。帶神獸通過送 💎 1，還能放上神獸守護 3 小時，每 30 分鐘掉一次隨機獎勵（共 6 次），守滿還有寶箱；沒帶神獸的通過送 🪙 2 枚。本週榜前 10 名每週一發獎！':'回答這座島的文章題目（8 題、答對 6 題通過，每天 1 次）。通過後放上你的神獸守護 3 小時，期間每 1 小時掉一次隨機獎勵（共 3 次）、有人來讀文章再加金幣，守滿還有寶箱。')+'分數比現任守護者高（同分比速度）就能換下他。</small>';
-  if(w.code)o+='<div class="gd-claim">'+(w.gpend?'<button class="btn btn-sm gd-cbtn" type="button" data-gdclaim>🎁 領守護獎勵（'+w.gpend+' 份）</button>':'')+'<small>🎁 守護獎勵每 '+(cw?'30 分鐘':'1 小時')+'累積一份，守滿 3 小時加送寶箱；會變成 🎁 守護禮物包，飄在 🏝️ 我的小島天空，點一下就領（這裡也能直接領）；有獎勵時「我的小島」按鈕會出現紅點，守滿也會寄信通知你。</small></div>';   /* v134 */
+  if(w.code)o+='<div class="gd-claim">'+(w.gpend?'<button class="btn btn-sm gd-cbtn" type="button" data-gdclaim>🎁 領守護獎勵（'+w.gpend+' 份）</button>':'')+'<small>🎁 守護獎勵每 '+(cw?'30 分鐘':'1 小時')+'累積一份，守滿 3 小時加送寶箱；會變成 🎁 守護禮物包，飄在 🏝️ 我的小島天空，點一下就領（這裡也能直接領）；有獎勵時「我的小島」按鈕會出現紅點，守滿也會寄信通知你。</small><button class="btn btn-ghost btn-sm" type="button" data-gdlog>📜 守護獎勵紀錄</button></div>';   /* v134；v147 紀錄 */
   o+='<div class="gdr">'+(w.code?'<button class="btn btn-primary btn-sm" type="button" data-gtry="'+s.id+'">'+(cw?'📚 挑戰能力試煉':'🐲 挑戰守護試煉')+'</button>':cw?'<button class="btn btn-primary btn-sm" type="button" data-gguest>📚 旅人試考（成績不上榜）</button> <button class="btn btn-ghost btn-sm" type="button" data-glogin>⚓ 登島挑戰排行榜</button>':'<button class="btn btn-primary btn-sm" type="button" data-glogin>⚓ 登島後挑戰</button>')+'</div></div>';
   box.innerHTML=o;
 }
@@ -4143,11 +4144,24 @@ function gdExam(isle,bk,guest){
 }
 /* v134 守護禮物包打開：盒子彈開、獎勵一項一項大字跳出來 */
 var GPK_K={coin:['🪙','金幣'],wood:['🪵','木材'],stone:['🪨','石頭'],iron:['🔩','鐵礦'],bfruit:['🍑','神獸果'],shard:['🧩','神獸碎片'],dia:['💎','鑽石'],sand:['✨','五行結界砂'],chest:['🎁','守護寶箱'],res3:['📦','木材、石頭、鐵礦各']};
-function gpkOpen(j){var m={};(j.ggot||[]).forEach(function(g){var k=g.k==='read'?'coin':g.k;m[k]=(m[k]||0)+g.n});
+/* v147 碎片寫出是哪隻神獸的哪個部位；守護獎勵紀錄也用同一個整理方式 */
+var GPK_BN={dragon:'🐉 水靈龍',phoenix:'🔥 火鳳凰',qilin:'🦌 木麒麟',tiger:'🐯 金白虎',tortoise:'🐢 土靈龜'},GPK_PT={head:'頭',body:'身',foot:'腳'};
+function gpkN(x){x=Number(x);return isFinite(x)?x:0}
+function gpkSum(list){var m={},od=[];(list||[]).forEach(function(g){if(!g||!g.k)return;var k=g.k==='read'?'coin':g.k==='shard'&&g.b?'sh:'+g.b+'.'+(g.part||''):g.k;if(!(k in m)){m[k]=0;od.push(k)}m[k]+=gpkN(g.n)});
+  return od.map(function(k){var x;if(k.indexOf('sh:')===0){var bp=k.slice(3).split('.');x=['🧩',(GPK_BN[bp[0]]||'神獸')+' 碎片・'+(GPK_PT[bp[1]]||'')]}else x=GPK_K[k]||['🎁',k];return {i:x[0],t:x[1],n:m[k]}})}
+function gpkOpen(j){var m=gpkSum(j.ggot);
   var ov=document.createElement('div');ov.className='gq-ov gpk-ov';
-  ov.innerHTML='<div class="gpk-card"><div class="gpk-box">🎁</div><h3>守護禮物包打開了！</h3><div class="gpk-list">'+Object.keys(m).map(function(k,i){var x=GPK_K[k]||['🎁',k];return '<div class="gpk-it" style="animation-delay:'+(0.35+i*0.18).toFixed(2)+'s"><span>'+x[0]+'</span>'+esc(x[1])+' <b>+'+m[k]+'</b></div>'}).join('')+'</div><button class="btn btn-primary btn-sm" type="button" data-gpkx>收下</button></div>';
+  ov.innerHTML='<div class="gpk-card"><div class="gpk-box">🎁</div><h3>守護禮物包打開了！</h3><div class="gpk-list">'+m.map(function(x,i){return '<div class="gpk-it" style="animation-delay:'+(0.35+i*0.18).toFixed(2)+'s"><span>'+x.i+'</span>'+esc(x.t)+' <b>+'+x.n+'</b></div>'}).join('')+'</div><button class="btn btn-primary btn-sm" type="button" data-gpkx>收下</button><button class="btn btn-ghost btn-sm" type="button" data-gdlog>📜 守護獎勵紀錄</button></div>';
   document.body.appendChild(ov);playSfx('chest');setTimeout(function(){try{burst(innerWidth/2,innerHeight/2-60,['🎁','🪙','✨','💎','🎉'])}catch(e){}},250);
   ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('[data-gpkx]'))ov.remove()})}
+/* v147 守護獎勵紀錄：最近 30 次領了什麼（後台從小島紀錄找） */
+document.addEventListener('click',function(e){var t=e.target.closest('[data-gdlog]');if(!t)return;playSfx('tap');document.querySelectorAll('.gpk-ov').forEach(function(x){x.remove()});
+  var ov=document.createElement('div');ov.className='gq-ov gdl-ov';ov.innerHTML='<div class="gq-box gdl-box"><div class="gqz-hd"><h3>📜 守護獎勵紀錄</h3><button class="btn btn-ghost btn-sm" type="button" data-gdlx>關閉</button></div><p class="gdl-note">最近 30 次領取的守護獎勵（新的在上面）</p><div id="gdlL">⏳ 讀取中…</div></div>';
+  document.body.appendChild(ov);ov.addEventListener('click',function(e2){if(e2.target===ov||e2.target.closest('[data-gdlx]'))ov.remove()});
+  COINS.api({a:'glog'}).then(function(j){var L=$('gdlL');if(!L)return;if(!j||!j.ok){L.textContent='⚠️ '+COINS.errText(j||{});return}
+    var a=j.glog||[];if(!a.length){L.innerHTML='<p>還沒有領過守護獎勵。</p>';return}
+    L.innerHTML=a.map(function(x){var d=new Date(x.t+288e5),ts=(d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+('0'+d.getUTCHours()).slice(-2)+':'+('0'+d.getUTCMinutes()).slice(-2);
+      return '<div class="gdl-it"><b>'+ts+'</b><div>'+gpkSum(x.got).map(function(y){return '<span>'+y.i+' '+esc(y.t)+' <b>+'+y.n+'</b></span>'}).join('')+(x.cut?'<span class="gdl-cut">（這次領得多，舊紀錄只存到這裡）</span>':'')+'</div></div>'}).join('')}).catch(function(){var L=$('gdlL');if(L)L.textContent='⚠️ 暫時連不上，請稍後再試'})});
 /* v134 守護面板直接領獎勵 */
 document.addEventListener('click',function(e){var t=e.target.closest('[data-gdclaim]');if(!t)return;t.disabled=true;t.textContent='⏳ 領取中…';
   COINS.api({a:'gclaim'}).then(function(j){if(!j||!j.ok){toast('⚠️ '+COINS.errText(j||{}));if(GDS)gdPaint(GDS);return}

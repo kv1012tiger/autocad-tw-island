@@ -1662,7 +1662,18 @@ function handle_(q) {
       guardsPut_(CG);
       if (!cgot.length) return { ok: false, err: 'nogpend', p: me };
       r[C.isle] = JSON.stringify(co); res.ggot = cgot; res.island = islePub_(r, true);
-      sheet_('小島紀錄', L_HEAD).appendRow([new Date(), r[C.nick], r[C.code], '守護獎勵', JSON.stringify(cgot).slice(0, 300)]);
+      sheet_('小島紀錄', L_HEAD).appendRow([new Date(), r[C.nick], r[C.code], '守護獎勵', JSON.stringify(cgot).slice(0, 3000)]);   // v147 記完整一點（守護獎勵紀錄會讀這裡）
+    } else if (a === 'glog') {   // v147 守護獎勵紀錄：從「小島紀錄」找這位船長最近 30 次領的守護獎勵（只讀）
+      var lsh = sheet_('小島紀錄', L_HEAD), ln = lsh.getLastRow(), lcode = String(r[C.code]).toUpperCase(), lout = [];
+      if (ln > 1) {
+        var lv = lsh.getRange(2, 1, ln - 1, 5).getValues();
+        for (var li = lv.length - 1; li >= 0 && lout.length < 30; li--) {
+          var lr = lv[li], lx = String(lr[4] || ''); if (String(lr[3]) !== '守護獎勵' || String(lr[2]).toUpperCase() !== lcode) continue;
+          var lg = []; try { lg = JSON.parse(lx); } catch (e) { (lx.match(/\{[^{}]*\}/g) || []).forEach(function (sx) { try { lg.push(JSON.parse(sx)); } catch (e2) {} }); }
+          lout.push({ t: lr[0] instanceof Date ? lr[0].getTime() : (new Date(lr[0]).getTime() || 0), got: Array.isArray(lg) ? lg : [], cut: lx.length >= 300 && lx.charAt(lx.length - 1) !== ']' ? 1 : 0 });
+        }
+      }
+      res.glog = lout;
     } else if (a === 'gshield') {   // v84 撒五行結界砂
       var ho = isleOf_(r), hu = guOf_(ho), hnow = Date.now(), hcode = String(r[C.code]).toUpperCase(), HG = guardsGet_(), his = String(q.isle || ''), hg = HG[his];
       if (!hg || hg.code !== hcode || num_(hg.e) <= hnow) return { ok: false, err: 'notguard', p: me };
