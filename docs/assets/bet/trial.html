@@ -27,6 +27,7 @@ h2{font-size:1.05rem;margin:0 0 8px;font-weight:900}
 .sub{color:var(--muted);font-size:.86rem;margin:2px 0 0}
 .box{background:linear-gradient(180deg,var(--panel),var(--sea2));border:1px solid var(--line);border-radius:16px;padding:14px}
 .num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.btn,.tab,.opt{touch-action:manipulation}
 .btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;color:#3a2200;
   background:linear-gradient(180deg,var(--gold),var(--gold2));box-shadow:0 3px 0 #b86a00}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b86a00}
@@ -388,7 +389,7 @@ function errMsg(j){return (j&&j.msg)||(API&&API.err?API.err(j):'發生錯誤，�
 function load(){
   if(!API||!API.state().login){render();return}
   try{var c=API.cache&&API.cache();if(c&&c.bt&&!D.p)D.p=c;var il=API.isl&&API.isl();if(il&&!D.isl)D.isl=il;if(D.p)render()}catch(e){}   /* 先用島上存著的資料畫出來，伺服器回來再更新（更新前開始鈕先停用，避免用到昨天的數字） */
-  api({a:'island'}).then(function(j){if(j&&j.ok)D.fresh=true;render()});   /* 自己小島走只讀快速路線（不排隊等鎖），同時回傳小島與個人資料 */
+  api({a:'island'}).then(function(j){if(j&&j.ok)D.fresh=true;if(feedN()){if(j&&j.island)feedAll(true,false);if(j&&j.p&&j.p.bt)feedAll(false,true);feedPatch();return}render()});   /* 自己小島走只讀快速路線（不排隊等鎖），同時回傳小島與個人資料 */
 }
 function header(){
   var b=bt();$('sToday').textContent=b.st||0;$('sMax').textContent=(b.max||{}).shard||5;$('sFruit').textContent=b.fr||0;
@@ -403,24 +404,40 @@ function fxAnim(d,kf,ms,delay){var a=d.animate(kf,{duration:ms,delay:delay||0,ea
 function sfx(k){try{if(API&&API.sfx)API.sfx(k)}catch(e){}}
 function cardOf(id){var b=document.querySelector('[data-feed="'+id+'"]');return b&&b.closest('.bcard')}
 /* v114 餵完按鈕馬上能再按：每一顆先算好，後台照順序一顆一顆送；後台回來的資料不含還在排隊的那幾顆，要補回去 */
-var FEEDQ={};
+/* v163 所有神獸共用一條隊伍（連餵好幾隻時，前一隻的回覆不會把後一隻剛餵的數字蓋掉）；餵的時候只改那張卡片的數字，不整頁重畫 */
+var FEEDQ=Promise.resolve(),PDOWN=false,PLAST=0;
+document.addEventListener('pointerdown',function(){PDOWN=true;PLAST=Date.now()},true);
+['pointerup','pointercancel'].forEach(function(n){document.addEventListener(n,function(){PDOWN=false;PLAST=Date.now()},true)});
+function feedN(){var n=0;for(var k in FEEDING)n+=FEEDING[k];return n}
+function feedAll(doPet,doFr){for(var k in FEEDING)if(FEEDING[k])feedDelta(k,FEEDING[k],doPet,doFr)}
+/* 整頁重畫要等手指離開、沒有在餵的時候，不然按到一半按鈕被換掉，那一下會沒反應 */
+var feedT=0;function feedIdle(ms){clearTimeout(feedT);feedT=setTimeout(function(){if(feedN())return;if(PDOWN||Date.now()-PLAST<900){feedIdle(500);return}if(view==='dex')render();else header()},ms)}
+function feedPatch(){
+  header();if(view!=='dex')return;var b0=bt(),mx=(b0.max||{}).feed||2,top=hp(BK.tortoise,31,10);
+  ((D.isl&&D.isl.pets)||[]).forEach(function(p){var b=BK[p.k],btn=b&&document.querySelector('[data-feed="'+p.id+'"]'),c=btn&&btn.closest('.bcard');if(!c)return;
+    var lv=p.lv||1,aff=p.aff||0,fed=p.bfn||0,h=hp(b,p.iv||0,lv),kv=c.querySelectorAll('.kv b');
+    c.querySelector('.hp b').textContent=h;c.querySelector('.hpbar i').style.width=Math.round(h/top*100)+'%';if(kv[1])kv[1].textContent='Lv '+lv+' / 10';
+    c.querySelector('.affl span').innerHTML='親密度 <b>'+aff+'</b>'+(lv<10?'（下一級還差 '+(10-aff%10)+'）':'（已滿級）');
+    c.querySelector('.affl .hpbar i').style.width=(lv>=10?100:(aff%10)*10)+'%';
+    btn.textContent='🍑 餵神獸果 '+fed+'/'+mx;btn.disabled=lv>=10||!b0.fr||fed>=mx||!!D.busy});
+}
 function feedDelta(id,n,doPet,doFr){var p=null;((D.isl&&D.isl.pets)||[]).forEach(function(q){if(q.id===id)p=q});if(doPet&&p){p.aff=(p.aff||0)+5*n;p.bfn=(p.bfn||0)+n;p.lv=Math.min(10,1+Math.floor(p.aff/10))}var b=bt();if(doFr&&b)b.fr=(b.fr||0)-n}
 function feedFast(id,btn){
   if(D.busy)return;
   var p=null;((D.isl&&D.isl.pets)||[]).forEach(function(q){if(q.id===id)p=q});var b=bt();
   if(p&&((p.bfn||0)>=((b.max||{}).feed||2)||(p.lv||1)>=10))return;
-  if(!p||!(b.fr>0)){act({a:'bfeed',id:id},function(j){return '💕 親密度 +5'+(j.bfed?'・Lv '+j.bfed.lv:'')});return}
+  if(!p||!(b.fr>0))return;
   var old={aff:p.aff||0,bfn:p.bfn||0,lv:p.lv||1,fr:b.fr},oldW=(old.lv>=10?100:(old.aff%10)*10);
   var card=cardOf(id),emo=card&&card.querySelector('.bhead .emo'),br=btn.getBoundingClientRect(),er=emo?emo.getBoundingClientRect():br;
   var ex=er.left+er.width/2,ey=er.top+er.height/2;
   /* 先更新數字 */
   FEEDING[id]=(FEEDING[id]||0)+1;b.fr=old.fr-1;p.bfn=old.bfn+1;p.aff=old.aff+5;p.lv=Math.min(10,1+Math.floor(p.aff/10));var up=p.lv>old.lv;
-  render();
+  sfx('tap');feedPatch();
   card=cardOf(id);emo=card&&card.querySelector('.bhead .emo');
-  var bar=card&&card.querySelector('.affl .hpbar i');if(bar){var nw=bar.style.width;bar.style.transition='none';bar.style.width=oldW+'%';void bar.offsetWidth;bar.style.transition='';setTimeout(function(){bar.style.width=(up&&p.lv<10?100:parseFloat(nw))+'%';if(up&&p.lv<10)setTimeout(function(){bar.style.transition='none';bar.style.width='0%';void bar.offsetWidth;bar.style.transition='';bar.style.width=nw},750)},420)}
+  var bar=card&&card.querySelector('.affl .hpbar i');if(bar){var nw=bar.style.width,bs=bar._s=(bar._s||0)+1;bar.style.transition='none';bar.style.width=oldW+'%';void bar.offsetWidth;bar.style.transition='';setTimeout(function(){if(bar._s!==bs)return;bar.style.width=(up&&p.lv<10?100:parseFloat(nw))+'%';if(up&&p.lv<10)setTimeout(function(){if(bar._s!==bs)return;bar.style.transition='none';bar.style.width='0%';void bar.offsetWidth;bar.style.transition='';bar.style.width=nw},750)},200)}
   /* 🍑 飛到頭像 */
   var pe=fxEl('','🍑',br.left+30,br.top+br.height/2),dx=ex-(br.left+30),dy=ey-(br.top+br.height/2);
-  fxAnim(pe,[{transform:'translate(0,0) scale(1) rotate(0)',opacity:1},{transform:'translate('+dx*.5+'px,'+(dy*.5-70)+'px) scale(1.3) rotate(200deg)',opacity:1,offset:.55},{transform:'translate('+dx+'px,'+dy+'px) scale(.3) rotate(360deg)',opacity:.2}],420);
+  fxAnim(pe,[{transform:'translate(0,0) scale(1) rotate(0)',opacity:1},{transform:'translate('+dx*.5+'px,'+(dy*.5-70)+'px) scale(1.3) rotate(200deg)',opacity:1,offset:.55},{transform:'translate('+dx+'px,'+dy+'px) scale(.3) rotate(360deg)',opacity:.2}],240);
   setTimeout(function(){
     sfx('candy');if(emo){emo.classList.remove('chomp');void emo.offsetWidth;emo.classList.add('chomp')}
     for(var i=0;i<5;i++){var h=fxEl('',i%2?'💕':'💖',ex+(Math.random()*50-25),ey-10);var hx=Math.random()*60-30;fxAnim(h,[{transform:'translate(0,0) scale(.4)',opacity:0},{transform:'translate('+hx*.4+'px,-25px) scale(1)',opacity:1,offset:.25},{transform:'translate('+hx+'px,-'+(80+Math.random()*40)+'px) scale(.8)',opacity:0}],1100,i*90)}
@@ -429,15 +446,15 @@ function feedFast(id,btn){
       sfx('chest');if(emo){emo.classList.remove('lvup');void emo.offsetWidth;emo.classList.add('lvup')}
       var lv=fxEl('lv','⭐ Lv UP！Lv '+p.lv,ex-40,ey-50);fxAnim(lv,[{transform:'translateY(10px) scale(.4)',opacity:0},{transform:'translateY(-8px) scale(1.2)',opacity:1,offset:.2},{transform:'translateY(-14px) scale(1)',opacity:1,offset:.75},{transform:'translateY(-40px) scale(1)',opacity:0}],1800);
       for(var s=0;s<10;s++){var a=s/10*Math.PI*2,st=fxEl('',s%2?'✨':'⭐',ex,ey);fxAnim(st,[{transform:'translate(0,0) scale(.3)',opacity:1},{transform:'translate('+Math.cos(a)*80+'px,'+Math.sin(a)*80+'px) scale(1)',opacity:0}],900)}
-    },650);
-  },420);
-  var t0=Date.now();
-  FEEDQ[id]=(FEEDQ[id]||Promise.resolve()).then(function(){return api({a:'bfeed',id:id})}).then(function(j){
+    },450);
+  },240);
+  FEEDQ=FEEDQ.then(function(){return api({a:'bfeed',id:id})}).then(function(j){
     FEEDING[id]--;var newP=!!(j&&j.island),newF=!!(j&&j.p&&j.p.bt),ok=!!(j&&j.ok);
-    if(newP)feedDelta(id,FEEDING[id],true,false);else if(!ok)feedDelta(id,-1,true,false);
-    if(newF)feedDelta(id,FEEDING[id],false,true);else if(!ok)feedDelta(id,-1,false,true);
+    if(newP)feedAll(true,false);else if(!ok)feedDelta(id,-1,true,false);
+    if(newF)feedAll(false,true);else if(!ok)feedDelta(id,-1,false,true);
     if(!ok)toast('⚠️ 這次沒有餵成功：'+errMsg(j));
-    if(!FEEDING[id]){var wait=Math.max(0,(up?2300:1300)-(Date.now()-t0));setTimeout(function(){if(!FEEDING[id])render()},wait)}
+    if(!ok)feedPatch();
+    if(!feedN())feedIdle(2300);
   });
 }
 function render(){
