@@ -381,7 +381,8 @@
       });
   }
 
-  /* ---------- 下載扣 1 枚 ---------- */
+  /* ---------- 下載扣金幣（v155：一般小島 2 枚；專屬 B、贊助 A 免扣） ---------- */
+  var DL_COST = 2;
   var HOST = /(drive\.google\.com\/(file|uc|open)|docs\.google\.com\/uc|(^|\.)box\.com\/s\/|dropbox\.com|db\.tt|mediafire\.com|mega\.nz|1drv\.ms|onedrive\.live\.com|wetransfer\.com|we\.tl)/i;
   var EXT = /\.(zip|rar|7z|dwg|dxf|dwt|pdf|lsp|vlx|fas|arx|dvb|exe|msi|ctb|stb|pat|shx|ttf)(\?|#|$)/i;
   function isDownload(a) {
@@ -397,7 +398,7 @@
   }
   var EARN_HTML = '<p style="text-align:left;margin-top:12px">賺金幣的方法：<br>📅 每天登島送 3 枚（連續第 2 天 4 枚，第 3 天起每天 5 枚）<br>🎮 打遊戲：每場 150 分送 1 枚、500 分 2 枚、1000 分 3 枚（每款每天最多 8 枚）<br>📖 爬文：每看 2 篇有 7 成機率送 1 枚（每天最多 6 枚）<br>⏱️ 在島上每待 5 分鐘送 1 枚（每天最多 3 枚）<br>💬 翻開一座問答島的 3 張問答卡送 1 枚</p>';
   function noCoin() {
-    modal('<div class="cw-ic">🪙</div><h3>金幣不足</h3><p>下載一個資源需要 <b>1 枚金幣</b>，你目前有 <b>' + P.bal + '</b> 枚。</p>' + EARN_HTML +
+    modal('<div class="cw-ic">🪙</div><h3>金幣不足</h3><p>下載一個資源需要 <b>' + DL_COST + ' 枚金幣</b>，你目前有 <b>' + P.bal + '</b> 枚。</p>' + EARN_HTML +
       '<div class="cw-row"><button class="cw-b p" type="button" data-x>知道了</button></div>',
       function (ov, close) { ov.querySelector('[data-x]').addEventListener('click', close); });
   }
@@ -433,11 +434,11 @@
     if (!P.code) { welcome(function (ok) { if (ok) confirmDownload(a); }); return; }
     /* 網址可能是 …/memberb/t30372/ 或 …/memberb/t30372/index.html，兩種都算會員島（免扣金幣） */
     var memberIsland = /\/(memberb|sponsora)\/t[0-9]+\/(index\.html)?$/.test(location.pathname);
-    if (!memberIsland && !P.admin && P.bal < 1) { noCoin(); return; }
+    if (!memberIsland && !P.admin && P.bal < DL_COST) { noCoin(); return; }
     var name = fileName(a);
     modal('<div class="cw-ic">📦</div><h3>下載資源</h3><p style="word-break:break-all">' + esc(name) + '</p>' +
-      (memberIsland ? '<p>會員島免扣金幣，將記錄下載連結點擊。</p>' : P.admin ? '<p>管理員帳號下載不扣金幣</p>' : '<p>下載會扣 <b>1 枚金幣</b>（目前 <b>' + P.bal + '</b> 枚）</p>') +
-      '<div class="cw-row"><button class="cw-b p" type="button" data-ok>' + (memberIsland || P.admin ? '⬇️ 下載' : '🪙 扣 1 枚並下載') + '</button><button class="cw-b" type="button" data-x>取消</button></div>',
+      (memberIsland ? '<p>會員島免扣金幣，將記錄下載連結點擊。</p>' : P.admin ? '<p>管理員帳號下載不扣金幣</p>' : '<p>下載會扣 <b>' + DL_COST + ' 枚金幣</b>（目前 <b>' + P.bal + '</b> 枚）</p>') +
+      '<div class="cw-row"><button class="cw-b p" type="button" data-ok>' + (memberIsland || P.admin ? '⬇️ 下載' : '🪙 扣 ' + DL_COST + ' 枚並下載') + '</button><button class="cw-b" type="button" data-x>取消</button></div>',
       function (ov, close) {
         ov.querySelector('[data-x]').addEventListener('click', close);
         ov.querySelector('[data-ok]').addEventListener('click', function () {
@@ -454,7 +455,7 @@
               return;
             }
             apply(j.p);
-            toast(memberIsland ? '📦 已記錄點擊，請以會員 Google 帳號開啟' : P.admin ? '📦 開始下載' : '📦 已扣 1 枚金幣，開始下載（剩 ' + P.bal + ' 枚）');
+            toast(memberIsland ? '📦 已記錄點擊，請以會員 Google 帳號開啟' : P.admin ? '📦 開始下載' : '📦 已扣 ' + DL_COST + ' 枚金幣，開始下載（剩 ' + P.bal + ' 枚）');
             if (win) { try { win.opener = null; } catch (e) {} win.location.href = a.href; }
             else { a.dataset.cwPaid = '1'; a.click(); setTimeout(function () { delete a.dataset.cwPaid; }, 500); }
             if (j.pw) pwShow(j.pw);

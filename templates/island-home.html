@@ -1699,7 +1699,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
     <span class="eyebrow">Forum Resource Islands</span>
     <h1><span class="grad-fire">論壇</span> <span class="grad">資源島</span></h1>
     <p class="lead">蘋果爸的 AutoCAD 教學大島群。開船到論壇島，走進島上的主題小屋讀文章；到問答島翻開 3 張問答卡就拿到 1 枚金幣，金幣可以下載教學資源、在各座島上玩遊戲！</p>
-    <p class="howto"><b>🪙 怎麼拿金幣？</b> ① 點一座問答島　② 翻開 3 張問答卡　③ 拿到 1 枚金幣。<br>金幣可以用來<b>下載教學資源</b>（每次 1 枚）、到商店島買東西、玩扭蛋和小遊戲。</p>
+    <p class="howto"><b>🪙 怎麼拿金幣？</b> ① 點一座問答島　② 翻開 3 張問答卡　③ 拿到 1 枚金幣。<br>金幣可以用來<b>下載教學資源</b>（每次 2 枚；專屬 B、贊助 A 資源島不扣）、到商店島買東西、玩扭蛋和小遊戲。</p>
     <div class="quest-log"><button class="qbtn hot" type="button" id="giftBtn" hidden>🎁 提示詞禮物包</button></div><!-- v136 不再顯示（保留元素給舊程式用） -->
     <div class="stats"><span><b id="stF">12</b>座論壇島</span><span><b id="stI">9</b>座問答島</span><span><b id="stQ">0</b>則學員提問</span><span><b>6</b>隻毛孩陪你逛</span></div>
   </div>
@@ -1822,7 +1822,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
         <li>📖 <b>爬文</b>：每看 2 篇不同文章，有 7 成機率再送 1 枚（每天最多 6 枚）。</li>
         <li>⏱️ <b>在線</b>：在島上每待 5 分鐘送 1 枚（每天最多 3 枚）。</li>
         <li>💬 <b>問答島</b>：翻開一座島的 3 張問答卡，拿 1 枚（每座島每個帳號一次）。</li>
-        <li>📦 <b>下載</b>文章附件或下載連結，登島後每次扣 1 枚金幣。</li>
+        <li>📦 <b>下載</b>文章附件或下載連結，登島後每次扣 2 枚金幣（專屬 B、贊助 A 資源島不扣）。</li>
         <li>✨ 地圖上的島嶼會隨機浮出發亮的 <b>🪙 金幣</b>或 <b>💎 鑽石</b>（每 15 分鐘換一批），點一下就能撿；每天最多撿 4 枚金幣、4 顆鑽石。</li>
         <li>💎 常來玩鑽石就多：在線寶箱每天 6 個（12% 開出鑽石）、每日任務 3 個都完成再送 💎1、連續登島每滿 7 天送 💎3。</li>
         <li>📋 <b>🎒 背包</b>最上面有「今日任務」，每天 3 個，完成一個領 1 枚金幣。</li>
@@ -2862,7 +2862,7 @@ function refresh(){
     var nx=!done&&!nextSet;if(nx)nextSet=true;s.el.classList.toggle('next',nx);
     s.li.classList.toggle('done',done);s.li.querySelector('.st').textContent=done?'🪙 已拿到':'翻開 '+flippedIn(i)+'/'+need(i);
   });
-  if(!gbAnn)$('guideTxt').textContent=candyCount()===ISLES.length?'太厲害了！所有問答島的金幣都拿到了 🎉 金幣可以下載教學資源、玩小島遊戲！':n?'你有 '+n+' 枚金幣 🪙，爬文、翻問答卡還能再賺，下載資源每次 1 枚。':'嗨！我是蘋果爸。點下面的 ⛵ 展開選單，或直接點一座島出發吧 👇';
+  if(!gbAnn)$('guideTxt').textContent=candyCount()===ISLES.length?'太厲害了！所有問答島的金幣都拿到了 🎉 金幣可以下載教學資源、玩小島遊戲！':n?'你有 '+n+' 枚金幣 🪙，爬文、翻問答卡還能再賺，下載資源每次 2 枚。':'嗨！我是蘋果爸。點下面的 ⛵ 展開選單，或直接點一座島出發吧 👇';
   tdPaint();dropPaint();resPaint();
 }
 $('stQ').textContent=TOTAL;$('stI').textContent=ISLES.length;$('stF').textContent=FORUM.length;
