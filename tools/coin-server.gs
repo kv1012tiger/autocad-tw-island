@@ -1049,7 +1049,7 @@ var SLOW_MS = 8000, SLOW_HEAD = ['時間', '動作', '總共(ms)', '等寫入鎖
 var PERF_ = null;
 function timed_(q) {
   var t0 = Date.now(); PERF_ = null;
-  var res = handle_(q), ms = Date.now() - t0;
+  var res = q.a === 'multi' ? multi_(q) : handle_(q), ms = Date.now() - t0;
   if (ms >= SLOW_MS) {
     try {
       var pf = PERF_ || {};
@@ -1058,6 +1058,45 @@ function timed_(q) {
     } catch (e) {}
   }
   return res;
+}
+
+/* v158 我的小島連續動作一次送：照順序一個一個做（每個各自排鎖、各自檢查，規則跟單獨送完全一樣），遇到失敗就停。
+   rs 只放做過的；沒做到的（失敗之後的、忙線的、超過時間的）前台會留在隊伍裡再送。 */
+var MULTI_ACT = ['plant', 'pick', 'collect', 'chopwood', 'harvest', 'feed', 'pethome', 'pat', 'build', 'gdel', 'rush', 'fish', 'cook', 'job', 'jobdone', 'cxclaim', 'awaken', 'buysand', 'setopen', 'gshield', 'gclaim', 'adopt'];
+var MULTI_MAX = 8, MULTI_MS = 6000, MULTI_ON = false;
+/* 斷線時瀏覽器會自己把同一個請求再送一次：同一批（同登島碼、同編號 id）只做一次，重送的等第一次做完、拿同一份結果 */
+function multi_(q) {
+  var id = String(q.id || ''), key = 'mu:' + String(q.code || '').toUpperCase() + ':' + id;
+  if (!/^[a-z0-9]{6,24}$/.test(id)) return { ok: false, err: 'bad' };
+  var old = cget_(key);
+  for (var w = 0; old && old.run && w < 20; w++) { Utilities.sleep(500); old = cget_(key); }
+  if (old) return old.run ? { ok: false, err: 'busy' } : old;
+  cput_(key, { run: 1 }, 60);
+  var res = null;
+  try { res = multiRun_(q); } finally { if (res && res.ok) cput_(key, res, 600); else cdel_(key); }
+  return res;
+}
+function multiRun_(q) {
+  var l = q.l, t0 = Date.now(), rs = [], p = null, add = 0, isle = null;
+  if (!Array.isArray(l) || !l.length || l.length > MULTI_MAX) return { ok: false, err: 'bad' };
+  if (l.some(function (x) { return !x || typeof x !== 'object' || MULTI_ACT.indexOf(String(x.a)) < 0; })) return { ok: false, err: 'bad' };
+  MULTI_ON = true;
+  try {
+    for (var i = 0; i < l.length; i++) {
+      if (i && Date.now() - t0 > MULTI_MS) break;
+      var it = l[i], j; it.code = q.code;
+      try { j = handle_(it); } catch (e) { if (!i) throw e; j = { ok: false, err: 'bad' }; }
+      if (!j.ok && (j.err === 'busy' || j.err === 'nocode')) { if (!i) return j; break; }
+      if (j.p) { if (p && p.gpend != null && j.p.gpend == null) j.p.gpend = p.gpend; p = j.p; delete j.p; }
+      if (j.island) { isle = j.island; delete j.island; }
+      add += num_(j.add); rs.push(j);
+      if (!j.ok) break;
+    }
+  } finally { MULTI_ON = false; }
+  var out = { ok: true, add: add, rs: rs };
+  if (p) out.p = p;
+  if (isle) out.island = isle;
+  return out;
 }
 
 function handle_(q) {
@@ -2089,6 +2128,7 @@ function handle_(q) {
     res.p = profile_(r); if (gpendV >= 0) res.p.gpend = gpendV;
     return res;
   } finally {
+    if (MULTI_ON) { try { SpreadsheetApp.flush(); } catch (e) {} }   // v158 後面還有動作：先真的寫進試算表再放掉鎖
     lock.releaseLock();
     logAct_(a, 'ok', lk1 - lk0, Date.now() - lk1);   // v75：執行紀錄裡看得到每次寫入是哪個動作、等鎖與執行各花多久
   }
