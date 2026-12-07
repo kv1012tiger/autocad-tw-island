@@ -2753,6 +2753,7 @@ function sceneHud(on){
 }
 /* 網址：#isle-島代號、#isle-島代號/小屋序號、#qa-問答島序號、#home、#castle */
 function route(){
+  if(leaving||Date.now()<NAV.mute)return;   /* v159 返回鍵已經把畫面處理好，不要再照網址開一次 */
   var h=location.hash.replace(/^#/,''),m=h.match(/^isle-([^/]+)(?:\/(\d+))?$/),t=null;
   if(m){var id=decodeURIComponent(m[1]);FORUM.forEach(function(f){if(f.id===id)t=f})}
   if(t){if(SCN!==t)showScene(t);if(m[2]!=null&&+m[2]<SCN.huts.length)openPanel('hut',+m[2]);return}
@@ -2765,7 +2766,8 @@ function route(){
   else if((m=h.match(/^link-(\d+)$/))&&LINK_SPOTS[+m[1]]){openPanel('link',+m[1]);placeBoat(LINK_SPOTS[+m[1]].si,true)}
   else if(!h&&panel.classList.contains('open'))closePanel();
 }
-window.addEventListener('hashchange',route);
+var NAV={n:0,url:'',sea:0,mute:0};
+window.addEventListener('hashchange',function(){navStamp();route()});
 $('sceneBack').addEventListener('click',function(){location.hash=''});
 $('sceneBackBottom').addEventListener('click',function(){location.hash=''});
 
@@ -6560,7 +6562,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')collapseMenu
 })();
 /* ---------- 返回鍵與關閉：先關掉開著的畫面，到最外層才問要不要離開 ---------- */
 var leaving=false;
-function guardArm(){try{history.pushState({top:1},'',location.href)}catch(e){}}
+/* v159 每一筆瀏覽紀錄編號 n，才分得出「往回」和「往前」。url＝目前畫面的網址；sea＝剛用返回鍵回到大海的時間；mute＝這之前的換網址事件不理 */
+function navPush(u){try{history.pushState({top:1,n:++NAV.n},'',u||location.href)}catch(e){}NAV.url=location.href}
+function navSea(){return location.pathname+location.search}
+function navStamp(){try{if(!history.state)history.replaceState({n:++NAV.n},'',location.href)}catch(e){}NAV.url=location.href}
 /* 按「確定」離開：一路退回本站的所有紀錄，有上一頁就回上一頁；
    這一頁是分頁的第一頁（從連結、書籤、捷徑進來）就關分頁，關不掉就回論壇首頁 */
 var leaveTimer=0;
@@ -6580,25 +6585,37 @@ function stepBack(){
 function leaveSite(){leaving=true;stepBack()}
 window.addEventListener('pagehide',function(){clearTimeout(leaveTimer)});
 window.addEventListener('pageshow',function(e){if(e.persisted){leaving=false;clearTimeout(leaveTimer)}});
+/* 關掉最上面一層。1＝彈出視窗或選單（底下的畫面留著），2＝島、小屋、面板（一律回大海），0＝已經在大海 */
 function closeTopLayer(){
-  var ovs=document.querySelectorAll('.cw-ov');
-  if(ovs.length){var ov=ovs[ovs.length-1],x=ov.querySelector('[data-x]');if(x)x.click();else ov.remove();return true}
-  if(!$('mission').hidden){closeMission();return true}
-  if(!$('chest').hidden){$('chest').hidden=true;return true}
-  if(!reader.hidden){closeReader();return true}
-  if(!logEl.hidden){closeLog();return true}
-  if(panel.classList.contains('open')){closePanel();return true}
-  if(SCN){try{history.replaceState({root:1},'',location.pathname+location.search)}catch(e){}hideScene();return true}
-  if(menusOpen()){collapseMenus();return true}
-  return false;
+  var ovs=document.querySelectorAll('.cw-ov'),ov=ovs[ovs.length-1];
+  if(ov&&ov.id!=='twxOv'){var x=ov.querySelector('[data-x]');if(x)x.click();else ov.remove();return 1}
+  if(TWX.open){twxClose();return 1}
+  if(!$('mission').hidden){closeMission();return 1}
+  if(!$('chest').hidden){$('chest').hidden=true;return 1}
+  if(!logEl.hidden){closeLog();return 1}
+  if(SCN||panel.classList.contains('open')){if(panel.classList.contains('open'))closePanel();hideScene();return 2}
+  if(menusOpen()){collapseMenus();return 1}
+  return 0;
 }
-/* 重新整理時，這一筆紀錄本來就是「top」（前面已有 root），不要再多疊一層，否則要按好幾次返回 */
-try{if(!(history.state&&history.state.top)){history.replaceState({root:1},'',location.href);guardArm()}}catch(e){}
+/* 重新整理時，這一筆紀錄本來就有編號（前面已有 root），不要再多疊一層，否則要按好幾次返回 */
+try{
+  if(history.state&&history.state.n>0){NAV.n=history.state.n;NAV.url=location.href}
+  else{history.replaceState({root:1,n:0},'',location.href);navPush()}
+}catch(e){}
 window.addEventListener('popstate',function(e){
   if(leaving){stepBack();return}
-  if(!(e.state&&e.state.root))return;
-  if(closeTopLayer()){guardArm();return}
-  if(confirm('要離開論壇資源島嗎？'))leaveSite();else guardArm();
+  var st=e.state,was=NAV.n,url=NAV.url;
+  if(!st){navStamp();return}               /* 點進某座島：新的一筆 */
+  if(st.n==null||st.n===was)return;        /* 關掉文章、遊戲、大圖：各自處理好了 */
+  NAV.n=st.n;
+  if(st.n>was){NAV.url=location.href;return} /* 瀏覽器的「下一頁」 */
+  var c=closeTopLayer(),now=Date.now();NAV.mute=now+300;
+  if(c===1){navPush(url);return}
+  try{history.replaceState(st,'',navSea())}catch(x){}
+  if(c===2){NAV.sea=now;if(!st.n)navPush();else NAV.url=location.href;return}
+  /* 已經在大海：剛回來 1 秒內（手機有時一次返回會送出兩次）不問 */
+  if(now-NAV.sea<1000){navPush();return}
+  if(confirm('要離開論壇資源島嗎？'))leaveSite();else{NAV.mute=Date.now()+300;navPush()}
 });
 window.addEventListener('beforeunload',function(e){
   if(leaving||location.hostname!=='kv1012tiger.github.io')return;
