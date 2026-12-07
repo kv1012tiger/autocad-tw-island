@@ -1204,6 +1204,11 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .twx-act{background:rgba(15,23,42,.6);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px}
 .twx-act .tw-lv .btn{min-width:30%;flex:1;padding:10px 6px}.twx-ask{text-align:center;font-weight:800;margin:2px 0 8px}.twx-note{text-align:center;font-size:12px;opacity:.85;margin:8px 0 2px}.twx-qq{font-size:15px;margin:8px 0}
 .twx-act .tw-o{background:#f8fafc}.twx-btns{display:flex;flex-direction:column;gap:8px;align-items:stretch;margin-top:10px}
+.twx-art{position:relative;flex:0 0 132px;width:132px}.twx-fl{display:block;position:relative;font-style:normal}.twx-fl svg{display:block;width:132px;height:auto;overflow:visible}
+.twx-art.lgd svg{filter:drop-shadow(0 0 5px rgba(255,214,90,.9))}.twx-art.lgd.el-water svg{filter:drop-shadow(0 0 5px rgba(79,195,247,.95))}.twx-art.lgd.el-fire svg{filter:drop-shadow(0 0 5px rgba(255,152,0,.95))}.twx-art.lgd.el-wood svg{filter:drop-shadow(0 0 5px rgba(156,204,101,.95))}
+.twx-art.aw .twx-fl{filter:drop-shadow(0 0 6px #fde047) drop-shadow(0 0 12px #f59e0b)}.twx-art.shn .twx-fl{filter:hue-rotate(150deg) saturate(1.5) drop-shadow(0 0 6px #f0abfc)}
+.twx-art .bob{animation:twxBob 1.6s ease-in-out infinite alternate}.twx-art .bfx{animation:pvBfx 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.twx-art .spk{position:absolute;font-size:14px;line-height:1;font-style:normal;animation:pvSpk 2s ease-in-out infinite}.twx-art .spk.b{animation-delay:1s}
+@keyframes twxBob{to{transform:translateY(-2px)}}
 .twx-charge .twx-e{animation:twxCharge .6s ease-in-out infinite}
 .twx-atk .twx-e{animation:twxAtk .5s}.twx-atk2 .twx-e{animation:twxAtk2 .5s}.twx-hit{animation:twxHit .5s}.twx-shake{animation:twShake .5s}
 .twx-end{margin:auto 0;text-align:center;padding:24px 12px;border-radius:20px;background:rgba(15,23,42,.7);border:2px solid #fbbf24}.twx-end.lose{border-color:#f87171}.twx-end h3{font-size:22px;margin:6px 0}.twx-end p{font-size:15px}
@@ -4321,6 +4326,8 @@ function twSfx(k){if(!SFX_ON)return;try{TWS[k]()}catch(e){}}
 function twxEl(){var o=$('twxOv');if(!o){o=document.createElement('div');o.id='twxOv';o.className='twx-ov';o.setAttribute('role','dialog');o.setAttribute('aria-label','五行塔對戰');document.body.appendChild(o);o.addEventListener('click',twxClick)}return o}
 function twxOpen(){TWX.open=true;TWX.res=null;document.documentElement.classList.add('twx-on');twxPaint(true)}
 function twxClose(){TWX.open=false;TWX.pend=null;TWX.res=null;clearInterval(TW.tm);var o=$('twxOv');if(o)o.remove();document.documentElement.classList.remove('twx-on');twPaint()}
+/* v154 對戰時顯示自己神獸的外觀（跟小島上一樣：依等級的樣子、異色、覺醒）；圖本來就朝右，正好面向守衛 */
+function twxArt(p,B){var k=B.k,em=(ANI[k]||['🐲'])[0];try{var q={k:k,lv:p.lv||1},st=petStageP(q);return '<span class="twx-e twx-art el-'+PV_BEAST[k]+(st===3?' lgd':'')+(p.sh?' shn':'')+(B.aw?' aw':'')+'"><i class="twx-fl">'+petArt(k,st)+'</i>'+'</span>'}catch(e){return '<span class="twx-e">'+em+'</span>'}}
 /* 還沒跟後台開戰（剛選神獸）時，用本機資料先擺出戰場 */
 function twxPend(id){var d=TW.d||{},T=d.tw||{},g=T.next,p=(d.pets||[]).filter(function(x){return x.id===id})[0];if(!g||!p)return null;var h=(d.twHeart||{})[p.id]||3;
   return {pend:1,id:p.id,fl:g.fl,k:p.k,el:PV_BEAST[p.k],aw:p.aw?1:0,hp:h,mx:h,ghp:g.hp,gmx:g.hp,gel:g.el==='*'?'':g.el,g:g,q:null,qn:0}}
@@ -4339,7 +4346,7 @@ function twxPaint(intro){
   h+='<div class="twx-stage el-'+(gel||'all')+(intro?' twx-in':'')+(g.boss?' boss':'')+'">'+
     '<div class="twx-side gd" id="twGd"><div class="twx-card"><b>'+(g.boss?'👹 ':'')+esc(g.n||'守衛')+'</b><small>'+(gel?ELN[gel][0]+' '+ELN[gel][1]:'🌈 五行變幻')+'</small><div class="twx-hp"><i style="width:'+(B.ghp/B.gmx*100)+'%"></i></div><small class="twx-num">'+B.ghp+' / '+B.gmx+'</small></div><span class="twx-e">'+twGuardEm(g)+'</span></div>'+
     '<div class="twx-vs">VS</div>'+
-    '<div class="twx-side me" id="twMe"><span class="twx-e">'+(ANI[B.k]||['🐲'])[0]+'</span><div class="twx-card"><b>'+(B.aw?'👑 ':'')+esc(pet.n||'')+'</b><small>'+ELN[B.el][0]+' '+ELN[B.el][1]+'</small><div class="twx-h">'+twHearts(B.hp,B.mx)+'</div></div></div></div>';
+    '<div class="twx-side me" id="twMe">'+twxArt(pet,B)+'<div class="twx-card"><b>'+(B.aw?'👑 ':'')+esc(pet.n||'')+'</b><small>'+ELN[B.el][0]+' '+ELN[B.el][1]+'</small><div class="twx-h">'+twHearts(B.hp,B.mx)+'</div></div></div></div>';
   h+='<p class="twx-tip">'+(beat?'✨ 你剋對手：開場多 1 顆心（最多 10 顆）':beaten?'⚠️ 對手剋你：開場少 1 顆心':gel?'屬性不相剋':'🌈 魔王每題換屬性')+(g.boss&&TW_RULE[g.fl]?'・'+TW_RULE[g.fl]:'')+'</p>';
   if(B.q){var q=B.q;
     h+='<div class="twx-act"><div class="tw-tb"><i id="twTb"></i><span id="twTs"></span></div><p class="twx-qq"><b>'+TW_LV[q.lv][1]+' '+TW_LV[q.lv][0]+'</b>　'+esc(q.q)+'</p>'+q.o.map(function(x,i){return '<button class="tw-o" type="button" data-twa="'+i+'">'+'ABCD'[i]+'. '+esc(x)+'</button>'}).join('')+'</div>';
