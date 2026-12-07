@@ -113,6 +113,11 @@ h1,h2,h3,h4{margin:0;line-height:1.25}
 .mi-gpk b{position:absolute;top:30px;right:-10px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#ef4444;color:#fff;font:900 13px/24px system-ui,sans-serif;box-shadow:0 0 0 2px #fff}
 .mi-gpk em{font-style:normal;margin-top:2px;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,#fde047,#f59e0b);color:#422006;font:900 13px/1.3 "Noto Sans TC",sans-serif;white-space:nowrap;box-shadow:0 0 14px rgba(253,224,71,.8)}
 @keyframes gpkFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-12px)}}@keyframes gpkSway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.gq-ov button,.gq-ov label{touch-action:manipulation}.gq-ov .gq-box[hidden]{display:none}
+.gq-err{margin:10px 0;padding:10px 12px;border-radius:10px;background:#fee2e2;color:#991b1b;font-weight:700;font-size:14px}.gq-gr{text-align:center}.gq-gr .gr-e{font-size:60px;line-height:1.1;display:inline-block;animation:grPen .7s ease-in-out infinite alternate}.gq-gr .gr-l{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:14px 0 10px}
+.gq-gr .gr-l i{width:32px;height:32px;border-radius:50%;background:#fde68a;color:#92400e;font:800 14px/32px system-ui,sans-serif;animation:grDot 1.5s ease-in-out infinite}
+@keyframes grPen{from{transform:rotate(-8deg) translateX(-6px)}to{transform:rotate(8deg) translateX(6px)}}@keyframes grDot{0%,60%,100%{transform:none;background:#fde68a}25%{transform:translateY(-7px) scale(1.12);background:#f59e0b;color:#fff}}
+@media (prefers-reduced-motion:reduce){.gq-gr .gr-e,.gq-gr .gr-l i{animation:none}}
 .gpk-ov{display:flex;align-items:center;justify-content:center}.gpk-card{width:min(360px,92vw);padding:18px 18px 16px;border-radius:22px;background:linear-gradient(160deg,#fffbeb,#fef3c7);color:#422006;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:gpkIn .45s cubic-bezier(.2,1.5,.4,1) both}
 .gpk-box{font-size:76px;line-height:1;animation:gpkPop .8s cubic-bezier(.2,1.6,.4,1) both}.gpk-card h3{margin:6px 0 10px;font-size:22px;font-weight:900;color:#b45309}
 .gpk-list{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.gpk-it{font:800 19px/1.3 "Noto Sans TC",sans-serif;opacity:0;animation:gpkIt .5s cubic-bezier(.2,1.4,.4,1) forwards}.gpk-it span{font-size:28px;vertical-align:-4px;margin-right:6px}.gpk-it b{font-size:26px;color:#15803d}
@@ -4180,6 +4185,14 @@ function gqReview(qs,g,sel){
 function cwgSeen(){try{var x=JSON.parse(localStorage.getItem('cw-gseen')||'[]');return Array.isArray(x)?x:[]}catch(e){return []}}
 function cwgSeenAdd(ix,cyc){var a=(cyc?[]:cwgSeen()).concat(ix||[]);try{localStorage.setItem('cw-gseen',JSON.stringify(a.slice(-400)))}catch(e){}}
 function cwgDay(add){var t=new Date(),d=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate(),o={d:d,n:0};try{var x=JSON.parse(localStorage.getItem('cw-guest')||'null');if(x&&x.d===d)o=x}catch(e){}if(add){o.n++;try{localStorage.setItem('cw-guest',JSON.stringify(o))}catch(e){}}return o.n}
+/* v164 一按交卷就換成「批改中」，不用盯著沒反應的按鈕；考卷先藏著，網路不穩時原樣還回來（作答都在） */
+function gqGrading(ov,n,auto){
+  var bx=ov.querySelector('.gq-box'),top=ov.scrollTop,bt=bx.scrollTop,g=document.createElement('div'),l='';for(var i=0;i<n;i++)l+='<i style="animation-delay:'+(i*.1).toFixed(1)+'s">'+(i+1)+'</i>';
+  g.className='gq-box gq-gr';g.setAttribute('role','status');g.innerHTML='<h3>'+(auto?'⏰ 時間到，自動交卷':'📤 已交卷')+'</h3><span class="gr-e">📝</span><div class="gr-l">'+l+'</div><p>批改中…</p>';
+  bx.hidden=true;ov.appendChild(g);ov.scrollTop=0;playSfx('flip');
+  var tm=setTimeout(function(){var p=g.querySelector('p');if(p)p.textContent='後台有點忙，再等一下下…'},6000);
+  return function(back){clearTimeout(tm);g.remove();bx.hidden=false;ov.scrollTop=back?top:0;bx.scrollTop=back?bt:0}
+}
 function gdExam(isle,bk,guest){
   if(guest&&cwgDay()>=1){toast('🧭 旅人今天的試考用完了，⚓ 登島就能每天正式挑戰、上排行榜');return}
   var ov=document.createElement('div');ov.className='gq-ov';   /* v91 考卷視窗先打開，題目到了再填進去 */
@@ -4199,11 +4212,11 @@ function gdExam(isle,bk,guest){
       P.qs.map(function(q,k){return '<div class="gq-q"><b>'+(k+1)+'. '+esc(q.q)+' <small>'+['','⭐','⭐⭐','⭐⭐⭐'][q.d]+'</small></b>'+q.o.map(function(x,i){return '<label class="'+(sel[k]===i?'sel':'')+'" data-gk="'+k+'" data-gi="'+i+'">'+'ABCD'[i]+'. '+esc(x)+'</label>'}).join('')+'</div>'}).join('')+
       '<button class="btn btn-primary" type="button" data-gsub>📤 交卷</button> <button class="btn btn-ghost btn-sm" type="button" data-gx>放棄</button></div>'}
     draw();if(cw){cwMusic(true);var cwW=setInterval(function(){if(!ov.isConnected||!CW_BGM){clearInterval(cwW);cwMusic(false)}},700)}   /* v127 考場曲 */
-    var tm=setInterval(function(){var e=$('gqT');if(!e||!ov.isConnected){clearInterval(tm);return}var l=P.ttl-(Date.now()-t0);if(cw)cwMusicLeft(l);e.textContent='⏱️ '+Math.floor(l/60000)+':'+('0'+Math.floor(l%60000/1000)).slice(-2);e.classList.toggle('hot',l<60000);if(l<=0){clearInterval(tm);e.textContent='⏱️ 0:00';var sb=ov.querySelector('[data-gsub]');if(sb&&!sb.disabled&&!guest){gAuto=1;toast('⏰ 時間到，自動交卷');sb.click()}}},500);   /* v149 時間到自動交卷 */
+    var tm=setInterval(function(){var e=$('gqT');if(!e||!ov.isConnected){clearInterval(tm);return}var l=P.ttl-(Date.now()-t0);if(cw)cwMusicLeft(l);e.textContent='⏱️ '+Math.floor(l/60000)+':'+('0'+Math.floor(l%60000/1000)).slice(-2);e.classList.toggle('hot',l<60000);if(l<=0){clearInterval(tm);e.textContent='⏱️ 0:00';var sb=ov.querySelector('[data-gsub]');if(sb&&!sb.disabled&&!guest){gAuto=1;sb.click()}}},500);   /* v149 時間到自動交卷 */
     ov.addEventListener('click',function(e){var lb=e.target.closest('[data-gk]');if(lb){sel[+lb.dataset.gk]=+lb.dataset.gi;lb.parentNode.querySelectorAll('label').forEach(function(x){x.classList.toggle('sel',x===lb)});lb.parentNode.classList.add('done');playSfx('tap');prog();return}
       var b=e.target.closest('button');if(!b)return;
       if(b.dataset.gx!=null){if(confirm('確定放棄這份考卷嗎？已經用掉 1 次挑戰機會。')){ov.remove();clearInterval(tm)}return}
-      if(b.dataset.gsub!=null){if(!gAuto&&sel.some(function(x){return x==null})&&!confirm('還有題目沒作答，確定交卷？'))return;b.disabled=true;
+      if(b.dataset.gsub!=null){if(!gAuto&&sel.some(function(x){return x==null})&&!confirm('還有題目沒作答，確定交卷？'))return;b.disabled=true;var gEnd=gqGrading(ov,P.qs.length,gAuto);var ge=ov.querySelector('.gq-err');if(ge)ge.remove();
         (guest?COINS.call({a:'cwgs',id:P.id,ans:sel.map(function(x){return x==null?'':x})}):COINS.api({a:'gsubmit',ans:sel.map(function(x){return x==null?'':x})})).then(function(r){clearInterval(tm);
           if(!r||!r.ok){ov.remove();toast('⚠️ '+COINS.errText(r));return}
           if(r.gres&&r.gres.cad&&r.gres.cad.n)setTimeout(function(){toast('🎓 CAD 總積分 +'+r.gres.cad.n+'（本週 '+r.gres.cad.p+' 分）')},1800);   /* v150 */
@@ -4215,7 +4228,7 @@ function gdExam(isle,bk,guest){
             cwh='<div class="cw-res"><div class="cw-sc"><span id="cwSc">0</span><small> / '+g.n+'</small></div><div style="font-weight:700;color:#92400e">用時 '+cwSec(g.ms)+'</div>'+
               '<div class="cw-badge"><span class="e">'+tt[1]+'</span><b>'+tt[2]+'</b><small>這次的能力等級</small></div>'+(g.pct!=null&&g.total?'<div class="cw-pct">📊 超過 '+g.pct+'% 的船長'+(g.rk?'・這個成績可以排第 '+g.rk+' 名':'')+'</div>':g.pct!=null?'<div class="cw-pct">🏆 排行榜還沒有別人，'+(g.guest?'⚓ 登島考一次就是第 1 名！':'你就是第 1 名！')+'</div>':'')+'<div>'+(g.newrec?'<span class="cw-new">🎉 新紀錄！</span>':'')+'<span class="cw-rk" id="cwRk" style="display:none"></span></div>'+
               (nx?'<p class="cw-tip">'+(g.pass?'':'💪 差一點！')+'最佳成績再多答對 '+(nx[0]-bb)+' 題，就升到「'+nx[1]+' '+nx[2]+'」</p>':'<p class="cw-tip">👑 你已經是最高等級「AutoCAD 大師」！</p>')+'</div>'}
-          ov.querySelector('.gq-box').innerHTML='<h3>'+(g.pass?'🎉 通過！':'😵 沒通過')+' '+g.score+' / '+g.n+'・'+Math.round(g.ms/1000)+' 秒</h3>'+cwh+'<p>'+msg+'</p>'+
+          gEnd();ov.querySelector('.gq-box').innerHTML='<h3>'+(g.pass?'🎉 通過！':'😵 沒通過')+' '+g.score+' / '+g.n+'・'+Math.round(g.ms/1000)+' 秒</h3>'+cwh+'<p>'+msg+'</p>'+
             (function(){var it=[];P.qs.forEach(function(q,k){var rt=g.right[k]||{};if(rt.ok)return;it.push({q:q.q,y:sel[k]==null?null:'ABCD'[sel[k]]+'. '+q.o[sel[k]],c:'ABCD'[rt.a]+'. '+(q.o[rt.a]||''),w:rt.why||''})});   /* v126 錯題本 */
               var n=wbAdd(isle==='*'?'🌌 靈脈試煉':cw?'📚 指令百科島':'🐲 守護試煉・'+(GDN[isle]||''),g.score+' / '+g.n,it);return '<p class="wb-note">📒 已存進錯題本・今天第 '+n+' 回合（按上方 📒 隨時複習，明天 0 點自動刪除）</p>'})()+
             gqReview(P.qs,g,sel)+
@@ -4226,7 +4239,7 @@ function gdExam(isle,bk,guest){
             if(g.newrec||g.pass)setTimeout(function(){if(!ov.isConnected)return;var r0=ov.querySelector('.gq-box').getBoundingClientRect();[0.2,0.5,0.8].forEach(function(px,i){setTimeout(function(){burst(r0.left+r0.width*px,r0.top+120,['🎉','🎊','✨','⭐','🎈'])},i*220)})},1700);
             cwLoad().then(function(jj){var rb=$('cwRk');if(!jj||!jj.me||!rb||!rb.isConnected)return;var up=rk0?rk0-jj.me.rk:0;rb.textContent=up>0?'📈 排名 ↑'+up+'（第 '+jj.me.rk+' 名）':'🏅 目前第 '+jj.me.rk+' 名';setTimeout(function(){if(rb.isConnected)rb.style.display=''},1900)});}
           if(GDS)gdPaint(GDS);
-        }).catch(function(){b.disabled=false;toast('⚠️ 網路不穩，交卷沒有成功，請再按一次')})}
+        }).catch(function(e){if(window.console)console.error(e);gEnd(true);if(!b.isConnected)return;b.disabled=false;b.insertAdjacentHTML('beforebegin','<p class="gq-err" role="alert">⚠️ 網路不穩，交卷沒有成功。你的答案都還在，請再按一次交卷。</p>');b.scrollIntoView({block:'center'})})}
       if(b.dataset.gx2!=null)ov.remove();
     });
   }).catch(function(){ov.remove();toast('⚠️ 暫時連不上，請稍後再試')});
