@@ -4240,11 +4240,11 @@ function gpkSum(list){var m={},od=[];(list||[]).forEach(function(g){if(!g||!g.k)
   return od.map(function(k){var x;if(k.indexOf('sh:')===0){var bp=k.slice(3).split('.');x=['🧩',(GPK_BN[bp[0]]||'神獸')+' 碎片・'+(GPK_PT[bp[1]]||'')]}else x=GPK_K[k]||['🎁',k];return {i:x[0],t:x[1],n:m[k]}})}
 /* v148 依島分組：每座守護島一包（舊紀錄沒有島名就合成一包） */
 function gpkGrp(list){var g={},od=[];(list||[]).forEach(function(x){if(!x||!x.k)return;var k=x.is||'';if(!(k in g)){g[k]=[];od.push(k)}g[k].push(x)});return od.map(function(k){return {is:k,got:g[k]}})}
-function gpkItems(m,d0){return m.map(function(x,i){return '<div class="gpk-it" style="animation-delay:'+(d0+i*0.15).toFixed(2)+'s"><span>'+x.i+'</span>'+esc(x.t)+' <b>+'+x.n+'</b></div>'}).join('')}
+function gpkItems(m,d0){return m.map(function(x,i){return '<div class="gpk-it" style="animation-delay:'+(d0+i*0.06).toFixed(2)+'s"><span>'+x.i+'</span>'+esc(x.t)+' <b>+'+x.n+'</b></div>'}).join('')}
 function gpkOpen(j){var G=gpkGrp(j.ggot),nm=j.gnm||{};
   var ov=document.createElement('div');ov.className='gq-ov gpk-ov';
   var tail='<button class="btn btn-primary btn-sm" type="button" data-gpkx>收下</button><button class="btn btn-ghost btn-sm" type="button" data-gdlog>📜 守護獎勵紀錄</button>';
-  if(G.length<2){ov.innerHTML='<div class="gpk-card"><div class="gpk-box">🎁</div><h3>守護禮物包打開了！</h3>'+(G[0]&&nm[G[0].is]?'<p class="gpk-sub">📍 '+esc(nm[G[0].is])+'</p>':'')+'<div class="gpk-list">'+gpkItems(gpkSum(j.ggot),0.35)+'</div>'+tail+'</div>';
+  if(G.length<2){ov.innerHTML='<div class="gpk-card"><div class="gpk-box">🎁</div><h3>守護禮物包打開了！</h3>'+(G[0]&&nm[G[0].is]?'<p class="gpk-sub">📍 '+esc(nm[G[0].is])+'</p>':'')+'<div class="gpk-list">'+gpkItems(gpkSum(j.ggot),0.1)+'</div>'+tail+'</div>';
     document.body.appendChild(ov);playSfx('chest');setTimeout(function(){try{burst(innerWidth/2,innerHeight/2-60,['🎁','🪙','✨','💎','🎉'])}catch(e){}},250)}
   else{ov.innerHTML='<div class="gpk-card gpk-multi"><h3>🎁 守護禮物包 × '+G.length+'</h3><p class="gpk-sub">每座守護島一包，點一下打開</p><div class="gpk-bxs">'+G.map(function(x,i){return '<button class="gpk-bx" type="button" data-gpkb="'+i+'"><span>🎁</span>'+esc(nm[x.is]||'守護島')+'</button>'}).join('')+'</div><div class="gpk-list" id="gpkL"><p class="gpk-hint">👆 先點上面的禮物包</p></div><button class="btn btn-ghost btn-sm" type="button" data-gpkall>全部打開</button>'+tail+'</div>';
     document.body.appendChild(ov);playSfx('tap');
@@ -4256,7 +4256,17 @@ function gpkOpen(j){var G=gpkGrp(j.ggot),nm=j.gnm||{};
       if(e.target.closest('[data-gpkall]')){if(Object.keys(op).length<G.length){G.forEach(function(x,i){if(!op[i])show(i)})}
         var L=ov.querySelector('#gpkL');ov.querySelectorAll('.gpk-bx').forEach(function(x){x.classList.remove('on')});e.target.closest('[data-gpkall]').textContent='📦 '+G.length+' 包合計';
         if(L)L.innerHTML='<p class="gpk-sub">📦 '+G.length+' 包合計</p>'+gpkItems(gpkSum(j.ggot),0.1)}})}
-  ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('[data-gpkx]'))ov.remove()})}
+  ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('[data-gpkx]'))ov.remove()});return ov}
+/* v162 點了馬上打開：小島資料裡已經有這一包的內容（gu.prev），先給看、背景再領；沒有內容（舊資料）就先出現禮物盒，後台一回覆就打開 */
+function gpkWait(){var ov=document.createElement('div');ov.className='gq-ov gpk-ov';ov.innerHTML='<div class="gpk-card"><div class="gpk-box">🎁</div><h3>正在打開禮物包…</h3></div>';document.body.appendChild(ov);playSfx('tap');return ov}
+function gpkStart(d){var pv=(d&&d.gu&&d.gu.pend&&d.gu.prev)||[],fast=pv.length>0,ov=fast?gpkOpen({ggot:pv,gnm:GDN}):gpkWait();
+  return {got:pv,
+    local:function(dd,w){if(dd&&dd.gu){dd.gu.pend=0;dd.gu.prev=null}w.gpend=0;
+      pv.forEach(function(g){var n=gpkN(g.n),b=w.bag||{};if(g.k==='coin'||g.k==='read')w.bal=(w.bal||0)+n;else if(g.k==='dia'||g.k==='chest')w.dia=(w.dia||0)+n;else if(g.k==='res3')['wood','stone','iron'].forEach(function(k){b[k]=(b[k]||0)+n});else if(g.k==='wood'||g.k==='stone'||g.k==='iron')b[g.k]=(b[g.k]||0)+n;else if(g.k==='sand'&&dd&&dd.gu)dd.gu.sand=(dd.gu.sand||0)+n})},
+    ok:function(j){if(!fast){ov.remove();gpkOpen(j);return}
+      var m={};gpkSum(pv).forEach(function(x){m[x.i+x.t]=x.n});var ex=gpkSum(j.ggot).filter(function(x){x.n-=m[x.i+x.t]||0;return x.n>0});   /* 打開的這段時間又累積到的 */
+      if(ex.length)toast('🎁 又多領到 '+ex.map(function(x){return x.i+' '+x.t+' +'+x.n}).join('、'))},
+    fail:function(){ov.remove()}}}
 /* v147 守護獎勵紀錄：最近 30 次領了什麼（後台從小島紀錄找） */
 document.addEventListener('click',function(e){var t=e.target.closest('[data-gdlog]');if(!t)return;playSfx('tap');document.querySelectorAll('.gpk-ov').forEach(function(x){x.remove()});
   var ov=document.createElement('div');ov.className='gq-ov gdl-ov';ov.innerHTML='<div class="gq-box gdl-box"><div class="gqz-hd"><h3>📜 守護獎勵紀錄</h3><button class="btn btn-ghost btn-sm" type="button" data-gdlx>關閉</button></div><p class="gdl-note">最近 30 次領取的守護獎勵（新的在上面）</p><div id="gdlL">⏳ 讀取中…</div></div>';
@@ -4272,8 +4282,9 @@ document.addEventListener('click',function(e){var t=e.target.closest('[data-gdlo
   function fail(t){var u=L.querySelector('[data-gdlu]');if(u)u.textContent=t+'（下面是上次的紀錄）';else L.textContent=t}});
 /* v134 守護面板直接領獎勵 */
 document.addEventListener('click',function(e){var t=e.target.closest('[data-gdclaim]');if(!t)return;t.disabled=true;t.textContent='⏳ 領取中…';
-  COINS.api({a:'gclaim'}).then(function(j){if(!j||!j.ok){toast('⚠️ '+COINS.errText(j||{}));if(GDS)gdPaint(GDS);return}
-    if(j.island)miCachePut(j.island);gpkOpen(j);if(GDS)gdPaint(GDS)}).catch(function(){toast('⚠️ 暫時連不上，請稍後再試');if(GDS)gdPaint(GDS)})});
+  var w0=COINS.get(),own=MI.data&&!MI.fid?MI.data:(miCacheGet()||{}).d,P=gpkStart(own&&own.gu&&+own.gu.pend===+w0.gpend?own:null);
+  COINS.api({a:'gclaim'}).then(function(j){if(!j||!j.ok){P.fail();toast('⚠️ '+COINS.errText(j||{}));if(GDS)gdPaint(GDS);return}
+    if(j.island){miCachePut(j.island);if(MI.data&&!MI.fid&&!MI_FAST.queue.length){MI.data=j.island;MI.at=Date.now()}}P.ok(j);if(GDS)gdPaint(GDS)}).catch(function(){P.fail();toast('⚠️ 暫時連不上，請稍後再試');if(GDS)gdPaint(GDS)})});
 document.addEventListener('click',function(e){var t=e.target.closest('[data-gtry],[data-glogin],[data-gguest]');if(!t)return;if(t.hasAttribute('data-gguest')){gdExam('cmdwiki','',true);return}   /* v116 旅人試考 */if(t.dataset.glogin!=null){COINS.need(function(){if(GDS)gdPaint(GDS)});return}gdTry(t.dataset.gtry,t)});
 /* v149 五行塔（神殿 Lv2 起）：答題戰鬥。每回合自己選難度（v153 每層 10 滴血，答對打 1／2／3，答錯扣 1／2／3 心），神獸的心看等級；
    每週一重置 30 層、每 5 層一隻大魔王；每天 3 次挑戰；每週排行榜前 3 名發 💎 */
@@ -5266,7 +5277,7 @@ function fastReplay(){if(MI_FAST.queue.length&&MI.data&&fastOwn()&&COINS.get().c
 function fastPaint(){if(V.t==='mine')paintMine();else if(V.t==='pets')paintPets()}
 function fastOwn(){return !MI.fid||V.t==='pets'}   /* 正在參觀別人的島時，不能用自己的小島蓋掉畫面 */
 function fastStop(msg,net){   /* 這一步沒成功：後面的動作可能都靠它，一起取消，重讀後台的狀態 */
-  var n=MI_FAST.queue.length-1;MI_FAST.queue.forEach(function(x){if(x.btn)x.btn.disabled=false});MI_FAST.queue=[];RUSHED={};
+  var n=MI_FAST.queue.length-1;MI_FAST.queue.forEach(function(x){if(x.btn)x.btn.disabled=false;if(x.fail)x.fail()});MI_FAST.queue=[];RUSHED={};
   toast(msg+(n>0&&!net?'（後面 '+n+' 個動作已取消）':''));
   COINS.api({a:'me'}).catch(function(){});   /* 錢包還原成後台的數字 */
   if(V.t==='mine'&&!MI.fid)loadMine();
@@ -5308,11 +5319,11 @@ function fastDrain(){
     fastStop('⚠️ 網路不穩，已重新讀取你的小島，沒做到的請再點一次',1);
   });
 }
-function fastAct(q,btn,local,fx,post){
+function fastAct(q,btn,local,fx,post,fail){
   if(!MI.data||MI.fid){mineAct(q,btn,function(j){if(fx)fx();if(post)post(j)});return}
   if(!MI_FAST.queue.length)MI_FAST.code=COINS.get().code;
   local(MI.data,COINS.get());
-  MI_FAST.queue.push({q:q,local:local,post:post});MI.seq++;
+  MI_FAST.queue.push({q:q,local:local,post:post,fail:fail});MI.seq++;
   if(fx)fx();paintMine();fastDrain();
 }
 /* 點建造：材料與施工倒數馬上更新（網頁先算、先顯示），後台在背景確認；失敗就還原成後台的狀態 */
@@ -5539,7 +5550,7 @@ pBody.addEventListener('click',function(e){
   if(d.fish!=null){var fm=$('fzM'),bar=fm&&fm.parentNode;if(!fm)return;var fb=bar.getBoundingClientRect(),fr=fm.getBoundingClientRect(),pos=(fr.left+fr.width/2-fb.left)/fb.width,hit=pos>=.38&&pos<=.62?1:0;fm.style.animationPlayState='paused';
     var FG={fish:['🐟','魚'],wood:['🪵','木材'],stone:['🪨','石頭'],iron:['🔩','鐵礦'],coin:['🪙','金幣'],bfruit:['🍑','神獸果'],dia:['💎','鑽石']};
     mineAct({a:'fish',hit:hit},t,function(j){var g=j.got||{};if(g.k==='miss'){toast('💨 太早或太晚了，魚跑掉了…');return}var gi=FG[g.k]||['🎁',''];fxAt(t,[gi[0],gi[0],'✨','🎣']);playSfx('candy');toast('🎣 釣到 '+gi[0]+' '+gi[1]+' ×'+g.n+'！')});return}
-  if(d.gclaim!=null){mineAct({a:'gclaim'},t,function(j){gpkOpen(j)});return}   /* v134 禮物包打開動畫 */
+  if(d.gclaim!=null){if(MI_FAST.queue.some(function(x){return x.q.a==='gclaim'}))return;var GP=gpkStart(MI.data);fastAct({a:'gclaim'},t,GP.local,null,GP.ok,GP.fail);gpPaint(COINS.get());return}   /* v134 禮物包打開動畫 */
   if(d.gshd){mineAct({a:'gshield',isle:d.gshd},t,function(j){if(j.guards)gdSet(j.guards);fxAt(t,['✨','🔮','✨']);playSfx('chest');toast('✨ 結界張開了！守護結束前別人都不能挑戰')});return}
   if(d.cook){var cn=d.cook;mineAct({a:'cook',d:cn},t,function(){fxAt(t,[DISHI[cn],'🔥','✨']);playSfx('chest');toast('🍳 開始煮 '+DISHI[cn]+'，煮好會自動放進料理庫存')});return}
   if(d.job){var jn=+d.job;mineAct({a:'job',j:jn},t,function(){fxAt(t,['📐','✏️','✨']);playSfx('chest');toast('✏️ 接下案子，開始畫圖！')});return}

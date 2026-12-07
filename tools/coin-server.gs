@@ -484,6 +484,13 @@ function guardPend_(o, G, code, now) {
   Object.keys(G).forEach(function (is) { var g = G[is]; if (g && g.code === code && num_(g.e) > now) cnt({ is: is, s: g.s, e: g.e, c: g.c, rd: g.rd, rp: g.rp }, now); else if (g && g.code === code) cnt({ is: is, s: g.s, e: g.e, c: g.c, rd: g.rd, rp: g.rp, full: 1 }, g.e); });
   return n;
 }
+/* v162 現在領的話會拿到什麼（獎勵用種子算，早就固定）：在複本上算一遍，不改資料、不發獎。前台點禮物包可以馬上打開 */
+function guardPrev_(r, o, G, code, now) {
+  var r2 = r.slice(), o2 = JSON.parse(JSON.stringify(o)), got = [], live = [], list = guOf_(o2).gh.slice();
+  Object.keys(G).forEach(function (is) { var g = G[is]; if (!g || g.code !== code) return; var end = num_(g.e) <= now, rec = { is: is, s: g.s, e: g.e, c: g.c, rd: g.rd, rp: g.rp, full: end ? 1 : 0 }; (end ? list : live).push(rec); });
+  list.concat(live).forEach(function (h, i) { var st = got.length; h.code = h.code || code; guardPay_(r2, o2, h, i < list.length ? h.e : now, got); for (; st < got.length; st++) got[st].is = h.is; });
+  return got;
+}
 /* v132 同一位船長題目不重複：每個題庫記「這一輪做過哪些題」（o.qs[題庫].s）和「答錯過哪些題」（.w），用 16 進位位元字串存在小島資料裡。
    指令百科島考試、守護／靈脈試煉、採集加碼小考共用同一份紀錄；一輪做完才重新開始，新一輪答錯過的題目先出 */
 function qsB_(o, b) { if (!o.qs || typeof o.qs !== 'object') o.qs = {}; var e = o.qs[b]; if (!e || typeof e !== 'object') e = o.qs[b] = { s: '', w: '', c: 0 }; return e; }
@@ -2562,6 +2569,7 @@ function islePub_(r, mine, viewer) {
     out.tw = twPub_(twp);   // v149 五行塔：目前層數、今天剩幾次、下一層守衛、進行中的戰鬥
     var gG = guardsGet_(), gu = guOf_(o), myCode = String(r[C.code]).toUpperCase();   // v84 守護
     out.gu = { sand: gu.sand, sd: gu.sd, sp: gu.sp, t: gu.t, cd: gu.cd, bd: gu.bd, gn: num_(gu.gn), gc: num_(gu.gc), gmax: GUARD_DAY_MAX, pend: guardPend_(o, gG, myCode, now), mine: Object.keys(gG).filter(function (is) { return gG[is].code === myCode && num_(gG[is].e) > now; }).map(function (is) { return { is: is, bk: gG[is].bk, e: gG[is].e, shd: num_(gG[is].shd) > now ? gG[is].shd : 0 }; }) };
+    if (out.gu.pend) { try { out.gu.prev = guardPrev_(r, o, gG, myCode, now); } catch (e) {} }   // v162
     out.skills = EL_KEYS.map(function (el) { return { el: el, pct: Math.round(skillPct_(o, el) * 100) }; }).filter(function (x) { return x.pct > 0; });
     var cdm = cadOf_(o); out.cad = { p: num_(cdm.p), t: num_(cdm.t) };   // v150
     var twN = twOf_(o), twG = num_(twN.fl) < TW_FLOORS ? twGuard_(twN.wk, num_(twN.fl) + 1) : null; out.twHeart = {}; o.pets.forEach(function (p) { if (isBeast_(p.k)) out.twHeart[p.id] = twStart_(p, twG); });   // v153 已含下一層的相剋
