@@ -399,6 +399,31 @@ var BOARD_NAME = { beginner: '初階入門島', cad2d: '2D 討論島', quiz: '�
   courses: '光碟課程島', realtime: '即時動態島', announce: '最新公告島', career: '職場交流島', plugins: '外掛工具島', memberb: '專屬 B 資源島', sponsora: '贊助 A 資源島', cmdwiki: '指令百科島' };   // v88 第 15 座：指令百科島（沒有文章，只考 AutoCAD 原廠指令）
 function qbank_() { return typeof QBANK !== 'undefined' && QBANK ? QBANK : {}; }
 function gnm_(list) { var m = {}; (list || []).forEach(function (g) { if (g && g.is && BOARD_NAME[g.is]) m[g.is] = BOARD_NAME[g.is]; }); return m; }   // v148 禮物包／紀錄要顯示的島名
+/* v157 守護獎勵紀錄：從「小島紀錄」最後面往前找這位船長最近 30 次，找到就停；結果記 5 小時，領獎時更新（版本用時間，避免讀到舊的） */
+function glogKey_(code) { return 'glog:' + code + ':' + (cget_('glogv:' + code) || 0); }
+function glog_(q) {
+  var code = String(q.code || '').toUpperCase(), out = [];
+  if (!code) return { ok: false, err: 'nocode' };
+  var key = glogKey_(code), hit = cget_(key);
+  if (!hit) {
+    var sh = sheet_('小島紀錄', L_HEAD), end = sh.getLastRow();
+    while (end > 1 && out.length < 30) {
+      var st = Math.max(2, end - 2999), v = sh.getRange(st, 1, end - st + 1, 5).getValues();
+      for (var i = v.length - 1; i >= 0 && out.length < 30; i--) {
+        var x = v[i], tx = String(x[4] || ''); if (String(x[3]) !== '守護獎勵' || String(x[2]).toUpperCase() !== code) continue;
+        var g = []; try { g = JSON.parse(tx); } catch (e) { (tx.match(/\{[^{}]*\}/g) || []).forEach(function (sx) { try { g.push(JSON.parse(sx)); } catch (e2) {} }); }
+        out.push({ t: x[0] instanceof Date ? x[0].getTime() : (new Date(x[0]).getTime() || 0), got: Array.isArray(g) ? g : [], cut: tx.length >= 300 && tx.charAt(tx.length - 1) !== ']' ? 1 : 0 });
+      }
+      end = st - 1;
+    }
+    hit = out; cput_(key, hit, 18000);
+  }
+  return { ok: true, glog: hit, gnm: gnm_([].concat.apply([], hit.map(function (x) { return x.got; }))) };
+}
+function glogAdd_(code, got) {
+  var old = cget_(glogKey_(code)); cput_('glogv:' + code, Date.now(), 21600);
+  if (old) cput_(glogKey_(code), [{ t: Date.now(), got: got, cut: 0 }].concat(old).slice(0, 30), 18000);
+}
 function guardsGet_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('guards') || '{}') || {}; } catch (e) { return {}; } }
 function guardsPut_(g) { PropertiesService.getScriptProperties().setProperty('guards', JSON.stringify(g)); CacheService.getScriptCache().remove('guardsPub'); }
 function guOf_(o) {
@@ -1049,6 +1074,7 @@ function handle_(q) {
   if (a === 'mimg') return msgImg_(q);   // v59 讀留言圖片：只讀、不排隊等鎖
   if (a === 'nimg') return noteImg_(q);  // v80 讀悄悄話圖片：要登島，而且只有寄件人、收件人讀得到
   if (a === 'anns') return anns_();
+  if (a === 'glog') return glog_(q);   // v157 守護獎勵紀錄：只讀、不排隊等鎖
   if (a === 'voyage') return voyage_();
   if (a === 'drops') return dropsPub_();
   if (a === 'isl') return islLite_();
@@ -1765,17 +1791,7 @@ function handle_(q) {
       if (!cgot.length) return { ok: false, err: 'nogpend', p: me };
       r[C.isle] = JSON.stringify(co); res.ggot = cgot; res.gnm = gnm_(cgot); res.island = islePub_(r, true);
       sheet_('小島紀錄', L_HEAD).appendRow([new Date(), r[C.nick], r[C.code], '守護獎勵', JSON.stringify(cgot).slice(0, 6000)]);   // v147 記完整一點（守護獎勵紀錄會讀這裡）；v148 多記島名，放寬到 6000 字
-    } else if (a === 'glog') {   // v147 守護獎勵紀錄：從「小島紀錄」找這位船長最近 30 次領的守護獎勵（只讀）
-      var lsh = sheet_('小島紀錄', L_HEAD), ln = lsh.getLastRow(), lcode = String(r[C.code]).toUpperCase(), lout = [];
-      if (ln > 1) {
-        var lv = lsh.getRange(2, 1, ln - 1, 5).getValues();
-        for (var li = lv.length - 1; li >= 0 && lout.length < 30; li--) {
-          var lr = lv[li], lx = String(lr[4] || ''); if (String(lr[3]) !== '守護獎勵' || String(lr[2]).toUpperCase() !== lcode) continue;
-          var lg = []; try { lg = JSON.parse(lx); } catch (e) { (lx.match(/\{[^{}]*\}/g) || []).forEach(function (sx) { try { lg.push(JSON.parse(sx)); } catch (e2) {} }); }
-          lout.push({ t: lr[0] instanceof Date ? lr[0].getTime() : (new Date(lr[0]).getTime() || 0), got: Array.isArray(lg) ? lg : [], cut: lx.length >= 300 && lx.charAt(lx.length - 1) !== ']' ? 1 : 0 });
-        }
-      }
-      res.glog = lout; res.gnm = gnm_([].concat.apply([], lout.map(function (x) { return x.got; })));
+      glogAdd_(ccode, cgot);   // v157 快取跟著補上這一筆
     } else if (a === 'gshield') {   // v84 撒五行結界砂
       var ho = isleOf_(r), hu = guOf_(ho), hnow = Date.now(), hcode = String(r[C.code]).toUpperCase(), HG = guardsGet_(), his = String(q.isle || ''), hg = HG[his];
       if (!hg || hg.code !== hcode || num_(hg.e) <= hnow) return { ok: false, err: 'notguard', p: me };
