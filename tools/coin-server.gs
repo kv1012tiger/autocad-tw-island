@@ -394,7 +394,7 @@ function gDayErr_(u, G, code, bk, is, now) {
 var SAND_DAY = 3, SAND_ISLES = 2, SAND_LV = 5, SAND_GACHA_P = 0.03, SAND_TOWER_P = 0.15, SAND_CX = 3;
 var SPLIT = [null, null, { lv: 5, pass: 7, cost: { bfruit: 5 } }, { lv: 10, aw: 1, pass: 8, cost: { bfruit: 10, dia: 3 } }];
 var GUARD_DROP = [['coin', 30], ['res', 30], ['bfruit', 14], ['shard', 10], ['dia', 8], ['sand', 8]];
-var NO_GUARD = { career: 1, announce: 1, courses: 1, memberb: 1, plugins: 1, sponsora: 1 };   // v152 這 6 座島沒有守護（題目不是 AutoCAD 原生，或原生題太少）
+var NO_GUARD = { career: 1, announce: 1, courses: 1, memberb: 1, plugins: 1, sponsora: 1, videos: 2, realtime: 2, f44: 2, quiz: 2 };   // v152 1＝沒有守護（題目不是 AutoCAD 原生，或原生題太少）；v160 2＝站長取消守護，題目仍留在靈脈試煉
 var BOARD_NAME = { beginner: '初階入門島', cad2d: '2D 討論島', quiz: '測驗練習島', cad3d: '3D 討論島', f44: '專案報告島', videos: '影片教學島', advanced: '進階討論島',
   courses: '光碟課程島', realtime: '即時動態島', announce: '最新公告島', career: '職場交流島', plugins: '外掛工具島', memberb: '專屬 B 資源島', sponsora: '贊助 A 資源島', cmdwiki: '指令百科島' };   // v88 第 15 座：指令百科島（沒有文章，只考 AutoCAD 原廠指令）
 function qbank_() { return typeof QBANK !== 'undefined' && QBANK ? QBANK : {}; }
@@ -1731,7 +1731,7 @@ function handle_(q) {
         var SP2 = SPLIT[tg2];
         if (petLv_(gpet) < SP2.lv) return { ok: false, err: 'splitlv', need: SP2.lv, p: me };
         if (SP2.aw && !gpet.aw) return { ok: false, err: 'splitaw', p: me };
-        Object.keys(QB).forEach(function (b) { if (!BOARD_NAME[b] || NO_GUARD[b]) return; (QB[b] || []).forEach(function (qq, ix) { if (qq.n && num_(qq.d) >= 2) pool.push({ b: b, i: ix, q: qq }); }); });
+        Object.keys(QB).forEach(function (b) { if (!BOARD_NAME[b] || NO_GUARD[b] === 1) return; (QB[b] || []).forEach(function (qq, ix) { if (qq.n && num_(qq.d) >= 2) pool.push({ b: b, i: ix, q: qq }); }); });
       } else {
         if (!BOARD_NAME[gis]) return { ok: false, err: 'bad', p: me };
         if (NO_GUARD[gis]) return { ok: false, err: 'noguard', p: me };
