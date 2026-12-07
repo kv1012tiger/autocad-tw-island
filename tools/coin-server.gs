@@ -37,6 +37,7 @@ var C = { code: 0, nick: 1, bal: 2, earned: 3, streak: 4, last: 5, first: 6, see
   av: 16, fid: 17, friends: 18, fruit: 19, iron: 20, wood: 21, stone: 22, dia: 23, tres: 24, tdia: 25,
   gToday: 26, gLast: 27, trades: 28, gifts: 29, msgN: 30, msgLast: 31, noteN: 32, unread: 33, isle: 34, open: 35, annSeen: 36, ann: 37 };
 var DL_COST = 2;   // v155 一般小島下載一次扣 2 枚（專屬 B、贊助 A 走 memberdl 免扣）
+var DL_FREE = /^courses\/t(22953|24403|24634|25002|25681|26413|27277|28255)\/index\.html$/;   // v156 付費課程範例頁，下載不扣金幣（coins.js 也有同一份）
 var D_HEAD = ['時間', '暱稱', '登島碼', '文章', '文章網址', '檔案', '下載後剩餘金幣', '備註'];
 /* v71：解壓縮密碼放在私人試算表的「解壓密碼」工作表（文章編號｜密碼｜備註），不寫進公開的程式碼；會員下載成功後才回傳 */
 var PW_HEAD = ['文章編號', '密碼', '備註'];
@@ -1379,6 +1380,7 @@ function handle_(q) {
       if (a === 'memberdl' && !/^(memberb|sponsora)\/t[0-9]+\/index\.html$/.test(String(q.page || ''))) return { ok: false, err: 'badpage' };
       if (a === 'memberdl') note = '會員島免扣（記錄點擊）';
       else if (me.admin) note = '管理員免扣';
+      else if (DL_FREE.test(String(q.page || ''))) note = '課程資源免扣';
       else if (me.bal < DL_COST) return { ok: false, err: 'nocoin', p: me };
       else r[C.bal] = me.bal - DL_COST;
       r[C.dls] = num_(r[C.dls]) + 1;

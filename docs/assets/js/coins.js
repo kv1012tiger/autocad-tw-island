@@ -383,6 +383,7 @@
 
   /* ---------- 下載扣金幣（v155：一般小島 2 枚；專屬 B、贊助 A 免扣） ---------- */
   var DL_COST = 2;
+  var DL_FREE = /\/courses\/t(22953|24403|24634|25002|25681|26413|27277|28255)\/(index\.html)?$/;   /* v156 付費課程範例頁免扣，後台 DL_FREE 要同步 */
   var HOST = /(drive\.google\.com\/(file|uc|open)|docs\.google\.com\/uc|(^|\.)box\.com\/s\/|dropbox\.com|db\.tt|mediafire\.com|mega\.nz|1drv\.ms|onedrive\.live\.com|wetransfer\.com|we\.tl)/i;
   var EXT = /\.(zip|rar|7z|dwg|dxf|dwt|pdf|lsp|vlx|fas|arx|dvb|exe|msi|ctb|stb|pat|shx|ttf)(\?|#|$)/i;
   function isDownload(a) {
@@ -434,11 +435,12 @@
     if (!P.code) { welcome(function (ok) { if (ok) confirmDownload(a); }); return; }
     /* 網址可能是 …/memberb/t30372/ 或 …/memberb/t30372/index.html，兩種都算會員島（免扣金幣） */
     var memberIsland = /\/(memberb|sponsora)\/t[0-9]+\/(index\.html)?$/.test(location.pathname);
-    if (!memberIsland && !P.admin && P.bal < DL_COST) { noCoin(); return; }
+    var course = DL_FREE.test(location.pathname), free = memberIsland || course || P.admin;
+    if (!free && P.bal < DL_COST) { noCoin(); return; }
     var name = fileName(a);
     modal('<div class="cw-ic">📦</div><h3>下載資源</h3><p style="word-break:break-all">' + esc(name) + '</p>' +
-      (memberIsland ? '<p>會員島免扣金幣，將記錄下載連結點擊。</p>' : P.admin ? '<p>管理員帳號下載不扣金幣</p>' : '<p>下載會扣 <b>' + DL_COST + ' 枚金幣</b>（目前 <b>' + P.bal + '</b> 枚）</p>') +
-      '<div class="cw-row"><button class="cw-b p" type="button" data-ok>' + (memberIsland || P.admin ? '⬇️ 下載' : '🪙 扣 ' + DL_COST + ' 枚並下載') + '</button><button class="cw-b" type="button" data-x>取消</button></div>',
+      (memberIsland ? '<p>會員島免扣金幣，將記錄下載連結點擊。</p>' : course ? '<p>課程資源下載不扣金幣，檔案限付費學員開啟。</p>' : P.admin ? '<p>管理員帳號下載不扣金幣</p>' : '<p>下載會扣 <b>' + DL_COST + ' 枚金幣</b>（目前 <b>' + P.bal + '</b> 枚）</p>') +
+      '<div class="cw-row"><button class="cw-b p" type="button" data-ok>' + (free ? '⬇️ 下載' : '🪙 扣 ' + DL_COST + ' 枚並下載') + '</button><button class="cw-b" type="button" data-x>取消</button></div>',
       function (ov, close) {
         ov.querySelector('[data-x]').addEventListener('click', close);
         ov.querySelector('[data-ok]').addEventListener('click', function () {
@@ -455,7 +457,7 @@
               return;
             }
             apply(j.p);
-            toast(memberIsland ? '📦 已記錄點擊，請以會員 Google 帳號開啟' : P.admin ? '📦 開始下載' : '📦 已扣 ' + DL_COST + ' 枚金幣，開始下載（剩 ' + P.bal + ' 枚）');
+            toast(memberIsland ? '📦 已記錄點擊，請以會員 Google 帳號開啟' : course ? '📦 課程資源不扣金幣，請以學員 Google 帳號開啟' : P.admin ? '📦 開始下載' : '📦 已扣 ' + DL_COST + ' 枚金幣，開始下載（剩 ' + P.bal + ' 枚）');
             if (win) { try { win.opener = null; } catch (e) {} win.location.href = a.href; }
             else { a.dataset.cwPaid = '1'; a.click(); setTimeout(function () { delete a.dataset.cwPaid; }, 500); }
             if (j.pw) pwShow(j.pw);
