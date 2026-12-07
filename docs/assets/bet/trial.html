@@ -594,14 +594,16 @@ function forge(k){
   var ov=document.createElement('div');ov.className='seal';ov.innerHTML='<div class="seal-in"><div class="orb spin" style="--c:'+b.c+'">'+art(k)+'</div><div class="big">召喚中…</div></div>';document.body.appendChild(ov);
   /* iframe 會被撐到跟內容一樣高，視窗要放在使用者現在看得到的位置 */
   try{var fr=frameElement.getBoundingClientRect(),vh=parent.innerHeight;ov.style.alignItems='start';ov.style.paddingTop=Math.max(20,Math.min(-fr.top+Math.max(20,(vh-420)/2),document.documentElement.scrollHeight-460))+'px'}catch(e){}
-  var t0=Date.now();
+  var t0=Date.now(),wt=0;
+  sfx('summon');wt=setInterval(function(){if(ov.isConnected)sfx('sumwait');else clearInterval(wt)},1700);   /* v161 還沒有結果就繼續低鳴 */
   api({a:'forge',id:id,k:k}).then(function(j){
     D.busy=false;
     setTimeout(function(){
+      clearInterval(wt);
       var inn=ov.querySelector('.seal-in');
       if(!j.ok){if(j.err!=='bad'&&j.err!==undefined){try{localStorage.removeItem(key)}catch(e){}}inn.innerHTML='<div class="big">⚠️ '+esc(errMsg(j))+'</div><button class="btn" type="button" id="ovx">知道了</button>';$('ovx').onclick=function(){ov.remove();render()};return}
       try{localStorage.removeItem(key)}catch(e){}
-      var r=j.forge;
+      var r=j.forge;sfx(r.win?'sumwin':'sumfail');
       if(!r.win){inn.innerHTML='<div class="orb" style="--c:#555;filter:grayscale(1)">'+art(k,0)+'</div><div class="big">召喚失敗</div><p class="sub">碎片化成了靈氣，'+b.n+' 下次成功率提高到 <b style="color:var(--gold)">'+r.next+'%</b>。</p><button class="btn" type="button" id="ovx">知道了</button>';$('ovx').onclick=function(){ov.remove();render()};return}
       var st=stars(r.iv),msg=r.where==='pet'?'住進你的小島了！':r.where==='swap'?'比原本那隻強，住進小島；原本那隻放進收藏。':'沒有比小島上那隻強，放進神獸收藏。';
       inn.innerHTML='<div class="orb" style="--c:'+b.c+'">'+art(k,3)+'</div><div class="big">🎉 召喚成功！'+b.n+'</div><div class="stars">'+starHTML(st)+'</div>'+
