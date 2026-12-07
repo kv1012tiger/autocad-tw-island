@@ -264,11 +264,12 @@ function cxDone_(o, c) {
   return false;
 }
 /* v149 五行塔（神殿 Lv2 起）：答題攻擊。每週一重置 30 層，每 5 層一隻大魔王；每天 3 次挑戰（輸一次用掉一次），💎2 可多一次。
-   每回合自己選題目難度：簡單 1／普通 2／困難 4 攻擊；答錯扣自己的心 1／2／3。神獸的心看等級（練越高越耐打），覺醒 +2。 */
+   v153 每層守衛與魔王都是 10 滴血；每回合自己選題目難度 1／2／3：答對打對手 1／2／3 滴，答錯自己也扣 1／2／3 顆心（沒有其他加減）。
+   神獸的心看等級（練越高越耐打），覺醒 +2；開場時剋對手 +1、被剋 -1，最多 10 顆。 */
 var TW_FLOORS = 30, EL_BEAT = { water: 'fire', fire: 'metal', metal: 'wood', wood: 'earth', earth: 'water' }, EL_KEYS = ['water', 'fire', 'wood', 'metal', 'earth'];
-var TW_TRIES = 3, TW_HEART = [0, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8], TW_AW_HEART = 2, TW_ATK = [0, 1, 2, 4], TW_HURT = [0, 1, 2, 3], TW_SEC = 20, TW_GRACE = 5000;
-var TW_BOSS = { 5: { n: '青藤樹精', el: 'wood', hp: 10 }, 10: { n: '赤焰獅王', el: 'fire', hp: 14, hurt: 1 }, 15: { n: '岩甲巨像', el: 'earth', hp: 18, noEasy: 1 },
-  20: { n: '深海蛟王', el: 'water', hp: 22, sec: 12 }, 25: { n: '白金戰神', el: 'metal', hp: 26, heal: 2 }, 30: { n: '五行魔王', el: '*', hp: 32, hurt: 1, noEasy: 1, sec: 12, heal: 2 } };
+var TW_TRIES = 3, TW_HEART = [0, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8], TW_AW_HEART = 2, TW_HP = 10, TW_ATK = [0, 1, 2, 3], TW_HURT = [0, 1, 2, 3], TW_SEC = 20, TW_GRACE = 5000;
+var TW_BOSS = { 5: { n: '青藤樹精', el: 'wood' }, 10: { n: '赤焰獅王', el: 'fire' }, 15: { n: '岩甲巨像', el: 'earth', noEasy: 1 },
+  20: { n: '深海蛟王', el: 'water', sec: 12 }, 25: { n: '白金戰神', el: 'metal', heal: 2 }, 30: { n: '五行魔王', el: '*', noEasy: 1, sec: 12, heal: 2 } };
 var TW_GNAME = { water: '水靈守衛', fire: '火焰守衛', wood: '森林守衛', metal: '鋼鐵守衛', earth: '岩土守衛' };
 var TW_PRIZE = [5, 3, 2];   // 每週前 3 名 💎
 function twWeek_() { return Math.floor((Date.now() + 8 * 3600000 - 4 * 86400000) / (7 * 86400000)); }
@@ -290,17 +291,19 @@ function twQ_(o, tw, lvIn, now) {
 }
 function twGuard_(wk, fl) {
   var B = TW_BOSS[fl];
-  if (B) return { fl: fl, boss: 1, n: B.n, el: B.el, hp: B.hp, hurt: B.hurt || 0, noEasy: B.noEasy || 0, sec: B.sec || TW_SEC, heal: B.heal || 0 };
+  if (B) return { fl: fl, boss: 1, n: B.n, el: B.el, hp: TW_HP, noEasy: B.noEasy || 0, sec: B.sec || TW_SEC, heal: B.heal || 0 };
   var rr = rng_(hash_('tw|' + wk + '|' + fl)), el = EL_KEYS[Math.floor(rr() * 5)];
-  return { fl: fl, boss: 0, n: TW_GNAME[el], el: el, hp: 6 + 2 * Math.floor(fl / 5), hurt: 0, noEasy: 0, sec: TW_SEC, heal: 0 };
+  return { fl: fl, boss: 0, n: TW_GNAME[el], el: el, hp: TW_HP, noEasy: 0, sec: TW_SEC, heal: 0 };
 }
 function twOf_(o) {
   var wk = twWeek_(), t = o.tw && typeof o.tw === 'object' ? o.tw : {};
   if (t.wk !== wk) { var last = num_(t.fl) > 0 || num_(t.hq) > 0 ? { wk: t.wk, fl: num_(t.fl), hq: num_(t.hq), t: num_(t.t), bk: t.bk || '' } : (t.last || null); t = { wk: wk, fl: 0, hq: 0, t: 0, top: num_(t.top), last: last, paid: num_(t.paid) }; }
   var d = day_(); if (t.d !== d) { t.d = d; t.n = 0; t.x = 0; }
+  if (t.b && num_(t.b.gmx) !== TW_HP) { t.b.ghp = Math.max(1, Math.ceil(num_(t.b.ghp) / Math.max(1, num_(t.b.gmx)) * TW_HP)); t.b.gmx = TW_HP; }   // v153 改版前打到一半的戰鬥：血量照比例換成 10 滴
   o.tw = t; return t;
 }
 function twHearts_(p) { return TW_HEART[Math.max(1, Math.min(BEAST_LV_MAX, petLv_(p)))] + (p.aw ? TW_AW_HEART : 0); }
+function twStart_(p, g) { var el = ANIMALS[p.k].beast, d = !g || g.el === '*' ? 0 : EL_BEAT[el] === g.el ? 1 : EL_BEAT[g.el] === el ? -1 : 0; return Math.max(1, Math.min(10, Math.min(10, twHearts_(p)) + d)); }   // v153 開場的心：剋對手 +1、被剋 -1，最多 10
 function beastPow_(p) { return Math.round(beastHp_(p.k, ivOf_(p), Math.min(BEAST_LV_MAX, petLv_(p))) * (p.aw ? 1.3 : 1)); }
 function twPub_(t) {
   var b = t.b, out = { fl: num_(t.fl), top: num_(t.top), hq: num_(t.hq), left: Math.max(0, TW_TRIES + num_(t.x) - num_(t.n)), next: num_(t.fl) < TW_FLOORS ? twGuard_(t.wk, num_(t.fl) + 1) : null };
@@ -2502,7 +2505,7 @@ function islePub_(r, mine, viewer) {
     out.gu = { sand: gu.sand, sd: gu.sd, sp: gu.sp, t: gu.t, cd: gu.cd, bd: gu.bd, gn: num_(gu.gn), gc: num_(gu.gc), gmax: GUARD_DAY_MAX, pend: guardPend_(o, gG, myCode, now), mine: Object.keys(gG).filter(function (is) { return gG[is].code === myCode && num_(gG[is].e) > now; }).map(function (is) { return { is: is, bk: gG[is].bk, e: gG[is].e, shd: num_(gG[is].shd) > now ? gG[is].shd : 0 }; }) };
     out.skills = EL_KEYS.map(function (el) { return { el: el, pct: Math.round(skillPct_(o, el) * 100) }; }).filter(function (x) { return x.pct > 0; });
     var cdm = cadOf_(o); out.cad = { p: num_(cdm.p), t: num_(cdm.t) };   // v150
-    out.twHeart = {}; o.pets.forEach(function (p) { if (isBeast_(p.k)) out.twHeart[p.id] = Math.min(10, twHearts_(p)); });
+    var twN = twOf_(o), twG = num_(twN.fl) < TW_FLOORS ? twGuard_(twN.wk, num_(twN.fl) + 1) : null; out.twHeart = {}; o.pets.forEach(function (p) { if (isBeast_(p.k)) out.twHeart[p.id] = twStart_(p, twG); });   // v153 已含下一層的相剋
   }
   if (mine) { out.open = r[C.open] !== '否'; out.vis = o.vis.map(function (x) { return { n: x.n, a: x.a, t: x.t, f: x.f }; }); out.veg = o.veg; out.rules = { house: HOUSE, houseMs: HOUSE_MS, fieldMs: FIELD_MS, decoMs: DECO_MS, field: FIELD, deco: DECO,
     up: UPC, upPts: FT_PTS, upMult: LV_MULT, treeMax: TREE_MAX, treeCost: Array.apply(null, Array(TREE_MAX)).map(function (x, n) { return o.starterTree && n===0 ? {} : treeCost_(n); }), treeGrow: TREE_GROW, treeEvery: TREE_EVERY, treeCap: TREE_CAP, veg: VEG, animals: ANIMALS, fruitFood: FRUIT_FOOD,
@@ -2673,7 +2676,7 @@ function isleAct_(a, q, r, me) {
     if (num_(tw.n) >= TW_TRIES + num_(tw.x)) return { err: 'twlost' };
     o.pets.forEach(function (p) { if (p.id === String(q.id || '') && isBeast_(p.k)) tp = p; });
     if (!tp) return { err: 'bad' };
-    var g = twGuard_(tw.wk, num_(tw.fl) + 1), hh = Math.min(10, twHearts_(tp));
+    var g = twGuard_(tw.wk, num_(tw.fl) + 1), hh = twStart_(tp, g);
     tw.b = { fl: g.fl, id: tp.id, k: tp.k, el: ANIMALS[tp.k].beast, aw: tp.aw ? 1 : 0, hp: hh, mx: hh, ghp: g.hp, gmx: g.hp, gel: g.el === '*' ? EL_KEYS[Math.floor(Math.random() * 5)] : g.el, hard: 0, allH: 1, qn: 0, q: null };
     if (q.lv != null) { var ge = twQ_(o, tw, q.lv, now); if (ge) { tw.b = null; return ge; } }   // v151 出戰時一起選難度：一次呼叫就出題（少等一趟）
     out.tw = { b: 1 };
@@ -2689,13 +2692,13 @@ function isleAct_(a, q, r, me) {
     var z = b.q, qq = (qbank_()[z.b] || [])[z.i], g = twGuard_(tw.wk, b.fl), k = Math.floor(num_(q.k));
     if (!qq) { b.q = null; return { err: 'noq' }; }
     var late = now - num_(z.t) > z.sec * 1000 + TW_GRACE, right = !late && q.k != null && z.pm[k] === num_(qq.a);
-    var beat = EL_BEAT[b.el] === b.gel, beaten = EL_BEAT[b.gel] === b.el, r1 = { ok: right, late: late ? 1 : 0, ans: z.pm.indexOf(num_(qq.a)), w: qq.w || '', lv: z.lv };
+    var r1 = { ok: right, late: late ? 1 : 0, ans: z.pm.indexOf(num_(qq.a)), w: qq.w || '', lv: z.lv };
     if (right) {
-      r1.dmg = TW_ATK[z.lv] + (beat ? 1 : 0) + (b.aw ? 1 : 0); b.ghp = Math.max(0, b.ghp - r1.dmg);
+      r1.dmg = TW_ATK[z.lv]; b.ghp = Math.max(0, b.ghp - r1.dmg);
       if (z.lv === 3) { b.hard = num_(b.hard) + 1; tw.hq = num_(tw.hq) + 1; r1.cad = cadAdd_(o, CAD_TW_HARD, now); } else b.allH = 0;
       qsWrong_(o, z.b, z.i, false);
     } else {
-      r1.hurt = TW_HURT[z.lv] + (beaten ? 1 : 0) + g.hurt; b.hp = Math.max(0, b.hp - r1.hurt); b.allH = 0;
+      r1.hurt = TW_HURT[z.lv]; b.hp = Math.max(0, b.hp - r1.hurt); b.allH = 0;
       if (g.heal && b.ghp > 0) { r1.heal = Math.min(g.heal, b.gmx - b.ghp); b.ghp += r1.heal; }
       qsWrong_(o, z.b, z.i, true);
     }
