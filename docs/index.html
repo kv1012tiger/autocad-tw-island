@@ -1173,7 +1173,7 @@ button.lk{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .fz-bar .fz-m{position:absolute;top:2px;left:0;width:22px;height:22px;margin-left:-11px;font-size:18px;line-height:22px;text-align:center;animation:fzMove 1.5s ease-in-out infinite alternate}
 @keyframes fzMove{from{left:4%}to{left:96%}}
 .fz-r{min-height:26px;margin:8px 0 0;font-weight:800;font-size:15px}.fz-r:empty{display:none}.fz-r.wait span{display:inline-block;animation:fzPull .35s ease-in-out infinite alternate}@keyframes fzPull{from{transform:rotate(-14deg)}to{transform:rotate(12deg) translateY(-3px)}}
-[data-fish],[data-cook],[data-cx]{touch-action:manipulation}.mi-bd .btn:disabled{background:rgba(148,163,184,.22);color:#cbd5e1;box-shadow:none;text-shadow:none;border-color:transparent;cursor:default;transform:none}
+[data-fish],[data-cook],[data-cx],[data-job],[data-jobdone],[data-awaken],[data-gshd],[data-gbuysand],[data-setopen]{touch-action:manipulation}.mi-bd .btn:disabled{background:rgba(148,163,184,.22);color:#cbd5e1;box-shadow:none;text-shadow:none;border-color:transparent;cursor:default;transform:none}
 .ck-bar{height:9px;margin:0 0 12px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden}.ck-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#ffd166,#ff8a2a)}
 @media (prefers-reduced-motion:reduce){.fz-r.wait span{animation:none}}
 .cx-g{display:grid;grid-template-columns:auto repeat(5,1fr);gap:4px;align-items:center;font-size:12px;text-align:center}
@@ -3785,7 +3785,7 @@ function betStore(k,p){try{if(p)localStorage.setItem(betKey(k),JSON.stringify(p)
 function betId(){var a=new Uint32Array(4);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(var i=0;i<4;i++)a[i]=Math.floor(Math.random()*4294967296);return Array.from(a).map(function(x){return x.toString(36)}).join('-')+'-'+Date.now().toString(36)}
 function betStatus(k){var owner=COINS.get().code;COINS.api({a:'betstatus'}).then(function(j){if(COINS.get().code===owner&&j&&j.ok&&j.betstats){BET.slot.left=j.betstats.slot;BET.rps.left=j.betstats.rps;BET.rps.rs=j.betstats.rs||0;if(V.t===k)betDraw(k)}}).catch(function(){if(V.t===k)toast('⚠️ 暫時無法讀取今日次數')})}
 /* 畫面在 iframe（assets/bet/slot.html、rps.html）裡：拉霸機台、海盜船長猜拳。輸贏與派彩仍由伺服器決定，iframe 透過 window.AIKB_BET 呼叫這裡 */
-var BET_V='2026120101',GACHA_V='2026112306',TRIAL_V='2026120702';
+var BET_V='2026120101',GACHA_V='2026112306',TRIAL_V='2026120703';
 /* 扭蛋島：頁面在 assets/bet/gacha.html（iframe），結果由後台 gacha 決定；網路斷掉時同一個 id 重送，不會重複扣 */
 var GA={owner:null,left:null,log:[],pend:null,err:false};
 function gaKey(){return 'aikb-gacha-pend-'+(COINS.get().code||'')}
@@ -4802,6 +4802,7 @@ var DISHI={pie:'🥧',salad:'🥗',soup:'🍲',grill:'🍤',feast:'🍱'},NEEDI=
 var ELN={water:['💧','水'],fire:['🔥','火'],wood:['🌿','木'],metal:['⚙️','金'],earth:['⛰️','土']},BEAST_OF={water:'dragon',fire:'phoenix',wood:'qilin',metal:'tiger',earth:'tortoise'};
 var TEMPLE_ABOUT=[null,'📖 神獸圖鑑','🧬 神獸技能＋🏯 五行塔（在 🐲 神獸試煉島）＋✨ 結界砂','🔥 神獸覺醒（Lv10 神獸變成覺醒型態：戴上王冠、技能效果加倍，五行塔多 2 顆心）'];   /* v149 神殿改 3 級 */
 function foodPlus(fd){var R=MI.data&&MI.data.rules||{};return fd==='fruit'?10:fd==='fish'?(R.fishFood||45):/^d_/.test(fd)?((R.dish||{})[fd.slice(2)]||{}).food||50:VEGI[fd][5]}
+function miNo(msg,t){if(!msg)return false;toast(msg);t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');return true}   /* v166 條件不夠：馬上說明、按鈕搖一下，不用等後台 */
 function needHas(d,w,k){return k==='fruit'?(w.bag?w.bag.fruit||0:null):k==='fish'?d.fish||0:k==='bfruit'?(w.bt?w.bt.fr||0:null):(d.veg||{})[k]||0}
 function needUse(d,w,k,n){if(k==='fruit'){if(w.bag)w.bag.fruit=Math.max(0,(w.bag.fruit||0)-n)}else if(k==='fish')d.fish=Math.max(0,(d.fish||0)-n);else if(k==='bfruit'){if(w.bt)w.bt.fr=Math.max(0,(w.bt.fr||0)-n);if(d.bfr!=null)d.bfr=Math.max(0,d.bfr-n)}else if(d.veg)d.veg[k]=Math.max(0,(d.veg[k]||0)-n)}
 function fzPhase(){var m=$('fzM'),a=m&&m.getAnimations&&m.getAnimations()[0];return Math.round(a&&a.currentTime!=null?(a.currentTime-a.effect.getTiming().delay)%3000:0)}   /* 畫面重畫時魚標接著原來的位置游，不會跳回起點 */
@@ -5546,7 +5547,8 @@ pBody.addEventListener('click',function(e){
   if(t.dataset.rush){var rk=t.dataset.rush;if(!MI.data)return;
     if(t.dataset.arm!=='1'){armSet('rush:'+rk);t.dataset.arm='1';t.innerHTML='確定花 💎'+rushCost(MI.data,rk)+'？';t.classList.add('btn-primary');t.classList.remove('btn-ghost');return}
     ARM.k='';t.dataset.arm='';rushFast(rk,t);return}
-  if(t.dataset.gbuysand!=null){if(!confirm('花 💎 '+((MI.data&&MI.data.rules&&MI.data.rules.sandDia)||3)+' 換 1 把五行結界砂？'))return;mineAct({a:'buysand'},t,function(){fxAt(t,['✨','🔮']);playSfx('chest');toast('✨ 換到 1 把五行結界砂')});return}
+  if(t.dataset.gbuysand!=null){var sdc=(MI.data&&MI.data.rules&&MI.data.rules.sandDia)||3;if(miNo((COINS.get().dia||0)<sdc&&'⚠️ 💎 鑽石不夠，還缺 ×'+(sdc-(COINS.get().dia||0)),t))return;if(!confirm('花 💎 '+sdc+' 換 1 把五行結界砂？'))return;
+    fastAct({a:'buysand'},t,function(dd,w){w.dia=Math.max(0,(w.dia||0)-sdc);if(dd.gu)dd.gu.sand=(dd.gu.sand||0)+1},function(){fxAt(t,['✨','🔮']);playSfx('chest');toast('✨ 換到 1 把五行結界砂')});return}
   var d=t.dataset,patId=null;
   if(d.dfx){decoFx(t,d.dfx,+d.lv||1);return}
   if(d.pbx!=null){petBubClose();return}
@@ -5562,7 +5564,7 @@ pBody.addEventListener('click',function(e){
   if(d.guideSkip!=null){guideFinish();return}
   if(d.mjoin2!=null){COINS.need(function(){renderMine(null)});return}
   if(d.voyage!=null){openPanel('voyage');return}
-  if(d.setopen!=null){mineAct({a:'setopen',o:+d.setopen},t,function(){toast(+d.setopen?'🔓 已開放別人參觀你的小島':'🔒 現在只有好友能參觀你的小島')});return}
+  if(d.setopen!=null){var so=+d.setopen;fastAct({a:'setopen',o:so},t,function(dd){dd.open=!!so},function(){playSfx('tap');toast(so?'🔓 已開放別人參觀你的小島':'🔒 現在只有好友能參觀你的小島')});return}
   if(d.maddfriend!=null){t.disabled=true;COINS.api({a:'fadd',fid:MI.fid}).then(function(j){if(!j.ok){toast('⚠️ '+COINS.errText(j));t.disabled=false;return}toast('👥 和 '+j.added.nick+' 成為好友了！');if(MI.data)MI.data.friend=true;if(V.t==='mine')paintMine()}).catch(function(){t.disabled=false;toast('⚠️ 暫時連不上，請稍後再試')});return}
   if(d.build){var bc=buildCost(d.build);if(bc&&!costOK(bc)){toast('⚠️ 材料不夠，還缺 '+missText(missOf(bc)));t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');return}
     buildFast(d.build,t);return}
@@ -5575,18 +5577,27 @@ pBody.addEventListener('click',function(e){
     fastAct({a:'fish',hit:hit},t,function(dd){dd.fs=(dd.fs||0)+1},function(){if(hit)fxAt(fm,['💦','🎣','💧']);playSfx(hit?'flip':'tap')},function(j){
       if(!hit)return;var g=j.got||{},gi=GPK_K[g.k]||NEEDI[g.k]||['🎁','禮物'];MI.fz={c:COINS.get().code,t:'🎉 釣到 '+gi[0]+' '+gi[1]+' ×'+g.n+'！'};fzShow();if(V.t==='mine')fxAt($('fzR'),[gi[0],gi[0],'✨','🎣']);playSfx('candy');if(V.t!=='mine'||MI.fid)toast('🎣 釣到 '+gi[0]+' '+gi[1]+' ×'+g.n+'！')},function(){MI.fz=null});return}
   if(d.gclaim!=null){if(MI_FAST.queue.some(function(x){return x.q.a==='gclaim'}))return;var GP=gpkStart(MI.data);fastAct({a:'gclaim'},t,GP.local,null,GP.ok,GP.fail);gpPaint(COINS.get());return}   /* v134 禮物包打開動畫 */
-  if(d.gshd){mineAct({a:'gshield',isle:d.gshd},t,function(j){if(j.guards)gdSet(j.guards);fxAt(t,['✨','🔮','✨']);playSfx('chest');toast('✨ 結界張開了！守護結束前別人都不能挑戰')});return}
+  if(d.gshd){var hi=d.gshd,hd=MI.data||{},hu=hd.gu||{},hr=(hd.rules||{}).guard||{},hm=(hu.mine||[]).filter(function(m){return m.is===hi})[0],hp=hm&&(hd.pets||[]).filter(function(p){return p.k===hm.bk})[0];if(hm&&hm.shd)return;
+    var he=!hm||hm.e<=Date.now()?'notguard':(hd.tl||1)<2?'needtemple':!hp||hp.lv<(hr.sandLv||5)?'sandlv':!hu.sand?'nosand':(hu.sd||0)>=(hr.sandDay||3)?'sandmax':hu.mine.filter(function(m){return m.shd}).length>=(hr.sandIsles||2)?'sandisles':'';
+    if(miNo(he&&'⚠️ '+COINS.errText({err:he,need:2}),t))return;
+    fastAct({a:'gshield',isle:hi},t,function(dd){var g=dd.gu||{};(g.mine||[]).forEach(function(m){if(m.is===hi&&!m.shd){m.shd=m.e;g.sand=Math.max(0,(g.sand||0)-1);g.sd=(g.sd||0)+1}})},function(){fxAt(t,['✨','🔮','✨']);playSfx('chest');toast('✨ 結界張開了！守護結束前別人都不能挑戰')},function(j){if(j.guards)gdSet(j.guards)});return}
   if(d.cook){var cn=d.cook,cx=MI.data,cr=((cx&&cx.rules||{}).dish||{})[cn];if(!cr||cx.ck)return;
     var cl=Object.keys(cr.need).filter(function(k){var h=needHas(cx,COINS.get(),k);return h!=null&&h<cr.need[k]});
     if(cl.length){toast('⚠️ 材料不夠，還缺 '+cl.map(function(k){return NEEDI[k][0]+' '+NEEDI[k][1]+' ×'+(cr.need[k]-needHas(cx,COINS.get(),k))}).join('、'));t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');return}
     var cs=Date.now();   /* v165 材料、倒數、按鈕馬上更新，後台在背景確認 */
     fastAct({a:'cook',d:cn},t,function(dd,w){var fi=(dd.skills||[]).filter(function(x){return x.el==='fire'})[0],T=Math.round(cr.min*60000*(1-(fi?fi.pct:0)/100));
       Object.keys(cr.need).forEach(function(k){needUse(dd,w,k,cr.need[k])});dd.ck={d:cn,left:T+cs-MI.at,total:T}},function(){fxAt(t,[DISHI[cn],'🔥','✨']);playSfx('chest');toast('🍳 開始煮 '+DISHI[cn]+'，煮好會自動放進料理庫存')});return}
-  if(d.job){var jn=+d.job;mineAct({a:'job',j:jn},t,function(){fxAt(t,['📐','✏️','✨']);playSfx('chest');toast('✏️ 接下案子，開始畫圖！')});return}
-  if(d.jobdone!=null){mineAct({a:'jobdone'},t,function(j){var g=j.got||{};fxAt(t,['🪙','🪙','📤','✨']);playSfx('candy');toast('📤 交稿完成！拿到 🪙 '+(g.n||0)+(g.dia?' 💎 '+g.dia:''))});return}
+  if(d.job){var jn=+d.job,jx=((MI.data&&MI.data.rules||{}).jobs||[])[jn],js=Date.now();if(!jx||MI.data.job)return;
+    fastAct({a:'job',j:jn},t,function(dd){var T=jx.min*60000;dd.jd=(dd.jd||0)+1;dd.job={j:jn,left:T+js-MI.at,total:T}},function(){fxAt(t,['📐','✏️','✨']);playSfx('chest');toast('✏️ 接下案子，開始畫圖！')});return}
+  if(d.jobdone!=null){var dj=MI.data&&MI.data.job,dx=dj&&((MI.data.rules||{}).jobs||[])[dj.j];if(!dx)return;
+    fastAct({a:'jobdone'},t,function(dd,w){dd.job=null;w.bal=(w.bal||0)+dx.coin;if(dx.dia)w.dia=(w.dia||0)+dx.dia},function(){fxAt(t,['🪙','🪙','📤','✨']);playSfx('candy');toast('📤 交稿完成！拿到 🪙 '+dx.coin+(dx.dia?' 💎 '+dx.dia:''))});return}
   if(d.cx){var xc=d.cx,xr=MI.data&&MI.data.rules||{},xw=(xc==='all'?xr.cxAll:/^r\./.test(xc)?xr.cxRow:xr.cxCol)||{},xd=xw.dia||0,xf=xw.bfruit||0;if(!MI.data||(MI.data.cxc||{})[xc])return;   /* v165 領獎馬上顯示，後台在背景確認 */
     fastAct({a:'cxclaim',c:xc},t,function(dd,w){(dd.cxc=dd.cxc||{})[xc]=1;if(xd)w.dia=(w.dia||0)+xd;else{if(w.bt)w.bt.fr=(w.bt.fr||0)+xf;if(dd.bfr!=null)dd.bfr+=xf}},function(){fxAt(t,[xd?'💎':'🍑','🎉','✨']);playSfx('chest');toast('📖 圖鑑獎勵：'+(xd?'💎 鑽石 ×'+xd:'🍑 神獸果 ×'+xf))});return}
-  if(d.awaken){if(!confirm('確定要讓這隻神獸覺醒嗎？會用掉神獸果、碎片和鑽石。'))return;mineAct({a:'awaken',id:d.awaken},t,function(){fxAt(t,['🔥','✨','👑','🎉']);playSfx('chest');toast('🔥 覺醒成功！技能加倍，五行塔多 2 顆心')});return}
+  if(d.awaken){var wi=d.awaken,wd=MI.data||{},wc=(wd.rules||{}).awCost||{bfruit:10,shard:2,dia:5},wp=(wd.pets||[]).filter(function(p){return p.id===wi})[0],WP=['head','body','foot'];if(!wp||wp.aw)return;
+    var wn=(wd.bfr||0)<wc.bfruit?'🍑 神獸果 ×'+(wc.bfruit-(wd.bfr||0)):WP.some(function(x){return ((wd.bsh||{})[wp.k+'.'+x]||0)<wc.shard})?'同種碎片（頭、身、腳各 ×'+wc.shard+'）':(COINS.get().dia||0)<wc.dia?'💎 鑽石 ×'+(wc.dia-(COINS.get().dia||0)):'';
+    if(miNo(wn&&'⚠️ 材料不夠，還缺 '+wn,t))return;if(!confirm('確定要讓這隻神獸覺醒嗎？會用掉神獸果、碎片和鑽石。'))return;
+    fastAct({a:'awaken',id:wi},t,function(dd,w){(dd.pets||[]).forEach(function(p){if(p.id===wi)p.aw=1});(dd.cx=dd.cx||{})[wp.k+'.aw']=1;needUse(dd,w,'bfruit',wc.bfruit);w.dia=Math.max(0,(w.dia||0)-wc.dia);
+      [dd.bsh,w.bt&&w.bt.sh].forEach(function(b,i,A){if(b&&(!i||b!==A[0]))WP.forEach(function(x){b[wp.k+'.'+x]=Math.max(0,(b[wp.k+'.'+x]||0)-wc.shard)})})},function(){fxAt(t,['🔥','✨','👑','🎉']);playSfx('chest');toast('🔥 覺醒成功！技能加倍，五行塔多 2 顆心')});return}
   if(d.collect){var ck=d.collect,cv=MI.data&&facView(MI.data,ck),ci=FACI[ck];if(!cv||!cv.n||!ci){toast('⏳ 還沒有產出，再等一下');return}
     fastAct({a:'collect',k:ck},t,function(dd,w){var f=dd.fac&&dd.fac[ck],el=Date.now()-MI.at;if(f){f.nx=(cv.n>=cv.cap?f.per:cv.nx)+el;f.n=0}if(w.bag)w.bag[ci[3]]=(w.bag[ci[3]]||0)+cv.n},function(){fxAt(t,[ci[2],ci[2],'✨','🧺']);playSfx('candy');toast('🧺 '+ci[1]+'：收到 '+ci[2]+' '+COSTN[ci[3]]+' ×'+cv.n)});return}
   if(d.chop!=null){var id=d.chop;fastAct({a:'chopwood',id:id},t,function(dd,w){(dd.wild||[]).forEach(function(x){if(String(x.id)===id){x.stage=0;x.count=(x.count||0)+1}});if(w.bag)w.bag.wood=(w.bag.wood||0)+3;w.tres=(w.tres||0)+3},function(){fxAt(t,['🪵','🪵','✨']);playSfx('candy');toast('🪓 採收木材 ×3')});return}
