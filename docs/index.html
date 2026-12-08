@@ -1483,6 +1483,7 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .mi-fd .bar i{display:block;height:100%;background:linear-gradient(90deg,#86efac,#22c55e)}
 .mi-fd small{display:block;margin-top:4px;color:var(--muted);font-size:13px}
 .mi-seeds{display:flex;flex-wrap:wrap;gap:6px}
+.bs-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.bs-b{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:16px;text-align:left;touch-action:manipulation}.bs-b .bs-e{font-size:26px;line-height:1}.bs-b b{display:block;font-size:14.5px}.bs-b small{display:block;margin-top:2px;font-size:12.5px;font-weight:400;opacity:.9}.bs-b.arm{background:rgba(239,68,68,.22);border-color:#f87171}.bs-b.arm small{font-weight:800;opacity:1}.bs-b:disabled{opacity:.6;cursor:default}
 .mi-seeds .mb-b small{display:block;font-size:11.5px;font-weight:400;opacity:.8}
 .mb-b[disabled]{opacity:.4;cursor:default}
 .mi-pets{display:grid;gap:10px}
@@ -3654,6 +3655,8 @@ function boatSet(){
 
 /* ---------- 商店島：買船、金幣換物資、鑽石換金幣 ---------- */
 var SH={busy:false,act:false,q:[],owner:''};   /* q＝排隊中的兌換（畫面先照結果顯示，背景依序送出確認） */
+function bsList(w){var c=w.bcol||{},l=[];Object.keys(c).forEach(function(k){(c[k]||[]).forEach(function(x,i){l.push({k:k,i:i,iv:x.iv||0,aff:x.aff||0,lv:1+Math.min(9,Math.floor((x.aff||0)/10)),sh:x.sh,aw:x.aw,key:[k,i,x.iv||0,x.aff||0].join('-')})})});
+  return l.sort(function(a,b){return (a.aw||0)-(b.aw||0)||(a.sh||0)-(b.sh||0)||a.lv-b.lv||a.iv-b.iv})}   /* 覺醒、異色排最後，免得誤換 */
 function shopKey(code){return 'aikb-shop-pending-'+code}
 function shopRead(code){try{var v=JSON.parse(localStorage.getItem(shopKey(code))||'null');return Array.isArray(v)?v:(v&&v.q?[v]:[])}catch(e){return []}}
 function shopStore(code,p){try{if(p&&p.length){localStorage.setItem(shopKey(code),JSON.stringify(p));return !!localStorage.getItem(shopKey(code))}localStorage.removeItem(shopKey(code));return true}catch(e){return false}}
@@ -3666,18 +3669,22 @@ function shopPreview(q,w){
   else if(q.a==='trade'){if(q.k==='dia'){if((+v.diaSells||0)>=(+v.diaSellMax||3)||(+v.dia||0)<1)return null;v.dia--;v.bal=n+10;v.diaSells=(+v.diaSells||0)+1}else{if((+v.trades||0)>=(+v.tradeMax||3)||(+b[q.k]||0)<10)return null;b[q.k]-=10;v.bal=n+1;v.trades=(+v.trades||0)+1}v.earned=(+v.earned||0)+(q.k==='dia'?10:1)}
   return v;
 }
+/* v168 排隊的兌換一次送最多 8 筆（每筆有自己的 tx，重送不會重複算），全部完成才通知一次 */
+var SH_DROP={expired:1,bad:1,few:1,nocoin:1,trademax:1,swapmax:1,diamax:1,buymax:1};
 function shopSync(){
   var owner=COINS.get().code;if(SH.busy||!SH.q.length||!owner||SH.owner!==owner)return;
-  var p=SH.q[0];if(p.owner!==owner)return;
-  SH.busy=true;paintShop();
-  COINS.api(p.q).then(function(j){
-    SH.busy=false;if(COINS.get().code!==p.owner)return;
-    if(!j.ok){
-      if(j.err==='expired'||j.err==='bad'||j.err==='few'||j.err==='nocoin'||j.err==='trademax'||j.err==='swapmax'||j.err==='diamax'||j.err==='buymax'){SH.q.shift();shopStore(owner,SH.q);toast('⚠️ '+(j.err==='expired'?'有一筆交易已逾時，請重新確認餘額':COINS.errText(j)));paintShop();shopSync();return}
-      toast('⚠️ '+COINS.errText(j));paintShop();return;
-    }
-    SH.q.shift();shopStore(owner,SH.q);toast(p.ok+' ✅');paintShop();shopSync();
-  }).catch(function(){SH.busy=false;if(COINS.get().code!==p.owner)return;toast('⚠️ 正在確認交易結果，請按「確認兌換」');paintShop()});
+  if(SH.q[0].owner!==owner)return;
+  var l=SH.q.slice(0,8),one=l.length===1;SH.busy=true;paintShop();
+  COINS.api(one?l[0].q:{a:'multi',id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),l:l.map(function(p){return p.q})}).then(function(j){
+    SH.busy=false;if(COINS.get().code!==owner)return;
+    var rs=one?[j||{}]:(j&&j.ok&&j.rs)||[],err='',stop=!rs.length;if(stop)err=COINS.errText(j||{});
+    rs.some(function(r){var p=SH.q[0];
+      if(r.ok){SH.q.shift();SH.done=(SH.done||0)+1;SH.last=p.ok;return false}
+      err=r.err==='expired'?'有一筆交易已逾時，請重新確認餘額':COINS.errText(r);if(SH_DROP[r.err])SH.q.shift();else stop=true;return true});
+    shopStore(owner,SH.q);if(err)toast('⚠️ '+err);
+    if(!SH.q.length){if(SH.done&&!err)toast(SH.done>1?'✅ '+SH.done+' 筆兌換都完成了':SH.last);SH.done=0}
+    paintShop();if(!stop)shopSync();
+  }).catch(function(){SH.busy=false;if(COINS.get().code!==owner)return;toast('⚠️ 正在確認交易結果，請按「確認兌換」');paintShop()});
 }
 /* 交易動畫：give/get 是 [[圖示, 數量], …]；big＝鑽石交易（鑑定、金幣一枚一枚掉下來、閃光）。只是畫面，結果仍由後端確認 */
 var TFX=null;
@@ -3725,13 +3732,14 @@ function paintShop(){
   var prevFrom=$('shFrom'),prevTo=$('shTo'),fromVal=prevFrom?prevFrom.value:'fruit',toVal=prevTo?prevTo.value:'wood';
   var w=SH.q.length?shopShadow():COINS.get();
   if(!w.code){box.innerHTML='<div class="mb-login"><p>取個暱稱登島，就能在商店買船、換物資。</p><button class="btn btn-primary btn-sm" type="button" data-shjoin>🏝️ 取暱稱・登島</button></div>';return}
-  var sh=w.ship&&w.ship.own?w.ship:{cur:0,own:[0]},b=w.bag||{},o=SH.q.length?'<div class="sh-float" role="status">'+(SH.busy?'🔄 確認中（'+SH.q.length+' 筆），可以繼續換':'⚠️ 有 '+SH.q.length+' 筆尚待確認')+(SH.busy?'':' <button class="btn btn-primary btn-sm" type="button" data-shop-retry>確認兌換</button>')+'</div>':'';
-  o+='<div class="p-sec"><h4>我的錢包</h4><div class="rs-bag"><span>🪙 <b>'+(w.bal||0)+'</b> 金幣</span>'+RTYPE.map(function(x){return '<span>'+x.it+' <b>'+(b[x.rk]||0)+'</b> '+x.item+'</span>'}).join('')+'<span>💎 <b>'+(w.dia||0)+'</b> 鑽石</span></div></div>';
+  var sh=w.ship&&w.ship.own?w.ship:{cur:0,own:[0]},b=w.bag||{},o=SH.q.length&&!SH.busy?'<div class="sh-float" role="status">⚠️ 有 '+SH.q.length+' 筆還沒確認 <button class="btn btn-primary btn-sm" type="button" data-shop-retry>確認兌換</button></div>':'';   /* v168 正常確認時不浮出訊息，只有斷線要重按才顯示 */
+  o+='<div class="p-sec"><h4>我的錢包'+(SH.q.length&&SH.busy?'<span class="sh-left">🔄 儲存中 '+SH.q.length+' 筆</span>':'')+'</h4><div class="rs-bag"><span>🪙 <b>'+(w.bal||0)+'</b> 金幣</span>'+RTYPE.map(function(x){return '<span>'+x.it+' <b>'+(b[x.rk]||0)+'</b> '+x.item+'</span>'}).join('')+'<span>💎 <b>'+(w.dia||0)+'</b> 鑽石</span></div></div>';
   var dleft=Math.max(0,(w.diaSellMax||3)-(w.diaSells||0)),sleft=Math.max(0,(w.swapMax||5)-(w.swaps||0));
   o+='<div class="p-sec"><h4>💎 鑽石換金幣<span class="sh-left">今天還能換 '+dleft+' 次</span></h4><div class="mi-seeds"><button class="mb-b" type="button" data-sell="dia"'+((w.dia||0)<1||!dleft?' disabled':'')+'>💎1 → 🪙10<small>'+((w.dia||0)<1?'你還沒有鑽石':'找鸚鵡商人鑑定')+'</small></button></div><p class="mi-note">每天最多 '+(w.diaSellMax||3)+' 次。鑽石可以在物資島採集、看文章時撿到。</p></div>';
-  var bbg2=w.bbag||{},bk2=Object.keys(bbg2).filter(function(k){return bbg2[k]>0}),bsl=w.bsell||{wood:66,stone:66,iron:66,dia:6},bsi=w.bsellIv||2;
-  function bLow(k){var c=(w.bcol||{})[k]||[],m=null;c.forEach(function(x){if(m==null||x.iv<m)m=x.iv});return m==null?0:m}
-  if(bk2.length)o+='<div class="p-sec"><h4>🐲 神獸收藏換資源</h4><div class="mi-seeds">'+bk2.map(function(k){return '<button class="mb-b" type="button" data-bsell="'+k+'">'+(ANI[k]||['🐾'])[0]+' '+(ANI[k]||['',k])[1]+'（IV '+bLow(k)+'）→ 🪵'+(bsl.wood+bLow(k)*bsi)+' 🪨'+(bsl.stone+bLow(k)*bsi)+' 🔩'+(bsl.iron+bLow(k)*bsi)+' 💎'+bsl.dia+'<small>收藏 ×'+bbg2[k]+'・先換 IV 最低的</small></button>'}).join('')+'</div><p class="mi-note">收藏的神獸可以在這裡換資源（IV 每 1 點，木、石、鐵各多 '+bsi+'），也可以送給好友；想挑哪一隻換，到 🐲 神獸試煉島的「神獸」頁。</p></div>';
+  /* v168 神獸換資源：收藏的每一隻分開列，低等的排前面，自己挑；換掉拿不回來，所以要點兩下 */
+  var bsl=w.bsell||{wood:66,stone:66,iron:66,dia:6},bsi=w.bsellIv||2,bl0=bsList(w);
+  if(bl0.length)o+='<div class="p-sec"><h4>🐲 神獸收藏換資源<span class="sh-left">收藏 '+bl0.length+' 隻</span></h4><p class="mi-note">點你要換的那一隻，再點一次確認。低等的排前面。</p><div class="bs-l">'+bl0.map(function(x){var g=x.iv*bsi,go=SH.bs===x.key,ar=!SH.bs&&SH.arm&&SH.arm.key===x.key&&Date.now()<SH.arm.u;
+    return '<button class="mb-b bs-b'+(ar?' arm':'')+'" type="button" data-bsell="'+x.key+'"'+(SH.bs?' disabled':'')+'><span class="bs-e">'+(ANI[x.k]||['🐲'])[0]+'</span><span class="bs-t"><b>'+(ANI[x.k]||['',x.k])[1]+' Lv'+x.lv+'・IV '+x.iv+(x.sh?' ✨異色':'')+(x.aw?' 👑覺醒':'')+'</b><small>'+(go?'⏳ 換取中…':ar?'⚠️ 確定換掉這隻？再點一次':'換 🪵'+(bsl.wood+g)+' 🪨'+(bsl.stone+g)+' 🔩'+(bsl.iron+g)+' 💎'+bsl.dia)+'</small></span></button>'}).join('')+'</div><p class="mi-note">IV 每 1 點，木、石、鐵各多 '+bsi+'；等級不影響換到的數量。換掉的神獸拿不回來，也可以改送給好友。住在小島上的神獸不會列在這裡，要先到 🐲 神獸試煉島的「神獸」頁「📦 收進收藏」。</p></div>';
   o+='<div class="p-sec"><h4>⛵ 船塢（你有 '+sh.own.length+' / '+SHIPC.length+' 艘）</h4><div class="sh-ships">'+SHIPC.map(function(c,i){
     var own=sh.own.indexOf(i)>=0,cur=sh.cur===i;
     return '<div class="sh-ship'+(cur?' cur':'')+'"><div class="sh-pv">'+shipSVG(i)+'</div><b>'+esc((sh.names&&sh.names[i])||SHIPN[i][0])+'</b><small>'+esc(SHIPN[i][1])+'</small>'+
@@ -3754,9 +3762,12 @@ pBody.addEventListener('click',function(e){
   var t=e.target.closest('button');if(!t||V.t!=='shop')return;
   var d=t.dataset,q=null,ok='';
   if(d.shopRetry!=null){shopSync();return}
-  if(d.bsell){var bsk=d.bsell,bnm=(ANI[bsk]||['',''])[1];t.disabled=true;
-    COINS.api({a:'bsell',k:bsk}).then(function(j){if(!j||!j.ok){toast('⚠️ '+COINS.errText(j));paintShop();return}
-      if(window.TRADE_FX)window.TRADE_FX([(ANI[bsk]||['🐲'])[0]],['🪵','🪨','🔩','💎'],true);var sg=(j.sold&&j.sold.got)||{};toast('🐲 '+bnm+'（IV '+((j.sold&&j.sold.iv)||0)+'）換到 🪵'+(sg.wood||0)+' 🪨'+(sg.stone||0)+' 🔩'+(sg.iron||0)+' 💎'+(sg.dia||0));paintShop()}).catch(function(){toast('⚠️ 網路不穩，請重新整理確認');paintShop()});return}
+  if(d.bsell){if(SH.bs)return;var bx=bsList(COINS.get()).filter(function(x){return x.key===d.bsell})[0];if(!bx){paintShop();return}
+    if(!SH.arm||SH.arm.key!==bx.key||Date.now()>=SH.arm.u){SH.arm={key:bx.key,u:Date.now()+4000};playSfx('tap');paintShop();setTimeout(function(){if(SH.arm&&Date.now()>=SH.arm.u){SH.arm=null;if(V.t==='shop')paintShop()}},4050);return}
+    if(Date.now()<SH.arm.u-3600)return;SH.arm=null;SH.bs=bx.key;paintShop();var bnm=(ANI[bx.k]||['',''])[1];
+    COINS.api({a:'bsell',k:bx.k,i:bx.i,iv:bx.iv,aff:bx.aff,cid:mbCid()},true).then(function(j){SH.bs=null;if(!j||!j.ok){toast('⚠️ '+COINS.errText(j||{}));if(V.t==='shop')paintShop();return}
+      if(window.TRADE_FX)window.TRADE_FX([(ANI[bx.k]||['🐲'])[0]],['🪵','🪨','🔩','💎'],true);var sg=(j.sold&&j.sold.got)||{};toast('🐲 '+bnm+' Lv'+bx.lv+'（IV '+((j.sold&&j.sold.iv)||0)+'）換到 🪵'+(sg.wood||0)+' 🪨'+(sg.stone||0)+' 🔩'+(sg.iron||0)+' 💎'+(sg.dia||0));if(V.t==='shop')paintShop()})
+    .catch(function(){COINS.api({a:'me'}).catch(function(){}).then(function(){SH.bs=null;toast('⚠️ 網路不穩，已重新讀取收藏，請看那隻還在不在');if(V.t==='shop')paintShop()})});return}
   if(d.shjoin!=null){COINS.need(function(){paintShop()});return}
   if(d.buyship!=null){
     var bi=+d.buyship,w1=COINS.get();

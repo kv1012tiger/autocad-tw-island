@@ -1071,7 +1071,7 @@ function timed_(q) {
 
 /* v158 我的小島連續動作一次送：照順序一個一個做（每個各自排鎖、各自檢查，規則跟單獨送完全一樣），遇到失敗就停。
    rs 只放做過的；沒做到的（失敗之後的、忙線的、超過時間的）前台會留在隊伍裡再送。 */
-var MULTI_ACT = ['plant', 'pick', 'collect', 'chopwood', 'harvest', 'feed', 'pethome', 'pat', 'build', 'gdel', 'rush', 'fish', 'cook', 'job', 'jobdone', 'cxclaim', 'awaken', 'buysand', 'setopen', 'gshield', 'gclaim', 'adopt'];
+var MULTI_ACT = ['plant', 'pick', 'collect', 'chopwood', 'harvest', 'feed', 'pethome', 'pat', 'build', 'gdel', 'rush', 'fish', 'cook', 'job', 'jobdone', 'cxclaim', 'awaken', 'buysand', 'setopen', 'gshield', 'gclaim', 'adopt', 'xbuy', 'xswap', 'trade'];
 var MULTI_MAX = 8, MULTI_MS = 6000, MULTI_ON = false;
 /* 斷線時瀏覽器會自己把同一個請求再送一次：同一批（同登島碼、同編號 id）只做一次，重送的等第一次做完、拿同一份結果 */
 function multi_(q) {
@@ -1286,13 +1286,19 @@ function handle_(q) {
       res.gachaLog=ga.receipts.slice(-6).reverse().map(function(x){return x.result});res.bn=bnews_();
     } else if (a === 'bsell') {
       /* 商店島：收藏裡的一隻神獸換資源 */
+      /* v168 前端帶 iv、aff：位置上不是玩家選的那一隻就不換；帶 cid：同一筆重送只換一次 */
+      var skey=msgKey_(q), sdone=skey?cget_(skey):null;
+      if (sdone) res.sold=sdone; else {
       var sIsle=isleOf_(r), sk=String(q.k||''), scol=bcolOf_(sIsle), sarr=scol[sk]||[];
       if (!sarr.length) return {ok:false,err:'nobeast',p:me};
       var sidx=q.i!=null&&q.i!==''?Math.floor(num_(q.i)):lowIdx_(sarr);
       if (sidx<0||sidx>=sarr.length) return {ok:false,err:'bad',p:me};
+      if (q.iv!=null&&(num_(q.iv)!==sarr[sidx].iv||num_(q.aff)!==sarr[sidx].aff)) return {ok:false,err:'nobeast',p:me};
       var sold=sarr.splice(sidx,1)[0], sgot={}; bcolSet_(sIsle,scol);
       for (var bs in BEAST_SELL) { sgot[bs]=BEAST_SELL[bs]+(bs==='dia'?0:sold.iv*BEAST_SELL_IV); r[BAG_COL[bs]]=num_(r[BAG_COL[bs]])+sgot[bs]; }
       r[C.isle]=JSON.stringify(sIsle); res.sold={k:sk,iv:sold.iv,got:sgot};
+      if (skey) cput_(skey,res.sold,600);
+      }
     } else if (a === 'bgift') {
       /* 送一隻收藏的神獸給好友（不算每天送禮的次數）。v78：先放進對方的「待接收」，對方選住進小島／收藏起來，或婉拒退回 */
       var bk2=String(q.k||''), jb=findFid_(rows, q.fid);
