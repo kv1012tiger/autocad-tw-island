@@ -490,6 +490,16 @@
     }, function (e) { topReq = null; throw e; });
     return topReq;
   }
+  /* v170 在線：後台名單每 60 秒才重算，手機裡存的可能更舊。正在看的人自己一定在線；存超過 5 分鐘的在線資料不拿來顯示（回傳 null） */
+  var ON_OLD = 300000;
+  function topOld() { return !TOPC || !(Math.abs(Date.now() - TOPC.t) < ON_OLD); }
+  function topMe(r) { return !P.admin && !!P.code && (r.fid && P.fid ? String(r.fid) === String(P.fid) : r.nick === P.nick); }
+  function topOn() {
+    if (topOld() || TOPC.on == null) return null;
+    if (P.admin || !P.code) return TOPC.on;
+    var me = ((TOPC.all && TOPC.all.coin) || []).filter(topMe)[0];
+    return me && !me.on ? TOPC.on + 1 : Math.max(1, TOPC.on);
+  }
   function openLabel() { return P.open === false ? '🔒 小島只給好友看' : '🔓 小島開放參觀'; }
   function bagTotal() { var b = P.bag || {}; return RES_KEYS.reduce(function (a, k) { return a + (b[k] || 0); }, 0); }
   function bagLine(b) { return RES_KEYS.map(function (k) { return RES[k][0] + ' ' + ((b && b[k]) || 0); }).join('　'); }
@@ -518,10 +528,11 @@
         ov.querySelector('[data-code]').addEventListener('click', function () { close(); showCode(false); });
         ov.querySelector('[data-nick]').addEventListener('click', function () { close(); rename(); });
         ov.querySelector('[data-sw]').addEventListener('click', function () { close(); welcome(function (ok) { if (ok) daily(); }, 'login'); });
-        var body = ov.querySelector('.cw-body'), cur = tab;
+        var body = ov.querySelector('.cw-body'), cur = tab, bad = false;
         function paint(k) {
           var nn = ov.querySelector('.cw-nn'); // 登島船長總人數（沒有數字就不顯示）
-          if (nn) nn.textContent = TOPC && TOPC.n != null ? (TOPC.on != null ? '🟢 現在 ' + TOPC.on + ' 位在線・' : '') + '⚓ 共 ' + TOPC.n + ' 位船長' : '';
+          var onN = topOn(), old = topOld();
+          if (nn) nn.textContent = TOPC && TOPC.n != null ? (onN != null ? '🟢 現在 ' + onN + ' 位在線・' : old && !bad ? '🟢 在線人數更新中…・' : '') + '⚓ 共 ' + TOPC.n + ' 位船長' : '';
           var rows = TOPC && TOPC.all && TOPC.all[k === 'cad' && CADM === 't' ? 'cadt' : k];
           var cadSw = k === 'cad' ? '<div class="cw-tabs" style="margin:0 0 6px"><button type="button" data-cadm="w" class="' + (CADM === 'w' ? 'on' : '') + '">本週</button><button type="button" data-cadm="t" class="' + (CADM === 't' ? 'on' : '') + '">累計</button></div>' + (CADM === 'w' && TOPC && TOPC.cadme ? '<p style="margin:0 0 6px;font-size:13px">📍 我的本週名次：第 ' + TOPC.cadme.rk + ' 名（' + TOPC.cadme.p + ' 分）</p>' : '') : '';   // v150
           if (!rows) { body.innerHTML = '<p>載入中…</p>'; return; }
@@ -531,7 +542,7 @@
           body.innerHTML = hall + '<ol class="cw-lb">' + rows.map(function (r, i) {
             var v = k === 'res' ? '🧺 ' + r.v : k === 'dia' ? '💎 ' + r.v : k === 'isle' ? '🏝️ ' + r.v : k === 'beast' ? '⚔️ ' + r.v : k === 'tw' ? '🏯 ' + r.v + ' 層' : k === 'cad' ? '🎓 ' + r.v + ' 分' : '🪙 ' + r.v;
             var go = r.fid && window.ISLE_VISIT, sail = go ? '<span class="go" aria-hidden="true">⛵</span>' : '';   // 整列可點：航向他的小島參觀
-            var isFr = r.fid && (P.fl || []).indexOf(String(r.fid)) >= 0, tg = (isFr ? '<span class="fr">👥 好友</span>' : '') + (r.on ? '<span class="on">🟢 在線</span>' : '');   // 標記放在名字下方一行，名字不會被擠掉
+            var isFr = r.fid && (P.fl || []).indexOf(String(r.fid)) >= 0, tg = (isFr ? '<span class="fr">👥 好友</span>' : '') + (topMe(r) || (r.on && !old) ? '<span class="on">🟢 在線</span>' : '');   // 標記放在名字下方一行，名字不會被擠掉
             return '<li class="' + (r.nick === P.nick ? 'me' : '') + (isFr ? ' frd' : '') + '"' + (go ? ' data-sail="' + esc(r.fid) + '" data-n="' + esc(r.nick) + '" role="button" tabindex="0"' : '') + '><span class="r">' + (['🥇', '🥈', '🥉'][i] || (i + 1)) + '</span><span class="a">' + av(r) + '</span><span class="n">' + esc(r.nick) + (tg ? '<span class="lbtg">' + tg + '</span>' : '') +
               (k === 'res' ? '<span class="s">' + bagLine(r.bag) + '</span>' : '') + (k === 'beast' && r.bs ? '<span class="bsl">' + r.bs.map(function (b) { return '<i><u>' + ({ dragon: '🐉 水靈龍', phoenix: '🔥 火鳳凰', qilin: '🦌 木麒麟', tiger: '🐯 金白虎', tortoise: '🐢 土靈龜' }[b.k] || '🐲 神獸') + '</u> <u>IV' + b.iv + '・Lv' + b.lv + '</u>' + (b.hp != null ? ' <b>HP ' + b.hp + '</b>' : '') + '</i>'; }).join('') + '</span>' : '') + (k === 'tw' ? '<span class="s">' + ({ dragon: '🐉', phoenix: '🔥', qilin: '🦌', tiger: '🐯', tortoise: '🐢' }[r.bk] || '🐲') + ' 帶這隻爬・困難答對 ' + (r.hq || 0) + ' 題</span>' : '') + '</span><span class="c">' + v + '</span>' + sail + '</li>';
           }).join('') + '</ol>';
@@ -550,7 +561,7 @@
         show(tab);
         // 先顯示上次存的名單，背景再更新成最新的
         fetchTop().then(function () { if (ov.parentNode) paint(cur); })
-          .catch(function () { if (ov.parentNode && !(TOPC && TOPC.all)) body.innerHTML = '<p>排行榜暫時連不上，稍後再試。</p>'; });
+          .catch(function () { bad = true; if (ov.parentNode && TOPC && TOPC.all) paint(cur); else if (ov.parentNode) body.innerHTML = '<p>排行榜暫時連不上，稍後再試。</p>'; });
       });
   }
 
@@ -1039,7 +1050,8 @@
     setGuest: setGuest,
     on: function (f) { listeners.push(f); },
     earn: earn,
-    stats: function (cb) { if (TOPC) cb(TOPC); fetchTop().then(cb).catch(function () {}); },
+    stats: function (cb) { function go() { cb({ n: TOPC.n, on: topOn() }); } if (TOPC) go(); fetchTop().then(go).catch(function () {}); },
+    topWarm: function () { if (P.code && !topReq && (!TOPC || !(Math.abs(Date.now() - TOPC.t) < 240000))) fetchTop().catch(function () {}); },   // v170 玩的時候先在背景更新，打開排行榜就是新的
     read: read,
     board: board,
     bag: bag,

@@ -2998,7 +2998,7 @@ function renderMsg(){
   if(MSGA.cur!=null){msgSeenSet(MSGA.cur);msgPaint(false)}
   pBody.innerHTML='<div class="ph" style="--c:#f9a8d4"><span class="ph-e">📮</span><div><div class="p-kicker">MESSAGE DOCK・留言碼頭</div><h3 id="pTitle">留言碼頭</h3><p>想問的、想分享的都可以留言，大家可以互相回覆</p></div></div>'+
     '<p class="s-count" id="mbOn" style="margin:2px 0 8px;font-weight:700">🟢 現在 … 位在線</p><div class="mb-new" id="mbNew"></div><div id="mbList"><p class="s-count">載入留言中…</p></div>';
-  if(COINS.stats)COINS.stats(function(t){var el=$('mbOn');if(el&&V.t==='msg'&&t&&t.n!=null)el.textContent=(t.on!=null?'🟢 現在 '+t.on+' 位船長在線　':'')+'⚓ 共 '+t.n+' 位船長'});
+  if(COINS.stats)COINS.stats(function(t){var el=$('mbOn');if(el&&V.t==='msg'&&t&&t.n!=null)el.textContent='🟢 現在 '+(t.on!=null?t.on:'…')+' 位船長在線　'+'⚓ 共 '+t.n+' 位船長'});
   $('pStep').textContent='📮 留言碼頭';
   footSimple('← 回地圖','🏡 蘋果爸小島 →');
   msgForm();loadMsgs(MB.page=1);
@@ -6149,6 +6149,7 @@ function resLoad(){
   clearTimeout(RSV.timer);
   if(!document.hidden&&COINS.get().code)COINS.api({a:'me',idle:Date.now()-LAST_ACT>300000?1:0}).catch(function(){}); /* 定期同步個人未讀通知；超過 5 分鐘沒操作就帶 idle，後台不算在線 */
   COINS.call({a:'isl'}).then(function(j){if(j&&j.ok&&j.left){RSV.left=j.left;if(j.op)RSV.op=j.op;RSV.t=Date.now();resPaint()}if(j&&j.ok&&j.ma!=null)msgNote(j.ma);if(j&&j.ok&&j.bn)bnSet(j.bn);resPre()}).catch(function(){}).then(function(){
+    if(!document.hidden&&Date.now()-LAST_ACT<300000&&COINS.topWarm)COINS.topWarm(); /* v170 排行榜先在背景更新（4 分鐘內更新過就不問） */
     RSV.timer=setTimeout(function(){if(document.hidden)RSV.timer=setTimeout(resLoad,60000);else resLoad()},45000);
   });
 }
