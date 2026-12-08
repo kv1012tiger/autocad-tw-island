@@ -827,7 +827,9 @@ var BAG_COL = { fruit: C.fruit, iron: C.iron, wood: C.wood, stone: C.stone, dia:
 /* 留言碼頭與悄悄話 */
 var LOCK_WAIT = 15000;
 var LIKE_DAY = 100, LIKE_GAP = 2000;   // v76：按讚每天最多 100 次、兩次至少隔 2 秒（不算在留言額度）   // v75：等寫入鎖最多 15 秒
-var MSG_LEN = 300, MSG_DAY = 10, MSG_GAP = 60 * 1000, MSG_PAGE = 20;
+var MSG_LEN = 300, MSG_DAY = 10, MSG_PAGE = 20;
+/* v167 留言、回覆不用再隔 1 分鐘；同一則（前端給的 cid 一樣）斷線後重送，不會貼出兩次 */
+function msgKey_(q) { var c = String(q.cid || ''); return /^[a-z0-9]{6,24}$/.test(c) ? 'mg:' + String(q.code || '').toUpperCase() + ':' + c : ''; }
 var MSG_IMG_MAX = 400000, MSG_IMG_CHUNK = 45000;   // v59 圖片 base64 上限（前台先縮到 1024px JPEG）；每格最多 45000 字（試算表一格上限 50000）
 var NOTE_LEN = 300, NOTE_DAY = 20;   // v80 100 → 300 字，網址比較放得下
 
@@ -2033,15 +2035,17 @@ function handle_(q) {
       var body = body_(q.text, MSG_LEN), mimgs = imgsIn_(q, IMG_MAX_N), mids = [];
       if (!mimgs) return { ok: false, err: 'imgbad', p: me };
       if (plain_(body).length < 2 && !mimgs.length) return { ok: false, err: 'msgshort', p: me };
-      var mw = num_(r[C.msgLast]) + MSG_GAP - Date.now();
-      if (mw > 0 && !me.admin) return { ok: false, err: 'msgcool', wait: Math.ceil(mw / 1000), p: me };
-      if (num_(r[C.msgN]) >= MSG_DAY && !me.admin) return { ok: false, err: 'msgmax', p: me };
-      var newMid = 'M' + Date.now().toString(36).toUpperCase();
-      if (mimgs.length) { try { mids = imgsSave_('M', mimgs); } catch (ie) { return { ok: false, err: 'imgfail', p: me }; } }
-      r[C.msgN] = num_(r[C.msgN]) + 1;
-      r[C.msgLast] = Date.now();
-      sheet_('留言板', M_HEAD).appendRow([newMid, new Date(), r[C.nick], r[C.code], r[C.av], body, '', '', '', '', mids.join(','), '']);
-      bump_('msgs');
+      var mkey = msgKey_(q);
+      if (!mkey || !cget_(mkey)) {
+        if (num_(r[C.msgN]) >= MSG_DAY && !me.admin) return { ok: false, err: 'msgmax', p: me };
+        var newMid = 'M' + Date.now().toString(36).toUpperCase();
+        if (mimgs.length) { try { mids = imgsSave_('M', mimgs); } catch (ie) { return { ok: false, err: 'imgfail', p: me }; } }
+        r[C.msgN] = num_(r[C.msgN]) + 1;
+        r[C.msgLast] = Date.now();
+        sheet_('留言板', M_HEAD).appendRow([newMid, new Date(), r[C.nick], r[C.code], r[C.av], body, '', '', '', '', mids.join(','), '']);
+        if (mkey) cput_(mkey, 1, 600);
+        bump_('msgs');
+      }
     } else if (a === 'like') {
       var lt = likeTarget_(String(q.id || ''));
       if (!lt) return { ok: false, err: 'bad', p: me };
@@ -2063,12 +2067,14 @@ function handle_(q) {
       var replyBody = body_(q.text, MSG_LEN), rimgs = imgsIn_(q, IMG_MAX_N), replyImgId = '';
       if (!rimgs) return { ok: false, err: 'imgbad', p: me };
       if (plain_(replyBody).length < 2 && !rimgs.length) return { ok: false, err: 'msgshort', p: me };
-      var replyWait = num_(r[C.msgLast]) + MSG_GAP - Date.now();
-      if (replyWait > 0 && !me.admin) return { ok: false, err: 'msgcool', wait: Math.ceil(replyWait / 1000), p: me };
-      if (num_(r[C.msgN]) >= MSG_DAY && !me.admin) return { ok: false, err: 'msgmax', p: me };
-      if (rimgs.length) { try { replyImgId = imgsSave_('M', rimgs).join(','); } catch (rie) { return { ok: false, err: 'imgfail', p: me }; } }
-      sheet_('留言回覆', MR_HEAD).appendRow([String(parent[0]), new Date(), r[C.nick], r[C.code], r[C.av], replyBody, replyImgId, '', '']);
-      r[C.msgN] = num_(r[C.msgN]) + 1; r[C.msgLast] = Date.now(); notifyMsgReply_(rows, r, parent, plain_(replyBody) ? replyBody : '🖼️（圖片）', touched); bump_('msgs');
+      var rkey = msgKey_(q);
+      if (!rkey || !cget_(rkey)) {
+        if (num_(r[C.msgN]) >= MSG_DAY && !me.admin) return { ok: false, err: 'msgmax', p: me };
+        if (rimgs.length) { try { replyImgId = imgsSave_('M', rimgs).join(','); } catch (rie) { return { ok: false, err: 'imgfail', p: me }; } }
+        sheet_('留言回覆', MR_HEAD).appendRow([String(parent[0]), new Date(), r[C.nick], r[C.code], r[C.av], replyBody, replyImgId, '', '']);
+        if (rkey) cput_(rkey, 1, 600);
+        r[C.msgN] = num_(r[C.msgN]) + 1; r[C.msgLast] = Date.now(); notifyMsgReply_(rows, r, parent, plain_(replyBody) ? replyBody : '🖼️（圖片）', touched); bump_('msgs');
+      }
     } else if (a === 'medit') {
       /* v81 編輯自己的留言或回覆：改文字、留下哪些舊圖、加新圖（合計最多 4 張）；改前內容記到「編輯紀錄」 */
       var fe = msgFind_(q.id);

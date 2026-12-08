@@ -2992,7 +2992,7 @@ function renderCastle(){
   footSimple('← 回地圖','⛵ 去報名碼頭 →');
 }
 /* ---------- 留言碼頭：大家留言，站長回覆（回覆後可再編輯）；網址自動變成連結 ---------- */
-var MB={page:1,list:[],edit:null,thread:null,seq:0,pics:[],rpics:[],ue:null};   /* v81 pics/rpics 多張圖；ue＝正在編輯自己的留言或回覆 */
+var MB={page:1,list:[],edit:null,thread:null,seq:0,pics:[],rpics:[],ue:null,out:[],sq:null,re:null,rre:null};   /* v81 pics/rpics 多張圖；ue＝正在編輯自己的留言或回覆 */
 function renderMsg(){
   if(MSGA.cur!=null){msgSeenSet(MSGA.cur);msgPaint(false)}
   pBody.innerHTML='<div class="ph" style="--c:#f9a8d4"><span class="ph-e">📮</span><div><div class="p-kicker">MESSAGE DOCK・留言碼頭</div><h3 id="pTitle">留言碼頭</h3><p>想問的、想分享的都可以留言，大家可以互相回覆</p></div></div>'+
@@ -3009,7 +3009,7 @@ function msgForm(){
     '<textarea class="mb-ta" id="mbText" maxlength="300" placeholder="寫下你的留言…（300 字內，可以貼網址）"></textarea>'+
     '<input type="file" id="mbFile" accept="image/*" multiple hidden><div class="mb-pv" id="mbPv" hidden></div>'+
     '<div class="mb-row"><small id="mbCnt">0 / 300</small><span><button class="btn btn-ghost btn-sm" type="button" id="mbPic">📷 加圖片</button> <button class="btn btn-primary btn-sm" type="button" id="mbSend">📮 送出留言</button></span></div>'+
-    '<p class="mb-hint">留言會公開顯示，請不要留電話、Email 等個人資料。每天最多 10 則，每則間隔 1 分鐘。</p>';
+    '<p class="mb-hint">留言會公開顯示，請不要留電話、Email 等個人資料。每天最多 10 則（含回覆）。</p>';
   var ta=$('mbText');ta.addEventListener('input',function(){$('mbCnt').textContent=ta.value.length+' / 300'});
   mbPvPaint();
   $('mbFile').addEventListener('change',function(){var fs=[].slice.call(this.files||[]);this.value='';mbAddFiles(fs,MB.pics,0,mbPvPaint)});
@@ -3030,7 +3030,31 @@ function msgRender(j,box){
   if(!MB.list.length)h+='<div class="t-empty"><span>📮</span><b>還沒有人留言</b><small>當第一個在碼頭留言的船長吧！</small></div>';
   h+=MB.list.map(msgHTML).join('');
   if(j.pages>1)h+='<nav class="pager">'+(MB.page>1?'<button class="pg" type="button" data-mpg="'+(MB.page-1)+'">‹ 較新的留言</button>':'')+'<span class="pg-gap">'+MB.page+' / '+j.pages+'</span>'+(MB.page<j.pages?'<button class="pg" type="button" data-mpg="'+(MB.page+1)+'">較舊的留言 ›</button>':'')+'</nav>';
-  box.innerHTML=h;mbImgLoad(box);
+  box.innerHTML=h;mbImgLoad(box);mbOutPaint();
+}
+/* v167 送出的留言先排隊、一則一則存，不用等前一則存好就能再寫；還沒存好的卡片放在 MB.out，清單重畫也不會不見 */
+function mbCid(o,k){return o&&o.k===k?o.cid:Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function mbOutPaint(){var b=$('mbList');if(!b)return;var cp=b.querySelector('.s-count'),me=COINS.get().code;MB.out.forEach(function(o){if(o.code!==me)return;if(cp)cp.after(o.el);else b.prepend(o.el)});if(MB.out.length){var em=b.querySelector('.t-empty');if(em)em.remove()}}
+function mbOutDel(o){MB.out=MB.out.filter(function(x){return x!==o})}
+function mbPost(o){
+  o.bad=false;o.el.classList.add('mb-pend');o.el.querySelector('small').textContent='⏳ 送出中…';var eb=o.el.querySelector('.mb-re');if(eb)eb.remove();
+  MB.sq=(MB.sq||Promise.resolve()).then(function(){
+    if(COINS.get().code!==o.code){mbOutDel(o);o.el.remove();return}
+    var mq={a:'msg',text:o.v,cid:o.cid};if(o.pics.length)mq.imgs=mbB64(o.pics);
+    return COINS.api(mq,true).then(function(j){
+      if(!j||!j.ok){mbFail(o,'⚠️ 留言沒有送出：'+COINS.errText(j||{}));return}
+      mbOutDel(o);o.el.classList.remove('mb-pend');o.el.querySelector('small').textContent=msgNow();if(MSGA.cur!=null){MSGA.cur+=1;msgSeenSet(MSGA.cur)}
+      if(!MB.out.some(function(x){return !x.bad}))loadMsgs(MB.page=1,1);
+    },function(){mbFail(o,'⚠️ 暫時連不上，留言沒有送出')});
+  }).catch(function(e){if(window.console)console.error(e)});
+}
+function mbFail(o,msg){
+  var ta=$('mbText');
+  if(ta&&!ta.value&&!MB.pics.length){mbOutDel(o);o.el.remove();MB.re={k:o.v+'|'+o.pics.length,cid:o.cid};ta.value=o.v;$('mbCnt').textContent=o.v.length+' / 300';MB.pics=o.pics;mbPvPaint();toast(msg+'，文字已放回去');return}
+  o.bad=true;o.el.classList.remove('mb-pend');o.el.querySelector('small').textContent='⚠️ 沒有送出';   /* 正在寫下一則：不蓋掉輸入框，留在卡片上讓他重送 */
+  var b=document.createElement('div');b.className='mb-re';b.innerHTML='<button class="btn btn-primary btn-sm" type="button">🔁 再送一次</button> <button class="btn btn-ghost btn-sm" type="button">不送了</button>';
+  b.firstChild.onclick=function(e){e.stopPropagation();mbPost(o)};b.lastChild.onclick=function(e){e.stopPropagation();mbOutDel(o);o.el.remove()};
+  o.el.appendChild(b);toast(msg);
 }
 function loadMsgs(page,fresh){
   var my=++MB.seq,box=$('mbList');if(!box)return;
@@ -3105,7 +3129,7 @@ function msgHTML(m){
      (MB.admin||m.mine?'<div class="mb-k">'+(MB.admin?'<button class="mb-b" type="button" data-mrep="'+esc(m.id)+'">'+(m.reply?'✏️ 編輯回覆':'💬 回覆')+'</button><button class="mb-b" type="button" data-mhide="'+esc(m.id)+'" data-h="'+(m.hidden?0:1)+'">'+(m.hidden?'👁️ 取消隱藏':'🙈 隱藏')+'</button>':'')+
        (m.mine&&!m.hidden?'<button class="mb-b" type="button" data-medit="'+esc(m.id)+'" data-mp="'+esc(m.id)+'">✏️ 編輯</button>':'')+(m.mine||MB.admin?'<button class="mb-b" type="button" data-mdel="'+esc(m.id)+'">🗑️ 刪除</button>':'')+'</div>':''))+
     (!m.hidden?'<div class="mb-k"><button class="mb-b" type="button" data-thread="'+esc(m.id)+'">💬 回覆留言</button></div>':'')+
-    (MB.thread===m.id?'<textarea class="mb-ta" data-thread-text maxlength="300" placeholder="寫下你的公開回覆…（300 字內，可以貼網址、YouTube）"></textarea><input type="file" data-rfile accept="image/*" multiple hidden><div class="mb-pv" data-rpv hidden></div><div class="mb-k"><button class="btn btn-primary btn-sm" type="button" data-thread-send="'+esc(m.id)+'">📮 送出回覆</button><button class="btn btn-ghost btn-sm" type="button" data-rpic>📷 加圖片</button><button class="btn btn-ghost btn-sm" type="button" data-thread-cancel>取消</button></div><p class="mb-hint">公開回覆與留言合計每天最多 10 則，每則間隔 1 分鐘。</p>':'')+
+    (MB.thread===m.id?'<textarea class="mb-ta" data-thread-text maxlength="300" placeholder="寫下你的公開回覆…（300 字內，可以貼網址、YouTube）"></textarea><input type="file" data-rfile accept="image/*" multiple hidden><div class="mb-pv" data-rpv hidden></div><div class="mb-k"><button class="btn btn-primary btn-sm" type="button" data-thread-send="'+esc(m.id)+'">📮 送出回覆</button><button class="btn btn-ghost btn-sm" type="button" data-rpic>📷 加圖片</button><button class="btn btn-ghost btn-sm" type="button" data-thread-cancel>取消</button></div><p class="mb-hint">公開回覆與留言合計每天最多 10 則（含回覆）。</p>':'')+
     '</article>';
 }
 function markPending(n){
@@ -3154,14 +3178,9 @@ pBody.addEventListener('click',function(e){
     /* 先在畫面上送出：輸入框馬上清空、留言先放到最上面（送出中…），後台確認後再換成正式的；失敗就把字放回去 */
     var mw=COINS.get(),pe=document.createElement('article');
     pe.className='mb mb-pend';pe.innerHTML='<div class="mb-h"><span class="mb-av">'+COINS.av(mw)+'</span><b>'+esc(mw.nick)+'</b><small>⏳ 送出中…</small></div>'+(v?'<div class="mb-t">'+COINS.linkify(v)+'</div>':'')+mbPendImgs(pics)+ytHTML(v);
-    var lb=$('mbList'),cp=lb&&lb.querySelector('.s-count');if(lb){var em=lb.querySelector('.t-empty');if(em)em.remove();if(cp)cp.after(pe);else lb.prepend(pe)}
-    ta.value='';$('mbCnt').textContent='0 / 300';t.disabled=true;MB.pics=[];mbPvPaint();toast('📮 留言送出了，蘋果爸看到會回覆你！');playSfx('candy');
-    function back(msg){pe.remove();t.disabled=false;var ta2=$('mbText');if(ta2&&!ta2.value){ta2.value=v;$('mbCnt').textContent=v.length+' / 300'}if(pics.length&&!MB.pics.length){MB.pics=pics;mbPvPaint()}toast(msg)}
-    var mq={a:'msg',text:v};if(pics.length)mq.imgs=mbB64(pics);
-    COINS.api(mq,true).then(function(j){
-      if(!j.ok){back('⚠️ 留言沒有送出：'+COINS.errText(j));return}
-      t.disabled=false;if(MSGA.cur!=null){MSGA.cur+=1;msgSeenSet(MSGA.cur)}loadMsgs(MB.page=1,1);
-    }).catch(function(){back('⚠️ 暫時連不上，留言沒有送出，文字已放回去')});
+    var mo={el:pe,v:v,pics:pics,code:mw.code,cid:mbCid(MB.re,v+'|'+pics.length)};MB.re=null;MB.out.push(mo);mbOutPaint();
+    ta.value='';$('mbCnt').textContent='0 / 300';MB.pics=[];mbPvPaint();toast('📮 留言送出了，蘋果爸看到會回覆你！');playSfx('candy');
+    mbPost(mo);
     return;
   }
   if(d.thread){if(!COINS.get().code){COINS.need(function(){msgForm();loadMsgs(MB.page,1)});return}var old=MB.thread;if(old!==d.thread)MB.rpics=[];MB.thread=d.thread;if(old&&old!==MB.thread)redrawMsg(old);redrawMsg(MB.thread);var rt=pBody.querySelector('[data-thread-text]');if(rt)rt.focus();return}
@@ -3169,8 +3188,8 @@ pBody.addEventListener('click',function(e){
   if(d.threadSend){var parentId=d.threadSend,field=pBody.querySelector('[data-mid="'+parentId+'"] [data-thread-text]'),value=field?field.value.trim():'',rpics=MB.rpics.slice();if(value.length<2&&!rpics.length){toast('回覆至少要 2 個字，或附一張圖');if(field)field.focus();return}MB.thread=null;MB.rpics=[];redrawMsg(parentId);var rw=COINS.get(),art=pBody.querySelector('.mb[data-mid="'+parentId+'"]'),rp=document.createElement('div');
     rp.className='qa-a mb-r mb-pend';rp.innerHTML='<span class="mb-av">'+COINS.av(rw)+'</span><div><small>'+esc(rw.nick)+'・⏳ 送出中…</small>'+(value?'<p>'+COINS.linkify(value)+'</p>':'')+mbPendImgs(rpics)+'</div>';
     if(art){var kk=art.querySelectorAll('.mb-k');if(kk.length)art.insertBefore(rp,kk[0]);else art.appendChild(rp)}toast('💬 回覆已送出');
-    function rback(msg){rp.remove();MB.thread=parentId;MB.rpics=rpics;redrawMsg(parentId);var f2=pBody.querySelector('[data-mid="'+parentId+'"] [data-thread-text]');if(f2)f2.value=value;mbRpvPaint();toast(msg)}
-    var rq={a:'msgreply',id:parentId,text:value};if(rpics.length)rq.imgs=mbB64(rpics);
+    function rback(msg){MB.rre={k:rk,cid:rq.cid};rp.remove();MB.thread=parentId;MB.rpics=rpics;redrawMsg(parentId);var f2=pBody.querySelector('[data-mid="'+parentId+'"] [data-thread-text]');if(f2)f2.value=value;mbRpvPaint();toast(msg)}
+    var rk=parentId+'|'+value+'|'+rpics.length,rq={a:'msgreply',id:parentId,text:value,cid:mbCid(MB.rre,rk)};MB.rre=null;if(rpics.length)rq.imgs=mbB64(rpics);
     COINS.api(rq,true).then(function(j){if(!j.ok){rback('⚠️ 回覆沒有送出：'+COINS.errText(j));return}rp.classList.remove('mb-pend');var sm=rp.querySelector('small');if(sm)sm.textContent=rw.nick+'・'+msgNow();loadMsgs(MB.page,1)}).catch(function(){rback('⚠️ 暫時連不上，回覆沒有送出，文字已放回去')});return}
   if(d.mpg){MB.thread=null;loadMsgs(+d.mpg);var b=$('mbList');if(b)b.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});return}
   if(d.mrep){MB.edit=d.mrep;redrawMsg(d.mrep);var r=pBody.querySelector('[data-rta]');if(r)r.focus();return}
