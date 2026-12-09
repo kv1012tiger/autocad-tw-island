@@ -1842,7 +1842,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
       <section class="hp" data-p="1" hidden><ul>
         <li>地圖上散佈著 <b>20 座物資島</b>：16 座一般物資島（⛏️ 礦山 5 座、🌲 森林 6 座、🪨 採石 5 座；🍎 水果改到扭蛋島抽、商店島買），另外 <b>4 座 🪙 金礦島</b>（挖了直接領金幣：每座全島 23 枚、每 6 小時補滿；每人一回合挖 3 次，休息 60 分鐘再挖）；它們分散在地圖各處，要自己去找。每座島<b>每 1～3 分鐘會隨機換一批資源多寡</b>，島上的 <b>★</b> 越多代表現在資源越多（★★★ 拿最多、★ 拿最少），看到 ★★★ 就趕快去；<b>6 秒內連續點擊</b>物件（8～10 下）就能採集，太慢不扣次數。</li>
         <li>每座島的總量隨機 90～240 份，大家一起採，<b>每 3 小時補滿一次</b>。</li>
-        <li>每人每座島<b>一回合採 8 次</b>，採完休息 30 分鐘就能再採，一天不限回合；<b>每座島的數量和冷卻都不一樣</b>：每次採 1～12 個不等（鐵礦島最多），採完要等 30～120 秒才能再採同一座島。</li>
+        <li>每人每座島<b>一回合採 8 次</b>，採完休息 30 分鐘就能再採，一天不限回合；<b>每座島的數量和冷卻都不一樣</b>：每次採 2～14 個不等；<b>木材、石頭、鐵礦每天輪流加倍</b>（當天那種 ×2，另外兩種 ×1.5，台北時間 0 點換），採完要等 30～120 秒才能再採同一座島。</li>
         <li>💎 每座島平均每天藏 1 顆鑽石，採集時有機會撿到，被撿走就沒了。</li>
         <li>🏪 兌換所：10 個同種物資換 1 枚 🪙、5 顆 🎃 換 1 枚，每天最多 3 次；1 顆 💎 換 10 枚，另外每天最多 3 次。<br>🏪 <b>商店島</b>：用金幣買物資（1 枚 🪙 = 6 個，每種每天 5 次）、物資互換（3 換 2，每天 5 次）、20 枚 🪙 買 1 顆 💎（每天 3 次），還能買 5 艘不同的船。</li>
         <li>🔊 打開上方喇叭，點擊會有音效和特效。</li>
@@ -2014,7 +2014,7 @@ var RGOLD={k:'res',n:9,rk:'gold',e:'🪙',it:'🪙',item:'金幣',name:'金礦�
   taps:10,art:'🪙',tool:'⛏️',parts:['✨','🪙','💫','🪙'],fin:['🪙','💰','✨','🪙'],snd:'clink',
   st:{land:'#e9c46a',deep:'#a16207',tree:'#7a6a1a',leaf:'#d9c46a',sand:['#b8892f','#e2b957','#f7e0a1'],dirt:'#78501a',n:3,glow:'#facc15'}};
 /* 20 座物資島（代號、種類、名稱、再採間隔秒、每次最少、每次最多）：和後台 tools/coin-server.gs 的 ISL 是同一份，要一起改 */
-var ISLT=[['r0','stone','花崗岩島',100,3,5],['r1','iron','礦山島',90,6,12],['r2','wood','森林島',80,3,7],['r3','stone','採石島',70,2,4],['r4','iron','銅礦灣',80,6,12],['r5','iron','鐵砧島',60,4,12],['r6','wood','松林島',30,1,3],['r7','stone','石灰岩',30,1,4],['r8','wood','楓樹林',40,1,5],['r9','iron','紅岩礦坑',70,4,8],['r10','gold','金礦島',110,1,2],['r11','gold','金沙灣',110,1,2],['r12','gold','黃金谷',120,1,2],['r13','iron','黑曜礦脈',50,4,10],['r14','wood','竹林灣',50,2,6],['r15','stone','大理石岸',100,3,5],['r16','wood','橡木谷',40,1,4],['r17','gold','淘金河',120,1,2],['r18','wood','神木島',60,2,4],['r19','stone','礫石灘',90,3,6]];
+var ISLT=[['r0','stone','花崗岩島',100,3,5],['r1','iron','礦山島',90,3,6],['r2','wood','森林島',80,3,7],['r3','stone','採石島',70,2,4],['r4','iron','銅礦灣',80,3,6],['r5','iron','鐵砧島',60,2,6],['r6','wood','松林島',30,1,3],['r7','stone','石灰岩',30,1,4],['r8','wood','楓樹林',40,1,5],['r9','iron','紅岩礦坑',70,2,4],['r10','gold','金礦島',110,1,2],['r11','gold','金沙灣',110,1,2],['r12','gold','黃金谷',120,1,2],['r13','iron','黑曜礦脈',50,2,5],['r14','wood','竹林灣',50,2,6],['r15','stone','大理石岸',100,3,5],['r16','wood','橡木谷',40,1,4],['r17','gold','淘金河',120,1,2],['r18','wood','神木島',60,2,4],['r19','stone','礫石灘',90,3,6]];
 /* 物資島採集區的插畫（自己畫的向量圖，手機和電腦看起來一樣；取代原本的表情符號） */
 var RS_SVG={
 fruit:'<svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="rsgL" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#b6f06a"/><stop offset=".55" stop-color="#46a83f"/><stop offset="1" stop-color="#1d6430"/></radialGradient><linearGradient id="rsgT" x1="0" x2="1"><stop offset="0" stop-color="#6b4220"/><stop offset=".45" stop-color="#b47c45"/><stop offset="1" stop-color="#5a3518"/></linearGradient><radialGradient id="rsgA" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffc2b8"/><stop offset=".4" stop-color="#ef4444"/><stop offset="1" stop-color="#8f1414"/></radialGradient><radialGradient id="rsgO" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffe2a8"/><stop offset=".45" stop-color="#fb923c"/><stop offset="1" stop-color="#b4500c"/></radialGradient></defs>'+
@@ -2058,10 +2058,15 @@ wood:'<svg viewBox="0 0 60 60" aria-hidden="true"><g transform="translate(60 0) 
 stone:'<svg viewBox="0 0 60 60" aria-hidden="true"><g transform="translate(60 0) scale(-1 1)"><path d="M18 57L34 18" stroke="#7a4a22" stroke-width="5.5" stroke-linecap="round"/><path d="M18 57L34 18" stroke="#c08a4a" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M16 8l32 12-6 14-32-12z" fill="#8a93a1" stroke="#2f343d" stroke-width="1.4"/><path d="M16 8l32 12-2 4-32-12z" fill="#d4d9e1"/><path d="M28 13l10 4-4 9-10-4z" fill="#5b6270"/></g></svg>'
 };
 RS_TOOL.gold=RS_TOOL.iron;
+/* v171 木材、石頭、鐵礦每天輪流加倍（台北時間 0 點換）：當天那種 ×2，另外兩種 ×1.5（和後台 dayK_ 同一套） */
+var DAY_HOT=['wood','stone','iron'];
+function dayHot(){return DAY_HOT[((Math.floor((Date.now()+8*3600000)/86400000)%3)+3)%3]}
+function dayK(t){return DAY_HOT.indexOf(t)<0?1:t===dayHot()?2:1.5}
+function rsRange(R){var k=dayK(R.rk);return Math.max(1,Math.round(R.lo*k))+'～'+Math.max(1,Math.round(R.hi*k))}
 var RESI=ISLT.map(function(a,i){
   var T=a[1]==='gold'?RGOLD:RTYPE[['fruit','iron','wood','stone'].indexOf(a[1])],o={};
   for(var k in T)o[k]=T[k];
-  o.n=i;o.id=a[0];o.name=a[2];o.gap=a[3];o.lo=a[4];o.hi=a[5];o.sub=a[1]==='gold'?'每 '+a[3]+' 秒・'+a[4]+'～'+a[5]+' 枚金幣':'每 '+a[3]+' 秒・'+a[4]+'～'+a[5]+' 個';
+  o.n=i;o.id=a[0];o.name=a[2];o.gap=a[3];o.lo=a[4];o.hi=a[5];o.sub=a[1]==='gold'?'每 '+a[3]+' 秒・'+a[4]+'～'+a[5]+' 枚金幣':'每 '+a[3]+' 秒・'+rsRange(o)+' 個'+(dayK(o.rk)===2?'・🔥今天加倍':'');
   return o;
 });
 var SHOP_SPOT={k:'shop',e:'🏪',name:'商店島',sub:'買船・金幣換物資・鑽石換金幣',c:'#fb923c',g:['#fed7aa','#c2410c'],st:{land:'#fdba74',deep:'#c2410c',tree:'#15803d',leaf:'#86efac',sand:['#9a3412','#ea580c','#fed7aa'],dirt:'#7c2d12',n:4,glow:'#fb923c'},dc:['🪙','💎','⚓'],res:[['🦜','f'],['🐒','w'],['🦀','w']]};
@@ -3229,7 +3234,7 @@ function cdLeft(R){
 var RS_TIME=6000;
 function renderRes(n){
   var R=RESI[n];rsCancel();
-  pBody.innerHTML='<div class="ph" style="--c:'+R.c+'"><span class="ph-e">'+R.e+'</span><div><div class="p-kicker">RESOURCE ISLAND・物資島</div><h3 id="pTitle">'+esc(R.name)+'</h3><p>每 '+R.gap+' 秒可再採・每次 '+R.lo+'～'+R.hi+(R.rk==='gold'?' 枚金幣・連續點擊'+esc(R.act)+'，直接領金幣':' 個・連續點擊'+esc(R.act)+'、撿鑽石')+'</p></div></div>'+
+  pBody.innerHTML='<div class="ph" style="--c:'+R.c+'"><span class="ph-e">'+R.e+'</span><div><div class="p-kicker">RESOURCE ISLAND・物資島</div><h3 id="pTitle">'+esc(R.name)+'</h3><p>每 '+R.gap+' 秒可再採・每次 '+(R.rk==='gold'?R.lo+'～'+R.hi:rsRange(R))+(R.rk==='gold'?' 枚金幣・連續點擊'+esc(R.act)+'，直接領金幣':' 個・連續點擊'+esc(R.act)+'、撿鑽石'+(dayK(R.rk)===2?'・<b>🔥 今天'+esc(R.item||'')+'加倍</b>':''))+'</p></div></div>'+
     '<div class="p-sec"><h4>我的背包</h4><div class="rs-bag" id="rsBag"></div></div>'+
     '<div class="rs-stage rs-'+R.rk+'" style="--c:'+R.c+'">'+
       '<div class="rs-arena"><svg class="rs-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="bg"/><circle cx="60" cy="60" r="54" class="fg" id="rsRing"/></svg>'+
@@ -3274,6 +3279,7 @@ var LVN=['稀少','普通','豐富'],STARS=['★','★★','★★★'];
 function scaleN(R,base,lv){
   var n=lv===0?Math.max(1,Math.round(base*.5)):lv===2?Math.round(base*1.6):base;
   if(R.rk==='gold')n=lv===0?1:lv===2?base+1:base;
+  else n=Math.round(n*dayK(R.rk));   /* v171 今天的倍數 */
   return Math.max(1,n);
 }
 function nextN(R){var b=RS.nx[R.id];if(!(b>0))return 0;return scaleN(R,b,lvOf(R).lv)}
