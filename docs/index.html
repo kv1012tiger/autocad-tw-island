@@ -2115,6 +2115,7 @@ LINK_SPOTS.forEach(function(L,k){L.k='link';L.n=k});
   var N=LINK_SPOTS.length,B=SP.length;
   for(var k=N-1;k>=0;k--){var at=Math.min(SP.length,4+Math.round((k+.5)*(B-4)/N));SP.splice(at,0,LINK_SPOTS[k])}
 })();
+SP.push({k:'banqi',e:'♟️',name:'暗棋島',sub:'紅白機暗棋・贏物資',c:'#f59e0b',g:['#fcd34d','#92400e'],dc:['🀄','♟️','✨']});   /* v172 暗棋島：AutoCAD 暗棋 v2.3.1 的網頁版，放在最後一格，其他島位置不變 */
 SP.forEach(function(s,i){s.si=i});
 function pad(n){return (n<10?'0':'')+n}
 var ISLE_OF={};ISLES.forEach(function(s,i){s.rows.forEach(function(r){ISLE_OF[r]=i})});
@@ -2776,7 +2777,7 @@ function route(){
   if((m=h.match(/^qa-(\d+)$/))&&ISLES[+m[1]]){openPanel('isle',+m[1]);placeBoat(ISLES[+m[1]].si,true)}
   else if(h==='tarot'){openPanel('search',1);placeBoat(spotIdx('search'),true)}
   else if(h==='game-2'){openPanel('game',1);placeBoat(GAME_SPOTS[1].si,true)}
-  else if(h==='home'||h==='castle'||h==='search'||h==='dock'||h==='msg'||h==='game'||h==='mine'||h==='pets'||h==='shop'||h==='slot'||h==='rps'||h==='gacha'||h==='trial'||h==='temple'||h==='cmdwiki'){openPanel(h);placeBoat(spotIdx(h),true)}
+  else if(h==='home'||h==='castle'||h==='search'||h==='dock'||h==='msg'||h==='game'||h==='mine'||h==='pets'||h==='shop'||h==='slot'||h==='rps'||h==='gacha'||h==='banqi'||h==='trial'||h==='temple'||h==='cmdwiki'){openPanel(h);placeBoat(spotIdx(h),true)}
   else if((m=h.match(/^res-(\d+)$/))&&RESI[+m[1]]){openPanel('res',+m[1]);placeBoat(RESI[+m[1]].si,true)}
   else if((m=h.match(/^link-(\d+)$/))&&LINK_SPOTS[+m[1]]){openPanel('link',+m[1]);placeBoat(LINK_SPOTS[+m[1]].si,true)}
   else if(!h&&panel.classList.contains('open'))closePanel();
@@ -2851,7 +2852,7 @@ FORUM.forEach(function(s,i){
   s.li=b;forumList.appendChild(b);
 });
 /* v80 清單裡的「特別島」：地圖很大，手機不好找，直接列出來 */
-(function(){var box=$('spList');['trial','temple','cmdwiki','gacha','mine','pets','shop','msg','slot','rps'].forEach(function(k){
+(function(){var box=$('spList');['trial','temple','cmdwiki','gacha','banqi','mine','pets','shop','msg','slot','rps'].forEach(function(k){
   var s=SP.filter(function(x){return x.k===k})[0];if(!s)return;
   var b=document.createElement('button');b.type='button';b.className='card il';b.style.setProperty('--c',s.c);
   b.innerHTML='<span class="e">'+s.e+'</span><span><b>'+esc(s.name)+'</b><small>'+esc(s.sub)+'</small></span><span class="st">⛵ 前往</span>';
@@ -3866,6 +3867,29 @@ function renderGacha(){
     '<div class="p-sec"><h4>📖 規則</h4><p>每抽 🪙 5 枚，每天 3 次。獎品：🍎 水果 ×10、🪵 木材 ×20、🪨 石頭 ×20、🔩 鐵礦 ×20、🪙 金幣 ×15、💎 鑽石 ×1 或 ×3，🧩 神獸碎片（10%，到神獸試煉島湊齊頭身腳召喚）、🍑 神獸果 ×2（5%，餵神獸親密度 +5），還有 6% 機率抽到神獸（水、火、木、金、土五選一，個體值 IV 隨機）。神獸住進你的小島、不佔寵物名額；重複抽到的會收進「神獸收藏」，可以送給好友，或到商店島換成 🪵66 🪨66 🔩66 💎6。抽到神獸會上「🎉 喜報」跑馬燈，讓全島船長都知道！結果由伺服器決定。</p></div>';
   $('pStep').textContent='🎁 扭蛋島';footSimple('← 回地圖','');pNext.hidden=true;
   if(code)gaLoad();
+}
+/* v172 暗棋島：頁面在 assets/bet/banqi.html（iframe），規則與電腦照 AutoCAD 暗棋 v2.3.1；開局發牌、扣押注、結算都由後台決定 */
+var BANQI_V='2026121101',BQS={left:null,owner:null};
+function bqSyncF(){var f=$('bqF');try{if(f&&f.contentWindow&&f.contentWindow.bqSync)f.contentWindow.bqSync()}catch(e){}}
+function bqErr(j){var e=j&&j.err;return e==='bqmax'?'今天 10 局押物資都下完了，選「不押」還可以繼續玩':e==='nores'?'物資不夠押這個難度':e==='bqgone'?'這局已經被新開的局取代':COINS.errText(j)}
+function bqLoad(){var code=COINS.get().code;if(!code)return;COINS.api({a:'bq',op:'st'}).then(function(j){if(COINS.get().code!==code)return;if(j&&j.ok&&j.bq)BQS.left=j.bq.left;bqSyncF()}).catch(function(){})}
+window.AIKB_BANQI={
+  state:function(){var w=COINS.get();if(BQS.owner!==(w.code||'')){BQS.owner=w.code||'';BQS.left=null}return {login:!!w.code,code:w.code||'',bag:w.bag||{},left:BQS.left}},
+  start:function(o){return COINS.api({a:'bq',op:'start',lv:o.lv,k:o.k,id:o.id}).then(function(j){if(j&&j.bq&&j.bq.left!=null)BQS.left=j.bq.left;if(!j||!j.ok)return {ok:false,msg:bqErr(j)};return {ok:true,gid:j.bq.gid,deck:j.bq.deck,lv:j.bq.lv,k:j.bq.k}}).catch(function(){return {ok:false,net:true,msg:'網路不穩，再按一次開始（不會重複扣）'}})},
+  end:function(o){return COINS.api({a:'bq',op:'end',gid:o.gid,mv:o.mv,why:o.why}).then(function(j){if(j&&j.bq&&j.bq.left!=null)BQS.left=j.bq.left;if(j&&!j.ok&&j.err==='bqgone')return {ok:true,bq:{win:0,gone:1}};if(!j||!j.ok)return {ok:false,msg:bqErr(j)};var r=j.bq||{};if(r.win===1&&!r.bad)toast('♟️ 暗棋贏了！'+({wood:'🪵 木材',stone:'🪨 石頭',iron:'🔩 鐵礦',fruit:'🍎 水果'}[r.k]||'')+' +'+(r.back||0)+'（含退回押注）');return {ok:true,bq:r}}).catch(function(){return {ok:false,msg:'網路不穩，按「重新結算」再送一次（不會重複發）'}})},
+  login:function(){COINS.need(function(){renderBanqi()})},
+  size:function(h){var f=$('bqF');if(f&&V.t==='banqi'&&h>200)f.style.height=Math.ceil(h)+'px'}
+};
+function renderBanqi(){
+  pBody.innerHTML='<div class="ph" style="--c:#f59e0b"><span class="ph-e">♟️</span><div><div class="p-kicker">BANQI ISLAND・暗棋島</div><h3 id="pTitle">暗棋島</h3><p>AutoCAD 暗棋紅白機版，押物資和電腦對下，等級越難獎勵越多</p></div></div>'+
+    '<iframe class="bet-f" id="bqF" src="assets/bet/banqi.html?v='+BANQI_V+'" title="暗棋島" scrolling="no"></iframe>'+
+    '<div class="p-sec"><h4>🎁 押注與獎勵</h4><p class="mi-note">開局前選押 🪵 木材、🪨 石頭、🔩 鐵礦或 🍎 水果，開局時先扣押注；贏了拿回押注再加獎勵，和局退回押注。</p>'+
+    '<table class="cad-t"><tr><th>電腦難度</th><th>押注（輸了扣）</th><th>贏了</th></tr><tr><td>1 簡單</td><td>5</td><td>+8</td></tr><tr><td>2 普通</td><td>8</td><td>+15</td></tr><tr><td>3 困難</td><td>12</td><td>+30</td></tr><tr><td>4 大師</td><td>20</td><td>+60</td></tr><tr><td>5 宗師</td><td>30</td><td>+100</td></tr></table>'+
+    '<p class="mi-note">每天 10 局押物資，之後選「不押」還能一直玩。超時、投降或中途開新局都算輸；押物資的局不能悔棋。下到一半關掉，下次打開會接著下（每一步重新倒數）。</p></div>'+
+    '<div class="p-sec"><h4>📖 規則</h4><p>8×4 半盤 32 子，你先翻第一顆，翻到的顏色就是你的陣營。大小：帥將 > 仕士 > 相象 > 俥車 > 傌馬 > 炮包 > 兵卒，同階可以互吃；兵卒可以吃帥將，帥將不能吃兵卒。每次上下左右走一格；炮包吃子要在同一直線上隔正好一顆棋（明暗皆可），距離不限。吃光對方或對方沒有棋可動就獲勝；連續 50 步沒有翻棋也沒有吃子算和局。</p>'+
+    '<p>每步限時：簡單 60 秒、普通 45、困難 30、大師 20、宗師 15，每局可以延長一次。電腦只知道還有哪些棋沒翻開，不會偷看暗棋。</p><p class="mi-note">音效預設靜音，點棋盤下方的按鈕開啟。也能選「雙人對戰」兩人輪流下（不押物資）。</p></div>';
+  $('pStep').textContent='♟️ 暗棋島';footSimple('← 回地圖','');pNext.hidden=true;
+  bqLoad();
 }
 /* 神獸試煉島：頁面在 assets/bet/trial.html（iframe）；碎片、合成、神獸果、IV 都由後台決定 */
 window.AIKB_TRIAL={
@@ -6312,7 +6336,7 @@ function applySync(code){
 }
 function actsHTML(){
   var s=null,h='',title='';
-  if(V.t==='isle')s=ISLES[V.i];else if(V.t==='home'||V.t==='castle'||V.t==='search'||V.t==='dock'||V.t==='msg'||V.t==='slot'||V.t==='rps'||V.t==='gacha'||V.t==='trial'||V.t==='temple'||V.t==='cmdwiki'||V.t==='pets'||V.t==='shop'||(V.t==='mine'&&!V.i))s=SP[spotIdx(V.t)];else if(V.t==='game')s=GAME_SPOTS[V.i]||GAME_SPOTS[0];else if(V.t==='res')s=RESI[V.i];else if(V.t==='link')s=LINK_SPOTS[V.i];else if(V.t==='session')s=SP[spotIdx('dock')];
+  if(V.t==='isle')s=ISLES[V.i];else if(V.t==='home'||V.t==='castle'||V.t==='search'||V.t==='dock'||V.t==='msg'||V.t==='slot'||V.t==='rps'||V.t==='gacha'||V.t==='banqi'||V.t==='trial'||V.t==='temple'||V.t==='cmdwiki'||V.t==='pets'||V.t==='shop'||(V.t==='mine'&&!V.i))s=SP[spotIdx(V.t)];else if(V.t==='game')s=GAME_SPOTS[V.i]||GAME_SPOTS[0];else if(V.t==='res')s=RESI[V.i];else if(V.t==='link')s=LINK_SPOTS[V.i];else if(V.t==='session')s=SP[spotIdx('dock')];
   if(V.t==='hut'&&SCN){h=spotHash(SCN)+'/'+V.i;title=SCN.name+'・'+SCN.huts[V.i].name}
   else if(s){h=spotHash(s);title=s.name}
   if(!h)return '';
@@ -6321,14 +6345,14 @@ function actsHTML(){
 function render(dir){
   pPrev.classList.remove('btn-primary');pPrev.classList.add('btn-ghost');pNext.hidden=false;
   panel.classList.toggle('ff',V.t==='isle'||V.t==='res'||V.t==='hut');
-  if(V.t==='isle')renderIsle(V.i);else if(V.t==='hut')renderHut(V.i);else if(V.t==='home')renderHome();else if(V.t==='castle')renderCastle();else if(V.t==='dock')renderDock();else if(V.t==='session')renderSession(V.i);else if(V.t==='msg')renderMsg();else if(V.t==='res')renderRes(V.i);else if(V.t==='game')renderGame(V.i);else if(V.t==='slot'||V.t==='rps')renderBet(V.t);else if(V.t==='gacha')renderGacha();else if(V.t==='trial')renderTrial();else if(V.t==='temple')renderTemple();else if(V.t==='cmdwiki')renderCmdwiki();else if(V.t==='shop')renderShop();else if(V.t==='link')renderLink(V.i);else if(V.t==='mine')renderMine(V.i===1?MI.visitFid:null);else if(V.t==='pets')renderPets();else if(V.t==='sail')renderSail();else if(V.t==='voyage')renderVoyage();
+  if(V.t==='isle')renderIsle(V.i);else if(V.t==='hut')renderHut(V.i);else if(V.t==='home')renderHome();else if(V.t==='castle')renderCastle();else if(V.t==='dock')renderDock();else if(V.t==='session')renderSession(V.i);else if(V.t==='msg')renderMsg();else if(V.t==='res')renderRes(V.i);else if(V.t==='game')renderGame(V.i);else if(V.t==='slot'||V.t==='rps')renderBet(V.t);else if(V.t==='gacha')renderGacha();else if(V.t==='banqi')renderBanqi();else if(V.t==='trial')renderTrial();else if(V.t==='temple')renderTemple();else if(V.t==='cmdwiki')renderCmdwiki();else if(V.t==='shop')renderShop();else if(V.t==='link')renderLink(V.i);else if(V.t==='mine')renderMine(V.i===1?MI.visitFid:null);else if(V.t==='pets')renderPets();else if(V.t==='sail')renderSail();else if(V.t==='voyage')renderVoyage();
   else if(V.t==='search')renderSearch();else if(V.t==='fav')renderFav();else if(V.t==='hist')renderHist();
   $('pActs').innerHTML=actsHTML();var pb=$('pFavBtn');if(pb)favBtn(pb,SP[+pb.dataset.fav]);
   pBody.scrollTop=0;
   pBody.style.setProperty('--dir',(dir||1)*24+'px');pBody.classList.remove('swap');void pBody.offsetWidth;pBody.classList.add('swap');
 }
 function openPanel(t,i,dir){
-  var wasBet=panel.classList.contains('open')&&(V.t==='slot'||V.t==='rps'||V.t==='gacha'),isBet=t==='slot'||t==='rps'||t==='gacha';
+  var wasBet=panel.classList.contains('open')&&(V.t==='slot'||V.t==='rps'||V.t==='gacha'||V.t==='banqi'),isBet=t==='slot'||t==='rps'||t==='gacha'||t==='banqi';
   V={t:t,i:i||0};render(dir);
   if(t==='res')gqzEnter();   /* v131 進物資島提醒＋先拿好下一題 */
   var vk=t==='isle'?['qa-'+V.i,ISLES[V.i].name]:t==='home'?['home','蘋果爸小島']:t==='castle'?['castle','AI課程城堡']:t==='dock'?['dock','報名碼頭']:t==='msg'?['msg','留言碼頭']:t==='game'?(V.i?['game-2','指令跑酷島']:['game','指令快打島']):t==='pets'?['pets','寵物島']:t==='res'?['res-'+RESI[V.i].n,RESI[V.i].name]:t==='link'?['link-'+V.i,LINK_SPOTS[V.i].name]:t==='shop'?['shop','商店島']:t==='search'?['search','占卜島']:null;
@@ -6344,9 +6368,10 @@ function openPanel(t,i,dir){
   playSfx('tap');
 }
 function closePanel(){setTimeout(function(){try{gpPaint(COINS.get())}catch(e){}},400);
-  var wasBet=panel.classList.contains('open')&&(V.t==='slot'||V.t==='rps'||V.t==='gacha');
+  var wasBet=panel.classList.contains('open')&&(V.t==='slot'||V.t==='rps'||V.t==='gacha'||V.t==='banqi');
+  if(V.t==='banqi'){var bqf=$('bqF');if(bqf)bqf.remove()}   /* v172 關掉暗棋島就停止對局（押物資的局會存起來，下次打開接著下） */
   var hh=location.hash,mm=hh.match(/^(#isle-[^/]+)\/\d+$/);
-  if(/^#(qa-\d+|res-\d+|home|castle|search|tarot|dock|msg|game|slot|rps|mine|pets|shop)$/.test(hh))history.replaceState(history.state,'',location.pathname+location.search);
+  if(/^#(qa-\d+|res-\d+|home|castle|search|tarot|dock|msg|game|slot|rps|banqi|mine|pets|shop)$/.test(hh))history.replaceState(history.state,'',location.pathname+location.search);
   else if(mm)history.replaceState(history.state,'',mm[1]);
   panel.classList.remove('open');backdrop.classList.remove('open');panel.setAttribute('aria-hidden','true');document.documentElement.classList.remove('lock');
   if(opener&&opener.focus)opener.focus({preventScroll:true});
@@ -6554,7 +6579,7 @@ function bgmTick(a){
 }
 
 function bgmStart(){
-  if(!SFX_ON||BGM.on||RES_BGM||CW_BGM||(!reader.hidden&&reader.classList.contains('game'))||(panel.classList.contains('open')&&(V.t==='slot'||V.t==='rps'||V.t==='gacha')))return;var a=ac();if(!a)return;BGM.on=true;
+  if(!SFX_ON||BGM.on||RES_BGM||CW_BGM||(!reader.hidden&&reader.classList.contains('game'))||(panel.classList.contains('open')&&(V.t==='slot'||V.t==='rps'||V.t==='gacha'||V.t==='banqi')))return;var a=ac();if(!a)return;BGM.on=true;
   BGM.master=a.createGain();BGM.master.gain.setValueAtTime(0,a.currentTime);BGM.master.gain.linearRampToValueAtTime(BGM_VOL,a.currentTime+2.5);BGM.master.connect(a.destination);
   try{bgmInit(a)}catch(e){}
   BGM.timer=setInterval(function(){if(!document.hidden)try{bgmTick(a)}catch(e){}},BGM_STEP);
@@ -6588,7 +6613,7 @@ var HASH=location.hash.replace(/^#/,''),HASH_SP=-1,hm;
 if((hm=HASH.match(/^isle-([^/]+)/)))SP.forEach(function(s){if(s.k==='forum'&&s.id===decodeURIComponent(hm[1]))HASH_SP=s.si});
 else if((hm=HASH.match(/^qa-(\d+)$/))&&ISLES[+hm[1]])HASH_SP=ISLES[+hm[1]].si;
 else if(HASH==='game-2')HASH_SP=GAME_SPOTS[1].si;
-else if(HASH==='home'||HASH==='castle'||HASH==='search'||HASH==='dock'||HASH==='msg'||HASH==='game'||HASH==='slot'||HASH==='rps'||HASH==='gacha'||HASH==='trial'||HASH==='temple'||HASH==='cmdwiki'||HASH==='mine'||HASH==='pets'||HASH==='shop')HASH_SP=spotIdx(HASH);
+else if(HASH==='home'||HASH==='castle'||HASH==='search'||HASH==='dock'||HASH==='msg'||HASH==='game'||HASH==='slot'||HASH==='rps'||HASH==='gacha'||HASH==='banqi'||HASH==='trial'||HASH==='temple'||HASH==='cmdwiki'||HASH==='mine'||HASH==='pets'||HASH==='shop')HASH_SP=spotIdx(HASH);
 else if(HASH==='tarot')HASH_SP=spotIdx('search');
 else if((hm=HASH.match(/^res-(\d+)$/))&&RESI[+hm[1]])HASH_SP=RESI[+hm[1]].si;
 else if((hm=HASH.match(/^link-(\d+)$/))&&LINK_SPOTS[+hm[1]])HASH_SP=LINK_SPOTS[+hm[1]].si;

@@ -83,6 +83,56 @@ ISL.forEach(function (x) { ISL_MAP[x.id] = x; });
 /* 金礦島（t:'gold'）：採集拿的是金幣，不是物資。全島每天只有 GOLD_STOCK 枚（大家搶），每人每座每天最多採 GOLD_MAX 次，不會藏鑽石 */
 var GOLD_STOCK_MIN = 23, GOLD_STOCK_MAX = 23, GOLD_MAX = 3;   // 每座金礦每天全島固定 23 枚（2026-11-21 由 15 提高 50%）
 var RPS_WIN = 3, RPS_MAX = 24;   // v58 猜拳：贏 3 枚、連勝加倍、單局最多 24 枚
+/* v172 暗棋島：押物資對電腦（AutoCAD 暗棋 v2.3.1 的網頁版）。開局先扣押注 BQ_STAKE，贏了拿回押注再加 BQ_WIN，和局退回押注；每天 BQ_DAY 局 */
+var BQ_STAKE = [0, 5, 8, 12, 20, 30], BQ_WIN = [0, 8, 15, 30, 60, 100], BQ_DAY = 10;
+function bqDeck_() {
+  var d = [], cnt = [0, 5, 2, 2, 2, 2, 2, 1];
+  for (var s = 0; s < 2; s++) for (var rk = 1; rk <= 7; rk++) for (var k = 0; k < cnt[rk]; k++) d.push(s * 8 + rk);
+  for (var i = d.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = d[i]; d[i] = d[j]; d[j] = t; }
+  return d;
+}
+/* 暗棋規則（和網頁版同一套）：盤面 0 空格、1～7 紅、9～15 黑、16 暗棋；一步棋 = from*32+to，from 等於 to 是翻棋 */
+function bqFrom_(b, at) {
+  var out = [], p = b[at], side = p >> 3 & 1, rank = p & 7, c = at % 8, r = Math.floor(at / 8), nb = [];
+  if (r > 0) nb.push(at - 8); if (r < 3) nb.push(at + 8); if (c > 0) nb.push(at - 1); if (c < 7) nb.push(at + 1);
+  var beats = function (a, d) { return a === 1 ? (d === 1 || d === 7) : a === 7 ? d >= 2 : (a !== 2 && a >= d); };
+  nb.forEach(function (t) { var q = b[t]; if (q === 0 || (q !== 16 && (q >> 3 & 1) !== side && beats(rank, q & 7))) out.push(at * 32 + t); });
+  if (rank === 2) for (var d = 0; d < 4; d++) {
+    var dc = d === 0 ? 1 : d === 1 ? -1 : 0, dr = d === 2 ? 1 : d === 3 ? -1 : 0, seen = 0;
+    for (var cc = c + dc, rr = r + dr; cc >= 0 && cc < 8 && rr >= 0 && rr < 4; cc += dc, rr += dr) {
+      var q = b[rr * 8 + cc]; if (q === 0 || ++seen < 2) continue;
+      if (q !== 16 && (q >> 3 & 1) !== side) out.push(at * 32 + rr * 8 + cc);
+      break;
+    }
+  }
+  return out;
+}
+/* 用後台發的牌把整局重下一遍：每一步都要合規則、輪流下，最後的輸贏由這裡判斷（網頁送來的結果不算數）。回傳 win：1 玩家贏、2 和局、0 輸 */
+function bqReplay_(deck, mv, why, ms) {
+  var list = mv ? String(mv).split('.') : [], b = deck.slice(), up = [], first = -1, turn = 0, quiet = 0, winner = -1, ai = 0, i;
+  for (i = 0; i < 32; i++) up.push(false);
+  if (list.length > 3000) return { win: 0, bad: 1 };
+  var view = function () { var v = []; for (var k = 0; k < 32; k++) v.push(b[k] === 0 ? 0 : up[k] ? b[k] : 16); return v; };
+  for (i = 0; i < list.length; i++) {
+    var m = Number(list[i]); if (!(m >= 0 && m < 1024) || Math.floor(m) !== m || winner >= 0) return { win: 0, bad: 1 };
+    var f = m >> 5, t = m & 31;
+    if (f === t) { if (b[f] === 0 || up[f]) return { win: 0, bad: 1 }; up[f] = true; quiet = 0; if (first < 0) first = b[f] >> 3 & 1; }
+    else {
+      var sd = first < 0 ? -1 : turn === 0 ? first : 1 - first, v = view();
+      if (sd < 0 || v[f] === 0 || v[f] === 16 || (v[f] >> 3 & 1) !== sd || bqFrom_(v, f).indexOf(m) < 0) return { win: 0, bad: 1 };
+      var q = b[t]; b[t] = b[f]; up[t] = true; b[f] = 0; up[f] = false; quiet = q ? 0 : quiet + 1;
+    }
+    if (turn === 1) ai++;
+    turn = 1 - turn;
+    var s2 = turn === 0 ? first : 1 - first, any = false, vv = view(), canMove = false;
+    for (var k = 0; k < 32; k++) { if (b[k] !== 0 && (b[k] >> 3 & 1) === s2) any = true; if (vv[k] !== 0 && vv[k] !== 16 && (vv[k] >> 3 & 1) === s2 && bqFrom_(vv, k).length) canMove = true; }
+    winner = !any ? 1 - turn : (vv.indexOf(16) < 0 && !canMove) ? 1 - turn : quiet >= 50 ? 2 : -1;
+  }
+  if (ms < ai * 400) return { win: 0, bad: 1 };   // 電腦每一步至少要半秒，太快代表不是真的下出來的
+  if (why !== 'end') return { win: 0 };   // 投降、超時
+  if (winner < 0) return { win: 0, bad: 1 };
+  return { win: winner === 0 ? 1 : winner === 2 ? 2 : 0 };
+}
 /* 物資島「隨機換一批」：每座島每一輪的資源多寡不同（0 稀少／1 普通／2 豐富），島永遠都能採，只是這一輪拿得多或少。
    每一輪長度也隨機：1、2 或 3 分鐘（每座島、每天各自抽一串，全站所有人看到的一樣；網頁用同一套算法自己算，不用再問後台）。
    稀少 ≈ 一半數量、豐富 ≈ 1.6 倍（金礦：稀少 1、普通 1～2、豐富 2～3） */
@@ -1460,6 +1510,39 @@ function handle_(q) {
       if(grid){gx.gm.receipts.push({id:grid,kind:gk,result:res.game});if(gx.gm.receipts.length>100)gx.gm.receipts=gx.gm.receipts.slice(-100)}
       r[C.isle] = JSON.stringify(gx);
       if (gcoin) res.add = gcoin;
+    } else if (a === 'bq') {   // v172 暗棋島：st 查今天剩幾局、start 發牌並先扣押注、end 重下一遍再結算
+      var bqx = isleOf_(r), bqd = day_(), bq = bqx.bq && typeof bqx.bq === 'object' ? bqx.bq : {}, bop = String(q.op || '');
+      if (bq.d !== bqd) { bq.d = bqd; bq.n = 0; }
+      if (bop === 'start') {
+        var blv = Math.floor(num_(q.lv)), bk = String(q.k || ''), bid = String(q.id || '');
+        if (!(blv >= 1 && blv <= 5) || !RES[bk] || !/^[A-Za-z0-9_-]{12,80}$/.test(bid)) return { ok: false, err: 'bad', p: me };
+        if (bq.g && bq.g.id === bid) res.bq = { gid: bid, deck: bq.g.deck, lv: bq.g.lv, k: bq.g.k };   // 同一個請求重送：不重複扣
+        else {
+          var bqt = parseInt(bid.split('-').pop(), 36);
+          if (!isFinite(bqt) || Math.abs(Date.now() - bqt) > 86400000) return { ok: false, err: 'expired', p: me };
+          if (num_(bq.n) >= BQ_DAY) return { ok: false, err: 'bqmax', p: me };
+          if (num_(r[RES[bk].col]) < BQ_STAKE[blv]) return { ok: false, err: 'nores', p: me };
+          r[RES[bk].col] = num_(r[RES[bk].col]) - BQ_STAKE[blv];
+          bq.g = { id: bid, lv: blv, k: bk, deck: bqDeck_(), t: Date.now() }; bq.n = num_(bq.n) + 1;   // 上一局沒結算就開新局：上一局算輸
+          res.bq = { gid: bid, deck: bq.g.deck, lv: blv, k: bk };
+        }
+      } else if (bop === 'end') {
+        var bgid = String(q.gid || '');
+        if (bq.last && bq.last.id === bgid) res.bq = bq.last.res;   // 已經結算過：回傳同樣的結果
+        else if (!bq.g || bq.g.id !== bgid) return { ok: false, err: 'bqgone', p: me };
+        else {
+          var bg = bq.g, brp = bqReplay_(bg.deck, String(q.mv || ''), String(q.why || ''), Date.now() - num_(bg.t));
+          var bback = brp.win === 1 ? BQ_STAKE[bg.lv] + BQ_WIN[bg.lv] : brp.win === 2 ? BQ_STAKE[bg.lv] : 0;
+          if (bback) r[RES[bg.k].col] = num_(r[RES[bg.k].col]) + bback;
+          res.bq = { win: brp.win, back: bback, k: bg.k, lv: bg.lv };
+          if (brp.bad) res.bq.bad = 1;
+          bq.w = num_(bq.w) + (brp.win === 1 ? 1 : 0);
+          bq.last = { id: bgid, res: res.bq }; bq.g = null;
+        }
+      } else if (bop !== 'st') return { ok: false, err: 'bad', p: me };
+      res.bq = res.bq || {}; res.bq.left = Math.max(0, BQ_DAY - num_(bq.n)); res.bq.day = BQ_DAY;
+      if (bq.g) res.bq.open = bq.g.id;
+      bqx.bq = bq; r[C.isle] = JSON.stringify(bqx);
     } else if (a === 'dl' || a === 'memberdl') {
       var note = '';
       if (a === 'memberdl' && !/^(memberb|sponsora)\/t[0-9]+\/index\.html$/.test(String(q.page || ''))) return { ok: false, err: 'badpage' };
