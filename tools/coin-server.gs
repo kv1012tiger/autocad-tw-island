@@ -83,8 +83,27 @@ ISL.forEach(function (x) { ISL_MAP[x.id] = x; });
 /* 金礦島（t:'gold'）：採集拿的是金幣，不是物資。全島每天只有 GOLD_STOCK 枚（大家搶），每人每座每天最多採 GOLD_MAX 次，不會藏鑽石 */
 var GOLD_STOCK_MIN = 23, GOLD_STOCK_MAX = 23, GOLD_MAX = 3;   // 每座金礦每天全島固定 23 枚（2026-11-21 由 15 提高 50%）
 var RPS_WIN = 3, RPS_MAX = 24;   // v58 猜拳：贏 3 枚、連勝加倍、單局最多 24 枚
-/* v172 暗棋島：押物資對電腦（AutoCAD 暗棋 v2.3.1 的網頁版）。開局先扣押注 BQ_STAKE，贏了拿回押注再加 BQ_WIN，和局退回押注；每天 BQ_DAY 局 */
-var BQ_STAKE = [0, 5, 8, 12, 20, 30], BQ_WIN = [0, 8, 15, 30, 60, 100], BQ_DAY = 10;
+/* v172 暗棋島（AutoCAD 暗棋 v2.3.1 的網頁版）。v173：只留高手（3）、大師（4）、宗師（5）；開局先押金幣 BQ_STAKE，
+   贏了退回押注再抽扭蛋獎品 BQ_DRAW 次（和扭蛋島同一份獎品與機率，不算扭蛋島的次數），和局退回押注；每天 BQ_DAY 局 */
+var BQ_STAKE = [0, 0, 0, 1, 2, 3], BQ_DRAW = [0, 0, 0, 1, 2, 3], BQ_DAY = 10;
+/* 抽一次扭蛋獎品並發給玩家（v173 從扭蛋島拆出來，暗棋島贏了也用）；cost 用來算累計金幣 */
+function gachaGive_(r, gIsle, src, cost) {
+  var tot=0,pick=null,rv;GACHA.forEach(function(g){tot+=g[2]});rv=Math.random()*tot;
+  for (var gi=0;gi<GACHA.length;gi++){rv-=GACHA[gi][2];if(rv<0){pick=GACHA[gi];break}} if(!pick)pick=GACHA[0];
+  var gr={k:pick[0],n:pick[1],tier:pick[3]};
+  if (pick[0]==='coin'){r[C.bal]=num_(r[C.bal])+pick[1];r[C.earned]=num_(r[C.earned])+Math.max(0,pick[1]-(cost||0));}
+  else if (pick[0]==='beast'){
+    var bk=BEASTS[Math.floor(Math.random()*BEASTS.length)];gr.b=bk;gr.name=ANIMALS[bk].name;gr.el=ANIMALS[bk].beast;
+    var giv=ivRoll_(),gw=beastGive_(gIsle,bk,giv,0);gr.iv=giv;gr.where=gw;
+    if (gw!=='pet') gr.dup=1;
+    bnewsAdd_(r[C.nick],bk,gr.dup,src);
+  }
+  else if (pick[0]==='shard'){var gsb=btOf_(gIsle),gsk=BEASTS[Math.floor(Math.random()*BEASTS.length)],gsp=partRoll_();gsb.sh[gsk+'.'+gsp]=num_(gsb.sh[gsk+'.'+gsp])+1;gr.b=gsk;gr.part=gsp;gr.name=ANIMALS[gsk].name;gr.el=ANIMALS[gsk].beast;}
+  else if (pick[0]==='bfruit'){var gfb=btOf_(gIsle);gfb.fr+=pick[1];}
+  else r[BAG_COL[pick[0]]]=num_(r[BAG_COL[pick[0]]])+pick[1];
+  if (Math.random() < SAND_GACHA_P) { guOf_(gIsle).sand++; gr.sand = 1; }   // v84 扭蛋額外掉五行結界砂
+  return gr;
+}
 function bqDeck_() {
   var d = [], cnt = [0, 5, 2, 2, 2, 2, 2, 1];
   for (var s = 0; s < 2; s++) for (var rk = 1; rk <= 7; rk++) for (var k = 0; k < cnt[rk]; k++) d.push(s * 8 + rk);
@@ -1318,21 +1337,8 @@ function handle_(q) {
           var gTime=parseInt(gid.split('-').pop(),36);if(!isFinite(gTime)||Math.abs(Date.now()-gTime)>86400000) return {ok:false,err:'expired',p:me};
           if (num_(ga.n)>=GACHA_DAY) return {ok:false,err:'gachamax',p:me};
           if (num_(r[C.bal])<GACHA_COST) return {ok:false,err:'nocoin',p:me};
-          var tot=0,pick=null,rv;GACHA.forEach(function(g){tot+=g[2]});rv=Math.random()*tot;
-          for (var gi=0;gi<GACHA.length;gi++){rv-=GACHA[gi][2];if(rv<0){pick=GACHA[gi];break}} if(!pick)pick=GACHA[0];
           r[C.bal]=num_(r[C.bal])-GACHA_COST;
-          var gr={k:pick[0],n:pick[1],tier:pick[3]};
-          if (pick[0]==='coin'){r[C.bal]=num_(r[C.bal])+pick[1];r[C.earned]=num_(r[C.earned])+Math.max(0,pick[1]-GACHA_COST);}
-          else if (pick[0]==='beast'){
-            var bk=BEASTS[Math.floor(Math.random()*BEASTS.length)];gr.b=bk;gr.name=ANIMALS[bk].name;gr.el=ANIMALS[bk].beast;
-            var giv=ivRoll_(),gw=beastGive_(gIsle,bk,giv,0);gr.iv=giv;gr.where=gw;
-            if (gw!=='pet') gr.dup=1;
-            bnewsAdd_(r[C.nick],bk,gr.dup,'gacha');
-          }
-          else if (pick[0]==='shard'){var gsb=btOf_(gIsle),gsk=BEASTS[Math.floor(Math.random()*BEASTS.length)],gsp=partRoll_();gsb.sh[gsk+'.'+gsp]=num_(gsb.sh[gsk+'.'+gsp])+1;gr.b=gsk;gr.part=gsp;gr.name=ANIMALS[gsk].name;gr.el=ANIMALS[gsk].beast;}
-          else if (pick[0]==='bfruit'){var gfb=btOf_(gIsle);gfb.fr+=pick[1];}
-          else r[BAG_COL[pick[0]]]=num_(r[BAG_COL[pick[0]]])+pick[1];
-          if (Math.random() < SAND_GACHA_P) { guOf_(gIsle).sand++; gr.sand = 1; }   // v84 扭蛋額外掉五行結界砂
+          var gr=gachaGive_(r,gIsle,'gacha',GACHA_COST);
           ga.n=num_(ga.n)+1;res.gacha=gr;
           ga.receipts.push({id:gid,result:gr,t:Date.now()});if(ga.receipts.length>50)ga.receipts=ga.receipts.slice(-50);
         }
@@ -1514,17 +1520,17 @@ function handle_(q) {
       var bqx = isleOf_(r), bqd = day_(), bq = bqx.bq && typeof bqx.bq === 'object' ? bqx.bq : {}, bop = String(q.op || '');
       if (bq.d !== bqd) { bq.d = bqd; bq.n = 0; }
       if (bop === 'start') {
-        var blv = Math.floor(num_(q.lv)), bk = String(q.k || ''), bid = String(q.id || '');
-        if (!(blv >= 1 && blv <= 5) || !RES[bk] || !/^[A-Za-z0-9_-]{12,80}$/.test(bid)) return { ok: false, err: 'bad', p: me };
-        if (bq.g && bq.g.id === bid) res.bq = { gid: bid, deck: bq.g.deck, lv: bq.g.lv, k: bq.g.k };   // 同一個請求重送：不重複扣
+        var blv = Math.floor(num_(q.lv)), bid = String(q.id || '');
+        if (!(blv >= 3 && blv <= 5) || !/^[A-Za-z0-9_-]{12,80}$/.test(bid)) return { ok: false, err: 'bad', p: me };
+        if (bq.g && bq.g.id === bid) res.bq = { gid: bid, deck: bq.g.deck, lv: bq.g.lv };   // 同一個請求重送：不重複扣
         else {
           var bqt = parseInt(bid.split('-').pop(), 36);
           if (!isFinite(bqt) || Math.abs(Date.now() - bqt) > 86400000) return { ok: false, err: 'expired', p: me };
           if (num_(bq.n) >= BQ_DAY) return { ok: false, err: 'bqmax', p: me };
-          if (num_(r[RES[bk].col]) < BQ_STAKE[blv]) return { ok: false, err: 'nores', p: me };
-          r[RES[bk].col] = num_(r[RES[bk].col]) - BQ_STAKE[blv];
-          bq.g = { id: bid, lv: blv, k: bk, deck: bqDeck_(), t: Date.now() }; bq.n = num_(bq.n) + 1;   // 上一局沒結算就開新局：上一局算輸
-          res.bq = { gid: bid, deck: bq.g.deck, lv: blv, k: bk };
+          if (num_(r[C.bal]) < BQ_STAKE[blv]) return { ok: false, err: 'nocoin', p: me };
+          r[C.bal] = num_(r[C.bal]) - BQ_STAKE[blv];
+          bq.g = { id: bid, lv: blv, deck: bqDeck_(), t: Date.now() }; bq.n = num_(bq.n) + 1;   // 上一局沒結算就開新局：上一局算輸
+          res.bq = { gid: bid, deck: bq.g.deck, lv: blv };
         }
       } else if (bop === 'end') {
         var bgid = String(q.gid || '');
@@ -1532,9 +1538,10 @@ function handle_(q) {
         else if (!bq.g || bq.g.id !== bgid) return { ok: false, err: 'bqgone', p: me };
         else {
           var bg = bq.g, brp = bqReplay_(bg.deck, String(q.mv || ''), String(q.why || ''), Date.now() - num_(bg.t));
-          var bback = brp.win === 1 ? BQ_STAKE[bg.lv] + BQ_WIN[bg.lv] : brp.win === 2 ? BQ_STAKE[bg.lv] : 0;
-          if (bback) r[RES[bg.k].col] = num_(r[RES[bg.k].col]) + bback;
-          res.bq = { win: brp.win, back: bback, k: bg.k, lv: bg.lv };
+          var bback = brp.win === 1 || brp.win === 2 ? BQ_STAKE[bg.lv] : 0;
+          if (bback) r[C.bal] = num_(r[C.bal]) + bback;
+          res.bq = { win: brp.win, back: bback, lv: bg.lv };
+          if (brp.win === 1) { res.bq.gacha = []; for (var bd = 0; bd < BQ_DRAW[bg.lv]; bd++) res.bq.gacha.push(gachaGive_(r, bqx, 'banqi', 0)); }
           if (brp.bad) res.bq.bad = 1;
           bq.w = num_(bq.w) + (brp.win === 1 ? 1 : 0);
           bq.last = { id: bgid, res: res.bq }; bq.g = null;

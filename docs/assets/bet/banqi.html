@@ -5,33 +5,52 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>暗棋島</title>
 <style>
-/* 暗棋島：AutoCAD 暗棋 v2.3.1 擬真紅白機版搬到網頁；下方是押注物資列 */
+/* 暗棋島：AutoCAD 暗棋 v2.3.1 擬真紅白機版搬到網頁。v173：選單是大按鈕；按開始後橫式全螢幕，棋盤右邊一排大按鈕 */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:transparent}
-body{font-family:"Noto Sans TC",system-ui,"Microsoft JhengHei",sans-serif;color:#f8f0d8;overflow:hidden}
-body.solo{background:#081a14;overflow:auto;padding:12px}
-.wrap{max-width:760px;margin:0 auto;padding:10px;border-radius:18px;background:#0c2018;border:2px solid #d09048;box-shadow:inset 0 0 0 3px #401808}
-.scr-w{position:relative;width:100%;aspect-ratio:4/3;background:#000;border-radius:6px;overflow:hidden}
+body{font-family:"Noto Sans TC",system-ui,"Microsoft JhengHei",sans-serif;color:#fff8e8;overflow:hidden}
+body.solo{background:#06324a;overflow:auto;padding:12px}
+.wrap{max-width:760px;margin:0 auto;padding:10px;border-radius:20px;background:linear-gradient(180deg,#0e6a8c,#0a3a52);border:3px solid #f0d8a0;box-shadow:inset 0 0 0 3px #2aa8c8}
+#stage{position:relative}
+#cvw{position:relative;width:100%;aspect-ratio:2/1;background:#000;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #8c7a62}
 #scr{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:manipulation;cursor:pointer}
-.bar{display:flex;gap:8px;justify-content:flex-end;margin:8px 0 0}
-.bar button,.wg-r button,.re{font:inherit;font-size:13px;font-weight:700;color:#f8f0d8;background:#183830;border:1.5px solid #70a090;border-radius:10px;padding:6px 10px;cursor:pointer}
-.wg-h{margin:10px 0 6px;font-weight:800;font-size:15px;color:#f8d878}
-.wg-h small{font-weight:600;font-size:12.5px;color:#c0d8c8;margin-left:6px}
-.wg-r{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.wg-r button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px}
-.wg-r button i{font-style:normal;font-size:20px}
-.wg-r button b{color:#f8d878;font-size:13px}
-.wg-r button.on{background:#a03018;border-color:#f8e0a0}
-.wg-r button:disabled{opacity:.55;cursor:default}
-.wg-i{margin:8px 2px 0;font-size:13px;line-height:1.6;color:#c0d8c8}
-.wg-i b{color:#f8d878}.wg-i .fl{color:#ffb4a0;font-weight:700}
+#side{display:none}
+button{font:inherit;font-weight:800;color:#fff8e8;background:#0e5a78;border:2.5px solid #7fd8e8;border-radius:16px;cursor:pointer;touch-action:manipulation}
+button.on{background:#e07a2c;border-color:#fff0c0;box-shadow:0 0 0 3px rgba(255,220,140,.35)}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:linear-gradient(180deg,#2cc070,#15884a);border-color:#d8ffd8;font-size:21px;min-height:62px}
+button.warn{background:#b8321c;border-color:#ffd0b0}
+#menu{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2 button{min-height:56px;font-size:17px}
+.lvs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lvs button{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px}
+.lvs b{font-size:22px}.lvs small{font-size:12.5px;font-weight:700;opacity:.92}
+button.sm{min-height:46px;font-size:15px}
+.inf{margin:0;font-size:14.5px;line-height:1.6;text-align:center;color:#d8f4fa}.inf b{color:#ffe08a}
+.fl{margin:0;padding:8px 12px;border-radius:12px;background:#7a2414;color:#ffe0d0;font-weight:800;text-align:center}
+.card{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:16px;background:rgba(0,0,0,.22)}
+.ttl{margin:0;font-size:18px;font-weight:800;text-align:center;color:#ffe08a}
+.res{padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.25);text-align:center;font-size:15px;line-height:1.6}
+.res b{display:block;font-size:20px;color:#ffe08a}
+.pz{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+.pz span{padding:4px 10px;border-radius:999px;background:#fff0c8;color:#5a3408;font-weight:800}
+/* 橫式全螢幕 */
+body.full{background:#06324a}
+body.full .wrap{max-width:none;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+body.full #menu{display:none}
+body.full #stage{position:fixed;left:0;top:0;display:flex;align-items:center;justify-content:center;gap:10px;background:radial-gradient(ellipse at 40% 50%,#0e7a9c,#06324a 75%)}
+body.full #cvw{width:auto;aspect-ratio:auto;flex:none}
+body.full #side{display:flex;flex-direction:column;justify-content:center;gap:8px;width:var(--sw,130px);flex:none;max-height:100%}
+#side button{min-height:46px;font-size:15px;padding:6px 4px;line-height:1.25}
+#side button.go{font-size:17px;min-height:58px}
+@media (max-height:340px){#side button{min-height:40px;font-size:14px}}
 </style>
 </head>
 <body>
 <div class="wrap" id="wrap">
-  <div class="scr-w"><canvas id="scr" width="384" height="288" aria-label="暗棋棋盤"></canvas></div>
-  <div class="bar"><button type="button" id="pau">⏸ 暫停</button><button type="button" id="snd">🔇 靜音</button></div>
-  <div id="wg"></div>
+  <div id="stage"><div id="cvw"><canvas id="scr" width="480" height="240" aria-label="暗棋棋盤"></canvas></div><div id="side"></div></div>
+  <div id="menu"></div>
 </div>
 <script>
 var GLY={"kai":{"兵":[21,20,"180 7c0 1f80 1f800 c000 c070 eff0 f9c0 e1c0 e180 6180 619e 1ffff 1f0000 0 79c0 f0f0 1c078 38038 60018"],"炮":[22,20,"600 70700 70600 30e00 30e30 3eff8 3de38 339830 3b3030 1f3f30 73730 73670 637f0 7bce0 ff006 cf006 1c3006 18380f 301ffe 7f8"],"傌":[21,19,"607c 7fe0 ece0 ccf8 1cff0 18cc0 38cf8 7cfe0 7ccc0 d8cfe 198fc7 18c67 1b1b7 1bffe 1b6c6 1b006 1b00e 1803e 1c"],"俥":[22,21,"380 e380 1c3e0 1dfe0 18380 383f8 33fb8 7bbb8 f9ff8 1d9bb0 199bf0 319f80 3838e 39fff 3fb80 38380 38300 30300 30300 300 300"],"相":[20,20,"3000 3800 3000 3000 303f 31e7 7ec3 3f0c3 70ff 70e3 fec3 1fec3 1b0ff 331c3 631c3 c31c3 71ff 7187 7000 3000"],"仕":[21,18,"e380 e3c0 e1c0 1c1c0 181c0 38180 38180 781ff dffe0 19b980 18180 18180 18180 18198 187fe 39f00 38000 18000"],"帥":[19,21,"e0 e0e0 e060 1c060 18060 33060 7f86e 737ff 33767 3f367 30367 73767 7fe67 73e7e 7306e 77060 7c060 60 60 60 60"],"卒":[21,22,"1800 e00 e30 3ff8 1f800 60e0 70c0 e1c0 f1f0 1b338 30e00 e00 fff 1ffe00 e00 e00 e00 e00 e00 e00 e00 c00"],"包":[18,20,"3800 3800 7000 60c0 dff0 1f0e0 300e0 e0 37ce0 3d8e0 398c0 339c0 3ffc0 30380 30003 30007 38007 1c01f fffe 1ff0"],"馬":[19,19,"63f0 7f00 7700 67f0 7f00 6700 7ff0 6700 677e 7fc7 6007 300c7 37776 33776 73006 7000e 7e 3c 3c"],"車":[21,22,"e00 e00 fe0 ffc0 e00 fe0 1fff8 ce70 cff0 fe70 ce60 cfe0 fee0 e00 fff 1ffe00 e0e00 e00 c00 c00 c00 c00"],"象":[18,21,"1800 1c00 3f80 7b00 c600 ff0 1fc70 cce0 dfc0 fc00 3870 ece0 19f80 3780 efc0 39f60 3b78 e33e 3871f 1f00 e00"],"士":[21,17,"1e00 e00 e00 e00 e00 e00 e00 e3e ffff 1ffe00 60e00 e00 e00 e00 e00 ff8 1fc00"],"將":[21,19,"61c0 63fc 663dc 667b8 66db0 66360 7fec0 663f0 6670 6dff fff30 76030 76f30 66730 e6030 ce070 18e1f0 60f0 60"]},"chip":{"兵":[10,11,"3 fc 80 80 fe 84 84 3ff 24 c2 301"],"炮":[12,12,"220 240 b7e b82 6fa 64a 24a 27a 246 541 4c1 87f"],"傌":[10,11,"ff c8 17f 148 37f 148 17f 101 15f 195 103"],"俥":[11,10,"110 1ff 210 2fe 692 6fe 2fe 210 2ff 210"],"相":[10,11,"9f 91 3f1 df 1d1 1b1 29f 291 91 9f 91"],"仕":[11,12,"88 108 108 308 77f 508 108 108 108 108 108 17f"],"帥":[10,12,"104 104 3df 255 255 3d5 215 3d5 255 255 3d7 204"],"卒":[10,12,"20 3ff 0 44 88 14c 232 10 3ff 10 10 10"],"包":[11,11,"80 180 1fe 202 5f2 112 112 1f2 10c 101 1ff"],"馬":[10,11,"1ff 110 1fe 110 1fe 110 1ff 1 155 151 24e"],"車":[11,11,"20 7ff 20 3fe 222 3fe 222 3fe 20 7ff 20"],"象":[10,11,"20 7c 188 3ff 111 1ff 60 3f7 18 3ef 78"],"士":[10,11,"10 10 10 10 3ff 10 10 10 10 10 1fe"],"將":[11,11,"90 2be 2d2 3ec 88 7b2 2c2 2ff 282 4b2 48e"]},"big":{"暗":[49,47,"3800000 3f00000 1fc0000 1fc0000 fc0000 7c3f00 3fff80 3fffe00 fffff000 1f07fc0f800 1cff81800fc00 1fffc1e00f800 1f87c0f00f800 f0780f00f000 f0780f81f000 f0780781e000 f07807c1c000 f07807c3c0f8 f07803c39ffe f07803c7ffff f07801fffffe f7f8ffff0000 ffffffc00000 fc7bf8000000 f07800006000 f0780003f800 f078183ffc00 f0781ffffe00 1f0781f803c00 1f0780f003c00 1e0780f003c00 1e0780f003c00 1e7f80f003c00 1fff80f1ffc00 1fff80ffffc00 e1f80ffc3c00 e0f80f003c00 f00f003c00 600e003c00 1e007e00 1e01fe00 1ffffe00 1ffffe00 1f80fc00 e007c00 7800 3000"],"棋":[53,49,"1e000 1f800 1fc00 7000000fc00 7c00c00fc00 7e01f80fc00 3e00fc0f800 3e00fc0f800 3e00fc0f800 3e00f80f800 3e00f80ffc0 3c00783ffe0 3c007fffff0 3c01ffff800 3c0fff8f800 3cc7f80f800 3ff0780f800 fff0780f800 3fffc0780f800 fffc0078ff800 3e3c007fff800 7c007fcf800 7c00780f800 fe00780f800 ff80780f800 ffc0780f000 1ffe07fff000 1fde07fff000 3fde0780f000 7fce0780f000 7bc00780f000 f3c00780f030 f3c00780fffe 1e3c007bfffff 3c3c03fffffff 783cffff00000 707c7fc000000 e07c0c3800000 1c07c003e1e000 7c007f0f800 7c007e07e00 7c00fc03f00 7c01f801fc0 fc03f000fc0 fc07c000fe0 780f80007e0 781f00003e0 383c00001e0 307000000e0"]}};
@@ -447,21 +466,17 @@ var BQ = (function () {
 (function () {
 'use strict';
 /* 對局流程與擬真紅白機畫面：照 AutoCAD 暗棋 v2.3.1（Game.cs、PixelView.cs、Gfx.cs、Audio.cs）轉成網頁版。
-   固定 60 步／秒；畫布 384×288（4:3）。押物資的對局：開局由後台發牌並先扣押注，下完把棋步送回後台重下一遍再結算。 */
+   固定 60 步／秒；畫布 480×240（2:1，下棋時橫式全螢幕）。押金幣的對局：開局由後台發牌並先扣押注，下完把棋步送回後台重下一遍再結算。
+   v173：只留高手／大師／宗師；押 1／2／3 枚金幣，贏了退回押注再抽 1／2／3 次扭蛋；海島風棋盤與配樂；按鈕改成網頁大按鈕。 */
 var API = null; try { API = parent !== window && parent.AIKB_BANQI ? parent.AIKB_BANQI : null; } catch (e) {}
 if (!API) document.body.classList.add('solo');
 function $(i) { return document.getElementById(i); }
 var H16 = BQ.Hidden, CELLS = 32;
-var W = 384, HH = 288, S = 42, BX = 24, BY = 48;
-var LevelNames = ['', '簡單', '普通', '困難', '大師', '宗師'], Levels = 5;
-var ModeBox = [[64, 131, 124, 21], [196, 131, 124, 21]];
-var LevelBox = []; for (var li = 0; li < Levels; li++) LevelBox.push([64 + li * 52, 157, 48, 19]);
-var StartBox = [112, 181, 160, 22], TimeBox = [[64, 157, 124, 19], [196, 157, 124, 19]];
-var ExtendBox = [328, 226, 44, 18], SurrenderBox = [328, 249, 44, 18], YesBox = [130, 140, 58, 20], NoBox = [196, 140, 58, 20];
+var W = 480, HH = 240, S = 42, BX = 72, BY = 44;
+var LevelNames = ['', '簡單', '普通', '高手', '大師', '宗師'], LV = [3, 4, 5];
 var PlayerSec = [0, 60, 45, 30, 20, 15], AiSec = [0, 3, 5, 8, 10, 20], DuoSec = 30;
-/* 押物資：開局先扣 STAKE，贏了拿回押注再加 WINP；和局退回押注 */
-var STAKE = [0, 5, 8, 12, 20, 30], WINP = [0, 8, 15, 30, 60, 100], DAYMAX = 10;
-var RK = { wood: ['🪵', '木材'], stone: ['🪨', '石頭'], iron: ['🔩', '鐵礦'], fruit: ['🍎', '水果'] }, RKEYS = ['wood', 'stone', 'iron', 'fruit'];
+/* 押金幣：開局先扣 STAKE 枚，贏了退回押注再抽 DRAWS 次扭蛋；和局退回押注 */
+var STAKE = [0, 0, 0, 1, 2, 3], DRAWS = [0, 0, 0, 1, 2, 3], DAYMAX = 10;
 function In(b, x, y) { return x >= b[0] && y >= b[1] && x < b[0] + b[2] && y < b[1] + b[3]; }
 
 /* ------------------------------------------------------------ 音效（2 方波＋三角波＋雜訊，樂曲重新編寫） */
@@ -545,21 +560,52 @@ var Audio = (function () {
     Track(s, lead, step, Lead, 0.60); Track(s, harmony, step, Harmony, 0.34); Track(s, bass, step, Tri, 0.85); Drums(s, drums, step);
     return s;
   }
-  /* 五聲音階的慢板，適合邊想邊聽 */
+  /* v173 海島配樂：鋼鼓主旋律、烏克麗麗刷弦、圓滑貝斯、康加鼓與沙鈴，底下一直有海浪聲 */
+  var TAU = Math.PI * 2;
+  function Pan(n, t) { var f = Hz(n), a = Math.min(1, t * 400); return a * Math.exp(-t * 3.2) * (Math.sin(TAU * f * t) * 0.62 + Math.sin(TAU * 2 * f * t) * 0.26 * Math.exp(-t * 5) + Math.sin(TAU * 3.01 * f * t) * 0.12 * Math.exp(-t * 9)); }
+  function Uke(n, t) { var f = Hz(n), a = Math.min(1, t * 900), v = 0; for (var k = 1; k <= 5; k++) v += Math.sin(TAU * k * f * t) / k * Math.exp(-t * (4 + k * 2.5)); return a * v; }
+  function Bas(n, t) { var f = Hz(n), a = Math.min(1, t * 300); return a * Math.exp(-t * 2.2) * (Math.sin(TAU * f * t) + 0.45 * Math.sin(TAU * 2 * f * t) + 0.2 * Math.sin(TAU * 3 * f * t)); }
+  function Perc(s, pattern, step) {
+    function Drum(sec, f0, f1, vol) { var b = new Float32Array((sec * Rate) | 0), ph = 0; for (var i = 0; i < b.length; i++) { var u = i / b.length; ph += (f0 + (f1 - f0) * u) / Rate; b[i] = Math.sin(TAU * ph) * vol * Math.pow(1 - u, 2.5); } return b; }
+    var lo = Drum(0.22, 210, 150, 0.9), hi = Drum(0.15, 330, 290, 0.7), sh = Noise(0.05, c(26000), function (u) { return 0.22 * (1 - u); });
+    var n = Math.round(s.length / (step * Rate)); pattern = pattern.replace(/ /g, '');
+    for (var i = 0; i < n; i++) {
+      var ch = pattern[i % pattern.length], d = ch === 'K' ? lo : ch === 'S' ? hi : ch === 'h' ? sh : null;
+      if (!d) continue; var at = (i * step * Rate) | 0;
+      for (var k = 0; k < d.length && at + k < s.length; k++) s[at + k] += d[k] * 0.5;
+    }
+  }
+  function Waves(s) {
+    /* 海浪：低通的雜訊，音量約 7 秒一起一伏 */
+    var lp = 0, lp2 = 0, seed = 12345;
+    for (var i = 0; i < s.length; i++) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff; var w = seed / 0x7fffffff * 2 - 1;
+      lp += (w - lp) * 0.05; lp2 += (lp - lp2) * 0.08;
+      var sw = 0.5 + 0.5 * Math.sin(TAU * i / Rate / 7.3); s[i] += lp2 * 1.6 * (0.25 + sw * sw);
+    }
+  }
+  function Strum(chords, pattern, voice) { return chords.map(function (ch) { var n = ch.split(',')[voice]; return pattern.split('').map(function (x) { return x === 'x' ? n : '.'; }).join(' '); }).join(' '); }
+  function BassLine(roots, fifths) { return roots.map(function (r, i) { var f = fifths[i]; return [r, '-', '.', '.', f, '-', '.', r, '-', '.', '.', '.', f, '-', r, '.'].join(' '); }).join(' '); }
   function BuildSongs() {
-    return { play: Compose(84, 16,
-      'D5 - - - E5 - G5 -  | A5 - - - - - G5 -   | E5 - - - G5 - E5 -  | D5 - - - - - . .   |' +
-      'B4 - - - D5 - E5 -  | G5 - - - E5 - D5 -  | B4 - A4 - B4 - D5 - | A4 - - - - - . .   |' +
-      'G4 - - - A4 - B4 -  | D5 - - - - - E5 -   | G5 - - - A5 - G5 -  | E5 - - - - - . .   |' +
-      'D5 - E5 - G5 - A5 - | B5 - - - A5 - G5 -  | E5 - D5 - B4 - A4 - | G4 - - - - - . .   |' +
-      'E5 - - - G5 - A5 -  | B5 - - - - - A5 -   | G5 - A5 - G5 - E5 - | D5 - - - - - . .   |' +
-      'E5 - - - D5 - B4 -  | A4 - - - B4 - D5 -  | E5 - G5 - E5 - D5 - | B4 - - - - - . .   |' +
-      'A4 - - - B4 - D5 -  | E5 - - - - - G5 -   | A5 - B5 - A5 - G5 - | E5 - - - G5 - - -  |' +
-      'D5 - - - B4 - D5 -  | E5 - D5 - B4 - A4 - | G4 - - - - - - -    | . . . . D5 - E5 -  ',
-      Arp('G3,B3,D4', 'G3,D4,E4', 'E3,G3,B3', 'D3,A3,D4', 'G3,B3,D4', 'G3,D4,E4', 'E3,G3,B3', 'G3,B3,D4',
-        'E3,G3,B3', 'G3,B3,D4', 'A3,D4,E4', 'E3,G3,B3', 'A3,D4,E4', 'D3,A3,D4', 'E3,G3,B3', 'G3,B3,D4'),
-      Bass('G2 G2 E2 D2 G2 G2 E2 G2 E2 G2 A2 E2 A2 D2 E2 G2', '0---..0-1---..0-'),
-      'K.......h.....h. K.......h...h.h.') };
+    var bpm = 104, bars = 16, step = 60 / bpm / 4, s = new Float32Array((bars * 16 * step * Rate) | 0);
+    var lead =
+      'C5 - E5 - G5 - - - E5 - G5 - A5 - G5 - | E5 - - - C5 - D5 - E5 - - - . . . . |' +
+      'F5 - A5 - F5 - C5 - A4 - C5 - F5 - - - | G5 - - - F5 - E5 - D5 - - - . . . . |' +
+      'C5 - E5 - G5 - C6 - - - B5 - A5 - G5 - | A5 - - - E5 - - - C5 - E5 - A5 - - - |' +
+      'F5 - E5 - F5 - A5 - G5 - F5 - E5 - D5 - | D5 - - - G4 - B4 - D5 - - - . . . . |' +
+      'A5 - - - G5 - F5 - A5 - - - C6 - - - | B5 - - - A5 - G5 - D5 - - - G5 - - - |' +
+      'G5 - E5 - B4 - E5 - G5 - - - B5 - - - | A5 - - - - - E5 - A5 - C6 - - - . . |' +
+      'F5 - A5 - C6 - A5 - F5 - - - A5 - G5 - | G5 - B5 - D6 - B5 - G5 - - - F5 - E5 - |' +
+      'E5 - G5 - C6 - - - G5 - E5 - D5 - C5 - | C5 - - - - - - - . . . . G4 - B4 -';
+    var C = 'C4,E4,G4', Am = 'A3,C4,E4', F = 'A3,C4,F4', G = 'G3,B3,D4', Em = 'G3,B3,E4';
+    var prog = [C, C, F, G, C, Am, F, G, F, G, Em, Am, F, G, C, C], pat = '..x.x..x..x.x.x.';
+    Track(s, lead, step, Pan, 0.55);
+    for (var v = 0; v < 3; v++) Track(s, Strum(prog, pat, v), step, Uke, 0.2);
+    Track(s, BassLine(['C3', 'C3', 'F3', 'G3', 'C3', 'A2', 'F3', 'G3', 'F3', 'G3', 'E3', 'A2', 'F3', 'G3', 'C3', 'C3'],
+      ['G3', 'G3', 'C4', 'D4', 'G3', 'E3', 'C4', 'D4', 'C4', 'D4', 'B3', 'E3', 'C4', 'D4', 'G3', 'G3']), step, Bas, 0.5);
+    Perc(s, 'K.h.S.hK.Kh.S.h.', step);
+    Waves(s);
+    return { play: s };
   }
   function buf(d) { var b = ctx.createBuffer(1, d.length, Rate); b.getChannelData(0).set(d); return b; }
   function ensure() {
@@ -624,23 +670,58 @@ function GBits(rec) {
 function Stamp(s, bits, rgb) { var ox = ((s.W - bits.w + 1) / 2) | 0, oy = ((s.H - bits.h + 1) / 2) | 0; for (var y = 0; y < bits.h; y++) for (var x = 0; x < bits.w; x++) if (bits.on[y][x]) SSet(s, ox + x, oy + y, rgb); }
 
 var TABLE = null, pieces = {}, chips = {}, words = {}, bigS = [null, null];
+/* v173 海島桌面：四周是海，中間沙灘，棋盤是漂流木框＋淺色木板，角落有椰子葉、貝殼和海星 */
 function PaintTable() {
-  var px = new Int32Array(W * HH), wood = [0xB87838, 0xC88848, 0xD89850, 0xE0A860];
+  var px = new Int32Array(W * HH), plank = [0xE6CF9C, 0xDDC48E, 0xEAD7A8, 0xD6BB82];
   var x0 = BX - 9, y0 = BY - 9, x1 = BX + S * 8 + 9, y1 = BY + S * 4 + 9;
   for (var y = 0; y < HH; y++) for (var x = 0; x < W; x++) {
-    /* 深綠桌布，棋盤右下方有影子 */
-    var p = (x + y) % 4 === 0 || (x - y) % 4 === 0 ? 0x184838 : 0x103C30;
-    if (x >= x0 + 5 && x < x1 + 5 && y >= y0 + 5 && y < y1 + 5) p = Mul(p, 0.5);
+    /* 沙灘的邊緣用雜訊做成不規則，外面是海 */
+    var ex = Math.min(x, W - 1 - x), ey = Math.min(y - 30, HH - 20 - y), edge = Math.min(ex + 6, ey) + (Noise(x / 9, y / 9) - 0.5) * 10;
+    var p;
+    if (edge < 0) {
+      var deep = Math.max(0, Math.min(1, -edge / 26));
+      p = Mix(0x38C8D0, 0x1478A8, deep);
+      var wv = Math.sin(x / 7 + Math.sin(y / 5) * 1.6 + y * 0.9);
+      if (wv > 0.93 && deep > 0.15) p = Mix(p, 0xE8FAFF, 0.55);
+      if (edge > -3) p = 0xF4FCFF;   /* 浪花 */
+    } else {
+      var n = Noise(x / 3, y / 3);
+      p = Mix(0xF2DDA4, 0xE4C484, n * 0.7);
+      if (edge < 5) p = Mix(0xC8B488, p, edge / 5);   /* 濕沙 */
+      if (Hash(x, y) > 0.985) p = 0xFFF4D8;
+    }
+    if (x >= x0 + 5 && x < x1 + 5 && y >= y0 + 5 && y < y1 + 5) p = Mul(p, 0.62);
     if (x >= x0 && x < x1 && y >= y0 && y < y1) {
       var e = Math.min(Math.min(x - x0, x1 - 1 - x), Math.min(y - y0, y1 - 1 - y));
-      var n = Noise(x / 46, y / 5) * 0.6 + Noise(x / 11, y / 2) * 0.4;
-      p = wood[Math.min(3, (n * 4.4) | 0)];
-      if (e < 7) p = e === 0 ? 0x401808 : e === 6 ? 0x582810 : Mul(p, y - y0 < 7 || x - x0 < 7 ? 0.78 : 0.58);
-      else if (x >= BX - 1 && x <= BX + S * 8 && y >= BY - 1 && y <= BY + S * 4 && ((x - BX + 1) % S === 0 || (y - BY + 1) % S === 0)) p = 0x502810;
-      else if (x >= BX && y >= BY && ((x - BX) % S === 0 || (y - BY) % S === 0)) p = Mul(p, 1.14);
+      if (e < 7) {
+        /* 漂流木框：灰褐色、木紋沿著框走 */
+        var along = (y - y0 < 7 || y1 - 1 - y < 7) ? x : y, g = Noise(along / 13, e * 0.8) * 0.6 + Noise(along / 4, e) * 0.4;
+        p = Mix(0x8C7A62, 0xB8A88C, g);
+        if (e === 0) p = 0x3C3024; else if (e === 6) p = 0x5C4A36; else if (e === 1) p = Mul(p, 0.8);
+      } else {
+        var pl = ((y - BY + 200) / 14) | 0, gr = Noise(x / 38, y / 3 + pl * 7);
+        p = Mul(plank[pl & 3], 0.92 + gr * 0.14);
+        if ((y - BY + 200) % 14 === 0) p = Mul(p, 0.9);
+        if (x >= BX - 1 && x <= BX + S * 8 && y >= BY - 1 && y <= BY + S * 4 && ((x - BX + 1) % S === 0 || (y - BY + 1) % S === 0)) p = 0x7A5A34;
+        else if (x >= BX && y >= BY && ((x - BX) % S === 0 || (y - BY) % S === 0)) p = Mul(p, 1.08);
+      }
     }
     px[y * W + x] = p;
   }
+  function D(x, y, c) { if (x >= 0 && y >= 0 && x < W && y < HH) px[(y | 0) * W + (x | 0)] = c; }
+  /* 椰子葉：從角落伸出的幾片葉子 */
+  function Frond(cx, cy, ang, len) {
+    for (var t = 0; t < len; t++) {
+      var a = ang + t / len * 0.5, x = cx + Math.cos(a) * t, y = cy + Math.sin(a) * t + t * t / len * 0.35, w = Math.sin(Math.PI * t / len) * 7;
+      for (var k = -w; k <= w; k += 0.5) { var nx = -Math.sin(a), ny = Math.cos(a); D(x + nx * k, y + ny * k, Math.abs(k) < 0.8 ? 0x2E6A1E : (Math.round(k * 2) % 3 === 0 ? 0x3E8E2A : 0x5CB83A)); }
+    }
+  }
+  [[-6, -8, 0.35, 64], [-8, -4, 0.9, 58], [-4, -10, -0.15, 50]].forEach(function (f) { Frond(f[0], f[1], f[2], f[3]); });
+  [[W + 6, -8, Math.PI - 0.35, 64], [W + 8, -4, Math.PI - 0.9, 58]].forEach(function (f) { Frond(f[0], f[1], f[2], f[3]); });
+  /* 貝殼與海星 */
+  function Shell(cx, cy) { for (var y = -6; y <= 5; y++) for (var x = -7; x <= 7; x++) { var r = Math.sqrt(x * x + (y + 6) * (y + 6)); if (r < 11 && y < 4 - Math.abs(x) * 0.1) D(cx + x, cy + y, Math.abs(Math.atan2(x, y + 6) * 6 % 1) < 0.25 ? 0xD87A68 : 0xF8C8B0); } }
+  function Star(cx, cy, R, c1) { for (var y = -R; y <= R; y++) for (var x = -R; x <= R; x++) { var a = Math.atan2(y, x), r = Math.sqrt(x * x + y * y), m = R * (0.35 + 0.65 * Math.pow((1 + Math.cos(5 * (a + Math.PI / 2))) / 2, 1.6)); if (r <= m) D(cx + x, cy + y, (x * 3 + y * 7) % 5 === 0 ? 0xFFE0A0 : c1); } }
+  Shell(24, 206); Star(W - 26, 204, 9, 0xF08040); Shell(W - 52, 212); Star(46, 214, 6, 0xE86A50);
   return px;
 }
 function SDisc(size, face, rim, ring, ringColor) {
@@ -660,10 +741,12 @@ function Piece(p) {
   if (pieces[p]) return pieces[p];
   var s;
   if (p === H16) {
-    /* 背面：深色木紋加回紋圓環 */
-    s = SDisc(37, 0x8C4C20, 0xA86030, 13, 0xD09048); var m = 18;
-    for (var k = 0; k < 8; k++) { var a = k * Math.PI / 4; for (var d = 4; d < 10; d += 0.5) SSet(s, Math.round(m + Math.cos(a) * d), Math.round(m + Math.sin(a) * d), k % 2 === 0 ? 0xD09048 : 0x683010); }
-    for (var y = -3; y <= 3; y++) for (var x = -3; x <= 3; x++) if (x * x + y * y < 11) SSet(s, 18 + x, 18 + y, x + y < -1 ? 0xE8B868 : 0xC07830);
+    /* 背面（v173 海島風）：海水藍底、沙色圓環，中間一隻海星 */
+    s = SDisc(37, 0x1C7C98, 0x2A9CB8, 13.5, 0xF0E0B0);
+    for (var y = -10; y <= 10; y++) for (var x = -10; x <= 10; x++) {
+      var a = Math.atan2(y, x), r = Math.sqrt(x * x + y * y), m = 10 * (0.34 + 0.66 * Math.pow((1 + Math.cos(5 * (a + Math.PI / 2))) / 2, 1.6));
+      if (r <= m) SSet(s, 18 + x, 18 + y, r < 2.2 ? 0xFFD890 : (x * 3 + y * 7 + 50) % 5 === 0 ? 0xFFE8B0 : (x + y < 0 ? 0xF8A060 : 0xE07840));
+    }
   } else { s = SDisc(37, 0xF0DCA8, 0xD8AC68, 14.5, Ink(p)); Stamp(s, GBits(GLY.kai[BQ.Glyph(p)]), Ink(p)); }
   return (pieces[p] = s);
 }
@@ -710,7 +793,7 @@ var G = {
   board: [], up: [], View: new Array(CELLS).fill(0), FirstSide: -1, Turn: 0, Winner: -1, Quiet: 0, Moves: 0, Taken: [],
   Cursor: 11, Selected: -1, Targets: [], LastMove: -1, Log: '', Anim: null, Hint: '', hintTime: 0,
   history: [], seen: {}, thinking: null, thinkTime: 0, clock: 0, extended: [false, false], Confirming: false, forfeit: false, timeout: false,
-  stake: null, mlog: [], busy: false, result: ''
+  stake: null, mlog: [], busy: false, result: '', prizes: null, full: false, away: false
 };
 function SideOf(player) { return G.FirstSide < 0 ? -1 : player === 0 ? G.FirstSide : 1 - G.FirstSide; }
 function SideToMove() { return SideOf(G.Turn); }
@@ -770,76 +853,77 @@ function Deal(deck) {
 }
 function Refresh() { for (var i = 0; i < CELLS; i++) G.View[i] = G.board[i] === 0 ? 0 : G.up[i] ? G.board[i] : H16; }
 function Begin() { G.State = 'Playing'; Audio.Music('play'); Audio.Play('start'); ui(); }
-/* 開新的一局：選了押物資就先向後台拿牌、扣押注 */
+/* 開新的一局：選了押金幣就先向後台拿牌、扣押注。按下開始就進橫式全螢幕（要在點擊當下才能全螢幕） */
 function Restart() {
-  if (G.State === 'Paused' || G.busy) return;
-  if (Locked()) { Tell('這局押了物資，要下完或投降'); Audio.Play('deny'); return; }
-  var k = wager();
-  if (!G.VsAi || !k) { G.stake = null; Deal(); Begin(); return; }
-  var st = API ? API.state() : null;
-  if (!st || !st.login) { flash('要先登島才能押物資，或選「不押」直接玩'); if (API && API.login) API.login(); return; }
-  if (st.left != null && st.left <= 0) { flash('今天 ' + DAYMAX + ' 局押物資都下完了，選「不押」還可以繼續玩'); return; }
-  var have = (st.bag || {})[k] || 0, lv = G.Level;
-  if (have < STAKE[lv]) { flash(RK[k][1] + '不夠：' + LevelNames[lv] + '要押 ' + STAKE[lv] + ' 個，你有 ' + have + ' 個'); Audio.Play('deny'); return; }
-  G.busy = true; ui(); flash('發牌中…');
+  if (G.busy) return;
+  if (G.stake && G.stake.pend) { flash('上一局還在結算，等一下'); settle(); return; }
+  if (Locked()) { Tell('這局押了金幣，要下完或投降'); Audio.Play('deny'); return; }
+  var coin = wager();
+  G.away = false; G.result = ''; G.prizes = null;
+  if (!G.VsAi || !coin) { G.stake = null; Deal(); setFull(true); Begin(); return; }
+  var st = API ? API.state() : null, lv = G.Level;
+  if (!st || !st.login) { flash('要先登島才能押金幣，或選「練習」直接玩'); if (API && API.login) API.login(); return; }
+  if (st.left != null && st.left <= 0) { flash('今天 ' + DAYMAX + ' 局押金幣都下完了，選「練習」還可以繼續玩'); return; }
+  if ((st.coins || 0) < STAKE[lv]) { flash('金幣不夠：' + LevelNames[lv] + '要押 ' + STAKE[lv] + ' 枚，你有 ' + (st.coins || 0) + ' 枚'); Audio.Play('deny'); return; }
+  G.busy = true; G.stake = null; Deal(); G.State = 'Dealing'; setFull(true); flash('發牌中…');
   /* 網路斷掉時下一次用同一個編號再送，後台不會重複扣 */
   var id = G.startId || ('bq' + Math.random().toString(36).slice(2, 10) + '-' + Date.now().toString(36)); G.startId = id;
-  API.start({ lv: lv, k: k, id: id }).then(function (j) {
+  API.start({ lv: lv, id: id }).then(function (j) {
     G.busy = false;
-    if (!j || !j.ok) { if (!(j && j.net)) G.startId = null; flash((j && j.msg) || '連線失敗，再按一次開始'); ui(); return; }
+    if (!j || !j.ok) { if (!(j && j.net)) G.startId = null; G.State = 'Title'; setFull(false); flash((j && j.msg) || '連線失敗，再按一次開始'); return; }
     G.startId = null;
-    G.stake = { gid: j.gid, lv: j.lv || lv, k: j.k || k }; G.Level = G.stake.lv;
+    G.stake = { gid: j.gid, lv: j.lv || lv }; G.Level = G.stake.lv;
     Deal(j.deck); save(); flash(''); Begin();
   });
 }
 function ToggleMode() {
-  if (G.State === 'Paused' || Locked()) { if (Locked()) Tell('這局押了物資，下完才能換模式'); return; }
+  if (G.State === 'Paused' || Locked()) { if (Locked()) Tell('這局押了金幣，下完才能換模式'); return; }
   G.VsAi = !G.VsAi; Audio.Play('select'); G.Tally = [0, 0, 0];
   if (G.State !== 'Title') { G.State = 'Title'; Audio.Music(''); }
   ui();
 }
 function SetLevel(n) {
-  if (!G.VsAi || n < 1 || n > Levels || G.State === 'Paused') return;
-  if (Locked()) { Tell('這局押了物資，下完才能改難度'); Audio.Play('deny'); return; }
+  if (!G.VsAi || LV.indexOf(n) < 0 || G.State === 'Paused') return;
+  if (Locked()) { Tell('這局押了金幣，下完才能改難度'); Audio.Play('deny'); return; }
   G.Level = n; Audio.Play('select'); Tell('電腦難度：' + LevelNames[n]); try { localStorage.setItem('aikb-bq-lv', n); } catch (e) {}
   G.Confirming = false; if (G.State === 'Playing' && G.Winner < 0) ResetClock();
   ui();
 }
 function TogglePause() {
   if (G.State === 'Playing') { G.State = 'Paused'; Audio.Pause(true); Audio.Play('select'); }
-  else if (G.State === 'Paused') { G.State = 'Playing'; Audio.Pause(false); }
+  else if (G.State === 'Paused') { if (G.away) { Continue(); return; } G.State = 'Playing'; Audio.Pause(false); }
   ui();
 }
 function MoveCursor(dx, dy) {
-  if (G.State === 'Title') { if (dx !== 0) ToggleMode(); else if (dy !== 0) { if (G.VsAi) SetLevel(Math.max(1, Math.min(Levels, G.Level + dy))); else ToggleTimed(); } return; }
+  if (G.State === 'Title') { if (dx !== 0) ToggleMode(); else if (dy !== 0) { if (G.VsAi) SetLevel(LV[Math.max(0, Math.min(2, LV.indexOf(G.Level) + dy))] || 3); else ToggleTimed(); } return; }
   if (G.State !== 'Playing') return;
   var c = (G.Cursor % 8 + dx + 8) % 8, r = ((G.Cursor / 8 | 0) + dy + 4) % 4;
   G.Cursor = r * 8 + c; Audio.Play('tick');
 }
-/* 滑鼠點擊，座標是 384×288 畫面單位 */
+/* 點棋盤，座標是 480×240 畫面單位；按鈕都在旁邊的網頁大按鈕 */
 function Click(x, y) {
-  if (G.State === 'Title') {
-    if (In(StartBox, x, y)) Restart();
-    else if (In(ModeBox[G.VsAi ? 1 : 0], x, y)) ToggleMode();
-    else if (G.VsAi) { for (var n = 1; n <= Levels; n++) if (In(LevelBox[n - 1], x, y)) SetLevel(n); }
-    else if (In(TimeBox[G.Timed ? 1 : 0], x, y)) ToggleTimed();
-    return;
-  }
-  if (G.State === 'Paused') { TogglePause(); return; }
-  if (G.Confirming) { if (In(YesBox, x, y)) Answer(true); else if (In(NoBox, x, y)) Answer(false); return; }
-  if (G.State === 'Playing' && Clocked() && In(ExtendBox, x, y)) { Extend(); return; }
-  if (In(SurrenderBox, x, y)) { AskSurrender(); return; }
-  if (G.State === 'GameOver') { if (!G.Anim && x >= 0 && y >= 0 && x < W && y < HH) ToTitle(); return; }
+  if (G.State === 'Title') { Restart(); return; }
+  if (G.State === 'Paused') { if (G.away) Continue(); else TogglePause(); return; }
+  if (G.Confirming) return;
+  if (G.State === 'GameOver') return;
   var c = (x - BX) / S, r = (y - BY) / S;
   if (G.State !== 'Playing' || c < 0 || r < 0 || c >= 8 || r >= 4) return;
   G.Cursor = (r | 0) * 8 + (c | 0);
   Act();
 }
-/* 下完一局回到標題畫面，可以換難度、換押的物資再開 */
-function ToTitle() { if (G.stake && G.stake.pend) return; G.stake = null; G.State = 'Title'; Audio.Play('select'); ui(); }
+/* 下完一局回到選單，可以換難度再開 */
+function ToTitle() { if (G.stake && G.stake.pend) return; G.stake = null; G.State = 'Title'; G.away = false; Audio.Music(''); Audio.Play('select'); setFull(false); }
+/* 離開全螢幕：下到一半就先暫停，選單上可以按「繼續這一局」 */
+function Leave() {
+  if (G.State === 'Playing') { G.State = 'Paused'; Audio.Pause(true); G.Confirming = false; }
+  if (G.State === 'Paused') G.away = true;
+  if (G.State === 'GameOver') { ToTitle(); return; }
+  setFull(false);
+}
+function Continue() { if (G.State !== 'Paused') return; G.away = false; setFull(true); G.State = 'Playing'; Audio.Pause(false); Audio.Play('select'); ui(); }
 function Act() {
   if (G.State === 'Title') { if (!G.Anim) Restart(); return; }
-  if (G.State === 'GameOver') { if (!G.Anim) ToTitle(); return; }
+  if (G.State === 'GameOver') return;
   if (G.Confirming) { Answer(true); return; }
   if (G.State !== 'Playing' || G.Anim || AiTurn()) return;
   var p = G.View[G.Cursor];
@@ -860,7 +944,7 @@ function Cancel() { if (G.Confirming) { Answer(false); return; } if (G.Selected 
 /* 悔棋：退回你上一次下棋之前。只限人機對戰，押物資的對局不能悔棋 */
 function Undo() {
   if (!G.VsAi && G.State === 'Playing') { Tell('雙人對戰不能悔棋'); return; }
-  if (G.stake) { Tell('押物資的對局不能悔棋'); Audio.Play('deny'); return; }
+  if (G.stake) { Tell('押金幣的對局不能悔棋'); Audio.Play('deny'); return; }
   if (G.forfeit && G.State === 'GameOver') { Tell('超時／投降後不能悔棋'); Audio.Play('deny'); return; }
   if (!CanUndo()) return;
   StopThinking(); G.Confirming = false;
@@ -963,7 +1047,7 @@ function Step() {
 /* ------------------------------------------------------------ 押物資：存檔、結算 */
 function acct() { var st = API ? API.state() : null; return st && st.code ? st.code : ''; }
 function skey() { return 'aikb-bq-' + acct(); }
-function save() { if (!G.stake) return; try { localStorage.setItem(skey(), JSON.stringify({ gid: G.stake.gid, lv: G.stake.lv, k: G.stake.k, deck: G.deckAt, mv: G.mlog, pend: G.stake.pend || null })); } catch (e) {} }
+function save() { if (!G.stake) return; try { localStorage.setItem(skey(), JSON.stringify({ gid: G.stake.gid, lv: G.stake.lv, deck: G.deckAt, mv: G.mlog, pend: G.stake.pend || null })); } catch (e) {} }
 function clearSave() { try { localStorage.removeItem(skey()); } catch (e) {} }
 /* 對局結束：押物資的局把棋步送回後台重下一遍，再發獎勵 */
 function Over() {
@@ -978,10 +1062,11 @@ function settle() {
   s.sending = true; G.result = '結算中…'; ui();
   API.end(s.pend).then(function (j) {
     s.sending = false;
-    if (!j || !j.ok) { G.result = (j && j.msg) || '結算沒送出，按下方「重新結算」'; ui(); return; }
-    var r = j.bq || {}, nm = RK[s.k][1];
-    G.result = r.win === 1 ? '贏了！' + nm + ' +' + WINP[s.lv] : r.win === 2 ? '和局，退回' + nm + ' ' + STAKE[s.lv] + ' 個' : '輸了，' + nm + ' −' + STAKE[s.lv];
-    if (r.bad) G.result = '這局沒有通過檢查，押注不退';
+    if (!j || !j.ok) { G.result = (j && j.msg) || '結算沒送出，按「重新結算」'; ui(); return; }
+    var r = j.bq || {}, back = STAKE[s.lv] || 0;
+    G.prizes = r.win === 1 && !r.bad ? (r.prizes || []) : null;
+    G.result = r.bad ? '這局沒有通過檢查，押注不退' : r.gone ? '這局已經被新開的局取代' :
+      r.win === 1 ? '退回 ' + back + ' 枚金幣，抽 ' + (G.prizes.length || DRAWS[s.lv]) + ' 次扭蛋' : r.win === 2 ? '和局，退回 ' + back + ' 枚金幣' : '輸了，扣 ' + back + ' 枚金幣';
     s.pend = null; s.done = true; clearSave(); ui();
   });
 }
@@ -989,12 +1074,13 @@ function settle() {
 function resume() {
   var o = null; try { o = JSON.parse(localStorage.getItem(skey()) || 'null'); } catch (e) {}
   if (!o || !o.gid || !Array.isArray(o.deck) || o.deck.length !== 32) return;
-  G.VsAi = true; G.Level = o.lv; Deal(o.deck); G.stake = { gid: o.gid, lv: o.lv, k: o.k };
+  G.VsAi = true; G.Level = o.lv; Deal(o.deck); G.stake = { gid: o.gid, lv: o.lv };
   (o.mv || []).forEach(function (m) { if (G.Winner < 0) Do(m, true); });
   G.history = [];
   if (o.pend) { G.State = 'GameOver'; G.stake.pend = o.pend; G.Log = '上一局已結束'; settle(); ui(); return; }
   if (G.Winner >= 0) { G.State = 'GameOver'; G.Tally[G.Winner]++; Over(); return; }
-  G.State = 'Playing'; Tell('接著下上一局（押' + RK[o.k][1] + ' ' + STAKE[o.lv] + '）'); Audio.Music('play'); ui();
+  /* 先停在選單，按「繼續這一局」才進全螢幕、開始倒數 */
+  G.State = 'Paused'; G.away = true; Tell('接著下上一局（押 ' + STAKE[o.lv] + ' 枚金幣）'); Audio.Music('play'); Audio.Pause(true); ui();
 }
 
 /* ------------------------------------------------------------ 畫面 */
@@ -1003,39 +1089,34 @@ function My(i) { return BY + (i / 8 | 0) * S + S / 2; }
 function Draw() {
   if (!TABLE) TABLE = PaintTable();
   Px.set(TABLE);
+  Sparkle();
   if (G.State === 'Title') { DrawTitle(); return; }
   DrawBoard();
-  Seat(0, 15); Seat(1, W - 141);
-  Mid(7, 12, (G.VsAi ? LevelNames[G.Level] : '雙人') + '　第 ' + (G.Moves + (G.State === 'GameOver' ? 0 : 1)) + ' 手', 0xF8E0A0);
-  if (G.State !== 'GameOver') {
-    if (!Clocked()) Mid(22, 12, '不限時', 0xA8D0B8);
-    else { var s = Seconds(); Mid(21, 14, '剩 ' + s + ' 秒', s <= 10 ? ((G.Frame / 15 | 0) % 2 === 0 ? 0xF84830 : 0xF8B0A0) : 0xF8F8F8, true); }
+  Seat(0, 6); Seat(1, W - 132);
+  Mid(4, 12, (G.VsAi ? LevelNames[G.Level] : '雙人') + '　第 ' + (G.Moves + (G.State === 'GameOver' ? 0 : 1)) + ' 手', 0xFFF4C8);
+  if (G.State === 'Dealing') Mid(19, 13, '發牌中…', 0xF8F8F8, true);
+  else if (G.State !== 'GameOver') {
+    if (!Clocked()) Mid(19, 12, '不限時', 0xE0F8F0);
+    else { var s = Seconds(); Mid(18, 14, '剩 ' + s + ' 秒' + (G.extended[G.Turn] ? '' : ''), s <= 10 ? ((G.Frame / 15 | 0) % 2 === 0 ? 0xF84830 : 0xF8B0A0) : 0xF8F8F8, true); }
   }
   DrawTaken();
-  if (G.State === 'Playing' || G.State === 'Paused') {
-    if (Clocked()) Button(ExtendBox, G.extended[G.Turn] ? '已延長' : '延長+' + ExtraSec(), 11, false, 0, CanExtend());
-    Button(SurrenderBox, '投降', 12, CanSurrender(), 0xA03018, CanSurrender());
-  }
-  Rect(0, 271, W, 17, 0x0C2018);
-  Left(8, 273, 12, G.Log, 0xF8F8F0);
-  var t = G.State === 'Playing' ? Notice() : G.State === 'GameOver' ? Again() : '';
-  Right(W - 8, 273, 12, t, 0xF8D878);
-  if (G.State === 'Paused') Banner('暫停', '點一下或按 P 繼續', 0xF8F8F8);
-  if (G.State === 'GameOver') Banner(Result(), G.stake && G.result ? G.result : Score(), G.Winner === 2 ? 0xF8F8F8 : G.VsAi && G.Winner === 1 ? 0x80A8F8 : 0xF8D040);
-  if (G.Confirming) {
-    Rect(98, 94, 188, 86, 0xF8E0A0); Rect(100, 96, 184, 82, 0x581810); Rect(103, 99, 178, 76, 0x180808);
-    Mid(106, 20, '確定投降？', 0xF8D040, true);
-    Button(YesBox, '確定', 13, true, 0xA03018); Button(NoBox, '取消', 13, true, 0x206090);
-    Mid(162, 11, 'Enter 確定　Backspace 取消', 0xC0D8C8);
+  Rect(0, 223, W, 17, 0x0A3A52);
+  Left(8, 225, 12, G.Log, 0xF8F8F0);
+  var t = G.State === 'Playing' ? Notice() : G.State === 'GameOver' ? (G.stake && G.stake.pend ? '結算中…' : '') : '';
+  Right(W - 8, 225, 12, t, 0xF8D878);
+  if (G.State === 'Paused') Banner('暫停', G.away ? '按「繼續這一局」接著下' : '點一下棋盤繼續', 0xF8F8F8);
+  if (G.State === 'GameOver') Banner(Result(), G.stake && G.result ? G.result : Score(), G.Winner === 2 ? 0xF8F8F8 : G.VsAi && G.Winner === 1 ? 0x80C8F8 : 0xF8D040, G.prizes);
+  if (G.Confirming) Banner('確定投降？', '按旁邊的「確定投降」或「取消」', 0xF8D040);
+}
+/* 海面上閃爍的小亮點 */
+function Sparkle() {
+  for (var k = 0; k < 26; k++) {
+    var x = (Hash(k, 7) * W) | 0, y = (Hash(k, 11) * HH) | 0, ph = ((G.Frame + k * 23) % 90) / 90;
+    if (ph > 0.25) continue;
+    var i = y * W + x, p = TABLE[i]; if (((p >> 16) & 255) > 120 || (p & 255) < 140) continue;   /* 只畫在海上 */
+    var c = ph < 0.12 ? 0xFFFFFF : 0xC8F4FF; Dot(x, y, c); Dot(x - 1, y, c); Dot(x + 1, y, c); Dot(x, y - 1, c); Dot(x, y + 1, c);
   }
 }
-function Button(b, t, px, on, fill, enabled) {
-  if (enabled == null) enabled = true;
-  var x = b[0], y = b[1], w = b[2], h = b[3];
-  Rect(x, y, w, h, on ? 0xF8E0A0 : enabled ? 0x70A090 : 0x386050); Rect(x + 1, y + 1, w - 2, h - 2, on ? fill : 0x183830);
-  var s = Word(t, px, on ? 0xF8F8F8 : enabled ? 0xD0E8D8 : 0x608070); Blit(s, x + ((w - s.W) / 2 | 0), y + ((h - s.H) / 2 | 0));
-}
-function Again() { return (G.stake && G.stake.pend ? '結算中' : '點一下回到選單') + (CanUndo() ? '　U 悔棋' : ''); }
 function Result() { return G.Winner === 2 ? '和局' : G.VsAi ? (G.Winner === 0 ? '你贏了！' : '電腦獲勝') : Name(G.Winner) + '獲勝'; }
 function Score() { return Name(0) + ' ' + G.Tally[0] + ' 勝　' + Name(1) + ' ' + G.Tally[1] + ' 勝　和 ' + G.Tally[2]; }
 function DrawBoard() {
@@ -1085,40 +1166,35 @@ function DrawCursor() {
 }
 /* 上方的雙方名牌；輪到的一方會亮起 */
 function Seat(player, x) {
-  var on = G.State === 'Playing' && G.Turn === player, side = SideOf(player);
-  Rect(x, 5, 126, 28, on ? 0xF8D040 : 0x305848); Rect(x + 1, 6, 124, 26, on ? 0x604010 : 0x0C2C20);
-  if (!Disc19) Disc19 = SDisc(19, 0x8C4C20, 0xA86030, 5, 0xD09048);
-  if (side >= 0) Put(Chip(side * 8 + 7), x + 15, 19); else Put(Disc19, x + 15, 19);
-  Left(x + 29, 12, 12, Name(player), 0xF8F8F8);
+  var on = (G.State === 'Playing' || G.State === 'Dealing') && G.Turn === player, side = SideOf(player);
+  Rect(x, 3, 126, 28, on ? 0xF8D040 : 0x2A7890); Rect(x + 1, 4, 124, 26, on ? 0x6A4410 : 0x0A3A52);
+  if (!Disc19) Disc19 = SDisc(19, 0x1C7C98, 0x2A9CB8, 5, 0xF0E0B0);
+  if (side >= 0) Put(Chip(side * 8 + 7), x + 15, 17); else Put(Disc19, x + 15, 17);
+  Left(x + 29, 10, 12, Name(player), 0xF8F8F8);
   var left = 16 - (side < 0 ? 0 : G.Taken.filter(function (p) { return BQ.Side(p) === side; }).length);
-  Left(x + 70, 12, 12, side < 0 ? '未定' : SideName(side) + ' ' + left, side === 0 ? 0xF88870 : side === 1 ? 0xB0C0E0 : 0x90A898);
+  Left(x + 70, 10, 12, side < 0 ? '未定' : SideName(side) + ' ' + left, side === 0 ? 0xF88870 : side === 1 ? 0xB0D0F0 : 0xC0E0E8);
 }
+/* 被吃掉的棋：排在各自那一邊的沙灘上（左邊是你的、右邊是對方的） */
 function DrawTaken() {
-  for (var s = 0; s < 2; s++) {
-    var x0 = s === 0 ? BX : BX + 150; /* 右下角留給按鈕 */
-    G.Taken.filter(function (p) { return BQ.Side(p) === s; }).sort(function (a, b) { return BQ.Rank(b) - BQ.Rank(a); })
-      .forEach(function (p, k) { Put(Chip(p), x0 + 10 + k % 8 * 18, 239 + (k / 8 | 0) * 19); });
+  for (var pl = 0; pl < 2; pl++) {
+    var side = SideOf(pl); if (side < 0) continue;
+    G.Taken.filter(function (p) { return BQ.Side(p) === side; }).sort(function (a, b) { return BQ.Rank(b) - BQ.Rank(a); })
+      .forEach(function (p, k) { var col = k % 3, row = (k / 3) | 0; Put(Chip(p), pl === 0 ? 14 + col * 20 : W - 14 - col * 20, 52 + row * 20); });
   }
 }
-function Banner(big, small, rgb) {
-  Rect(52, 98, 280, 68, 0xF8E0A0); Rect(54, 100, 276, 64, 0x581810); Rect(57, 103, 270, 58, 0x180808);
-  Mid(106, 26, big, rgb, true); Mid(143, 12, small, 0xF8F8F0);
+function Banner(big, small, rgb, prizes) {
+  var n = prizes ? prizes.length : 0, h = 66 + n * 18, y0 = ((HH - h) / 2 | 0) - 4;
+  Rect(86, y0, 308, h, 0xF8E0A0); Rect(88, y0 + 2, 304, h - 4, 0x0E5A78); Rect(91, y0 + 5, 298, h - 10, 0x07314A);
+  Mid(y0 + 9, 24, big, rgb, true); Mid(y0 + 42, 12, small, 0xF8F8F0);
+  for (var i = 0; i < n; i++) Mid(y0 + 60 + i * 18, 13, '抽到 ' + prizes[i].t, 0xF8E0A0, true);
 }
 function DrawTitle() {
-  Rect(40, 14, 304, 262, 0x401808); Rect(42, 16, 300, 258, 0xD09048); Rect(45, 19, 294, 252, 0x102C24);
   /* 標題兩個字做成大棋子，會輪流翻面 */
   for (var k = 0; k < 2; k++) {
-    var t = Math.cos(Math.max(0, Math.min(1, ((G.Frame + k * 40) % 320) / 30)) * Math.PI * 2), x = W / 2 + (k * 2 - 1) * 48;
-    Shadow(x + 4, 74, 42, Math.max(0.1, Math.abs(t))); Put(Big(k), x, 68, Math.max(0.08, Math.abs(t)));
+    var t = Math.cos(Math.max(0, Math.min(1, ((G.Frame + k * 40) % 320) / 30)) * Math.PI * 2), x = W / 2 + (k * 2 - 1) * 52;
+    Shadow(x + 4, 108, 42, Math.max(0.1, Math.abs(t))); Put(Big(k), x, 102, Math.max(0.08, Math.abs(t)));
   }
-  Button(ModeBox[0], '單人對電腦', 14, G.VsAi, 0xA03018); Button(ModeBox[1], '雙人對戰', 14, !G.VsAi, 0xA03018);
-  if (G.VsAi) for (var n = 1; n <= Levels; n++) Button(LevelBox[n - 1], n + ' ' + LevelNames[n], 12, n === G.Level, 0xA03018);
-  else { Button(TimeBox[0], '每步 ' + DuoSec + ' 秒', 12, G.Timed, 0xA03018); Button(TimeBox[1], '不限時', 12, !G.Timed, 0xA03018); }
-  Button(StartBox, G.busy ? '發牌中…' : '開始（Enter）', 14, true, (G.Frame / 24 | 0) % 3 !== 0 ? 0x207048 : 0x185838);
-  Mid(208, 11, '點格子翻棋、走棋；也可以用方向鍵移動、空白鍵', 0xC0D8C8);
-  Mid(222, 11, 'U 悔棋　E 延長　V 音效　P 暫停', 0xC0D8C8);
-  Mid(238, 11, '連續 50 步沒有翻棋也沒有吃子，算和局', 0x80B898);
-  Mid(252, 11, G.VsAi ? '每步限時：你 ' + PlayerSec[G.Level] + ' 秒、電腦 ' + AiSec[G.Level] + ' 秒，超時判負，可延長一次' : '每步限時，時間到判負，每人每局可延長一次', 0x80B898);
+  Mid(160, 26, G.busy ? '發牌中…' : '暗棋島', 0xFFF8E0, true);
 }
 
 /* ------------------------------------------------------------ 顯示到網頁 */
@@ -1132,10 +1208,15 @@ function loop(t) {
   if (!last) last = t;
   acc += Math.min(250, t - last); last = t;
   var n = 0; while (acc >= 1000 / 60 && n < 15) { Step(); acc -= 1000 / 60; n++; }
-  if (n) { Draw(); present(); }
+  if (n) { Draw(); present(); if (G.full && (G.Frame & 7) === 0) ui(); }
   requestAnimationFrame(loop);
 }
-function toGame(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * HH / r.height]; }
+/* 直拿手機時整個畫面轉 90 度，點擊座標也要跟著轉回來 */
+function toGame(e) {
+  var r = cv.getBoundingClientRect();
+  if (G.rot) return [(e.clientY - r.top) * W / r.height, (r.right - e.clientX) * HH / r.width];
+  return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * HH / r.height];
+}
 cv.addEventListener('pointerdown', function (e) { e.preventDefault(); var p = toGame(e); Click(p[0], p[1]); });
 cv.addEventListener('contextmenu', function (e) { e.preventDefault(); Cancel(); });
 document.addEventListener('keydown', function (e) {
@@ -1151,51 +1232,129 @@ document.addEventListener('keydown', function (e) {
   else if (k === 'e' || k === 'E') Extend();
   else if (k === 'r' || k === 'R') { if (G.State === 'GameOver') ToTitle(); else if (G.State === 'Playing') Restart(); }
   else if (k === 'm' || k === 'M') ToggleMode();
-  else if (k >= '1' && k <= '5') SetLevel(+k);
+  else if (k >= '1' && k <= '3') SetLevel(LV[+k - 1]);
+  else if (k === 'Escape') { if (G.full) Leave(); }
   else if (k === 'F6' || k === 'p' || k === 'P') TogglePause();
   else if (k === 'v' || k === 'V') cycleSound();
   else h = false;
   if (h) e.preventDefault();
 });
 
-/* ------------------------------------------------------------ 下方的押注列 */
+/* ------------------------------------------------------------ 選單（網頁大按鈕）與全螢幕 */
 var WK = 'aikb-bq-wager';
-function wager() { var v = ''; try { v = localStorage.getItem(WK); } catch (e) {} if (v === null || v === undefined) v = 'wood'; return v === 'none' ? '' : (RK[v] ? v : 'wood'); }
-function setWager(k) { try { localStorage.setItem(WK, k || 'none'); } catch (e) {} ui(); }
+function wager() { var v = null; try { v = localStorage.getItem(WK); } catch (e) {} return v !== 'none'; }
+function setWager(on) { try { localStorage.setItem(WK, on ? 'coin' : 'none'); } catch (e) {} ui(); }
 var flashT = '';
 function flash(t) { flashT = t; ui(); }
-function cycleSound() { var m = Audio.Cycle(); var b = $('snd'); if (b) b.textContent = ['🔊 音效＋配樂', '🔉 只有音效', '🔇 靜音'][m]; }
-function ui() {
-  var st = API ? API.state() : null, k = wager(), lv = G.Level, box = $('wg');
-  if (!box) return;
-  var lock = Locked() || G.busy || !G.VsAi;
-  var bag = (st && st.bag) || {};
-  var h = '<div class="wg-h">押注物資 <small>' + (G.VsAi ? LevelNames[lv] + '：押 ' + STAKE[lv] + '，贏了 +' + WINP[lv] + '，輸了 −' + STAKE[lv] : '雙人對戰不押物資') + '</small></div><div class="wg-r">';
-  RKEYS.forEach(function (x) { h += '<button type="button" data-k="' + x + '" class="' + (k === x ? 'on' : '') + '"' + (lock ? ' disabled' : '') + '><i>' + RK[x][0] + '</i>' + RK[x][1] + (st && st.login ? '<b>' + (bag[x] || 0) + '</b>' : '') + '</button>'; });
-  h += '<button type="button" data-k="none" class="' + (!k ? 'on' : '') + '"' + (lock ? ' disabled' : '') + '><i>🎲</i>不押</button></div>';
+var SND = ['🔊 音樂＋音效', '🔉 只有音效', '🔇 靜音'];
+function cycleSound() { Audio.Cycle(); ui(); }
+function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function B(act, html, cls, off) { return '<button type="button" data-a="' + act + '" class="' + (cls || '') + '"' + (off ? ' disabled' : '') + '>' + html + '</button>'; }
+function resultHTML() {
+  if (!G.stake || !G.result) return '';
+  var h = '<div class="res"><b>' + esc(Result()) + '</b>' + esc(G.result);
+  if (G.prizes && G.prizes.length) h += '<div class="pz">' + G.prizes.map(function (p) { return '<span>' + esc(p.e + ' ' + p.t) + '</span>'; }).join('') + '</div>';
+  return h + '</div>';
+}
+function menuHTML() {
+  var st = API ? API.state() : null, lv = G.Level, coin = wager(), h = '';
+  if (flashT) h += '<p class="fl">' + esc(flashT) + '</p>';
+  if (G.State === 'Paused' && G.away) {
+    h += '<div class="card"><p class="ttl">有一局還沒下完' + (G.stake ? '（押 🪙 ' + STAKE[G.stake.lv] + '）' : '') + '</p>' + B('cont', '▶ 繼續這一局', 'go');
+    h += '<div class="row2">' + (G.stake ? B('sur', '🏳️ 投降') : B('new', '🔄 開新局')) + B('snd', SND[Audio.Mode]) + '</div></div>';
+    return h;
+  }
+  if (G.State === 'GameOver') h += resultHTML() + (G.stake && G.stake.pend && !G.stake.sending ? B('re', '🔁 重新結算', 'sm') : '');
+  h += '<div class="row2">' + B('ai', '🤖 對電腦', G.VsAi ? 'on' : '', G.busy) + B('duo', '👥 雙人', G.VsAi ? '' : 'on', G.busy) + '</div>';
+  if (G.VsAi) {
+    h += '<div class="lvs">' + LV.map(function (n) {
+      return B('lv' + n, '<b>' + LevelNames[n] + '</b><small>' + (coin ? '押 🪙 ' + STAKE[n] + '</small><small>贏了抽 🎁×' + DRAWS[n] : '練習不押') + '</small><small>每步 ' + PlayerSec[n] + ' 秒</small>', n === lv ? 'on' : '', G.busy);
+    }).join('') + '</div>';
+    h += '<div class="row2">' + B('coin', '🪙 押金幣', coin ? 'on' : '', G.busy) + B('free', '🎲 練習（不押）', coin ? '' : 'on', G.busy) + '</div>';
+  } else h += '<div class="row2">' + B('t30', '⏱️ 每步 ' + DuoSec + ' 秒', G.Timed ? 'on' : '', G.busy) + B('t0', '♾️ 不限時', G.Timed ? '' : 'on', G.busy) + '</div>';
+  var go = G.busy ? '發牌中…' : G.VsAi && coin ? '▶ 開始（押 🪙 ' + STAKE[lv] + '）' : '▶ 開始';
+  h += B('start', go, 'go', G.busy);
   var info = '';
-  if (G.stake && (G.State === 'Playing' || G.State === 'Paused')) info = '這局押 ' + RK[G.stake.k][0] + ' ' + RK[G.stake.k][1] + ' ' + STAKE[G.stake.lv] + '（' + LevelNames[G.stake.lv] + '）：贏了 +' + WINP[G.stake.lv] + '，和局退回，輸了、超時、投降或離開都算輸';
-  else if (G.stake && G.result) info = G.result;
-  else if (!st || !st.login) info = '登島後才能押物資；不押也能玩';
-  else info = '今天還有 <b>' + (st.left == null ? '…' : st.left) + '</b> 局押物資（每天 ' + DAYMAX + ' 局）';
-  h += '<p class="wg-i">' + (flashT ? '<span class="fl">' + flashT + '</span><br>' : '') + info + '</p>';
-  if (G.stake && G.stake.pend && !G.stake.sending) h += '<p class="wg-i"><button type="button" class="re" data-re>🔁 重新結算</button></p>';
-  box.innerHTML = h;
+  if (G.VsAi && coin) {
+    if (!st || !st.login) info = '登島後才能押金幣；選「練習」不用登島也能玩';
+    else info = '🪙 金幣 <b>' + (st.coins || 0) + '</b> 枚・今天還有 <b>' + (st.left == null ? '…' : st.left) + '</b> 局押金幣（每天 ' + DAYMAX + ' 局）';
+  } else info = G.VsAi ? '練習局不押金幣，也不會有獎勵' : '兩個人輪流用同一支手機下，不押金幣';
+  h += '<p class="inf">' + info + '</p>' + B('snd', SND[Audio.Mode], 'sm');
+  return h;
+}
+function sideHTML() {
+  var h = '';
+  if (G.Confirming) return B('yes', '🏳️ 確定投降', 'warn') + B('no', '↩️ 取消');
+  if (G.State === 'GameOver') {
+    var wait = G.stake && G.stake.pend;
+    if (wait && !G.stake.sending) return B('re', '🔁 重新結算') + B('leave', '✕ 離開');
+    return B('again', '🔄 再來一局', 'go', wait || G.busy) + B('leave', '🏝️ 回選單', '', wait);
+  }
+  var play = G.State === 'Playing';
+  if (Clocked()) h += B('ext', G.extended[G.Turn] ? '已延長' : '⏱️ 延長 ' + ExtraSec() + ' 秒', '', !CanExtend());
+  h += B('surr', '🏳️ 投降', '', !CanSurrender());
+  if (!G.stake && G.VsAi) h += B('undo', '↩️ 悔棋', '', !CanUndo());
+  h += B('pau', G.State === 'Paused' ? '▶ 繼續' : '⏸ 暫停', '', !(play || G.State === 'Paused'));
+  h += B('snd', SND[Audio.Mode]) + B('leave', '✕ 離開');
+  return h;
+}
+var lastMenu = '', lastSide = '';
+function ui() {
+  var m = $('menu'), sd = $('side'); if (!m) return;
+  var a = G.full ? '' : menuHTML(), b = G.full ? sideHTML() : '';
+  if (a !== lastMenu) { m.innerHTML = a; lastMenu = a; }
+  if (b !== lastSide) { sd.innerHTML = b; lastSide = b; }
   fit();
 }
-$('wg').addEventListener('click', function (e) {
+function onBtn(e) {
   var b = e.target.closest('button'); if (!b || b.disabled) return;
-  if (b.hasAttribute('data-re')) { settle(); return; }
-  var k = b.getAttribute('data-k'); if (k) { flashT = ''; setWager(k === 'none' ? '' : k); Audio.Play('select'); }
-});
-$('snd').addEventListener('click', cycleSound);
-$('pau').addEventListener('click', function () { if (G.State === 'Playing' || G.State === 'Paused') TogglePause(); });
-function fit() { if (API && API.size) API.size(Math.ceil($('wrap').getBoundingClientRect().height) + 4); }
+  var a = b.getAttribute('data-a'); if (!a) return;
+  if (a !== 'snd') flashT = '';
+  if (a === 'start' || a === 'new') Restart();
+  else if (a === 'again') { G.stake = null; G.State = 'Title'; Restart(); }
+  else if (a === 'cont') Continue();
+  else if (a === 'ai' || a === 'duo') { if ((a === 'ai') !== G.VsAi) ToggleMode(); }
+  else if (a.slice(0, 2) === 'lv') SetLevel(+a.slice(2));
+  else if (a === 'coin' || a === 'free') { setWager(a === 'coin'); Audio.Play('select'); }
+  else if (a === 't30' || a === 't0') { if ((a === 't30') !== G.Timed) ToggleTimed(); }
+  else if (a === 'snd') cycleSound();
+  else if (a === 're') settle();
+  else if (a === 'ext') Extend();
+  else if (a === 'surr') AskSurrender();
+  else if (a === 'sur') { Continue(); AskSurrender(); }
+  else if (a === 'yes') Answer(true);
+  else if (a === 'no') Answer(false);
+  else if (a === 'undo') Undo();
+  else if (a === 'pau') TogglePause();
+  else if (a === 'leave') Leave();
+  ui();
+}
+$('menu').addEventListener('click', onBtn);
+$('side').addEventListener('click', onBtn);
+/* 全螢幕：外層（地圖頁）把這個框放大到整個螢幕並試著鎖橫向；直拿又鎖不了時，自己把畫面轉 90 度 */
+function setFull(on) {
+  on = !!on; if (G.full === on) { ui(); return; }
+  G.full = on; document.body.classList.toggle('full', on);
+  try { if (API && API.full) API.full(on); } catch (e) {}
+  lastMenu = lastSide = ''; layout(); ui();
+  setTimeout(layout, 300); setTimeout(layout, 900);
+}
+function layout() {
+  var st = $('stage'), w = $('cvw');
+  if (!G.full) { G.rot = false; st.style.cssText = ''; w.style.cssText = ''; return; }
+  var vw = window.innerWidth, vh = window.innerHeight, rot = vh > vw * 1.05, SW = rot ? vh : vw, SH = rot ? vw : vh;
+  G.rot = rot;
+  var side = Math.max(104, Math.min(170, SW * 0.17)), k = Math.min((SW - side - 18) / W, (SH - 12) / HH);
+  st.style.cssText = 'width:' + SW + 'px;height:' + SH + 'px;' + (rot ? 'transform:translate(' + vw + 'px,0) rotate(90deg);transform-origin:0 0;' : '') + '--sw:' + side + 'px';
+  w.style.cssText = 'width:' + Math.floor(W * k) + 'px;height:' + Math.floor(HH * k) + 'px';
+}
+window.addEventListener('resize', function () { layout(); });
+function fit() { if (API && API.size && !G.full) API.size(Math.ceil($('wrap').getBoundingClientRect().height) + 4); }
 if (window.ResizeObserver) new ResizeObserver(fit).observe($('wrap'));
 window.bqSync = function () { if (G.stake && G.stake.pend && !G.stake.sending) settle(); ui(); };
-window.bqLeave = function () { Audio.Off(); };
+window.bqLeave = function () { Audio.Off(); if (G.full) { try { if (API && API.full) API.full(false); } catch (e) {} } };
 window.BQG = G; /* 測試用 */
-G.Level = (function () { try { var v = +localStorage.getItem('aikb-bq-lv'); return v >= 1 && v <= 5 ? v : 2; } catch (e) { return 2; } })();
+G.Level = (function () { try { var v = +localStorage.getItem('aikb-bq-lv'); return LV.indexOf(v) >= 0 ? v : 3; } catch (e) { return 3; } })();
 resume(); ui();
 requestAnimationFrame(loop);
 })();

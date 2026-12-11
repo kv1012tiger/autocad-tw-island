@@ -219,6 +219,7 @@ html.night .spot .tag{box-shadow:0 0 12px rgba(255,190,90,.55)}
   background:linear-gradient(180deg,rgba(8,66,88,.985),rgba(3,38,54,.99));border-left:1px solid var(--line);box-shadow:-30px 0 80px rgba(0,0,0,.6);
   transform:translateX(104%);transition:transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s linear .5s;visibility:hidden}
 .panel.open{transform:none;visibility:visible;transition-delay:0s}
+body.bq-full #bqF{position:fixed!important;left:0;top:0;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none;z-index:2147483000;border:0;border-radius:0;margin:0}body.bq-full .panel{z-index:2147482000}
 .p-top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 0 22px;padding-top:calc(12px + env(safe-area-inset-top));font-size:12.5px;color:var(--dim);letter-spacing:.08em;font-weight:700}
 .p-close{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;font-size:22px;line-height:1}
 .p-close:hover{background:rgba(255,255,255,.14)}
@@ -2115,7 +2116,7 @@ LINK_SPOTS.forEach(function(L,k){L.k='link';L.n=k});
   var N=LINK_SPOTS.length,B=SP.length;
   for(var k=N-1;k>=0;k--){var at=Math.min(SP.length,4+Math.round((k+.5)*(B-4)/N));SP.splice(at,0,LINK_SPOTS[k])}
 })();
-SP.push({k:'banqi',e:'♟️',name:'暗棋島',sub:'紅白機暗棋・贏物資',c:'#f59e0b',g:['#fcd34d','#92400e'],dc:['🀄','♟️','✨']});   /* v172 暗棋島：AutoCAD 暗棋 v2.3.1 的網頁版，放在最後一格，其他島位置不變 */
+SP.push({k:'banqi',e:'♟️',name:'暗棋島',sub:'紅白機暗棋・贏扭蛋',c:'#f59e0b',g:['#fcd34d','#92400e'],dc:['🀄','♟️','✨']});   /* v172 暗棋島：AutoCAD 暗棋 v2.3.1 的網頁版，放在最後一格，其他島位置不變 */
 SP.forEach(function(s,i){s.si=i});
 function pad(n){return (n<10?'0':'')+n}
 var ISLE_OF={};ISLES.forEach(function(s,i){s.rows.forEach(function(r){ISLE_OF[r]=i})});
@@ -3869,25 +3870,37 @@ function renderGacha(){
   if(code)gaLoad();
 }
 /* v172 暗棋島：頁面在 assets/bet/banqi.html（iframe），規則與電腦照 AutoCAD 暗棋 v2.3.1；開局發牌、扣押注、結算都由後台決定 */
-var BANQI_V='2026121101',BQS={left:null,owner:null};
+var BANQI_V='2026121102',BQS={left:null,owner:null};
 function bqSyncF(){var f=$('bqF');try{if(f&&f.contentWindow&&f.contentWindow.bqSync)f.contentWindow.bqSync()}catch(e){}}
-function bqErr(j){var e=j&&j.err;return e==='bqmax'?'今天 10 局押物資都下完了，選「不押」還可以繼續玩':e==='nores'?'物資不夠押這個難度':e==='bqgone'?'這局已經被新開的局取代':COINS.errText(j)}
+function bqErr(j){var e=j&&j.err;return e==='bqmax'?'今天 10 局押金幣都下完了，選「練習」還可以繼續玩':e==='nocoin'?'金幣不夠押這個難度':e==='bqgone'?'這局已經被新開的局取代':COINS.errText(j)}
 function bqLoad(){var code=COINS.get().code;if(!code)return;COINS.api({a:'bq',op:'st'}).then(function(j){if(COINS.get().code!==code)return;if(j&&j.ok&&j.bq)BQS.left=j.bq.left;bqSyncF()}).catch(function(){})}
+/* v173 暗棋島贏了抽的扭蛋獎品：e 是圖示、t 是文字（棋盤上只畫文字） */
+function bqPrize(g){var N={fruit:['🍎','水果'],wood:['🪵','木材'],stone:['🪨','石頭'],iron:['🔩','鐵礦'],coin:['🪙','金幣'],dia:['💎','鑽石'],bfruit:['🍑','神獸果']};
+  var o=g.k==='beast'?{e:'🐲',t:'神獸 '+(g.name||'')+(g.dup?'（放進收藏）':'')}:g.k==='shard'?{e:'🧩',t:(g.name||'神獸')+'碎片（'+(GPK_PT[g.part]||'')+'）'}:N[g.k]?{e:N[g.k][0],t:N[g.k][1]+' ×'+g.n}:{e:'🎁',t:String(g.k)};
+  if(g.sand)o.t+='＋結界砂';return o}
+function bqFull(on){var f=$('bqF');document.body.classList.toggle('bq-full',!!on);if(!f)return;
+  if(on){try{var q=f.requestFullscreen?f.requestFullscreen({navigationUI:'hide'}):f.webkitRequestFullscreen?f.webkitRequestFullscreen():null;if(q&&q.then)q.then(function(){try{screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){})}catch(e){}}
+  else{try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){})}catch(e){}}}
 window.AIKB_BANQI={
-  state:function(){var w=COINS.get();if(BQS.owner!==(w.code||'')){BQS.owner=w.code||'';BQS.left=null}return {login:!!w.code,code:w.code||'',bag:w.bag||{},left:BQS.left}},
-  start:function(o){return COINS.api({a:'bq',op:'start',lv:o.lv,k:o.k,id:o.id}).then(function(j){if(j&&j.bq&&j.bq.left!=null)BQS.left=j.bq.left;if(!j||!j.ok)return {ok:false,msg:bqErr(j)};return {ok:true,gid:j.bq.gid,deck:j.bq.deck,lv:j.bq.lv,k:j.bq.k}}).catch(function(){return {ok:false,net:true,msg:'網路不穩，再按一次開始（不會重複扣）'}})},
-  end:function(o){return COINS.api({a:'bq',op:'end',gid:o.gid,mv:o.mv,why:o.why}).then(function(j){if(j&&j.bq&&j.bq.left!=null)BQS.left=j.bq.left;if(j&&!j.ok&&j.err==='bqgone')return {ok:true,bq:{win:0,gone:1}};if(!j||!j.ok)return {ok:false,msg:bqErr(j)};var r=j.bq||{};if(r.win===1&&!r.bad)toast('♟️ 暗棋贏了！'+({wood:'🪵 木材',stone:'🪨 石頭',iron:'🔩 鐵礦',fruit:'🍎 水果'}[r.k]||'')+' +'+(r.back||0)+'（含退回押注）');return {ok:true,bq:r}}).catch(function(){return {ok:false,msg:'網路不穩，按「重新結算」再送一次（不會重複發）'}})},
+  state:function(){var w=COINS.get();if(BQS.owner!==(w.code||'')){BQS.owner=w.code||'';BQS.left=null}return {login:!!w.code,code:w.code||'',coins:w.bal||0,left:BQS.left}},
+  start:function(o){return COINS.api({a:'bq',op:'start',lv:o.lv,id:o.id}).then(function(j){if(j&&j.bq&&j.bq.left!=null)BQS.left=j.bq.left;if(!j||!j.ok)return {ok:false,msg:bqErr(j)};return {ok:true,gid:j.bq.gid,deck:j.bq.deck,lv:j.bq.lv}}).catch(function(){return {ok:false,net:true,msg:'網路不穩，再按一次開始（不會重複扣）'}})},
+  end:function(o){return COINS.api({a:'bq',op:'end',gid:o.gid,mv:o.mv,why:o.why}).then(function(j){if(j&&j.bq&&j.bq.left!=null)BQS.left=j.bq.left;if(j&&!j.ok&&j.err==='bqgone')return {ok:true,bq:{win:0,gone:1}};if(!j||!j.ok)return {ok:false,msg:bqErr(j)};var r=j.bq||{};
+    if(r.win===1&&!r.bad){var gl=r.gacha||[];r.prizes=gl.map(bqPrize);toast('♟️ 暗棋贏了！抽到 '+r.prizes.map(function(p){return p.e+' '+p.t}).join('、'));
+      gl.forEach(function(g,i){if(g.k==='beast'){if(MI.data&&!MI.fid)MI.at=0;setTimeout(function(){toast(g.dup?'🐲 '+g.name+' 放進神獸收藏了':'🐲 '+g.name+' 住進你的小島了！')},2600+i*1200)}});
+      if(window.AIKB_GACHA)gl.forEach(function(g){if(g.k==='shard')AIKB_GACHA.done(g)})}
+    return {ok:true,bq:r}}).catch(function(){return {ok:false,msg:'網路不穩，按「重新結算」再送一次'}})},
   login:function(){COINS.need(function(){renderBanqi()})},
+  full:bqFull,
   size:function(h){var f=$('bqF');if(f&&V.t==='banqi'&&h>200)f.style.height=Math.ceil(h)+'px'}
 };
 function renderBanqi(){
-  pBody.innerHTML='<div class="ph" style="--c:#f59e0b"><span class="ph-e">♟️</span><div><div class="p-kicker">BANQI ISLAND・暗棋島</div><h3 id="pTitle">暗棋島</h3><p>AutoCAD 暗棋紅白機版，押物資和電腦對下，等級越難獎勵越多</p></div></div>'+
-    '<iframe class="bet-f" id="bqF" src="assets/bet/banqi.html?v='+BANQI_V+'" title="暗棋島" scrolling="no"></iframe>'+
-    '<div class="p-sec"><h4>🎁 押注與獎勵</h4><p class="mi-note">開局前選押 🪵 木材、🪨 石頭、🔩 鐵礦或 🍎 水果，開局時先扣押注；贏了拿回押注再加獎勵，和局退回押注。</p>'+
-    '<table class="cad-t"><tr><th>電腦難度</th><th>押注（輸了扣）</th><th>贏了</th></tr><tr><td>1 簡單</td><td>5</td><td>+8</td></tr><tr><td>2 普通</td><td>8</td><td>+15</td></tr><tr><td>3 困難</td><td>12</td><td>+30</td></tr><tr><td>4 大師</td><td>20</td><td>+60</td></tr><tr><td>5 宗師</td><td>30</td><td>+100</td></tr></table>'+
-    '<p class="mi-note">每天 10 局押物資，之後選「不押」還能一直玩。超時、投降或中途開新局都算輸；押物資的局不能悔棋。下到一半關掉，下次打開會接著下（每一步重新倒數）。</p></div>'+
-    '<div class="p-sec"><h4>📖 規則</h4><p>8×4 半盤 32 子，你先翻第一顆，翻到的顏色就是你的陣營。大小：帥將 > 仕士 > 相象 > 俥車 > 傌馬 > 炮包 > 兵卒，同階可以互吃；兵卒可以吃帥將，帥將不能吃兵卒。每次上下左右走一格；炮包吃子要在同一直線上隔正好一顆棋（明暗皆可），距離不限。吃光對方或對方沒有棋可動就獲勝；連續 50 步沒有翻棋也沒有吃子算和局。</p>'+
-    '<p>每步限時：簡單 60 秒、普通 45、困難 30、大師 20、宗師 15，每局可以延長一次。電腦只知道還有哪些棋沒翻開，不會偷看暗棋。</p><p class="mi-note">音效預設靜音，點棋盤下方的按鈕開啟。也能選「雙人對戰」兩人輪流下（不押物資）。</p></div>';
+  pBody.innerHTML='<div class="ph" style="--c:#f59e0b"><span class="ph-e">♟️</span><div><div class="p-kicker">BANQI ISLAND・暗棋島</div><h3 id="pTitle">暗棋島</h3><p>AutoCAD 暗棋紅白機版，押金幣和電腦對下，贏了抽扭蛋，越難抽越多次</p></div></div>'+
+    '<iframe class="bet-f" id="bqF" src="assets/bet/banqi.html?v='+BANQI_V+'" title="暗棋島" scrolling="no" allow="fullscreen"></iframe>'+
+    '<div class="p-sec"><h4>🎁 押注與獎勵</h4><p class="mi-note">開局時先扣押注；贏了退回押注，再抽扭蛋獎品（和扭蛋島同一份獎品與機率，有機會抽到神獸，不佔扭蛋島每天 3 次）；和局退回押注。</p>'+
+    '<table class="cad-t"><tr><th>電腦難度</th><th>押注（輸了扣）</th><th>贏了</th><th>每步限時</th></tr><tr><td>高手</td><td>🪙 1</td><td>退回＋抽 1 次</td><td>30 秒</td></tr><tr><td>大師</td><td>🪙 2</td><td>退回＋抽 2 次</td><td>20 秒</td></tr><tr><td>宗師</td><td>🪙 3</td><td>退回＋抽 3 次</td><td>15 秒</td></tr></table>'+
+    '<p class="mi-note">每天 10 局押金幣，之後選「練習」還能一直玩（沒有獎勵）。超時、投降都算輸；押金幣的局不能悔棋。按「開始」後會變成橫式全螢幕，按「✕ 離開」回到這裡，下次打開也會接著下（每一步重新倒數）。</p></div>'+
+    '<div class="p-sec"><h4>📖 規則</h4><p>8×4 半盤 32 子，你先翻第一顆，翻到的顏色就是你的陣營。大小：帥將 > 仕士 > 相象 > 俥車 > 傌馬 > 炮包 > 兵卒，同階可以互吃；兵卒可以吃帥將，帥將不能吃兵卒。每次上下左右走一格；炮包吃子要在同一直線上隔正好一顆棋（明暗皆可），距離不限。吃光對方或對方沒棋可走就贏；連續 50 步沒有翻棋也沒有吃子算和局。</p>'+
+    '<p>每局可以延長一次。電腦只知道還有哪些棋沒翻開，不會偷看暗棋。</p><p class="mi-note">音樂和音效預設靜音，點「🔇 靜音」切換。也能選「👥 雙人」兩人輪流下（不押金幣）。</p></div>';
   $('pStep').textContent='♟️ 暗棋島';footSimple('← 回地圖','');pNext.hidden=true;
   bqLoad();
 }
@@ -6150,7 +6163,7 @@ var BN_NEW_UNTIL=Date.UTC(2026,11,14),BN_NEW='🆕「📚 指令百科島」能�
 var BN={list:[],sig:null},BN_IC={dragon:'💧',phoenix:'🔥',qilin:'🌿',tiger:'✨',tortoise:'🪨'};
 function bnAgo(t){var m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'剛剛':m<60?m+' 分鐘前':Math.floor(m/60)+' 小時前'}
 function bnLine(x){if(x.b==='cw')return '船長 <b>'+esc(x.nick)+'</b> 在 📚 指令百科島'+(x.src==='cw1'?'拿下<b>第 1 名</b> 👑':'擠進<b>前 10 名</b> 🏆')+'！';   /* v116 */
-  return '船長 <b>'+esc(x.nick)+'</b> '+(x.src==='trial'?'在試煉島召喚成功':x.src==='gacha'?'在扭蛋島抽到':'得到')+' '+(BN_IC[x.b]||'🐲')+'<b>'+esc(x.name)+'</b>！'}
+  return '船長 <b>'+esc(x.nick)+'</b> '+(x.src==='trial'?'在試煉島召喚成功':x.src==='gacha'?'在扭蛋島抽到':x.src==='banqi'?'在暗棋島贏到':'得到')+' '+(BN_IC[x.b]||'🐲')+'<b>'+esc(x.name)+'</b>！'}
 function bnSet(list){
   if(!Array.isArray(list))return;
   var sig=list.map(function(x){return x.t+x.b}).join('|');
@@ -6369,7 +6382,7 @@ function openPanel(t,i,dir){
 }
 function closePanel(){setTimeout(function(){try{gpPaint(COINS.get())}catch(e){}},400);
   var wasBet=panel.classList.contains('open')&&(V.t==='slot'||V.t==='rps'||V.t==='gacha'||V.t==='banqi');
-  if(V.t==='banqi'){var bqf=$('bqF');if(bqf)bqf.remove()}   /* v172 關掉暗棋島就停止對局（押物資的局會存起來，下次打開接著下） */
+  if(V.t==='banqi'){var bqf=$('bqF');try{if(bqf&&bqf.contentWindow&&bqf.contentWindow.bqLeave)bqf.contentWindow.bqLeave()}catch(e){}bqFull(false);if(bqf)bqf.remove()}   /* v172 關掉暗棋島就停止對局（押物資的局會存起來，下次打開接著下） */
   var hh=location.hash,mm=hh.match(/^(#isle-[^/]+)\/\d+$/);
   if(/^#(qa-\d+|res-\d+|home|castle|search|tarot|dock|msg|game|slot|rps|banqi|mine|pets|shop)$/.test(hh))history.replaceState(history.state,'',location.pathname+location.search);
   else if(mm)history.replaceState(history.state,'',mm[1]);
