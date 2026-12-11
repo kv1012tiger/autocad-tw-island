@@ -12,7 +12,7 @@ body{font-family:"Noto Sans TC",system-ui,"Microsoft JhengHei",sans-serif;color:
 body.solo{background:#06324a;overflow:auto;padding:12px}
 .wrap{max-width:760px;margin:0 auto;padding:10px;border-radius:20px;background:linear-gradient(180deg,#0e6a8c,#0a3a52);border:3px solid #f0d8a0;box-shadow:inset 0 0 0 3px #2aa8c8}
 #stage{position:relative}
-#cvw{position:relative;width:100%;aspect-ratio:2/1;background:#000;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #8c7a62}
+#cvw{position:relative;width:100%;aspect-ratio:448/222;background:#000;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #8c7a62}
 #scr{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:manipulation;cursor:pointer}
 #side{display:none}
 button{font:inherit;font-weight:800;color:#fff8e8;background:#0e5a78;border:2.5px solid #7fd8e8;border-radius:16px;cursor:pointer;touch-action:manipulation}
@@ -39,17 +39,17 @@ button.sm{min-height:46px;font-size:15px}
 body.full{background:#06324a}
 body.full .wrap{max-width:none;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 body.full #menu{display:none}
-body.full #stage{position:fixed;left:0;top:0;display:flex;align-items:center;justify-content:center;gap:10px;background:radial-gradient(ellipse at 40% 50%,#0e7a9c,#06324a 75%)}
+body.full #stage{position:fixed;left:0;top:0;display:flex;align-items:center;justify-content:center;gap:6px;background:radial-gradient(ellipse at 40% 50%,#0e7a9c,#06324a 75%)}
 body.full #cvw{width:auto;aspect-ratio:auto;flex:none}
-body.full #side{display:flex;flex-direction:column;justify-content:center;gap:8px;width:var(--sw,130px);flex:none;max-height:100%}
-#side button{min-height:46px;font-size:15px;padding:6px 4px;line-height:1.25}
-#side button.go{font-size:17px;min-height:58px}
-@media (max-height:340px){#side button{min-height:40px;font-size:14px}}
+body.full #side{display:flex;flex-direction:column;justify-content:center;gap:6px;width:var(--sw,100px);flex:none;max-height:100%}
+#side button{min-height:36px;font-size:13px;padding:4px 3px;line-height:1.2;border-width:2px;border-radius:12px}
+#side button.go{font-size:14px;min-height:44px}
+@media (max-height:340px){#side button{min-height:32px;font-size:12px}}
 </style>
 </head>
 <body>
 <div class="wrap" id="wrap">
-  <div id="stage"><div id="cvw"><canvas id="scr" width="480" height="240" aria-label="暗棋棋盤"></canvas></div><div id="side"></div></div>
+  <div id="stage"><div id="cvw"><canvas id="scr" width="448" height="222" aria-label="暗棋棋盤"></canvas></div><div id="side"></div></div>
   <div id="menu"></div>
 </div>
 <script>
@@ -472,7 +472,7 @@ var API = null; try { API = parent !== window && parent.AIKB_BANQI ? parent.AIKB
 if (!API) document.body.classList.add('solo');
 function $(i) { return document.getElementById(i); }
 var H16 = BQ.Hidden, CELLS = 32;
-var W = 480, HH = 240, S = 42, BX = 72, BY = 44;
+var W = 448, HH = 222, S = 42, BX = 56, BY = 40;
 var LevelNames = ['', '簡單', '普通', '高手', '大師', '宗師'], LV = [3, 4, 5];
 var PlayerSec = [0, 60, 45, 30, 20, 15], AiSec = [0, 3, 5, 8, 10, 20], DuoSec = 30;
 /* 押金幣：開局先扣 STAKE 枚，贏了退回押注再抽 DRAWS 次扭蛋；和局退回押注 */
@@ -676,7 +676,7 @@ function PaintTable() {
   var x0 = BX - 9, y0 = BY - 9, x1 = BX + S * 8 + 9, y1 = BY + S * 4 + 9;
   for (var y = 0; y < HH; y++) for (var x = 0; x < W; x++) {
     /* 沙灘的邊緣用雜訊做成不規則，外面是海 */
-    var ex = Math.min(x, W - 1 - x), ey = Math.min(y - 30, HH - 20 - y), edge = Math.min(ex + 6, ey) + (Noise(x / 9, y / 9) - 0.5) * 10;
+    var ex = Math.min(x, W - 1 - x), ey = Math.min(y - 26, HH - 6 - y), edge = Math.min(ex + 6, ey) + (Noise(x / 9, y / 9) - 0.5) * 10;
     var p;
     if (edge < 0) {
       var deep = Math.max(0, Math.min(1, -edge / 26));
@@ -721,7 +721,7 @@ function PaintTable() {
   /* 貝殼與海星 */
   function Shell(cx, cy) { for (var y = -6; y <= 5; y++) for (var x = -7; x <= 7; x++) { var r = Math.sqrt(x * x + (y + 6) * (y + 6)); if (r < 11 && y < 4 - Math.abs(x) * 0.1) D(cx + x, cy + y, Math.abs(Math.atan2(x, y + 6) * 6 % 1) < 0.25 ? 0xD87A68 : 0xF8C8B0); } }
   function Star(cx, cy, R, c1) { for (var y = -R; y <= R; y++) for (var x = -R; x <= R; x++) { var a = Math.atan2(y, x), r = Math.sqrt(x * x + y * y), m = R * (0.35 + 0.65 * Math.pow((1 + Math.cos(5 * (a + Math.PI / 2))) / 2, 1.6)); if (r <= m) D(cx + x, cy + y, (x * 3 + y * 7) % 5 === 0 ? 0xFFE0A0 : c1); } }
-  Shell(24, 206); Star(W - 26, 204, 9, 0xF08040); Shell(W - 52, 212); Star(46, 214, 6, 0xE86A50);
+  Shell(20, 208); Star(W - 20, 206, 8, 0xF08040); Star(38, 214, 5, 0xE86A50);
   return px;
 }
 function SDisc(size, face, rim, ring, ringColor) {
@@ -1093,17 +1093,15 @@ function Draw() {
   if (G.State === 'Title') { DrawTitle(); return; }
   DrawBoard();
   Seat(0, 6); Seat(1, W - 132);
-  Mid(4, 12, (G.VsAi ? LevelNames[G.Level] : '雙人') + '　第 ' + (G.Moves + (G.State === 'GameOver' ? 0 : 1)) + ' 手', 0xFFF4C8);
-  if (G.State === 'Dealing') Mid(19, 13, '發牌中…', 0xF8F8F8, true);
-  else if (G.State !== 'GameOver') {
-    if (!Clocked()) Mid(19, 12, '不限時', 0xE0F8F0);
-    else { var s = Seconds(); Mid(18, 14, '剩 ' + s + ' 秒' + (G.extended[G.Turn] ? '' : ''), s <= 10 ? ((G.Frame / 15 | 0) % 2 === 0 ? 0xF84830 : 0xF8B0A0) : 0xF8F8F8, true); }
+  Mid(2, 12, (G.VsAi ? LevelNames[G.Level] : '雙人') + '　第 ' + (G.Moves + (G.State === 'GameOver' ? 0 : 1)) + ' 手', 0xFFF4C8);
+  if (G.State === 'Dealing') Mid(17, 13, '發牌中…', 0xF8F8F8, true);
+  else if (G.State === 'GameOver') { if (G.stake && G.stake.pend) Mid(17, 12, '結算中…', 0xF8D878); }
+  else if (G.hintTime > 0) Mid(17, 12, G.Hint, 0xF8D878);
+  else {
+    if (!Clocked()) Mid(17, 12, '不限時', 0xE0F8F0);
+    else { var s = Seconds(); Mid(16, 14, '剩 ' + s + ' 秒' + (G.extended[G.Turn] ? '' : ''), s <= 10 ? ((G.Frame / 15 | 0) % 2 === 0 ? 0xF84830 : 0xF8B0A0) : 0xF8F8F8, true); }
   }
   DrawTaken();
-  Rect(0, 223, W, 17, 0x0A3A52);
-  Left(8, 225, 12, G.Log, 0xF8F8F0);
-  var t = G.State === 'Playing' ? Notice() : G.State === 'GameOver' ? (G.stake && G.stake.pend ? '結算中…' : '') : '';
-  Right(W - 8, 225, 12, t, 0xF8D878);
   if (G.State === 'Paused') Banner('暫停', G.away ? '按「繼續這一局」接著下' : '點一下棋盤繼續', 0xF8F8F8);
   if (G.State === 'GameOver') Banner(Result(), G.stake && G.result ? G.result : Score(), G.Winner === 2 ? 0xF8F8F8 : G.VsAi && G.Winner === 1 ? 0x80C8F8 : 0xF8D040, G.prizes);
   if (G.Confirming) Banner('確定投降？', '按旁邊的「確定投降」或「取消」', 0xF8D040);
@@ -1167,24 +1165,24 @@ function DrawCursor() {
 /* 上方的雙方名牌；輪到的一方會亮起 */
 function Seat(player, x) {
   var on = (G.State === 'Playing' || G.State === 'Dealing') && G.Turn === player, side = SideOf(player);
-  Rect(x, 3, 126, 28, on ? 0xF8D040 : 0x2A7890); Rect(x + 1, 4, 124, 26, on ? 0x6A4410 : 0x0A3A52);
+  Rect(x, 2, 126, 26, on ? 0xF8D040 : 0x2A7890); Rect(x + 1, 3, 124, 24, on ? 0x6A4410 : 0x0A3A52);
   if (!Disc19) Disc19 = SDisc(19, 0x1C7C98, 0x2A9CB8, 5, 0xF0E0B0);
-  if (side >= 0) Put(Chip(side * 8 + 7), x + 15, 17); else Put(Disc19, x + 15, 17);
-  Left(x + 29, 10, 12, Name(player), 0xF8F8F8);
+  if (side >= 0) Put(Chip(side * 8 + 7), x + 15, 15); else Put(Disc19, x + 15, 15);
+  Left(x + 29, 8, 12, Name(player), 0xF8F8F8);
   var left = 16 - (side < 0 ? 0 : G.Taken.filter(function (p) { return BQ.Side(p) === side; }).length);
-  Left(x + 70, 10, 12, side < 0 ? '未定' : SideName(side) + ' ' + left, side === 0 ? 0xF88870 : side === 1 ? 0xB0D0F0 : 0xC0E0E8);
+  Left(x + 70, 8, 12, side < 0 ? '未定' : SideName(side) + ' ' + left, side === 0 ? 0xF88870 : side === 1 ? 0xB0D0F0 : 0xC0E0E8);
 }
 /* 被吃掉的棋：排在各自那一邊的沙灘上（左邊是你的、右邊是對方的） */
 function DrawTaken() {
   for (var pl = 0; pl < 2; pl++) {
     var side = SideOf(pl); if (side < 0) continue;
     G.Taken.filter(function (p) { return BQ.Side(p) === side; }).sort(function (a, b) { return BQ.Rank(b) - BQ.Rank(a); })
-      .forEach(function (p, k) { var col = k % 3, row = (k / 3) | 0; Put(Chip(p), pl === 0 ? 14 + col * 20 : W - 14 - col * 20, 52 + row * 20); });
+      .forEach(function (p, k) { var col = k % 2, row = (k / 2) | 0; Put(Chip(p), pl === 0 ? 14 + col * 20 : W - 14 - col * 20, 46 + row * 19); });
   }
 }
 function Banner(big, small, rgb, prizes) {
   var n = prizes ? prizes.length : 0, h = 66 + n * 18, y0 = ((HH - h) / 2 | 0) - 4;
-  Rect(86, y0, 308, h, 0xF8E0A0); Rect(88, y0 + 2, 304, h - 4, 0x0E5A78); Rect(91, y0 + 5, 298, h - 10, 0x07314A);
+  var bx = (W - 308) / 2; Rect(bx, y0, 308, h, 0xF8E0A0); Rect(bx + 2, y0 + 2, 304, h - 4, 0x0E5A78); Rect(bx + 5, y0 + 5, 298, h - 10, 0x07314A);
   Mid(y0 + 9, 24, big, rgb, true); Mid(y0 + 42, 12, small, 0xF8F8F0);
   for (var i = 0; i < n; i++) Mid(y0 + 60 + i * 18, 13, '抽到 ' + prizes[i].t, 0xF8E0A0, true);
 }
@@ -1344,7 +1342,7 @@ function layout() {
   if (!G.full) { G.rot = false; st.style.cssText = ''; w.style.cssText = ''; return; }
   var vw = window.innerWidth, vh = window.innerHeight, rot = vh > vw * 1.05, SW = rot ? vh : vw, SH = rot ? vw : vh;
   G.rot = rot;
-  var side = Math.max(104, Math.min(170, SW * 0.17)), k = Math.min((SW - side - 18) / W, (SH - 12) / HH);
+  var side = Math.max(78, Math.min(112, SW * 0.11)), k = Math.min((SW - side - 12) / W, (SH - 6) / HH);
   st.style.cssText = 'width:' + SW + 'px;height:' + SH + 'px;' + (rot ? 'transform:translate(' + vw + 'px,0) rotate(90deg);transform-origin:0 0;' : '') + '--sw:' + side + 'px';
   w.style.cssText = 'width:' + Math.floor(W * k) + 'px;height:' + Math.floor(HH * k) + 'px';
 }
