@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>[分享]有關圖形效能微調問題 | 論壇資源島</title>
+<meta name="theme-color" content="#053049">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🏝️%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://kv1012tiger.github.io/autocad-tw-island/realtime/t22404/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="論壇資源島">
+<meta property="og:title" content="[分享]有關圖形效能微調問題｜論壇資源島">
+<meta property="og:description" content="圖形效能對話方塊 GRAPHICSCONFIG (指令)">
+<meta property="og:url" content="https://kv1012tiger.github.io/autocad-tw-island/realtime/t22404/">
+<meta property="og:image" content="https://kv1012tiger.github.io/autocad-tw-island/assets/og-sea.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="brand" href="../../index.html"><span>🏝️</span>論壇資源島</a>
+    <div class="top-r"><a class="back-pill" href="../../index.html#isle-realtime">← 回即時動態島</a><button class="fs-btn" id="fsBtn" type="button" aria-label="全螢幕"></button></div>
+  </header>
+  <section class="t-hero" style="--c:#ff9a76;--g1:#ff9470;--g2:#b3261e">
+    <div class="res-band" aria-hidden="true"><span class="rs w b0" style="--t:9s;--d:-0.0s"><i><b>🐇</b></i></span><span class="rs w b1" style="--t:12s;--d:-2.3s"><i><b>🐕</b></i></span><span class="rs f b2" style="--t:15s;--d:-4.6s"><i><b>🐦</b></i></span></div>
+    <span class="topic-badge">📰 即時動態島</span>
+    <h1 class="topic-title">📘 [分享]有關圖形效能微調問題</h1>
+    <p class="topic-tagline">圖形效能對話方塊 GRAPHICSCONFIG (指令)</p>
+    <p class="t-meta">✍ Tiger&amp;蘋果爸 · 2018-11-01</p>
+    <div class="topic-acts"><button class="topic-act" id="tShare" type="button" aria-label="複製這篇文章的連結">🔗 分享連結</button><button class="topic-act" id="tFav" type="button" aria-pressed="false">☆ 收藏</button></div>
+    <div class="tag-row">
+
+    </div>
+  </section>
+  <article class="card content">
+<p>圖形效能對話方塊 GRAPHICSCONFIG (指令)</p>
+<img src="images/01.png" alt="[分享]有關圖形效能微調問題" loading="lazy">
+<img src="images/02.png" alt="[分享]有關圖形效能微調問題" loading="lazy">
+<p>問題1：關於螢幕的顯示有時會有殘影等問題</p>
+<p>現在新版本有時候會因為顯示卡支援而產生問題</p>
+<p>通常我會關閉圖形效能！</p>
+<p>大家可以試試看，歡迎回報你的作法～</p>
+<p>方式1:關閉圖形效能</p>
+<img src="images/03.png" alt="[分享]有關圖形效能微調問題" loading="lazy">
+<p>方式2:不關閉圖形效能</p>
+<img src="images/04.png" alt="[分享]有關圖形效能微調問題" loading="lazy">
+<p>--------------------------------------</p>
+<p>問題2：如何選到綠色虛線下方的紅線?</p>
+<p>AutoCAD舊版本的確可以選的到紅線。不過新版本有加入判斷虛線。</p>
+<p>AutoCAD新版本的功能，雖然綠色是虛線，但是他還是完整的一條線，因為綠線的繪圖順序在紅線之上，所以會優先選到綠線。</p>
+<p>可以將此功能【圖形效能】設置【中階模式】恢復舊版模式，即可直接選的到紅線。</p>
+<img src="images/05.png" alt="[分享]有關圖形效能微調問題" loading="lazy">
+<img src="images/06.png" alt="[分享]有關圖形效能微調問題" loading="lazy">
+<p>--------------------------------------</p>
+<p>問題3：重疊線顯示方式想要切換回舊版的顯示方式?</p>
+<p>2D 顯示設定 &gt;&gt; 詳細資料 &gt;&gt; 平滑線顯示 ...打勾取消</p>
+<img src="images/07.png" alt="[分享]有關圖形效能微調問題" loading="lazy">
+<img src="images/08.png" alt="[分享]有關圖形效能微調問題" loading="lazy">
+<p>※官網說明※</p>
+<p>常見問題：什麼原因會造成圖形效能錯誤？</p>
+<p>有時，使用大型的複雜圖面需要用到大量的視訊記憶體。因此，當您目前開啟的圖面超出配置的記憶體限制時，系統會關閉高品質幾何圖形選項，因此您會發現圖面中顯示之物件的品質變差。</p>
+<p>圖形品質變差的情況是暫時性的。關閉所有圖面並重新啟動 AutoCAD，即可還原高品質圖形。</p>
+<p>若要在圖面中工作時停止顯示錯誤訊息，請執行下列操作：</p>
+<p>1.在狀態列的右端，以滑鼠右鍵按一下「圖形效能」(  尋找)。</p>
+<p>2.為可以顯示高品質圖形的裝置清除「高品質」幾何圖形勾選方塊，然後按一下「確定」。</p>
+<p>注意事項：僅部分的總視訊記憶體是配置給高品質幾何圖形設定，以維持系統的穩定性。</p>
+
+  </article>
+  <nav class="topic-nav">
+    <a class="btn-ghost" href="../t22429/index.html">← [秘技技巧04]AutoCAD 掣點縮放技巧</a>
+    <a class="btn-ghost" href="../t22252/index.html">[好康]顧問LINE@-免費2018PDF大全分享 →</a>
+  </nav>
+  <footer class="site-footer">
+    整理自 AutoCAD顧問論壇 · <a href="https://www.autocad-tw.com/t22404-topic" target="_blank" rel="noopener">論壇原文 ↗</a>
+    <div class="license">© 蘋果爸／AutoCAD顧問論壇｜歡迎參考學習，禁止商業用途｜<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hant" target="_blank" rel="noopener license">CC BY-NC-ND 4.0 ↗</a></div>
+  </footer>
+</div>
+<script>
+(function () {
+  if (window.parent === window) return;
+  document.documentElement.classList.add("in-reader");
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest(".topic-nav a");
+    if (!a) return;
+    e.preventDefault();
+    if (a.getAttribute("href").indexOf("index.html") === 0 || a.getAttribute("href").indexOf("../../index.html") === 0) {
+      window.parent.postMessage("close-reader", location.origin);
+    } else {
+      location.replace(a.href);
+    }
+  });
+})();
+</script>
+<script src="../../assets/js/coins.js?v=b1364095"></script>
+<script>if(window.COINS&&window.top===window){COINS.start({ask:false});COINS.read(location.pathname)}</script>
+<script src="../../assets/js/fullscreen.js?v=698a99d5"></script>
+<script src="../../assets/js/lightbox.js?v=91070f28"></script>
+<script src="../../assets/js/topic-actions.js?v=a5d36a54"></script>
+</body>
+</html>
