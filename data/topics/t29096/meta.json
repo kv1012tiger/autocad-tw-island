@@ -1,12 +1,13 @@
 {
   "id": "t29096",
-  "board": "realtime",
-  "order": 143,
-  "icon": "📘",
+  "board": "advanced",
+  "order": 204,
+  "icon": "💻",
   "title": "AutoCAD 聚合線範圍 刪除+選取 基礎功能升級",
   "tagline": "👇聚合線範圍選取+刪除,新增指令",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2024-07-04",
-  "source_url": "https://www.autocad-tw.com/t29096-topic"
+  "source_url": "https://www.autocad-tw.com/t29096-topic",
+  "sub": "f40"
 }

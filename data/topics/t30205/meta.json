@@ -1,12 +1,13 @@
 {
   "id": "t30205",
-  "board": "realtime",
-  "order": 111,
-  "icon": "📘",
+  "board": "advanced",
+  "order": 226,
+  "icon": "💻",
   "title": "AI幫你寫 創建 DWG PDF 資料夾移動檔案",
   "tagline": "我們不用了解AI能做什麼?",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2025-07-30",
-  "source_url": "https://www.autocad-tw.com/t30205-topic"
+  "source_url": "https://www.autocad-tw.com/t30205-topic",
+  "sub": "f40"
 }

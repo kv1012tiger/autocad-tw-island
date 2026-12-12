@@ -1,12 +1,13 @@
 {
   "id": "t30529",
-  "board": "realtime",
-  "order": 70,
-  "icon": "📘",
+  "board": "advanced",
+  "order": 248,
+  "icon": "💻",
   "title": "😱 ADR 手畫 RC 太慢 快用這個結構平面就不用畫了",
   "tagline": "😎 RC結構平面一條條畫梁跟柱，設變改圖就全重來，真的很耗時間。",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2026-03-29",
-  "source_url": "https://www.autocad-tw.com/t30529-topic"
+  "source_url": "https://www.autocad-tw.com/t30529-topic",
+  "sub": "f40"
 }

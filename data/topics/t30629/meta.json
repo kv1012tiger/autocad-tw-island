@@ -1,12 +1,13 @@
 {
   "id": "t30629",
-  "board": "realtime",
-  "order": 6,
-  "icon": "📄",
+  "board": "advanced",
+  "order": 251,
+  "icon": "💻",
   "title": "😱 LOP 室內設計配置多到哭 快升級自訂分類 切換配置 一鍵批次出圖",
   "tagline": "各位工程師、設計師、繪圖員，每天畫圖、出圖是不是常常讓你加班到懷疑人生？",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2026-05-30",
-  "source_url": "https://www.autocad-tw.com/t30629-topic"
+  "source_url": "https://www.autocad-tw.com/t30629-topic",
+  "sub": "f40"
 }

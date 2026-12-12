@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位 | 論壇資源島</title>
+<meta name="theme-color" content="#053049">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🏝️%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://kv1012tiger.github.io/autocad-tw-island/realtime/t22027/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="論壇資源島">
+<meta property="og:title" content="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位｜論壇資源島">
+<meta property="og:description" content="一直以來的繪圖觀念，AutoCAD沒有設置圖面單位的設置，只有使用「新建NEW指…">
+<meta property="og:url" content="https://kv1012tiger.github.io/autocad-tw-island/realtime/t22027/">
+<meta property="og:image" content="https://kv1012tiger.github.io/autocad-tw-island/assets/og-sea.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="brand" href="../../index.html"><span>🏝️</span>論壇資源島</a>
+    <div class="top-r"><a class="back-pill" href="../../index.html#isle-realtime">← 回即時動態島</a><button class="fs-btn" id="fsBtn" type="button" aria-label="全螢幕"></button></div>
+  </header>
+  <section class="t-hero" style="--c:#ff9a76;--g1:#ff9470;--g2:#b3261e">
+    <div class="res-band" aria-hidden="true"><span class="rs w b0" style="--t:9s;--d:-0.0s"><i><b>🐇</b></i></span><span class="rs w b1" style="--t:12s;--d:-2.3s"><i><b>🐕</b></i></span><span class="rs f b2" style="--t:15s;--d:-4.6s"><i><b>🐦</b></i></span></div>
+    <span class="topic-badge">📰 即時動態島</span>
+    <h1 class="topic-title">📘 [報告]AutoCAD DWGUNITS 變更圖面單位及物件單位</h1>
+    <p class="topic-tagline">一直以來的繪圖觀念，AutoCAD沒有設置圖面單位的設置，只有使用「新建NEW指…</p>
+    <p class="t-meta">✍ Tiger&amp;蘋果爸 · 2018-05-09</p>
+    <div class="topic-acts"><button class="topic-act" id="tShare" type="button" aria-label="複製這篇文章的連結">🔗 分享連結</button><button class="topic-act" id="tFav" type="button" aria-pressed="false">☆ 收藏</button></div>
+    <div class="tag-row">
+
+    </div>
+  </section>
+  <article class="card content">
+<p>一直以來的繪圖觀念，AutoCAD沒有設置圖面單位的設置，只有使用「新建NEW指令」，選擇起始樣板檔來開始繪圖作業！</p>
+<p>AutoCAD常用的起始樣板檔有二種，分別為英制「acad.dwt」及公制「acadiso.dwt」，當選好樣板就決定了預設圖面單位。</p>
+<p>PS:如果是3D繪圖作業請選擇acad3D.dwt」或「acadiso3D.dwt」。</p>
+<img src="images/01.png" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<p>有的公司或個人還會自行新增符合工作需求的樣板檔，樣板檔中可以包含圖框、字型、圖層、標註及線型等等。</p>
+<p>若是使用AutoCAD內建的起始樣板檔來畫圖，則要每次新增需要的字型、圖層、標註等等...</p>
+<p>像我就是使用自己的樣板檔，可以一開圖就開始繪圖作業，可省去非常多的時間。</p>
+<p>PS:也可以使用DWG檔案當做起始樣板檔！</p>
+<img src="images/02.png" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<img src="images/03.png" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<p>通常台灣都使用公制樣板「acadiso.dwt」，預設圖面單位為「公釐mm」。</p>
+<p>大多數人或公司使用的圖面繪圖單位為公分，然後開始畫圖一個單位就是1公分。</p>
+<p>舉例：一扇窗寬度120公分，就在圖面繪製120，如果圖面單位決定為公釐，則繪製1200。</p>
+<img src="images/04.png" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<img src="images/05.png" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<p>所以說繪圖作業一開始就決定好圖面單位，一般若是想要變更繪圖單位，需要自行使用「比例SCALE指令」</p>
+<p>將圖面所有物件縮小或是放大，然後還要變更相關的設定(如：圖面整體比例及線型整體比例)。</p>
+<p>其實早期的舊版本已經有提供「-DWGUNITS指令」，可以自動「變更圖面單位及物件單位」。</p>
+<p>想了解的朋友請看以下影片操作。註:建議先備份原始DWG檔案再進行轉換圖面單位！</p>
+<div class="video-frame"><iframe src="https://www.youtube.com/embed/bLZrfoAuUs0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+<p>👇補充有聲影片</p>
+<div class="video-frame"><iframe src="https://www.youtube.com/embed/kh5Ntluc4ls" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+<p>方法一：</p>
+<p>設定標註比例係數+標註套用更新</p>
+<p>方法二：</p>
+<p>修改型式標註-測量比例係數</p>
+<p>方法三：</p>
+<p>縮放指令+修改標註整體比例係數</p>
+<p>方法四(密技)：</p>
+<p>DWGUNITS變更圖面單位及物件單位</p>
+<p>▼延伸閱讀主題：</p>
+<p><a href="../../f44/t621/">[觀念]規劃圖面單位及圖面比例</a></p>
+<img src="images/06.jpg" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<p>Tiger&amp;蘋果爸系統管理員</p>
+<img src="images/07.gif" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<p>文章總數 :  21833</p>
+<p>年齡 :  50</p>
+<p>來自 :  台北市文山區</p>
+<p>職業 :  AutoCAD顧問</p>
+<p>愛好 :  蹓狗/戶外活動/拍照/吸貓</p>
+<p>個性 :  幽默/樂觀/善良</p>
+<p>使用年資 :  20↑</p>
+<p>使用版本 :  AutoCAD 2022</p>
+<p>經驗值 :  93503</p>
+<p>威望值 :  17443</p>
+<p>注冊日期 :  2008-04-23</p>
+<img src="images/08.png" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<img src="images/09.png" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<img src="images/10.png" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<img src="images/11.png" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<img src="images/12.png" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<img src="images/13.png" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<img src="images/14.png" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<img src="images/15.gif" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<img src="images/16.gif" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<img src="images/17.gif" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<img src="images/18.gif" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<img src="images/19.gif" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<img src="images/20.gif" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<img src="images/21.gif" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<img src="images/22.gif" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<img src="images/23.png" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<p><a href="http://mypaper.pchome.com.tw/kv1012tiger" target="_blank" rel="noopener">http://mypaper.pchome.com.tw/kv1012tiger</a></p>
+<p>candybaby0605 likes this post</p>
+<p>Like1</p>
+<p>Dislike</p>
+<img src="images/24.png" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<img src="images/25.png" alt="[報告]AutoCAD DWGUNITS 變更圖面單位及物件單位" loading="lazy">
+<p><a href="https://www.autocad-tw.com/t22027-topic#149461" target="_blank" rel="noopener">回復： [報告]AutoCAD DWGUNITS 變更圖面單位及物件單位</a></p>
+<p>由 leoneriol 2018-05-09, 17:51</p>
+<p>感謝分享,</p>
+<p>目前工作內容多是繪製現場施工圖,主要單位多以cm為主!</p>
+
+
+  </article>
+  <nav class="topic-nav">
+    <a class="btn-ghost" href="../t22029/index.html">← AutoCAD教學 基礎指令測驗題8</a>
+    <a class="btn-ghost" href="../t22009/index.html">[免費下載]Autodesk SketchBook繪畫工具 →</a>
+  </nav>
+  <footer class="site-footer">
+    整理自 AutoCAD顧問論壇 · <a href="https://www.autocad-tw.com/t22027-topic" target="_blank" rel="noopener">論壇原文 ↗</a>
+    <div class="license">© 蘋果爸／AutoCAD顧問論壇｜歡迎參考學習，禁止商業用途｜<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hant" target="_blank" rel="noopener license">CC BY-NC-ND 4.0 ↗</a></div>
+  </footer>
+</div>
+<script>
+(function () {
+  if (window.parent === window) return;
+  document.documentElement.classList.add("in-reader");
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest(".topic-nav a");
+    if (!a) return;
+    e.preventDefault();
+    if (a.getAttribute("href").indexOf("index.html") === 0 || a.getAttribute("href").indexOf("../../index.html") === 0) {
+      window.parent.postMessage("close-reader", location.origin);
+    } else {
+      location.replace(a.href);
+    }
+  });
+})();
+</script>
+<script src="../../assets/js/coins.js?v=b1364095"></script>
+<script>if(window.COINS&&window.top===window){COINS.start({ask:false});COINS.read(location.pathname)}</script>
+<script src="../../assets/js/fullscreen.js?v=698a99d5"></script>
+<script src="../../assets/js/lightbox.js?v=91070f28"></script>
+<script src="../../assets/js/topic-actions.js?v=a5d36a54"></script>
+</body>
+</html>

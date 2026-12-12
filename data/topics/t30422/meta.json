@@ -1,12 +1,13 @@
 {
   "id": "t30422",
-  "board": "realtime",
-  "order": 50,
-  "icon": "📘",
+  "board": "advanced",
+  "order": 240,
+  "icon": "💻",
   "title": "😱 邊界挖空就卡關 智慧陣列閃避中間的洞🚨",
   "tagline": "內建陣列遇到「甜甜圈」地形就掛點？",
   "tags": [],
   "author": "AutoCAD顧問",
   "posted_at": "2026-01-06",
-  "source_url": "https://www.autocad-tw.com/t30422-topic"
+  "source_url": "https://www.autocad-tw.com/t30422-topic",
+  "sub": "f40"
 }

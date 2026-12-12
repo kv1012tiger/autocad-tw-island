@@ -1,12 +1,13 @@
 {
   "id": "t29396",
-  "board": "realtime",
-  "order": 154,
-  "icon": "📘",
+  "board": "advanced",
+  "order": 209,
+  "icon": "💻",
   "title": "AutoCAD圖面 如何將物件Z軸數值回歸為零",
   "tagline": "本篇教學說明三種方式，您有其他方法也請一起分享交流。",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2024-09-08",
-  "source_url": "https://www.autocad-tw.com/t29396-topic"
+  "source_url": "https://www.autocad-tw.com/t29396-topic",
+  "sub": "f40"
 }

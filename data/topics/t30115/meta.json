@@ -1,12 +1,13 @@
 {
   "id": "t30115",
-  "board": "realtime",
-  "order": 105,
-  "icon": "📄",
+  "board": "advanced",
+  "order": 222,
+  "icon": "💻",
   "title": "AutoCAD 多圖框多配置一鍵 PDF 出圖",
   "tagline": "AutoCAD 多圖框多配置一鍵 PDF 出圖",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2025-06-08",
-  "source_url": "https://www.autocad-tw.com/t30115-topic"
+  "source_url": "https://www.autocad-tw.com/t30115-topic",
+  "sub": "f40"
 }

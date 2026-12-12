@@ -1,12 +1,13 @@
 {
   "id": "t30296",
-  "board": "realtime",
-  "order": 121,
-  "icon": "📚",
+  "board": "advanced",
+  "order": 231,
+  "icon": "💻",
   "title": "😫圖層命名超麻煩 自動生成 前綴_圖層_文字_編號...有提示詞下載",
   "tagline": "我的步驟拆解，有機會試試寫程式吧(可下載我的提示詞)",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2025-09-29",
-  "source_url": "https://www.autocad-tw.com/t30296-topic"
+  "source_url": "https://www.autocad-tw.com/t30296-topic",
+  "sub": "f40"
 }

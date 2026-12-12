@@ -1,12 +1,13 @@
 {
   "id": "t30225",
-  "board": "realtime",
-  "order": 113,
-  "icon": "📘",
+  "board": "advanced",
+  "order": 227,
+  "icon": "💻",
   "title": "📍CSV地理座標編碼超簡單！編號佈點一次搞懂",
   "tagline": "「3分鐘學會編號佈點程式！CSV地圖標記神技 ⚡",
   "tags": [],
   "author": "AutoCAD顧問",
   "posted_at": "2025-08-08",
-  "source_url": "https://www.autocad-tw.com/t30225-topic"
+  "source_url": "https://www.autocad-tw.com/t30225-topic",
+  "sub": "f40"
 }

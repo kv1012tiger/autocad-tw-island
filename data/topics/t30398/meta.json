@@ -1,12 +1,13 @@
 {
   "id": "t30398",
-  "board": "realtime",
-  "order": 46,
-  "icon": "📄",
+  "board": "advanced",
+  "order": 237,
+  "icon": "💻",
   "title": "😱 視埠比例調整都跑掉 一鍵自動縮放流程 ✨",
   "tagline": "😱 視埠比例調整都跑掉 一鍵自動縮放流程 ✨",
   "tags": [],
   "author": "AutoCAD顧問",
   "posted_at": "2025-12-17",
-  "source_url": "https://www.autocad-tw.com/t30398-topic"
+  "source_url": "https://www.autocad-tw.com/t30398-topic",
+  "sub": "f40"
 }

@@ -1,12 +1,13 @@
 {
   "id": "t30275",
-  "board": "realtime",
-  "order": 117,
-  "icon": "📘",
+  "board": "advanced",
+  "order": 229,
+  "icon": "💻",
   "title": "😱無聊卻超實用 工程師一鍵算出箍筋支數",
   "tagline": "😱無聊卻超實用 工程師一鍵算出箍筋支數",
   "tags": [],
   "author": "AutoCAD顧問",
   "posted_at": "2025-09-12",
-  "source_url": "https://www.autocad-tw.com/t30275-topic"
+  "source_url": "https://www.autocad-tw.com/t30275-topic",
+  "sub": "f40"
 }

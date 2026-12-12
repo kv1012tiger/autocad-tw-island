@@ -1,12 +1,13 @@
 {
   "id": "t30525",
-  "board": "realtime",
-  "order": 67,
-  "icon": "📘",
+  "board": "advanced",
+  "order": 247,
+  "icon": "💻",
   "title": "😱 每天做一樣的事真痛苦 快來學自動執行一連串 CAD 指令",
   "tagline": "自動執行一連串 AutoCAD 指令（像腳本一樣）",
   "tags": [],
   "author": "AutoCAD顧問",
   "posted_at": "2026-03-24",
-  "source_url": "https://www.autocad-tw.com/t30525-topic"
+  "source_url": "https://www.autocad-tw.com/t30525-topic",
+  "sub": "f40"
 }

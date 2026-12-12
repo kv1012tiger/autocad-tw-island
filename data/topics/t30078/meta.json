@@ -1,12 +1,13 @@
 {
   "id": "t30078",
-  "board": "realtime",
-  "order": 99,
-  "icon": "📄",
+  "board": "advanced",
+  "order": 219,
+  "icon": "💻",
   "title": "AutoCAD 批次套圖框+新增配置 實務篇",
   "tagline": "這回透過實務派蘋果爸，綜合分析業界作法及基礎觀念",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2025-05-10",
-  "source_url": "https://www.autocad-tw.com/t30078-topic"
+  "source_url": "https://www.autocad-tw.com/t30078-topic",
+  "sub": "f40"
 }

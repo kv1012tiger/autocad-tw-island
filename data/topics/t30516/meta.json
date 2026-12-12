@@ -1,12 +1,13 @@
 {
   "id": "t30516",
-  "board": "realtime",
-  "order": 65,
-  "icon": "📘",
+  "board": "advanced",
+  "order": 245,
+  "icon": "💻",
   "title": "😱 SAR 排磁磚修剪邊界算磚縫",
   "tagline": "畫裝修圖還在用傳統 Array 指令慢慢排磁磚、修剪邊界、算磚縫嗎？",
   "tags": [],
   "author": "AutoCAD顧問",
   "posted_at": "2026-03-17",
-  "source_url": "https://www.autocad-tw.com/t30516-topic"
+  "source_url": "https://www.autocad-tw.com/t30516-topic",
+  "sub": "f40"
 }

@@ -1,12 +1,13 @@
 {
   "id": "t30380",
-  "board": "realtime",
-  "order": 45,
-  "icon": "📘",
+  "board": "advanced",
+  "order": 236,
+  "icon": "💻",
   "title": "😱 一條一條改線累到爆 自動伸縮讓我免加班 ㊙️",
   "tagline": "以前伸縮直線都靠手動調、比對、抓點…",
   "tags": [],
   "author": "AutoCAD顧問",
   "posted_at": "2025-12-05",
-  "source_url": "https://www.autocad-tw.com/t30380-topic"
+  "source_url": "https://www.autocad-tw.com/t30380-topic",
+  "sub": "f40"
 }

@@ -1,12 +1,13 @@
 {
   "id": "t30515",
-  "board": "realtime",
-  "order": 64,
-  "icon": "📘",
+  "board": "advanced",
+  "order": 244,
+  "icon": "💻",
   "title": "AASP 面積周長算半天 一鍵封閉邊界自動算圖 😱",
   "tagline": "無論是封閉邊界、線網，還是直接選取圖面上的「房間文字」",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2026-03-15",
-  "source_url": "https://www.autocad-tw.com/t30515-topic"
+  "source_url": "https://www.autocad-tw.com/t30515-topic",
+  "sub": "f40"
 }

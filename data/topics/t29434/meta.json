@@ -1,12 +1,13 @@
 {
   "id": "t29434",
-  "board": "realtime",
-  "order": 156,
-  "icon": "📄",
+  "board": "advanced",
+  "order": 210,
+  "icon": "💻",
   "title": "AutOCAD 一配置多圖框 批次出圖方式",
   "tagline": "AutOCAD 一配置多圖框 批次出圖方式",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2024-09-17",
-  "source_url": "https://www.autocad-tw.com/t29434-topic"
+  "source_url": "https://www.autocad-tw.com/t29434-topic",
+  "sub": "f40"
 }

@@ -1,12 +1,13 @@
 {
   "id": "t27965",
-  "board": "realtime",
-  "order": 31,
-  "icon": "📚",
+  "board": "advanced",
+  "order": 180,
+  "icon": "💻",
   "title": "AutoCAD 數量計算 圖層面積,長度匯出表格CSV",
   "tagline": "AutoCAD 一般數量計算作業，可先將圖面需要計算的物件，透過圖層名稱分類…",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2023-08-27",
-  "source_url": "https://www.autocad-tw.com/t27965-topic"
+  "source_url": "https://www.autocad-tw.com/t27965-topic",
+  "sub": "f40"
 }

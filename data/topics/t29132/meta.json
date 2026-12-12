@@ -1,12 +1,13 @@
 {
   "id": "t29132",
-  "board": "realtime",
-  "order": 146,
-  "icon": "📘",
+  "board": "advanced",
+  "order": 206,
+  "icon": "💻",
   "title": "AutoCAD 拆圖檔套圖框",
   "tagline": "預設方式 可使用 WBLOCK指令 製作dwg檔，然後再使用 INSERT指…",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2024-07-14",
-  "source_url": "https://www.autocad-tw.com/t29132-topic"
+  "source_url": "https://www.autocad-tw.com/t29132-topic",
+  "sub": "f40"
 }

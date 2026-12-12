@@ -1,12 +1,13 @@
 {
   "id": "t30009",
-  "board": "realtime",
-  "order": 92,
-  "icon": "📄",
+  "board": "advanced",
+  "order": 214,
+  "icon": "💻",
   "title": "建築圖字體解決、快速出建築圖與模型一鍵建立配置",
   "tagline": "AutoCAD 工作中所面臨的種種問題與需求",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2025-03-30",
-  "source_url": "https://www.autocad-tw.com/t30009-topic"
+  "source_url": "https://www.autocad-tw.com/t30009-topic",
+  "sub": "f40"
 }

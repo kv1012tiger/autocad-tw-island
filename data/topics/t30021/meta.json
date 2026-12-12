@@ -1,12 +1,13 @@
 {
   "id": "t30021",
-  "board": "realtime",
-  "order": 93,
-  "icon": "📘",
+  "board": "advanced",
+  "order": 215,
+  "icon": "💻",
   "title": "AutoCAD 空間名稱編號 資料萃取數量計算實務篇",
   "tagline": "透過程式快速產生建立空間名稱編號圖層+邊界",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2025-04-03",
-  "source_url": "https://www.autocad-tw.com/t30021-topic"
+  "source_url": "https://www.autocad-tw.com/t30021-topic",
+  "sub": "f40"
 }

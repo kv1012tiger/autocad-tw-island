@@ -1,12 +1,13 @@
 {
   "id": "t29143",
-  "board": "realtime",
-  "order": 147,
-  "icon": "📘",
+  "board": "advanced",
+  "order": 207,
+  "icon": "💻",
   "title": "🚧結構圖實務操作 RC梁編號&柱軸線編號",
   "tagline": "😚指令功能順序模式升級，可以決定[水平(X)/垂直(Y)]順序",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2024-07-17",
-  "source_url": "https://www.autocad-tw.com/t29143-topic"
+  "source_url": "https://www.autocad-tw.com/t29143-topic",
+  "sub": "f40"
 }

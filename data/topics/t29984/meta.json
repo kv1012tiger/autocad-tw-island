@@ -1,12 +1,13 @@
 {
   "id": "t29984",
-  "board": "realtime",
-  "order": 172,
-  "icon": "📘",
+  "board": "advanced",
+  "order": 213,
+  "icon": "💻",
   "title": "✨[分享任務]快看如何多個多邊形範圍 偏移修剪",
   "tagline": "😁這回分享 AI幫你寫「正四邊形聚合線偏移修剪程式」！",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2025-03-16",
-  "source_url": "https://www.autocad-tw.com/t29984-topic"
+  "source_url": "https://www.autocad-tw.com/t29984-topic",
+  "sub": "f40"
 }

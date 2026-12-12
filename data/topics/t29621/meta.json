@@ -1,12 +1,13 @@
 {
   "id": "t29621",
-  "board": "realtime",
-  "order": 159,
-  "icon": "📄",
+  "board": "advanced",
+  "order": 212,
+  "icon": "💻",
   "title": "如何查詢決定圖面比例及出圖比例",
   "tagline": "這回小單元課程預告教你學會【查詢決定圖面比例及出圖比例】",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2024-10-27",
-  "source_url": "https://www.autocad-tw.com/t29621-topic"
+  "source_url": "https://www.autocad-tw.com/t29621-topic",
+  "sub": "f40"
 }

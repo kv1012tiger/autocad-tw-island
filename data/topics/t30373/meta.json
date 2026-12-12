@@ -1,12 +1,13 @@
 {
   "id": "t30373",
-  "board": "realtime",
-  "order": 44,
-  "icon": "📏",
+  "board": "advanced",
+  "order": 235,
+  "icon": "💻",
   "title": "✨ 一鍵生成結構平面 柱子 主梁 小梁 尺寸+數量一次畫好",
   "tagline": "以前畫結構平面是什麼？",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2025-11-30",
-  "source_url": "https://www.autocad-tw.com/t30373-topic"
+  "source_url": "https://www.autocad-tw.com/t30373-topic",
+  "sub": "f40"
 }

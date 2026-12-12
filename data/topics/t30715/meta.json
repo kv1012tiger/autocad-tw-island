@@ -1,12 +1,13 @@
 {
   "id": "t30715",
-  "board": "realtime",
-  "order": 16,
-  "icon": "📘",
+  "board": "advanced",
+  "order": 252,
+  "icon": "💻",
   "title": "磁磚填充線不用再手動畫 一鍵自動做 PAT 直接用",
   "tagline": "磁磚填充線每次都要自己算、自己改 PAT，真的很花時間。",
   "tags": [],
   "author": "AutoCAD顧問",
   "posted_at": "2026-08-28",
-  "source_url": "https://www.autocad-tw.com/t30715-topic"
+  "source_url": "https://www.autocad-tw.com/t30715-topic",
+  "sub": "f40"
 }

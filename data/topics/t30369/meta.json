@@ -1,12 +1,13 @@
 {
   "id": "t30369",
-  "board": "realtime",
-  "order": 42,
-  "icon": "📘",
+  "board": "advanced",
+  "order": 233,
+  "icon": "💻",
   "title": "😩 手動編號到懷疑人生 快用一鍵自動排列編號 升級DCL",
   "tagline": "功能整合升級DCL介面(升級套用性質+插入預覽)",
   "tags": [],
   "author": "AutoCAD顧問",
   "posted_at": "2025-11-28",
-  "source_url": "https://www.autocad-tw.com/t30369-topic"
+  "source_url": "https://www.autocad-tw.com/t30369-topic",
+  "sub": "f40"
 }

@@ -1,12 +1,13 @@
 {
   "id": "t30278",
-  "board": "realtime",
-  "order": 118,
-  "icon": "📏",
+  "board": "advanced",
+  "order": 230,
+  "icon": "💻",
   "title": "😱無聊卻超實用 問號亂碼繪圖員一鍵文字全現形",
   "tagline": "你是不是常常打開圖面…",
   "tags": [],
   "author": "AutoCAD顧問",
   "posted_at": "2025-09-16",
-  "source_url": "https://www.autocad-tw.com/t30278-topic"
+  "source_url": "https://www.autocad-tw.com/t30278-topic",
+  "sub": "f40"
 }

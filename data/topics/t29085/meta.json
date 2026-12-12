@@ -1,12 +1,13 @@
 {
   "id": "t29085",
-  "board": "realtime",
-  "order": 142,
-  "icon": "📘",
+  "board": "advanced",
+  "order": 203,
+  "icon": "💻",
   "title": "AutoCAD BWP SWP EWP 多邊形聚合線範圍 選取+刪除",
   "tagline": "AutoCAD BWP SWP EWP 多邊形聚合線範圍 選取+刪除",
   "tags": [],
   "author": "AutoCAD顧問",
   "posted_at": "2024-07-01",
-  "source_url": "https://www.autocad-tw.com/t29085-topic"
+  "source_url": "https://www.autocad-tw.com/t29085-topic",
+  "sub": "f40"
 }
