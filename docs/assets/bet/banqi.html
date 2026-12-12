@@ -119,7 +119,7 @@ var BQ = (function () {
     this.nodes = 0; this.budget = Infinity; this.stopped = false; this.count = new Int32Array(16);
   }
   Brain.prototype.Choose = function () {
-    if (this.level >= 4) return new Master(this.b, this.pool, this.me, this.quiet, this.seen, this.level === 5 ? Master.GrandLimit : Master.Limit, this.deadline).Choose();
+    if (this.level >= 4) { var ms = new Master(this.b, this.pool, this.me, this.quiet, this.seen, this.level === 5 ? Master.GrandLimit : Master.Limit, this.deadline), mm = ms.Choose(); this.top = ms.top; return mm; }
     var b = this.b, list = new Int32Array(160), n = All(b, this.me, list, false);
     for (var i = 0; i < Cells; i++) if (b[i] === Hidden) list[n++] = i * 32 + i;
     if (n <= 1) return n === 1 ? list[0] : -1;
@@ -139,7 +139,7 @@ var BQ = (function () {
       if (this.stopped || this.cancel) break;
       scored.sort(function (x, y) { return y.v - x.v; });
       order = scored.map(function (s) { return s.m; });
-      best = order[0];
+      best = order[0]; this.top = top;
       if (top > Win / 2) break;
     }
     return best;
@@ -290,7 +290,7 @@ var BQ = (function () {
       }
       best = flips.length > 0 && (moves.length === 0 || flips[0].V > top) ? flips[0].M : moves[0].M;
       top = flips.length > 0 ? Math.max(top, flips[0].V) : top;
-      this.Depth = depth;
+      this.Depth = depth; this.top = top;
       if (Math.abs(top) > Win / 2 && flips.length === 0 || top > Win / 2) break;
       if (now() - this.t0 > this.limit * 0.5 || now() > this.t0 + (this.deadline - this.t0) * 0.5) break; // 下一層多半算不完
       /* 越深越只留下有希望的翻棋位置，把時間用在關鍵的地方 */
@@ -459,7 +459,7 @@ var BQ = (function () {
   };
 
   return { Cols: Cols, Rows: Rows, Cells: Cells, Hidden: Hidden, DrawAfter: DrawAfter, Counts: Counts, Side: Side, Rank: Rank, Glyph: Glyph,
-    Near: Near, Beats: Beats, From: From, All: All, Key: Key, Brain: Brain, Master: Master, mf: mf, mt: mt };
+    Near: Near, Beats: Beats, From: From, All: All, Key: Key, Lost: Win / 2, Brain: Brain, Master: Master, mf: mf, mt: mt };
 })();
 </script>
 <script>
@@ -676,10 +676,19 @@ function Answer(yes) {
   if (yes) { var loser = G.VsAi ? 0 : G.Turn; Finish(loser, Name(loser) + '投降'); }
   else Audio.Play('tick');
 }
+/* 電腦投降：輪到電腦時，它剩下的棋（含還蓋著的）不到 5 顆，而且你的棋力至少是它的 2.5 倍。後台結算用同一套條件重算 */
+var RESIGN_W = [0, 2, 4, 3, 4, 5, 6, 7];
+function AiHopeless() {
+  if (!G.VsAi || G.FirstSide < 0 || !AiTurn()) return false;
+  var me = SideOf(0), pv = 0, av = 0, an = 0;
+  for (var i = 0; i < CELLS; i++) { var p = G.board[i]; if (!p) continue; if ((p >> 3 & 1) === me) pv += RESIGN_W[p & 7]; else { av += RESIGN_W[p & 7]; an++; } }
+  return an > 0 && an <= 4 && pv * 2 >= av * 5;
+}
+function AiResign() { G.aiResign = true; Finish(1, '電腦投降，你贏了'); }
 /* 投降或超時：直接結束這一局 */
 function Finish(loser, log, timeout) {
   StopThinking(); Deselect(); G.Anim = null; G.hintTime = 0;
-  G.forfeit = true; G.timeout = !!timeout; G.Winner = 1 - loser; G.Log = log; G.State = 'GameOver'; G.Tally[G.Winner]++; Audio.Music('');
+  G.forfeit = true; G.timeout = !!timeout; if (loser !== 1 || !G.VsAi) G.aiResign = false; G.Winner = 1 - loser; G.Log = log; G.State = 'GameOver'; G.Tally[G.Winner]++; Audio.Music('');
   Audio.Play(G.VsAi && G.Winner === 1 ? 'lose' : 'win');
   Over();
 }
@@ -703,7 +712,7 @@ function Deal(deck) {
   G.board = deck.slice(); G.deckAt = deck.slice(); G.up = new Array(CELLS).fill(false);
   G.FirstSide = G.Winner = -1; G.Turn = G.Quiet = G.Moves = 0; G.Taken = []; G.LastMove = -1; G.Anim = null; G.Log = ''; G.hintTime = 0;
   G.history = []; G.seen = {}; G.mlog = []; Deselect(); Refresh();
-  G.extended = [false, false]; G.Confirming = false; G.forfeit = false; G.timeout = false; G.result = ''; ResetClock();
+  G.extended = [false, false]; G.Confirming = false; G.forfeit = false; G.aiResign = false; G.timeout = false; G.result = ''; ResetClock();
 }
 function Refresh() { for (var i = 0; i < CELLS; i++) G.View[i] = G.board[i] === 0 ? 0 : G.up[i] ? G.board[i] : H16; }
 function Begin() { G.State = 'Playing'; Audio.Music('play'); Audio.Play('start'); ui(); }
@@ -850,9 +859,9 @@ function Life(a) { return Travel(a) + (a.Victim !== 0 ? 14 : 0); }
 var worker = null, wseq = 0;
 function makeWorker() {
   try {
-    var src = $('bqcore').textContent + '\nonmessage=function(e){var d=e.data,m=-1;try{m=new BQ.Brain(d.view,d.pool,d.side,d.level,d.quiet,d.seen,Date.now()+d.ms).Choose()}catch(x){}postMessage({id:d.id,m:m})};';
+    var src = $('bqcore').textContent + '\nonmessage=function(e){var d=e.data,m=-1,br=null;try{br=new BQ.Brain(d.view,d.pool,d.side,d.level,d.quiet,d.seen,Date.now()+d.ms);m=br.Choose()}catch(x){}postMessage({id:d.id,m:m,top:br&&br.top})};';
     var w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
-    w.onmessage = function (e) { if (G.thinking && G.thinking.id === e.data.id) G.thinking.m = e.data.m; };
+    w.onmessage = function (e) { if (G.thinking && G.thinking.id === e.data.id) { G.thinking.top = e.data.top; G.thinking.m = e.data.m; } };
     return w;
   } catch (e) { return null; }
 }
@@ -863,7 +872,7 @@ function StartThinking() {
   G.thinking = { id: d.id, m: null }; G.thinkTime = 0;
   if (!worker) worker = makeWorker();
   if (worker) worker.postMessage(d);
-  else setTimeout(function () { var m = new BQ.Brain(d.view, d.pool, d.side, d.level, d.quiet, d.seen, Date.now() + d.ms).Choose(); if (G.thinking && G.thinking.id === d.id) G.thinking.m = m; }, 30);
+  else setTimeout(function () { var br = new BQ.Brain(d.view, d.pool, d.side, d.level, d.quiet, d.seen, Date.now() + d.ms), m = br.Choose(); if (G.thinking && G.thinking.id === d.id) { G.thinking.top = br.top; G.thinking.m = m; } }, 30);
 }
 /* 停止思考：背景執行緒直接換一個新的，舊的不管算到哪裡都丟掉 */
 function StopThinking() { if (G.thinking && G.thinking.m === null && worker) { worker.terminate(); worker = null; } G.thinking = null; }
@@ -892,8 +901,10 @@ function Step() {
     if (G.clock === 0 && !AiTurn()) { Finish(G.Turn, Name(G.Turn) + '超時，判負', true); return; }
   }
   if (!AiTurn()) return;
-  if (!G.thinking) { StartThinking(); return; }
+  if (!G.thinking) { if (AiHopeless()) { AiResign(); return; } StartThinking(); return; }
   if (++G.thinkTime < 30 || G.thinking.m === null) return;
+  /* 練習局：電腦算出自己必輸也投降（押金幣的局只看棋力，後台才能驗證） */
+  if (!G.stake && G.thinking.top < -BQ.Lost) { AiResign(); return; }
   var m = G.thinking.m; G.thinking = null;
   if (m >= 0) Do(m);
 }
@@ -907,7 +918,7 @@ function clearSave() { try { localStorage.removeItem(skey()); } catch (e) {} }
 function Over() {
   ui();
   if (!G.stake || G.stake.pend) return;
-  var why = !G.forfeit ? 'end' : G.timeout ? 'to' : 'sur';
+  var why = !G.forfeit ? 'end' : G.timeout ? 'to' : G.aiResign ? 'ai' : 'sur';
   G.stake.pend = { gid: G.stake.gid, mv: G.mlog.join('.'), why: why };
   save(); settle();
 }
@@ -1029,7 +1040,7 @@ function Draw() {
   if (G.State === 'GameOver') Banner(Result(), G.stake && G.result ? G.result : Score(), G.Winner === 2 ? 0xF8F8F8 : G.VsAi && G.Winner === 1 ? 0x80C8F8 : 0xF8D040, G.prizes);
   if (G.Confirming) Banner('確定投降？', '按旁邊的「確定投降」或「取消」', 0xF8D040);
 }
-function Result() { return G.Winner === 2 ? '和局' : G.VsAi ? (G.Winner === 0 ? '你贏了！' : '電腦獲勝') : Name(G.Winner) + '獲勝'; }
+function Result() { return G.Winner === 2 ? '和局' : G.VsAi ? (G.Winner === 0 ? (G.aiResign ? '電腦投降，你贏了！' : '你贏了！') : '電腦獲勝') : Name(G.Winner) + '獲勝'; }
 function Score() { return Name(0) + ' ' + G.Tally[0] + ' 勝　' + Name(1) + ' ' + G.Tally[1] + ' 勝　和 ' + G.Tally[2]; }
 function Tile(i, col, a) { cx.fillStyle = hex(col, a); cx.fillRect(BX + i % 8 * S + 0.6, BY + (i / 8 | 0) * S + 0.6, S - 1.2, S - 1.2); }
 function DrawBoard() {

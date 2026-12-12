@@ -148,6 +148,12 @@ function bqReplay_(deck, mv, why, ms) {
     winner = !any ? 1 - turn : (vv.indexOf(16) < 0 && !canMove) ? 1 - turn : quiet >= 50 ? 2 : -1;
   }
   if (ms < ai * 400) return { win: 0, bad: 1 };   // 電腦每一步至少要半秒，太快代表不是真的下出來的
+  if (why === 'ai') {   // 電腦投降：輪到電腦、電腦剩不到 5 顆（含暗棋），而且玩家棋力至少是電腦的 2.5 倍（和網頁同一套條件）
+    var rw = [0, 2, 4, 3, 4, 5, 6, 7], pv = 0, av = 0, an = 0;
+    if (winner >= 0 || first < 0 || turn !== 1) return { win: 0, bad: 1 };
+    for (i = 0; i < 32; i++) { if (!b[i]) continue; if ((b[i] >> 3 & 1) === first) pv += rw[b[i] & 7]; else { av += rw[b[i] & 7]; an++; } }
+    return an > 0 && an <= 4 && pv * 2 >= av * 5 ? { win: 1 } : { win: 0, bad: 1 };
+  }
   if (why !== 'end') return { win: 0 };   // 投降、超時
   if (winner < 0) return { win: 0, bad: 1 };
   return { win: winner === 0 ? 1 : winner === 2 ? 2 : 0 };
