@@ -85,7 +85,7 @@ var GOLD_STOCK_MIN = 23, GOLD_STOCK_MAX = 23, GOLD_MAX = 3;   // 每座金礦每
 var RPS_WIN = 3, RPS_MAX = 24;   // v58 猜拳：贏 3 枚、連勝加倍、單局最多 24 枚
 /* v172 暗棋島（AutoCAD 暗棋 v2.3.1 的網頁版）。v173：只留高手（3）、大師（4）、宗師（5）；開局先押金幣 BQ_STAKE，
    贏了退回押注再抽扭蛋獎品 BQ_DRAW 次（和扭蛋島同一份獎品與機率，不算扭蛋島的次數），和局退回押注；每天 BQ_DAY 局。
-   v179：押注改成 3／5／10 枚，贏了也不退；贏了改成增加扭蛋島抽獎次數 BQ_DRAW（存在小島 gb，可累積、不過期，用完每天的次數才用；每次照樣付 GACHA_COST），和局也不退；每天 5 局。
+   v179：押注改成 3／5／10 枚，贏了也不退；贏了改成增加扭蛋島抽獎次數 BQ_DRAW（存在小島 gb，可累積、不過期，用完每天的次數才用；每次照樣付 GACHA_COST），和局也不退；每天 5 局。v183：和局退回押注；加上禁止長捉（BQ_CHASE）。
    規則：無翻無吃 BQ_QUIET 步和局；同一方同一顆棋在兩格之間來回 4 步後，第 5 步不能再走同一來回（違規判不合格）；提和（why=draw）記和局 */
 var BQ_QUIET = 30;
 var BQ_STAKE = [0, 0, 0, 3, 5, 10], BQ_DRAW = [0, 0, 0, 1, 2, 3], BQ_DAY = 5;
@@ -130,22 +130,54 @@ function bqFrom_(b, at) {
   return out;
 }
 /* 用後台發的牌把整局重下一遍：每一步都要合規則、輪流下，最後的輸贏由這裡判斷（網頁送來的結果不算數）。回傳 win：1 玩家贏、2 和局、0 輸 */
+/* v183 禁止長捉（和網頁 core.js 同一套）：同一顆棋連續追同一顆對手棋 BQ_CHASE 步，下一步不能再走到「還能吃到那顆棋」的空格（全部走法都被禁又沒暗棋時例外） */
+var BQ_CHASE = 5;
+function bqThreats_(v, at) { return bqFrom_(v, at).filter(function (m) { return v[m & 31] !== 0; }).map(function (m) { return m & 31; }); }
+function bqChaseStep_(ch, v, m, who, took) {
+  var f = m >> 5, t = m & 31, o = ch[1 - who], c = ch[who];
+  if (o.n) { if (t === o.p) o.n = 0; else if (f === o.x && f !== t) o.x = t; }
+  if (f === t || took) { c.n = 0; return; }
+  var T = bqThreats_(v, t);
+  if (c.n && f === c.p && T.indexOf(c.x) >= 0) { c.n++; c.p = t; }
+  else if (T.length) { c.p = t; c.x = T[0]; c.n = 1; }
+  else c.n = 0;
+}
+function bqChaseBan_(ch, v, who) {
+  var c = ch[who], r = [];
+  if (c.n < BQ_CHASE || c.p < 0 || v[c.p] === 0 || v[c.p] === 16) return r;
+  bqFrom_(v, c.p).forEach(function (m) {
+    var t = m & 31; if (v[t] !== 0) return;
+    var pc = v[c.p]; v[t] = pc; v[c.p] = 0; var T = bqThreats_(v, t); v[c.p] = pc; v[t] = 0;
+    if (T.indexOf(c.x) >= 0) r.push(m);
+  });
+  return r;
+}
 function bqReplay_(deck, mv, why, ms) {
-  var list = mv ? String(mv).split('.') : [], b = deck.slice(), up = [], first = -1, turn = 0, quiet = 0, winner = -1, ai = 0, i, rh = [[], []];
+  var list = mv ? String(mv).split('.') : [], b = deck.slice(), up = [], first = -1, turn = 0, quiet = 0, winner = -1, ai = 0, i, rh = [[], []], ch = [{ p: -1, x: -1, n: 0 }, { p: -1, x: -1, n: 0 }];
   for (i = 0; i < 32; i++) up.push(false);
   if (list.length > 3000) return { win: 0, bad: 1 };
   var view = function () { var v = []; for (var k = 0; k < 32; k++) v.push(b[k] === 0 ? 0 : up[k] ? b[k] : 16); return v; };
   for (i = 0; i < list.length; i++) {
     var m = Number(list[i]); if (!(m >= 0 && m < 1024) || Math.floor(m) !== m || winner >= 0) return { win: 0, bad: 1 };
     var f = m >> 5, t = m & 31, hh = rh[turn];
-    if (f !== t && hh.length === 4 && hh[0] === m && hh[2] === m && hh[1] === t * 32 + f && hh[3] === t * 32 + f) return { win: 0, bad: 1 };   // 來回走子限制
+    var sh = hh.length === 4 && (hh[0] >> 5) !== (hh[0] & 31) && hh[2] === hh[0] && hh[3] === hh[1] && hh[1] === (hh[0] & 31) * 32 + (hh[0] >> 5) ? hh[0] : -1;   // 來回走子限制：這步不能走
     hh.push(m); if (hh.length > 4) hh.shift();
+    if (f !== t && first >= 0) {   // v183 禁止長捉＋來回走子；全部走法都被禁又沒有暗棋時例外（和網頁一樣）
+      var v0 = view(), cb = bqChaseBan_(ch, v0, turn); if (sh >= 0 && cb.indexOf(sh) < 0) cb.push(sh);
+      if (cb.indexOf(m) >= 0) {
+        var sd0 = turn === 0 ? first : 1 - first, alt = v0.indexOf(16) >= 0;
+        for (var k0 = 0; k0 < 32 && !alt; k0++) if (v0[k0] !== 0 && v0[k0] !== 16 && (v0[k0] >> 3 & 1) === sd0 && bqFrom_(v0, k0).some(function (x) { return cb.indexOf(x) < 0; })) alt = true;
+        if (alt) return { win: 0, bad: 1 };
+      }
+    }
+    var took = 0;
     if (f === t) { if (b[f] === 0 || up[f]) return { win: 0, bad: 1 }; up[f] = true; quiet = 0; if (first < 0) first = b[f] >> 3 & 1; }
     else {
       var sd = first < 0 ? -1 : turn === 0 ? first : 1 - first, v = view();
       if (sd < 0 || v[f] === 0 || v[f] === 16 || (v[f] >> 3 & 1) !== sd || bqFrom_(v, f).indexOf(m) < 0) return { win: 0, bad: 1 };
-      var q = b[t]; b[t] = b[f]; up[t] = true; b[f] = 0; up[f] = false; quiet = q ? 0 : quiet + 1;
+      var q = b[t]; b[t] = b[f]; up[t] = true; b[f] = 0; up[f] = false; quiet = q ? 0 : quiet + 1; took = q ? 1 : 0;
     }
+    bqChaseStep_(ch, view(), m, turn, took);
     if (turn === 1) ai++;
     turn = 1 - turn;
     var s2 = turn === 0 ? first : 1 - first, any = false, vv = view(), canMove = false;
@@ -159,7 +191,7 @@ function bqReplay_(deck, mv, why, ms) {
     for (i = 0; i < 32; i++) { if (!b[i]) continue; if ((b[i] >> 3 & 1) === first) pv += rw[b[i] & 7]; else { av += rw[b[i] & 7]; an++; } }
     return an > 0 && an <= 6 && pv >= av * 2 ? { win: 1 } : { win: 0, bad: 1 };
   }
-  if (why === 'draw') return winner < 0 ? { win: 2 } : { win: 0, bad: 1 };   // 提和：電腦同意就記和局（押注不退，不用另外驗證）
+  if (why === 'draw') return winner < 0 ? { win: 2 } : { win: 0, bad: 1 };   // 提和：電腦同意就記和局（v183 退回押注）
   if (why !== 'end') return { win: 0 };   // 投降、超時
   if (winner < 0) return { win: 0, bad: 1 };
   return { win: winner === 0 ? 1 : winner === 2 ? 2 : 0 };
@@ -1552,7 +1584,8 @@ function handle_(q) {
         else if (!bq.g || bq.g.id !== bgid) return { ok: false, err: 'bqgone', p: me };
         else {
           var bg = bq.g, brp = bqReplay_(bg.deck, String(q.mv || ''), String(q.why || ''), Date.now() - num_(bg.t));
-          var bback = 0;   // v179 押注不論輸贏和都不退
+          var bback = brp.win === 2 && !brp.bad ? BQ_STAKE[bg.lv] : 0;   // v179 輸贏不退；v183 和局退回押注
+          if (bback) r[C.bal] = num_(r[C.bal]) + bback;
           res.bq = { win: brp.win, back: bback, lv: bg.lv };
           if (brp.win === 1) { bqx.gb = num_(bqx.gb) + BQ_DRAW[bg.lv]; res.bq.draws = BQ_DRAW[bg.lv]; res.bq.gb = bqx.gb; }   // v179 贏了：扭蛋島抽獎次數 +1／+2／+3
           if (brp.bad) res.bq.bad = 1;

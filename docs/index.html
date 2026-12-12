@@ -3868,7 +3868,7 @@ function renderGacha(){
   if(code)gaLoad();
 }
 /* v172 暗棋島：頁面在 assets/bet/banqi.html（iframe），規則與電腦照 AutoCAD 暗棋 v2.3.1；開局發牌、扣押注、結算都由後台決定 */
-var BANQI_V='2026121301',BQS={left:null,owner:null};
+var BANQI_V='2026121302',BQS={left:null,owner:null};
 function bqSyncF(){var f=$('bqF');try{if(f&&f.contentWindow&&f.contentWindow.bqSync)f.contentWindow.bqSync()}catch(e){}}
 function bqErr(j){var e=j&&j.err;return e==='bqmax'?'今天 10 局押金幣都下完了，選「練習」還可以繼續玩':e==='nocoin'?'金幣不夠押這個難度':e==='bqgone'?'這局已經被新開的局取代':COINS.errText(j)}
 function bqLoad(){var code=COINS.get().code;if(!code)return;COINS.api({a:'bq',op:'st'}).then(function(j){if(COINS.get().code!==code)return;if(j&&j.ok&&j.bq)BQS.left=j.bq.left;bqSyncF()}).catch(function(){})}
@@ -3892,10 +3892,10 @@ window.AIKB_BANQI={
 function renderBanqi(){
   pBody.innerHTML='<div class="ph" style="--c:#f59e0b"><span class="ph-e">♟️</span><div><div class="p-kicker">BANQI ISLAND・暗棋島</div><h3 id="pTitle">暗棋島</h3><p>押金幣和電腦對下，贏了增加扭蛋島抽獎次數（高手 +1、大師 +2、宗師 +3）</p></div></div>'+
     '<iframe class="bet-f" id="bqF" src="assets/bet/banqi.html?v='+BANQI_V+'" title="暗棋島" scrolling="no" allow="fullscreen"></iframe>'+
-    '<div class="p-sec"><h4>🎁 押注與獎勵</h4><p class="mi-note">開局時先扣押注，不論輸、贏、和都不退。贏了增加扭蛋島抽獎次數（存起來可累積、不過期；扭蛋島每天 3 次用完後才用，每抽一次一樣付 5 枚金幣）。</p>'+
-    '<table class="cad-t"><tr><th>電腦難度</th><th>押注（不退）</th><th>贏了</th><th>你每步限時</th></tr><tr><td>高手</td><td>🪙 3</td><td>扭蛋 +1 次</td><td>30 秒</td></tr><tr><td>大師</td><td>🪙 5</td><td>扭蛋 +2 次</td><td>20 秒</td></tr><tr><td>宗師</td><td>🪙 10</td><td>扭蛋 +3 次</td><td>25 秒</td></tr></table>'+
-    '<p class="mi-note">每天 5 局押金幣，之後選「練習」還能一直玩（沒有獎勵）。超時、投降都算輸；輪到你時可以按「🤝 提和」，電腦沒有贏面就會同意（算和局），每局最多提 3 次；電腦看到自己沒救也會直接投降。押金幣的局不能悔棋。按「開始」後會變成橫式全螢幕，按「✕ 離開」回到這裡，下次打開也會接著下（每一步重新倒數）。</p></div>'+
-    '<div class="p-sec"><h4>📖 規則</h4><p>8×4 半盤 32 子，你先翻第一顆，翻到的顏色就是你的陣營。大小：帥將 > 仕士 > 相象 > 俥車 > 傌馬 > 炮包 > 兵卒，同階可以互吃；兵卒可以吃帥將，帥將不能吃兵卒。每次上下左右走一格；炮包吃子要在同一直線上隔正好一顆棋（明暗皆可），距離不限。吃光對方或對方沒棋可走就贏；雙方合計連續 30 步沒有翻棋也沒有吃子算和局。同一顆棋在兩格之間來回走滿 4 步後，第 5 步不能再走同一個來回，要換一步。</p>'+
+    '<div class="p-sec"><h4>🎁 押注與獎勵</h4><p class="mi-note">開局時先扣押注，輸、贏都不退，和局會退回押注。贏了增加扭蛋島抽獎次數（存起來可累積、不過期；扭蛋島每天 3 次用完後才用，每抽一次一樣付 5 枚金幣）。</p>'+
+    '<table class="cad-t"><tr><th>電腦難度</th><th>押注</th><th>贏了</th><th>你每步限時</th></tr><tr><td>高手</td><td>🪙 3</td><td>扭蛋 +1 次</td><td>30 秒</td></tr><tr><td>大師</td><td>🪙 5</td><td>扭蛋 +2 次</td><td>20 秒</td></tr><tr><td>宗師</td><td>🪙 10</td><td>扭蛋 +3 次</td><td>25 秒</td></tr></table>'+
+    '<p class="mi-note">每天 5 局押金幣，之後選「練習」還能一直玩（沒有獎勵）。超時、投降都算輸；輪到你時可以按「🤝 提和」，電腦沒有贏面就會同意（算和局，退回押注），每局最多提 3 次；電腦看到自己沒救也會直接投降。押金幣的局不能悔棋。按「開始」後會變成橫式全螢幕，按「✕ 離開」回到這裡，下次打開也會接著下（每一步重新倒數）。</p></div>'+
+    '<div class="p-sec"><h4>📖 規則</h4><p>8×4 半盤 32 子，你先翻第一顆，翻到的顏色就是你的陣營。大小：帥將 > 仕士 > 相象 > 俥車 > 傌馬 > 炮包 > 兵卒，同階可以互吃；兵卒可以吃帥將，帥將不能吃兵卒。每次上下左右走一格；炮包吃子要在同一直線上隔正好一顆棋（明暗皆可），距離不限。吃光對方或對方沒棋可走就贏；雙方合計連續 30 步沒有翻棋也沒有吃子算和局。同一顆棋在兩格之間來回走滿 4 步後，第 5 步不能再走同一個來回，要換一步；同一顆棋也不能一直追同一顆棋，連續追 5 步後，第 6 步要換別的走法（只剩這一步能走時例外），電腦也一樣。</p>'+
     '<p>每局可以延長一次。電腦只知道還有哪些棋沒翻開，不會偷看暗棋。</p><p class="mi-note">音樂和音效預設靜音，點「🔇 靜音」切換。也能選「👥 雙人」兩人輪流下（不押金幣）。</p></div>';
   $('pStep').textContent='♟️ 暗棋島';footSimple('← 回地圖','');pNext.hidden=true;
   bqLoad();
