@@ -121,7 +121,7 @@ var BQ = (function () {
     this.nodes = 0; this.budget = Infinity; this.stopped = false; this.count = new Int32Array(16);
   }
   Brain.prototype.Choose = function () {
-    if (this.level >= 3) { var ms = new Master(this.b, this.pool, this.me, this.quiet, this.seen, Master.Limits[this.level] || Master.Limit, this.deadline), mm = (ms.ban = this.ban, ms.Choose()); this.top = ms.top; return mm; }
+    if (this.level >= 3) { var ms = new Master(this.b, this.pool, this.me, this.quiet, this.seen, Master.Limits[this.level] || Master.Limit, this.deadline), mm = (ms.ban = this.ban, ms.soft = Master.Soft[this.level], ms.Choose()); this.top = ms.top; return mm; }
     var b = this.b, list = new Int32Array(160), n = All(b, this.me, list, false);
     for (var i = 0; i < Cells; i++) if (b[i] === Hidden) list[n++] = i * 32 + i;
     if (n <= 1) return n === 1 ? list[0] : -1;
@@ -256,11 +256,14 @@ var BQ = (function () {
     tables(); TM.fill(0);
     this.view = view; this.pool = pool; this.me = side; this.quiet = quiet; this.seen = seen || {};
     this.limit = limit || Master.Limit; this.t0 = now(); this.deadline = Math.min(deadline || Infinity, this.t0 + this.limit); this.stop = false; this.Depth = 0;
+    this.hard = this.deadline; this.soft = 0; this.stable = 0;
   }
   /* 每步最長思考時間（毫秒）：大師、宗師 */
   Master.Limit = 4800; Master.GrandLimit = 15000;
   /* v179 難度各升一級：高手＝原本大師、大師＝原本宗師、宗師再想更久 */
   Master.Limits = [0, 0, 0, 4800, 15000, 25000];
+  /* v182 該想久才想久：一般棋局的上限（毫秒）；最佳步一直在換才延長到 Limits */
+  Master.Soft = [0, 0, 0, 3000, 6000, 10000]; Master.Settle = 1000;
   Master.prototype.Choose = function () {
     var view = this.view, pool = this.pool, list = new Int32Array(160), n = All(view, this.me, list, false);
     var ban = this.ban;   /* v179 來回走子限制：這一步不能走 */
@@ -269,7 +272,7 @@ var BQ = (function () {
     if (moves.length + flips.length === 0) return -1;
     var best = moves.length > 0 ? moves[0].M : flips[0].M;
     if (moves.length + flips.length === 1) return best;
-    var w = new Worker_(this);
+    var w = new Worker_(this), prev = -1, soft = this.soft || this.limit;
     for (var depth = 2; depth <= 40; depth++) {
       var top = -Win * 2;
       if (moves.length > 0) {
@@ -296,6 +299,12 @@ var BQ = (function () {
       best = flips.length > 0 && (moves.length === 0 || flips[0].V > top) ? flips[0].M : moves[0].M;
       top = flips.length > 0 ? Math.max(top, flips[0].V) : top;
       this.Depth = depth; this.top = top;
+      /* v182 同一步連續 3 層都是最佳就走；穩定時最多想到一般上限，不穩才想到最長 */
+      this.stable = best === prev ? this.stable + 1 : 0; prev = best;
+      var used = now() - this.t0;
+      if (this.stable >= 2 && used >= Master.Settle) break;
+      if (this.stable >= 1 && used > soft * 0.5) break;
+      this.deadline = this.stable >= 1 ? Math.min(this.hard, this.t0 + soft) : this.hard;
       if (Math.abs(top) > Win / 2 && flips.length === 0 || top > Win / 2) break;
       if (now() - this.t0 > this.limit * 0.5 || now() > this.t0 + (this.deadline - this.t0) * 0.5) break; // 下一層多半算不完
       /* 越深越只留下有希望的翻棋位置，把時間用在關鍵的地方 */

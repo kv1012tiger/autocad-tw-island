@@ -1261,6 +1261,7 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .mi-wip .wr .rush{margin-left:6px;padding:2px 8px;font-size:12px}
 /* v84 神獸守護（v137 取消分靈） */
 #sceneGuard{max-width:1100px;margin:10px auto 0;padding:0 12px}
+#cwGuard{max-width:1100px;margin:10px auto 0;padding:0 12px}
 .gdb{border-radius:16px;padding:12px 14px;background:rgba(10,40,60,.82);color:#f8fafc;border:1px solid rgba(253,224,71,.35);font-size:14px;line-height:1.6}
 .gdb h4{margin:0 0 4px;font-size:16px}.gdb .gdr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.gdb small{color:#cbd5e1;font-size:14px}   /* v90 說明文字跟正文一樣大 */
 .gdb.shd{box-shadow:0 0 0 2px #a78bfa,0 0 18px rgba(167,139,250,.6)}
@@ -3867,7 +3868,7 @@ function renderGacha(){
   if(code)gaLoad();
 }
 /* v172 暗棋島：頁面在 assets/bet/banqi.html（iframe），規則與電腦照 AutoCAD 暗棋 v2.3.1；開局發牌、扣押注、結算都由後台決定 */
-var BANQI_V='2026121205',BQS={left:null,owner:null};
+var BANQI_V='2026121301',BQS={left:null,owner:null};
 function bqSyncF(){var f=$('bqF');try{if(f&&f.contentWindow&&f.contentWindow.bqSync)f.contentWindow.bqSync()}catch(e){}}
 function bqErr(j){var e=j&&j.err;return e==='bqmax'?'今天 10 局押金幣都下完了，選「練習」還可以繼續玩':e==='nocoin'?'金幣不夠押這個難度':e==='bqgone'?'這局已經被新開的局取代':COINS.errText(j)}
 function bqLoad(){var code=COINS.get().code;if(!code)return;COINS.api({a:'bq',op:'st'}).then(function(j){if(COINS.get().code!==code)return;if(j&&j.ok&&j.bq)BQS.left=j.bq.left;bqSyncF()}).catch(function(){})}
@@ -4118,7 +4119,7 @@ function cwArtHTML(){
 }
 function renderCmdwiki(){
   pBody.innerHTML='<div class="ph" style="--c:#60a5fa"><span class="ph-e">📚</span><div><div class="p-kicker">COMMAND WIKI・能力試煉</div><h3 id="pTitle">指令百科島</h3><p>全員一起挑戰，測測自己的 AutoCAD 指令等級！旅人也能試考</p></div></div>'+
-    '<div id="sceneGuard"></div>'+
+    '<div id="cwGuard"></div>'+
     '<div class="p-sec" id="cwRank"><h4>🏆 能力試煉排行榜</h4><p class="mi-note" style="margin:0">最高分在前，同分比用時。能力等級（20 題）：🏆 大師 20・💎 高手 18～19・🥇 熟練 15～17・🥈 進階 10～14・🥉 新手。</p><div class="cw-body"><p class="mi-note">載入中…</p></div></div>'+
     '<div class="p-sec" id="cwArt"><h4>📰 AutoCAD 各版本新功能</h4>'+cwArtHTML()+'</div>'+
     '<div class="p-sec"><h4>📖 這座島考什麼</h4><p>題目依 AutoCAD 原廠 F1 說明的觀念出題，共 200 題（2D 120 題、3D 80 題），每份考卷隨機 20 題：簡單 7、中等 7、困難 6，限時 10 分鐘。</p>'+
@@ -4203,7 +4204,7 @@ function gdMyIsle(){var c=miCacheGet();if(c&&Date.now()-c.t<60000)return Promise
 /* v91 挑戰守護試煉加速：手上有小島資料就直接用（後台出題時會再檢查），舊資料在背景更新 */
 function gdMyIsleFast(){var c=miCacheGet();if(c&&c.d){if(Date.now()-c.t>=60000)gdMyIsle();return Promise.resolve(c.d)}return gdMyIsle()}
 function gdPaint(s){
-  var box=$('sceneGuard');if(!box||!GDS||GDS!==s)return;var cw=s.k==='cmdwiki';var g=GD.g[s.id],now=Date.now(),w=COINS.get();
+  var cw=s.k==='cmdwiki',box=$(cw?'cwGuard':'sceneGuard');if(!box||!GDS||GDS!==s)return;   /* v182 指令百科島用自己的守護框，不會抓到論壇島畫面留下的 sceneGuard */var g=GD.g[s.id],now=Date.now(),w=COINS.get();
   var o='<div class="gdb'+(g&&g.shd>now?' shd':'')+'"><h4>🛡️ 守護神獸</h4>';
   if(g&&g.e>now){var a=ANI[g.bk]||['🐲',''],art='';try{art=petArt(g.bk,g.aw?3:2)}catch(e){art='<span style="font-size:56px">'+a[0]+'</span>'}   /* v127 守護神龕 */
     o+='<div class="gd-top"><div class="gd-shr'+(g.sh?' sh':'')+(g.shd>now?' shd':'')+'"><i class="gd-ped"></i>'+art+(g.aw?'<span class="gd-tag">🌟</span>':g.sh?'<span class="gd-tag">✨</span>':'')+'</div><div class="gd-inf">'+
