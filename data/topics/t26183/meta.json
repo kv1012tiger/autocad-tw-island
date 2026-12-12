@@ -1,12 +1,13 @@
 {
   "id": "t26183",
-  "board": "realtime",
-  "order": 29,
+  "board": "advanced",
+  "order": 68,
   "icon": "💻",
   "title": "AutoCAD LISP 快速開門 + 修剪牆壁",
   "tagline": "😎你知道這是什麼嗎?你相信可以不花半毛錢取得嗎?",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2022-07-04",
-  "source_url": "https://www.autocad-tw.com/t26183-topic"
+  "source_url": "https://www.autocad-tw.com/t26183-topic",
+  "sub": "f40"
 }

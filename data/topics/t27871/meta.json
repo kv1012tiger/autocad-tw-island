@@ -1,12 +1,13 @@
 {
   "id": "t27871",
-  "board": "realtime",
-  "order": 452,
+  "board": "advanced",
+  "order": 87,
   "icon": "📘",
   "title": "AutoCAD 輸入數字插入圖塊 基礎&高階",
   "tagline": "AutoCAD 輸入數字插入圖塊 基礎&高階",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2023-08-03",
-  "source_url": "https://www.autocad-tw.com/t27871-topic"
+  "source_url": "https://www.autocad-tw.com/t27871-topic",
+  "sub": "f40"
 }

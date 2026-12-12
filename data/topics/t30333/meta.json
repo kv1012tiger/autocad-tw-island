@@ -1,12 +1,13 @@
 {
   "id": "t30333",
-  "board": "realtime",
-  "order": 37,
+  "board": "advanced",
+  "order": 122,
   "icon": "💻",
   "title": "😱 手動找交點超崩潰 用這段 LISP 一秒全解決👌",
   "tagline": "[優惠]2025雙11活動",
   "tags": [],
   "author": "AutoCAD顧問",
   "posted_at": "2025-11-05",
-  "source_url": "https://www.autocad-tw.com/t30333-topic"
+  "source_url": "https://www.autocad-tw.com/t30333-topic",
+  "sub": "f40"
 }

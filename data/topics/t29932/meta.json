@@ -1,12 +1,13 @@
 {
   "id": "t29932",
-  "board": "realtime",
-  "order": 9,
+  "board": "advanced",
+  "order": 105,
   "icon": "💻",
   "title": "✨[分享任務]AutoCAD LISP 標註尺寸值加總 V3版更新",
   "tagline": "✨AutoCAD LISP 標註尺寸值加總 V3版更新影片",
   "tags": [],
   "author": "AutoCAD顧問",
   "posted_at": "2025-02-21",
-  "source_url": "https://www.autocad-tw.com/t29932-topic"
+  "source_url": "https://www.autocad-tw.com/t29932-topic",
+  "sub": "f40"
 }

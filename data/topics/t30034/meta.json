@@ -1,12 +1,13 @@
 {
   "id": "t30034",
-  "board": "realtime",
-  "order": 95,
+  "board": "advanced",
+  "order": 111,
   "icon": "💻",
   "title": "AI幫你寫 OffsetIO 內外偏移移動程式",
   "tagline": "透過程式選擇聚合線快速內外偏移移動😁",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2025-04-12",
-  "source_url": "https://www.autocad-tw.com/t30034-topic"
+  "source_url": "https://www.autocad-tw.com/t30034-topic",
+  "sub": "f40"
 }

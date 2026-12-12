@@ -1,12 +1,13 @@
 {
   "id": "t28911",
-  "board": "realtime",
-  "order": 179,
+  "board": "advanced",
+  "order": 97,
   "icon": "📘",
   "title": "職場實務範例 論壇外掛工具 內修剪示範",
   "tagline": "㊙職場實務範例示範",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2024-05-11",
-  "source_url": "https://www.autocad-tw.com/t28911-topic"
+  "source_url": "https://www.autocad-tw.com/t28911-topic",
+  "sub": "f40"
 }

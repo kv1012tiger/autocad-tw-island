@@ -1,12 +1,13 @@
 {
   "id": "t30011",
-  "board": "realtime",
-  "order": 2,
+  "board": "advanced",
+  "order": 110,
   "icon": "💻",
   "title": "如何讓 標示線長度程式 升級優化",
   "tagline": "課程範例 D12.程式-標示線長度 優化程式",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2025-04-01",
-  "source_url": "https://www.autocad-tw.com/t30011-topic"
+  "source_url": "https://www.autocad-tw.com/t30011-topic",
+  "sub": "f40"
 }

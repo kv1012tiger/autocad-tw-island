@@ -1,12 +1,13 @@
 {
   "id": "t30687",
-  "board": "realtime",
-  "order": 14,
+  "board": "advanced",
+  "order": 135,
   "icon": "💻",
   "title": "😱 codex 好棒棒 幫我寫批次出圖程式",
   "tagline": "不用從零慢慢寫！這次直接用 Codex 協助開發 AutoCAD 批次出圖程…",
   "tags": [],
   "author": "AutoCAD顧問",
   "posted_at": "2026-07-22",
-  "source_url": "https://www.autocad-tw.com/t30687-topic"
+  "source_url": "https://www.autocad-tw.com/t30687-topic",
+  "sub": "f40"
 }

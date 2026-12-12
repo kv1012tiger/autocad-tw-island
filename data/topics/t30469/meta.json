@@ -1,12 +1,13 @@
 {
   "id": "t30469",
-  "board": "realtime",
-  "order": 54,
+  "board": "advanced",
+  "order": 127,
   "icon": "💻",
   "title": "AA1指令 偏移邊界面積程式...新增 FIELD 版",
   "tagline": "😱 工程師最痛面積一直重算 用這個指令一次解決",
   "tags": [],
   "author": "AutoCAD顧問",
   "posted_at": "2026-01-30",
-  "source_url": "https://www.autocad-tw.com/t30469-topic"
+  "source_url": "https://www.autocad-tw.com/t30469-topic",
+  "sub": "f40"
 }

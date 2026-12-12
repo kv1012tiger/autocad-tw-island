@@ -1,12 +1,13 @@
 {
   "id": "t26960",
-  "board": "realtime",
-  "order": 81,
+  "board": "advanced",
+  "order": 74,
   "icon": "💻",
   "title": "AutoCAD XCLIP 圖塊截取 快速裁剪技巧教學 | 基礎+程式",
   "tagline": "敲碗教學快速裁剪技巧來囉😁",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2023-01-01",
-  "source_url": "https://www.autocad-tw.com/t26960-topic"
+  "source_url": "https://www.autocad-tw.com/t26960-topic",
+  "sub": "f40"
 }

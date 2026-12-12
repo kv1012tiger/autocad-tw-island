@@ -1,12 +1,13 @@
 {
   "id": "t27021",
-  "board": "realtime",
-  "order": 416,
+  "board": "advanced",
+  "order": 76,
   "icon": "📘",
   "title": "AutoCAD LISP 超級修剪+延伸",
   "tagline": "超級修剪+延伸💪",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2023-01-19",
-  "source_url": "https://www.autocad-tw.com/t27021-topic"
+  "source_url": "https://www.autocad-tw.com/t27021-topic",
+  "sub": "f40"
 }

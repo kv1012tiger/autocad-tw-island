@@ -1,12 +1,13 @@
 {
   "id": "t26853",
-  "board": "realtime",
-  "order": 407,
+  "board": "advanced",
+  "order": 72,
   "icon": "📘",
   "title": "👇ACADAdviser外掛程式 新功能(一)圖檔拆圖 (二)批次出圖👌",
   "tagline": "👇目前【贊助A會員】及【結構外掛會員】可下載更新。",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2022-12-04",
-  "source_url": "https://www.autocad-tw.com/t26853-topic"
+  "source_url": "https://www.autocad-tw.com/t26853-topic",
+  "sub": "f40"
 }

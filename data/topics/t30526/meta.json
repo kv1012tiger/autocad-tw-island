@@ -1,12 +1,13 @@
 {
   "id": "t30526",
-  "board": "realtime",
-  "order": 68,
+  "board": "advanced",
+  "order": 131,
   "icon": "💻",
   "title": "✨ 自動分割計算面積升級(DCL介面+優化程式)",
   "tagline": "自動分割計算面積(訂閱制)",
   "tags": [],
   "author": "AutoCAD顧問",
   "posted_at": "2026-03-24",
-  "source_url": "https://www.autocad-tw.com/t30526-topic"
+  "source_url": "https://www.autocad-tw.com/t30526-topic",
+  "sub": "f40"
 }

@@ -1,12 +1,13 @@
 {
   "id": "t27281",
-  "board": "realtime",
-  "order": 434,
+  "board": "advanced",
+  "order": 81,
   "icon": "📘",
   "title": "AutoCAD預設操作與程式操作差異分享",
   "tagline": "職場中追求的是工作效率與工作成就💪",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2023-03-22",
-  "source_url": "https://www.autocad-tw.com/t27281-topic"
+  "source_url": "https://www.autocad-tw.com/t27281-topic",
+  "sub": "f40"
 }

@@ -1,12 +1,13 @@
 {
   "id": "t28861",
-  "board": "realtime",
-  "order": 176,
+  "board": "advanced",
+  "order": 96,
   "icon": "📘",
   "title": "AutoCAD 插入編號打斷巨集展示...新增使用&分享",
   "tagline": "AutoCAD 巨集很好玩，很多需求都可以寫得出來😝",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2024-04-26",
-  "source_url": "https://www.autocad-tw.com/t28861-topic"
+  "source_url": "https://www.autocad-tw.com/t28861-topic",
+  "sub": "f40"
 }

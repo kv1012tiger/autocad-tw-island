@@ -1,12 +1,13 @@
 {
   "id": "t27643",
-  "board": "realtime",
-  "order": 447,
+  "board": "advanced",
+  "order": 85,
   "icon": "📘",
   "title": "AutoCAD LSP 數值加總 數值遞增減 標註值加總",
   "tagline": "AutoCAD LSP 數值加總 數值遞增減 標註值加總",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2023-06-09",
-  "source_url": "https://www.autocad-tw.com/t27643-topic"
+  "source_url": "https://www.autocad-tw.com/t27643-topic",
+  "sub": "f40"
 }

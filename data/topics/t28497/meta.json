@@ -1,12 +1,13 @@
 {
   "id": "t28497",
-  "board": "realtime",
-  "order": 133,
+  "board": "advanced",
+  "order": 92,
   "icon": "💻",
   "title": "AutoCAD 設置標註專用圖層 CUI自訂&工具選項板&程式 三種方式",
   "tagline": "👇標註專用圖層,新增指令:",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2024-01-01",
-  "source_url": "https://www.autocad-tw.com/t28497-topic"
+  "source_url": "https://www.autocad-tw.com/t28497-topic",
+  "sub": "f40"
 }

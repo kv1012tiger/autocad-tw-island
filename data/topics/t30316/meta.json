@@ -1,12 +1,13 @@
 {
   "id": "t30316",
-  "board": "realtime",
-  "order": 4,
+  "board": "advanced",
+  "order": 121,
   "icon": "💻",
   "title": "🤬手動加總尺寸加到崩潰 用這段 LSP 直接重生🤣",
   "tagline": "你是不是也常常遇到：上百個尺寸標註，想統計、想加總，卻只能手動一個個按？",
   "tags": [],
   "author": "AutoCAD顧問",
   "posted_at": "2025-10-23",
-  "source_url": "https://www.autocad-tw.com/t30316-topic"
+  "source_url": "https://www.autocad-tw.com/t30316-topic",
+  "sub": "f40"
 }

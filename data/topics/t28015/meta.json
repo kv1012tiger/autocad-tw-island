@@ -1,12 +1,13 @@
 {
   "id": "t28015",
-  "board": "realtime",
-  "order": 32,
+  "board": "advanced",
+  "order": 88,
   "icon": "💻",
   "title": "AutoCAD 算面積的方式教學 內建預設+外掛程式",
   "tagline": "BOUNDARY指令 AREA指令",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2023-09-08",
-  "source_url": "https://www.autocad-tw.com/t28015-topic"
+  "source_url": "https://www.autocad-tw.com/t28015-topic",
+  "sub": "f40"
 }

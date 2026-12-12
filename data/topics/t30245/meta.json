@@ -1,12 +1,13 @@
 {
   "id": "t30245",
-  "board": "realtime",
-  "order": 35,
+  "board": "advanced",
+  "order": 118,
   "icon": "📏",
   "title": "🎥 我的實務分享 結構圖梁編號解決方案 多行文字工具",
   "tagline": "用 AutoCAD 手動調整梁編號與尺寸很麻煩？試試 AutoLISP 程式…",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2025-08-17",
-  "source_url": "https://www.autocad-tw.com/t30245-topic"
+  "source_url": "https://www.autocad-tw.com/t30245-topic",
+  "sub": "f40"
 }

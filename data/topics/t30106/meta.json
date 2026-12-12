@@ -1,12 +1,13 @@
 {
   "id": "t30106",
-  "board": "realtime",
-  "order": 103,
+  "board": "advanced",
+  "order": 115,
   "icon": "💻",
   "title": "AutoCAD 外掛程式 WP指令 一鍵批次出圖 升級更新",
   "tagline": "AutoCAD 外掛程式 WP指令 一鍵批次出圖 升級更新",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2025-05-31",
-  "source_url": "https://www.autocad-tw.com/t30106-topic"
+  "source_url": "https://www.autocad-tw.com/t30106-topic",
+  "sub": "f40"
 }

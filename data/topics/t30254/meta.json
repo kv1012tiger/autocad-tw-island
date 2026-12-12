@@ -1,12 +1,13 @@
 {
   "id": "t30254",
-  "board": "realtime",
-  "order": 116,
+  "board": "advanced",
+  "order": 119,
   "icon": "📏",
   "title": "一鍵生成 DRC 矩形尺寸快速標註利器",
   "tagline": "😢在處理多個矩形圖面時，還在手動標註長寬嗎？",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2025-08-23",
-  "source_url": "https://www.autocad-tw.com/t30254-topic"
+  "source_url": "https://www.autocad-tw.com/t30254-topic",
+  "sub": "f40"
 }

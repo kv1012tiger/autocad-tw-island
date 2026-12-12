@@ -1,12 +1,13 @@
 {
   "id": "t30049",
-  "board": "realtime",
-  "order": 97,
+  "board": "advanced",
+  "order": 112,
   "icon": "💻",
   "title": "AutoCAD 物件圖層顏色設定 基礎知識及程式操作",
   "tagline": "🛠圖層顏色有二大功用:",
   "tags": [],
   "author": "Tiger&蘋果爸",
   "posted_at": "2025-04-26",
-  "source_url": "https://www.autocad-tw.com/t30049-topic"
+  "source_url": "https://www.autocad-tw.com/t30049-topic",
+  "sub": "f40"
 }

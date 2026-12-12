@@ -1,12 +1,13 @@
 {
   "id": "t30007",
-  "board": "realtime",
-  "order": 91,
+  "board": "advanced",
+  "order": 109,
   "icon": "💻",
   "title": "給提示詞 AI 就幫你寫 LSP 程式(一次搞定)🤣",
   "tagline": "自己的小工具 不求人自己寫",
   "tags": [],
   "author": "AutoCAD顧問",
   "posted_at": "2025-03-28",
-  "source_url": "https://www.autocad-tw.com/t30007-topic"
+  "source_url": "https://www.autocad-tw.com/t30007-topic",
+  "sub": "f40"
 }

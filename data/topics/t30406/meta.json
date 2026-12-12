@@ -1,12 +1,13 @@
 {
   "id": "t30406",
-  "board": "realtime",
-  "order": 48,
+  "board": "advanced",
+  "order": 124,
   "icon": "💻",
   "title": "😅 打斷or接合 這不是普通的修剪線段程式...已結束 🚨",
   "tagline": "🤔寫了一個不知道要幹嘛的程式",
   "tags": [],
   "author": "AutoCAD顧問",
   "posted_at": "2025-12-24",
-  "source_url": "https://www.autocad-tw.com/t30406-topic"
+  "source_url": "https://www.autocad-tw.com/t30406-topic",
+  "sub": "f40"
 }

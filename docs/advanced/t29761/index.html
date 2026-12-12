@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AutoCAD 設置CFG新建圖層程式 基礎+程式 | 論壇資源島</title>
+<meta name="theme-color" content="#053049">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🏝️%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://kv1012tiger.github.io/autocad-tw-island/advanced/t29761/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="論壇資源島">
+<meta property="og:title" content="AutoCAD 設置CFG新建圖層程式 基礎+程式｜論壇資源島">
+<meta property="og:description" content="這篇了解基本新增圖層方式，以及新增圖層主要目的。">
+<meta property="og:url" content="https://kv1012tiger.github.io/autocad-tw-island/advanced/t29761/">
+<meta property="og:image" content="https://kv1012tiger.github.io/autocad-tw-island/assets/og-sea.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="brand" href="../../index.html"><span>🏝️</span>論壇資源島</a>
+    <div class="top-r"><a class="back-pill" href="../../index.html#isle-advanced">← 回進階討論島</a><button class="fs-btn" id="fsBtn" type="button" aria-label="全螢幕"></button></div>
+  </header>
+  <section class="t-hero" style="--c:#a5b8ff;--g1:#b3c4f0;--g2:#3b4a98">
+    <div class="res-band" aria-hidden="true"><span class="rs w b0" style="--t:9s;--d:-0.0s"><i><b>🐅</b></i></span><span class="rs w b1" style="--t:12s;--d:-2.3s"><i><b>🐆</b></i></span><span class="rs f b2" style="--t:15s;--d:-4.6s"><i><b>🦜</b></i></span></div>
+    <span class="topic-badge">💻 進階討論島・程式分享區</span>
+    <h1 class="topic-title">💻 AutoCAD 設置CFG新建圖層程式 基礎+程式</h1>
+    <p class="topic-tagline">這篇了解基本新增圖層方式，以及新增圖層主要目的。</p>
+    <p class="t-meta">✍ Tiger&amp;蘋果爸 · 2024-11-29</p>
+    <div class="topic-acts"><button class="topic-act" id="tShare" type="button" aria-label="複製這篇文章的連結">🔗 分享連結</button><button class="topic-act" id="tFav" type="button" aria-pressed="false">☆ 收藏</button></div>
+    <div class="tag-row">
+
+    </div>
+  </section>
+  <article class="card content">
+<div class="video-frame"><iframe src="https://www.youtube.com/embed/YX3oFNZyfpE" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+<p>這篇了解基本新增圖層方式，以及新增圖層主要目的。</p>
+<p>職場實務推薦大家可透過程式快速設置/更新/新建喔。</p>
+<p>1️⃣ LCFG 指令：新建設置圖層(導入CFG)。</p>
+<p>2️⃣ GCFG 指令：萃取圖檔圖層(建立CFG)。</p>
+<p>3️⃣ QCFG 指令：開啟圖層清單 CFG 檔。</p>
+<p>4️⃣ DDD 指令：開啟「我的文件」資料夾。</p>
+<p>[贊助A]免回文直接下載 設置CFG新建圖層程式</p>
+<p><a href="https://www.autocad-tw.com/t29755-topic" target="_blank" rel="noopener">https://www.autocad-tw.com/t29755-topic</a></p>
+<p>[專屬B]免回文直接下載 設置CFG新建圖層程式</p>
+<p><a href="https://www.autocad-tw.com/t29754-topic" target="_blank" rel="noopener">https://www.autocad-tw.com/t29754-topic</a></p>
+<p>👇了解贊助A及專屬B會員👇</p>
+<p><a href="https://autocad-tw.1shop.tw/qm62pc" target="_blank" rel="noopener">https://autocad-tw.1shop.tw/qm62pc</a></p>
+<p>📢程式說明:</p>
+<p><b>1️⃣ LCFG 指令：新建設置圖層(導入CFG)。</b></p>
+<p>讀取位於「我的文件」資料夾的 AT_LayerList.cfg 文件，按文件內容自動創建圖層，設置顏色和線型。</p>
+<p>如果 CFG 文件不存在，會自動創建並填充預設的圖層清單。</p>
+<p><b>2️⃣ GCFG 指令：萃取圖檔圖層(建立CFG)。</b></p>
+<p>提取當前圖紙中的所有圖層信息（名稱、顏色、線型），並生成 AT_LayerList.cfg 文件。</p>
+<p>排除外部參考圖層，確保文件內容乾淨。</p>
+<p><b>3️⃣ QCFG 指令：開啟圖層清單 CFG 檔。</b></p>
+<p>打開位於「我的文件」資料夾的 AT_LayerList.cfg 文件，方便用戶編輯。</p>
+<p>這些工具旨在簡化圖層管理流程，提升工作效率。</p>
+<p><b>4️⃣ DDD 指令：開啟「我的文件」資料夾。</b></p>
+<p>快速打開用戶的「我的文件」資料夾。</p>
+<p><b>👇自動載入Lsp(Fas)程式 - APPLOAD指令</b></p>
+<p><a href="https://youtu.be/m7V7wKh-Avo" target="_blank" rel="noopener">https://youtu.be/m7V7wKh-Avo</a></p>
+
+  </article>
+  <nav class="topic-nav">
+    <a class="btn-ghost" href="../t29873/index.html">← AutoCAD DWG檔組合 &amp; 插入所有圖檔 外掛程式</a>
+    <a class="btn-ghost" href="../t29698/index.html">AutoCAD 矩形魔方陣程式 快速幫你畫磁磚 →</a>
+  </nav>
+  <footer class="site-footer">
+    整理自 AutoCAD顧問論壇 · <a href="https://www.autocad-tw.com/t29761-topic" target="_blank" rel="noopener">論壇原文 ↗</a>
+    <div class="license">© 蘋果爸／AutoCAD顧問論壇｜歡迎參考學習，禁止商業用途｜<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hant" target="_blank" rel="noopener license">CC BY-NC-ND 4.0 ↗</a></div>
+  </footer>
+</div>
+<script>
+(function () {
+  if (window.parent === window) return;
+  document.documentElement.classList.add("in-reader");
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest(".topic-nav a");
+    if (!a) return;
+    e.preventDefault();
+    if (a.getAttribute("href").indexOf("index.html") === 0 || a.getAttribute("href").indexOf("../../index.html") === 0) {
+      window.parent.postMessage("close-reader", location.origin);
+    } else {
+      location.replace(a.href);
+    }
+  });
+})();
+</script>
+<script src="../../assets/js/coins.js?v=b1364095"></script>
+<script>if(window.COINS&&window.top===window){COINS.start({ask:false});COINS.read(location.pathname)}</script>
+<script src="../../assets/js/fullscreen.js?v=698a99d5"></script>
+<script src="../../assets/js/lightbox.js?v=91070f28"></script>
+<script src="../../assets/js/topic-actions.js?v=a5d36a54"></script>
+</body>
+</html>
