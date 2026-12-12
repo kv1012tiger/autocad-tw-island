@@ -3867,7 +3867,7 @@ function renderGacha(){
   if(code)gaLoad();
 }
 /* v172 暗棋島：頁面在 assets/bet/banqi.html（iframe），規則與電腦照 AutoCAD 暗棋 v2.3.1；開局發牌、扣押注、結算都由後台決定 */
-var BANQI_V='2026121202',BQS={left:null,owner:null};
+var BANQI_V='2026121203',BQS={left:null,owner:null};
 function bqSyncF(){var f=$('bqF');try{if(f&&f.contentWindow&&f.contentWindow.bqSync)f.contentWindow.bqSync()}catch(e){}}
 function bqErr(j){var e=j&&j.err;return e==='bqmax'?'今天 10 局押金幣都下完了，選「練習」還可以繼續玩':e==='nocoin'?'金幣不夠押這個難度':e==='bqgone'?'這局已經被新開的局取代':COINS.errText(j)}
 function bqLoad(){var code=COINS.get().code;if(!code)return;COINS.api({a:'bq',op:'st'}).then(function(j){if(COINS.get().code!==code)return;if(j&&j.ok&&j.bq)BQS.left=j.bq.left;bqSyncF()}).catch(function(){})}
@@ -3879,7 +3879,7 @@ function bqFull(on){var f=$('bqF');document.body.classList.toggle('bq-full',!!on
   if(on){try{var q=f.requestFullscreen?f.requestFullscreen({navigationUI:'hide'}):f.webkitRequestFullscreen?f.webkitRequestFullscreen():null;if(q&&q.then)q.then(function(){try{screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){})}catch(e){}}
   else{try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){})}catch(e){}}}
 window.AIKB_BANQI={
-  state:function(){var w=COINS.get();if(BQS.owner!==(w.code||'')){BQS.owner=w.code||'';BQS.left=null}return {login:!!w.code,code:w.code||'',coins:w.bal||0,left:BQS.left}},
+  state:function(){var w=COINS.get();if(BQS.owner!==(w.code||'')){BQS.owner=w.code||'';BQS.left=null}return {login:!!w.code,code:w.code||'',nick:w.nick||'',coins:w.bal||0,left:BQS.left}},
   start:function(o){return COINS.api({a:'bq',op:'start',lv:o.lv,id:o.id}).then(function(j){if(j&&j.bq&&j.bq.left!=null)BQS.left=j.bq.left;if(!j||!j.ok)return {ok:false,msg:bqErr(j)};return {ok:true,gid:j.bq.gid,deck:j.bq.deck,lv:j.bq.lv}}).catch(function(){return {ok:false,net:true,msg:'網路不穩，再按一次開始（不會重複扣）'}})},
   end:function(o){return COINS.api({a:'bq',op:'end',gid:o.gid,mv:o.mv,why:o.why}).then(function(j){if(j&&j.bq&&j.bq.left!=null)BQS.left=j.bq.left;if(j&&!j.ok&&j.err==='bqgone')return {ok:true,bq:{win:0,gone:1}};if(!j||!j.ok)return {ok:false,msg:bqErr(j)};var r=j.bq||{};
     if(r.win===1&&!r.bad){var gl=r.gacha||[];r.prizes=gl.map(bqPrize);toast('♟️ 暗棋贏了！抽到 '+r.prizes.map(function(p){return p.e+' '+p.t}).join('、'));

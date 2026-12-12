@@ -1088,20 +1088,28 @@ function DrawCursor() {
   cx.restore();
 }
 /* 上方一條：左右是雙方名牌與被吃掉的棋，中間是倒數 */
+/* 上方名牌：對電腦時左邊寫船長暱稱、右邊寫電腦等級（高手／大師／宗師）；太長的暱稱用「…」截斷 */
+function BarName(pl) {
+  var n = Name(pl);
+  if (G.VsAi) { if (pl === 1) n = LevelNames[G.Level] || '電腦'; else { var st = API ? API.state() : null; if (st && st.nick) n = st.nick; } }
+  cx.font = '900 9.5px ' + SANS;
+  if (cx.measureText(n).width > 58) { while (n.length > 1 && cx.measureText(n + '…').width > 58) n = n.slice(0, -1); n += '…'; }
+  return { t: n, w: cx.measureText(n).width };
+}
 function TopBar() {
   for (var pl = 0; pl < 2; pl++) {
-    var side = SideOf(pl), on = (G.State === 'Playing' || G.State === 'Dealing') && G.Turn === pl, left = pl === 0;
-    var pw = 48, px = left ? 3 : W - 3 - pw, py = 2.5, ph = TB - 5;
+    var side = SideOf(pl), on = (G.State === 'Playing' || G.State === 'Dealing') && G.Turn === pl, left = pl === 0, nm = BarName(pl);
+    var pw = Math.max(48, TB - 5 + 6 + nm.w + 7), px = left ? 3 : W - 3 - pw, py = 2.5, ph = TB - 5;
     RR(px, py, pw, ph, ph / 2); cx.fillStyle = on ? '#ffd23e' : 'rgba(4,40,58,.85)'; cx.fill(); cx.lineWidth = 1; cx.strokeStyle = on ? '#fff3c0' : '#3fb3cf'; cx.stroke();
     var ix = px + ph / 2 + 1, iy = py + ph / 2;
     if (side >= 0) DrawPiece(side * 8 + 7, ix, iy, ph / 2 - 1.5); else { Circle(ix, iy, ph / 2 - 1.5); cx.fillStyle = '#2196b6'; cx.fill(); }
-    Txt(Name(pl), ix + ph / 2 + 2, iy + 0.3, 9.5, on ? '#3a2200' : '#ffffff', { a: 'left', w: 900, sh: !on });
+    Txt(nm.t, ix + ph / 2 + 2, iy + 0.3, 9.5, on ? '#3a2200' : '#ffffff', { a: 'left', w: 900, sh: !on });
     if (side < 0) continue;
     /* 被吃掉的棋：同一種疊成一顆，右下角標數量（最多 7 種，一排放得下） */
     var cnt = {}, kinds = [];
     G.Taken.forEach(function (q) { if (BQ.Side(q) !== side) return; if (!cnt[q]) { cnt[q] = 0; kinds.push(q); } cnt[q]++; });
     kinds.sort(function (a, b) { return BQ.Rank(b) - BQ.Rank(a); });
-    var r = 6.3, step = 14.6, x0 = left ? px + pw + 4 + r : px - 4 - r;
+    var r = 6.3, step = Math.min(14.6, (W / 2 - 34 - pw - 7) / Math.max(1, kinds.length)), x0 = left ? px + pw + 4 + r : px - 4 - r;
     kinds.forEach(function (q, k) {
       var x = left ? x0 + k * step : x0 - k * step, y = TB / 2;
       DrawPiece(q, x, y, r);
