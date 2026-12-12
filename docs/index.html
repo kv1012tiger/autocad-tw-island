@@ -4832,8 +4832,8 @@ function wipHTML(d){
 /* 停泊的船：參觀別人的島（或看自己的島）會看到岸邊停著他買過的船和船名 */
 function harborHTML(d){
   if(!d.ships||!d.ships.length)return '';
-  return '<div class="mi-harbor"><h4>⚓ 停泊的船（'+d.ships.length+' 艘）'+(d.mine&&!MI.fid?'<span class="sh-left">點船可以改名</span>':'')+'</h4><div class="hb-row">'+d.ships.map(function(sp){
-    return '<div class="hb-ship'+(sp.k===d.shipCur?' cur':'')+'" data-info="ship" data-sk="'+sp.k+'" role="button" aria-label="'+esc(sp.n)+'的說明"><div class="hb-pv">'+shipSVG(sp.k)+'</div><b>'+esc(sp.n)+'</b>'+(sp.n!==sp.d?'<small>'+esc(sp.d)+'</small>':'')+'</div>';
+  return '<div class="mi-harbor"><h4>⚓ 停泊的船（'+d.ships.length+' 艘）'+(d.mine&&!MI.fid?'<span class="sh-left">按「✏️ 改名」幫船取名字</span>':'')+'</h4><div class="hb-row">'+d.ships.map(function(sp){
+    return '<div class="hb-ship'+(sp.k===d.shipCur?' cur':'')+'" data-info="ship" data-sk="'+sp.k+'" role="button" aria-label="'+esc(sp.n)+'的說明"><div class="hb-pv">'+shipSVG(sp.k)+'</div><b>'+esc(sp.n)+'</b>'+(sp.n!==sp.d?'<small>'+esc(sp.d)+'</small>':'')+(d.mine&&!MI.fid?'<button class="mb-b mi-home" type="button" data-shipname="'+sp.k+'">✏️ 改名</button>':'')+'</div>';
   }).join('')+'</div></div>';
 }
 function hbLeft(d){return bLeft(d,'house')}
@@ -5342,14 +5342,14 @@ function paintMineRaw(){
   o+='<div class="p-sec"><h4>🐾 我的寵物（'+nPet+' / '+Math.min(d.h,8)+'）'+(d.pets.length>nPet?'＋神獸 '+(d.pets.length-nPet):'')+'</h4>';
   var bbg=COINS.get().bbag||{},bks=Object.keys(bbg).filter(function(k){return bbg[k]>0});
   if(bks.length)o+='<div class="mi-bbag">🐲 神獸收藏（重複抽到的）：'+bks.map(function(k){return (ANI[k]||['🐾',k])[0]+' '+(ANI[k]||['',k])[1]+' ×'+bbg[k]+(((COINS.get().bcol||{})[k]||[]).length?'（IV '+((COINS.get().bcol||{})[k]||[]).map(function(x){return x.iv}).join('、')+'）':'')}).join('、')+'<br><small>可以在「👥 好友」裡送給船長好友（互送就是交換），或到 🏪 商店島換資源。</small></div>';
-  if(d.pets.length)o+='<p class="mi-note">小島上現在有 '+nOut+' 隻。按「🏠 帶回家」可以先收起來，小島上就不會出現；想看的時候再「🏝️ 放出來」。</p>';
+  if(d.pets.length)o+='<p class="mi-note">小島上現在有 '+nOut+' 隻。按「🏠 帶回家」可以先收起來，小島上就不會出現；想看的時候再「🏝️ 放出來」。按「✏️ 改名」可以幫牠換名字。</p>';
   if(!d.pets.length)o+='<p class="mi-note">'+(d.h?'小屋可以養 '+Math.min(d.h,8)+' 隻寵物，':'先蓋小屋，')+'到寵物島領養一隻吧！</p><button class="btn btn-primary btn-sm" type="button" data-open="pets">🐾 去寵物島</button>';
   o+='<div class="mi-pets">'+d.pets.map(function(p){
     var a=ANI[p.k]||['🐾',''];
     return '<div class="mi-pc"><span class="mi-pe">'+a[0]+'</span><div class="mi-pb"><b>'+esc(p.n)+'</b><small>'+a[1]+'・Lv'+p.lv+' '+petTitle(p.lv)+'・親密度 '+p.aff+'</small>'+
       '<div class="mi-full"><span>飽足度 '+p.full+'</span><div class="bar"><i style="width:'+p.full+'%;background:'+(p.full>=50?'#4ade80':p.full>=20?'#facc15':'#f87171')+'"></i></div></div>'+
       '<small>'+(PV_BEAST[p.k]?'✨ 神獸（不佔名額）・':'')+(p.patted?'✋ 今天摸過了':'✋ 今天還沒摸')+'・外觀：'+PV_STN[petStageP(p)]+(p.lv<5?'（Lv'+[2,3,5].filter(function(l){return l>p.lv&&petStage(l)>petStageP(p)})[0]+' 變身）':'')+'</small>'+
-      '<button class="mb-b mi-home" type="button" data-phome="'+esc(p.id)+'" data-v="'+(p.home?0:1)+'">'+(p.home?'🏝️ 放出來':'🏠 帶回家')+'</button></div></div>';
+      '<button class="mb-b mi-home" type="button" data-phome="'+esc(p.id)+'" data-v="'+(p.home?0:1)+'">'+(p.home?'🏝️ 放出來':'🏠 帶回家')+'</button>'+(d.mine&&!MI.fid?' <button class="mb-b mi-home" type="button" data-petname="'+esc(p.id)+'">✏️ 改名</button>':'')+'</div></div>';
   }).join('')+'</div>';
   if(d.pets.length)o+='<p class="mi-note">👆 點小島上的寵物就能摸摸（每天親密度 +1，飽足度 50 以上會送禮物），再從跳出的泡泡餵食（每天最多再 +2 親密度）。飽足度每天掉 25；🥕 +20、🥬 +35、🎃 +60、🍎 +10。親密度每 10 點升一級：Lv2 長大、Lv3 打扮、Lv5 傳說形態。</p>';
   o+='</div>';
@@ -5618,6 +5618,7 @@ function fitIslandItems(){
 }
 pBody.addEventListener('click',function(e){
   var t=e.target.closest('button,[data-mpet],[data-pick],[data-harvest],[data-chop],[data-dfx],[data-collect],[data-info]');if(!t||V.t!=='mine'||t.disabled)return;
+  if(t.dataset.shipname!=null){shipRename(+t.dataset.shipname);return}   /* 船改名按鈕（停泊的船） */
   if(t.dataset.info){miInfo(t,t.dataset.info);return}
   if(t.dataset.micat){MI.cat=t.dataset.micat;try{localStorage.setItem('aikb-micat',MI.cat)}catch(x){}var bx=$('miBox');bx.querySelectorAll('.mi-cat').forEach(function(b){b.classList.toggle('on',b===t);if(b===t)b.classList.remove('dot')});bx.querySelectorAll('.p-sec[data-cat]').forEach(function(s2){s2.hidden=s2.getAttribute('data-cat')!==MI.cat});return}
   if(t.dataset.gdel){var gk2=t.dataset.gdel;
