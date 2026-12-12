@@ -495,7 +495,8 @@ var RUSH_MAX = 50, RUSH_BIG_MIN = 3;   // v109 立即完成：剩下的前 4 小
 function rushCost_(k, left) { var h4 = 4 * 3600000, c = left <= h4 ? Math.ceil(left / 900000) : 16 + Math.ceil((left - h4) / 3600000); c = Math.min(RUSH_MAX, Math.max(1, c)); return (k === 'land' || k === 'temple') ? Math.max(RUSH_BIG_MIN, c) : c; }
 /* v87 擴地、神殿升級前，小屋要到這塊地的上限、噴水池和瞭望塔也要到上限 */
 function bigReady_(o) { return o.h >= HOUSE_CAP[o.xl] && num_(o.dl.fountain) >= DECO_CAP[o.xl] && num_(o.dl.tower) >= DECO_CAP[o.xl]; }
-var CW_COIN = 2, CW_DIA = 1;   // v113 指令百科島沒帶神獸通過送的金幣；v122 改 2 枚，帶神獸通過送 💎1（放不放得上守護都送）
+var CW_COIN = 5, CW_DIA = 2;   // v187 加碼：沒帶神獸 🪙2→5、帶神獸 💎1→2
+//   // v113 指令百科島沒帶神獸通過送的金幣；v122 改 2 枚，帶神獸通過送 💎1（放不放得上守護都送）
 var CW_N = 20, CW_PASS = 15, CW_TTL = 10 * 60000, CW_GRACE = 30000;   // v122 指令百科島：20 題（簡單 7、中等 7、困難 6）、10 分鐘、答對 15 題通過；交卷寬限 30 秒（網路延遲）
 /* v122 本週榜名次獎勵（每週一結算上一週；最佳成績要通過才發） */
 var CW_PRIZE = [{ dia: 5, coin: 30, bfruit: 3 }, { dia: 3, coin: 20, bfruit: 2 }, { dia: 2, coin: 15, bfruit: 1 }], CW_PRIZE_REST = { coin: 10, wood: 20, stone: 20, iron: 20 };
@@ -568,31 +569,33 @@ function guardRecN_(rec) { if (!rec) return 0; var DR = gdr_(rec.is); return Mat
 /* v134 守護神獸寄的通知（系統信，不能編輯、收回） */
 function guardMail_(toRow, text) { sheet_('悄悄話', N_HEAD).appendRow([new Date(), 'GUARD', '🛡️ 守護神獸', toRow[C.fid], toRow[C.nick], text]); }
 function guardSweep_(G, rows, touched, now) { Object.keys(G).forEach(function (is) { if (G[is] && num_(G[is].e) <= now) guardEnd_(G, is, rows, touched, num_(G[is].e)); }); }
-function guardDrop_(r, o, rr) {
+function guardDrop_(r, o, rr, is) {
+  var m = is === 'cmdwiki' ? 2 : 1;   // v187 指令百科島（20 題）每次掉落加倍
   var tot = 0, x, k = GUARD_DROP[0][0]; GUARD_DROP.forEach(function (d) { tot += d[1]; }); x = rr() * tot;
   for (var i = 0; i < GUARD_DROP.length; i++) { if (x < GUARD_DROP[i][1]) { k = GUARD_DROP[i][0]; break; } x -= GUARD_DROP[i][1]; }
-  if (k === 'coin') { var n = 3 + Math.floor(rr() * 6); r[C.bal] = num_(r[C.bal]) + n; r[C.earned] = num_(r[C.earned]) + n; return { k: 'coin', n: n }; }
-  if (k === 'res') { var rk = ['wood', 'stone', 'iron'][Math.floor(rr() * 3)], rn = 10 + Math.floor(rr() * 11); r[BAG_COL[rk]] = num_(r[BAG_COL[rk]]) + rn; return { k: rk, n: rn }; }
-  if (k === 'bfruit') { var fn = 1 + Math.floor(rr() * 2); btOf_(o).fr += fn; return { k: 'bfruit', n: fn }; }
-  if (k === 'shard') { var sb = BEASTS[Math.floor(rr() * BEASTS.length)], spp = BT_PARTS[Math.floor(rr() * 3)], bt = btOf_(o); bt.sh[sb + '.' + spp] = num_(bt.sh[sb + '.' + spp]) + 1; return { k: 'shard', n: 1, b: sb, part: spp }; }
-  if (k === 'dia') { var dn = 1 + Math.floor(rr() * 2); r[C.dia] = num_(r[C.dia]) + dn; return { k: 'dia', n: dn }; }
-  guOf_(o).sand++; return { k: 'sand', n: 1 };
+  if (k === 'coin') { var n = (3 + Math.floor(rr() * 6)) * m; r[C.bal] = num_(r[C.bal]) + n; r[C.earned] = num_(r[C.earned]) + n; return { k: 'coin', n: n }; }
+  if (k === 'res') { var rk = ['wood', 'stone', 'iron'][Math.floor(rr() * 3)], rn = (10 + Math.floor(rr() * 11)) * m; r[BAG_COL[rk]] = num_(r[BAG_COL[rk]]) + rn; return { k: rk, n: rn }; }
+  if (k === 'bfruit') { var fn = (1 + Math.floor(rr() * 2)) * m; btOf_(o).fr += fn; return { k: 'bfruit', n: fn }; }
+  if (k === 'shard') { var sb = BEASTS[Math.floor(rr() * BEASTS.length)], spp = BT_PARTS[Math.floor(rr() * 3)], bt = btOf_(o); bt.sh[sb + '.' + spp] = num_(bt.sh[sb + '.' + spp]) + m; return { k: 'shard', n: m, b: sb, part: spp }; }
+  if (k === 'dia') { var dn = m + Math.floor(rr() * 2); r[C.dia] = num_(r[C.dia]) + dn; return { k: 'dia', n: dn }; }
+  guOf_(o).sand += m; return { k: 'sand', n: m };
 }
 /* 領一筆守護的獎勵（到 upto 為止該掉的隨機獎勵＋讀文章金幣＋守滿 3 小時的寶箱）；同一筆紀錄的每一次掉落是固定的（用種子算），不會重複拿 */
 function guardPay_(r, o, rec, upto, got) {
   var DR = gdr_(rec.is), due = Math.min(DR.n, Math.floor((Math.min(upto, rec.e || upto) - rec.s) / DR.ms));
-  for (var i = num_(rec.c); i < due; i++) got.push(guardDrop_(r, o, rng_(hash_('gd|' + rec.code + '|' + rec.is + '|' + rec.s + '|' + i))));
+  for (var i = num_(rec.c); i < due; i++) got.push(guardDrop_(r, o, rng_(hash_('gd|' + rec.code + '|' + rec.is + '|' + rec.s + '|' + i)), rec.is));
   rec.c = Math.max(num_(rec.c), due);
   var rc = Math.min(GUARD_READ_MAX, num_(rec.rd)) - num_(rec.rp);
   if (rc > 0) { r[C.bal] = num_(r[C.bal]) + rc; r[C.earned] = num_(r[C.earned]) + rc; rec.rp = num_(rec.rp) + rc; got.push({ k: 'read', n: rc }); }
   if (rec.full && !rec.chest) {
-    rec.chest = 1; r[C.dia] = num_(r[C.dia]) + 1; got.push({ k: 'chest', n: 1 });
+    var cw = rec.is === 'cmdwiki', cd = cw ? 2 : 1;   // v187 指令百科島寶箱 💎2、加送再加大
+    rec.chest = 1; r[C.dia] = num_(r[C.dia]) + cd; got.push({ k: 'chest', n: cd });
     var cr = rng_(hash_('gc|' + rec.code + '|' + rec.is + '|' + rec.s)), big = Math.floor(cr() * 4);
-    var cc = DR.half ? 10 : 20, cr3 = DR.half ? 15 : 30, cf = DR.half ? 3 : 5;   // v137 一般守護島寶箱加送減半（💎1 不變）
+    var cc = DR.half ? 10 : 40, cr3 = DR.half ? 15 : 60, cf = DR.half ? 3 : 10, cs = cw ? 2 : 1;   // v137 一般守護島寶箱加送減半（💎1 不變）
     if (big === 0) { r[C.bal] = num_(r[C.bal]) + cc; r[C.earned] = num_(r[C.earned]) + cc; got.push({ k: 'coin', n: cc }); }
     else if (big === 1) { ['wood', 'stone', 'iron'].forEach(function (k) { r[BAG_COL[k]] = num_(r[BAG_COL[k]]) + cr3; }); got.push({ k: 'res3', n: cr3 }); }
     else if (big === 2) { btOf_(o).fr += cf; got.push({ k: 'bfruit', n: cf }); }
-    else { guOf_(o).sand++; got.push({ k: 'sand', n: 1 }); }
+    else { guOf_(o).sand += cs; got.push({ k: 'sand', n: cs }); }
   }
 }
 function guardPend_(o, G, code, now) {
