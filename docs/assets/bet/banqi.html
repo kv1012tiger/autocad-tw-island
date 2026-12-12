@@ -479,7 +479,7 @@ function $(i) { return document.getElementById(i); }
 var H16 = BQ.Hidden, CELLS = 32;
 var S = 50, F = 5, TB = 19, BX = F, BY = TB + F, W = S * 8 + F * 2, HH = TB + S * 4 + F * 2;
 var LevelNames = ['', '簡單', '普通', '高手', '大師', '宗師'], LV = [3, 4, 5];
-var PlayerSec = [0, 60, 45, 30, 20, 15], AiSec = [0, 3, 5, 6, 16, 26], DuoSec = 30;   /* v179 難度各升一級：電腦每步最長 約 5／15／25 秒 */
+var PlayerSec = [0, 60, 45, 30, 20, 25], AiSec = [0, 3, 5, 6, 16, 26], DuoSec = 30;   /* v179 難度各升一級：電腦每步最長 約 5／15／25 秒；v181 宗師玩家限時 15→25 秒，跟電腦一樣 */
 /* 押金幣（v179）：開局先扣 STAKE 枚（贏了也不退），贏了扭蛋島抽獎次數 +DRAWS；輸、和都不退；無翻無吃 30 步和局、可提和、來回走子限制 */
 var STAKE = [0, 0, 0, 3, 5, 10], DRAWS = [0, 0, 0, 1, 2, 3], DAYMAX = 5;
 function In(b, x, y) { return x >= b[0] && y >= b[1] && x < b[0] + b[2] && y < b[1] + b[3]; }
@@ -1245,7 +1245,7 @@ function menuHTML() {
   h += '<div class="row2">' + B('ai', '🤖 對電腦', G.VsAi ? 'on' : '', G.busy) + B('duo', '👥 雙人', G.VsAi ? '' : 'on', G.busy) + '</div>';
   if (G.VsAi) {
     h += '<div class="lvs">' + LV.map(function (n) {
-      return B('lv' + n, '<b>' + LevelNames[n] + '</b><small>' + (coin ? '押 🪙 ' + STAKE[n] + '</small><small>贏了扭蛋 +' + DRAWS[n] + ' 次' : '練習不押') + '</small><small>每步 ' + PlayerSec[n] + ' 秒</small>', n === lv ? 'on' : '', G.busy);
+      return B('lv' + n, '<b>' + LevelNames[n] + '</b><small>' + (coin ? '押 🪙 ' + STAKE[n] + '</small><small>贏了扭蛋 +' + DRAWS[n] + ' 次' : '練習不押') + '</small><small>你每步 ' + PlayerSec[n] + ' 秒</small>', n === lv ? 'on' : '', G.busy);
     }).join('') + '</div>';
     h += '<div class="row2">' + B('coin', '🪙 押金幣', coin ? 'on' : '', G.busy) + B('free', '🎲 練習（不押）', coin ? '' : 'on', G.busy) + '</div>';
   } else h += '<div class="row2">' + B('t30', '⏱️ 每步 ' + DuoSec + ' 秒', G.Timed ? 'on' : '', G.busy) + B('t0', '♾️ 不限時', G.Timed ? '' : 'on', G.busy) + '</div>';
