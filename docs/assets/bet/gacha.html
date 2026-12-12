@@ -110,7 +110,7 @@ h1{margin:10px 0 2px;font-size:22px;text-align:center;letter-spacing:.06em;color
 <div class="wrap" id="wrap">
   <div class="top">
     <div class="chip">🪙 <b id="coins">0</b></div>
-    <div class="chip">今天還能抽 <b id="left">…</b> 次</div>
+    <div class="chip">還能抽 <b id="left">…</b> 次<span id="bonus"></span></div>
     <button class="sfx" id="sfx" type="button" aria-label="音效開關">🔊</button>
   </div>
   <h1>✨ 扭蛋島 ✨</h1>
@@ -305,7 +305,7 @@ $('odds').innerHTML=TABLE.map(function(t){return '<span class="dot" style="backg
 var S={coins:50,left:3,login:true,busy:false,cap:null,taps:0,res:null,sfx:true,log:[],err:false};
 function sync(){
   if(API){var st=API.state();S.coins=st.coins;S.left=st.left;S.err=!!st.err;S.login=st.login;S.sfx=st.sfx!==false;if(st.log)S.log=st.log}
-  $('coins').textContent=S.coins;$('left').textContent=S.left==null?'…':S.left;$('sfx').textContent=S.sfx?'🔊':'🔇';
+  $('coins').textContent=S.coins;$('left').textContent=S.left==null?'…':S.left;var bn=API?(API.state().bonus||0):0;$('bonus').textContent=bn?'（含暗棋贏來 '+bn+' 次）':'';$('sfx').textContent=S.sfx?'🔊':'🔇';
   var go=$('go');
   if(!S.login){go.textContent='🔑 登島後才能抽';go.disabled=false}
   else if(S.cap){go.textContent='👆 先打開扭蛋';go.disabled=true}

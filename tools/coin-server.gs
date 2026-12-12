@@ -84,8 +84,11 @@ ISL.forEach(function (x) { ISL_MAP[x.id] = x; });
 var GOLD_STOCK_MIN = 23, GOLD_STOCK_MAX = 23, GOLD_MAX = 3;   // 每座金礦每天全島固定 23 枚（2026-11-21 由 15 提高 50%）
 var RPS_WIN = 3, RPS_MAX = 24;   // v58 猜拳：贏 3 枚、連勝加倍、單局最多 24 枚
 /* v172 暗棋島（AutoCAD 暗棋 v2.3.1 的網頁版）。v173：只留高手（3）、大師（4）、宗師（5）；開局先押金幣 BQ_STAKE，
-   贏了退回押注再抽扭蛋獎品 BQ_DRAW 次（和扭蛋島同一份獎品與機率，不算扭蛋島的次數），和局退回押注；每天 BQ_DAY 局 */
-var BQ_STAKE = [0, 0, 0, 1, 2, 3], BQ_DRAW = [0, 0, 0, 1, 2, 3], BQ_DAY = 10;
+   贏了退回押注再抽扭蛋獎品 BQ_DRAW 次（和扭蛋島同一份獎品與機率，不算扭蛋島的次數），和局退回押注；每天 BQ_DAY 局。
+   v179：押注改成 3／5／10 枚，贏了也不退；贏了改成增加扭蛋島抽獎次數 BQ_DRAW（存在小島 gb，可累積、不過期，用完每天的次數才用；每次照樣付 GACHA_COST），和局也不退；每天 5 局。
+   規則：無翻無吃 BQ_QUIET 步和局；同一方同一顆棋在兩格之間來回 4 步後，第 5 步不能再走同一來回（違規判不合格）；提和（why=draw）記和局 */
+var BQ_QUIET = 30;
+var BQ_STAKE = [0, 0, 0, 3, 5, 10], BQ_DRAW = [0, 0, 0, 1, 2, 3], BQ_DAY = 5;
 /* 抽一次扭蛋獎品並發給玩家（v173 從扭蛋島拆出來，暗棋島贏了也用）；cost 用來算累計金幣 */
 function gachaGive_(r, gIsle, src, cost) {
   var tot=0,pick=null,rv;GACHA.forEach(function(g){tot+=g[2]});rv=Math.random()*tot;
@@ -128,13 +131,15 @@ function bqFrom_(b, at) {
 }
 /* 用後台發的牌把整局重下一遍：每一步都要合規則、輪流下，最後的輸贏由這裡判斷（網頁送來的結果不算數）。回傳 win：1 玩家贏、2 和局、0 輸 */
 function bqReplay_(deck, mv, why, ms) {
-  var list = mv ? String(mv).split('.') : [], b = deck.slice(), up = [], first = -1, turn = 0, quiet = 0, winner = -1, ai = 0, i;
+  var list = mv ? String(mv).split('.') : [], b = deck.slice(), up = [], first = -1, turn = 0, quiet = 0, winner = -1, ai = 0, i, rh = [[], []];
   for (i = 0; i < 32; i++) up.push(false);
   if (list.length > 3000) return { win: 0, bad: 1 };
   var view = function () { var v = []; for (var k = 0; k < 32; k++) v.push(b[k] === 0 ? 0 : up[k] ? b[k] : 16); return v; };
   for (i = 0; i < list.length; i++) {
     var m = Number(list[i]); if (!(m >= 0 && m < 1024) || Math.floor(m) !== m || winner >= 0) return { win: 0, bad: 1 };
-    var f = m >> 5, t = m & 31;
+    var f = m >> 5, t = m & 31, hh = rh[turn];
+    if (f !== t && hh.length === 4 && hh[0] === m && hh[2] === m && hh[1] === t * 32 + f && hh[3] === t * 32 + f) return { win: 0, bad: 1 };   // 來回走子限制
+    hh.push(m); if (hh.length > 4) hh.shift();
     if (f === t) { if (b[f] === 0 || up[f]) return { win: 0, bad: 1 }; up[f] = true; quiet = 0; if (first < 0) first = b[f] >> 3 & 1; }
     else {
       var sd = first < 0 ? -1 : turn === 0 ? first : 1 - first, v = view();
@@ -145,15 +150,16 @@ function bqReplay_(deck, mv, why, ms) {
     turn = 1 - turn;
     var s2 = turn === 0 ? first : 1 - first, any = false, vv = view(), canMove = false;
     for (var k = 0; k < 32; k++) { if (b[k] !== 0 && (b[k] >> 3 & 1) === s2) any = true; if (vv[k] !== 0 && vv[k] !== 16 && (vv[k] >> 3 & 1) === s2 && bqFrom_(vv, k).length) canMove = true; }
-    winner = !any ? 1 - turn : (vv.indexOf(16) < 0 && !canMove) ? 1 - turn : quiet >= 50 ? 2 : -1;
+    winner = !any ? 1 - turn : (vv.indexOf(16) < 0 && !canMove) ? 1 - turn : quiet >= BQ_QUIET ? 2 : -1;
   }
   if (ms < ai * 400) return { win: 0, bad: 1 };   // 電腦每一步至少要半秒，太快代表不是真的下出來的
-  if (why === 'ai') {   // 電腦投降：輪到電腦、電腦剩不到 5 顆（含暗棋），而且玩家棋力至少是電腦的 2.5 倍（和網頁同一套條件）
+  if (why === 'ai') {   // 電腦投降：輪到電腦、電腦剩不到 7 顆（含暗棋），而且玩家棋力至少是電腦的 2 倍（v179 放寬）（和網頁同一套條件）
     var rw = [0, 2, 4, 3, 4, 5, 6, 7], pv = 0, av = 0, an = 0;
     if (winner >= 0 || first < 0 || turn !== 1) return { win: 0, bad: 1 };
     for (i = 0; i < 32; i++) { if (!b[i]) continue; if ((b[i] >> 3 & 1) === first) pv += rw[b[i] & 7]; else { av += rw[b[i] & 7]; an++; } }
-    return an > 0 && an <= 4 && pv * 2 >= av * 5 ? { win: 1 } : { win: 0, bad: 1 };
+    return an > 0 && an <= 6 && pv >= av * 2 ? { win: 1 } : { win: 0, bad: 1 };
   }
+  if (why === 'draw') return winner < 0 ? { win: 2 } : { win: 0, bad: 1 };   // 提和：電腦同意就記和局（押注不退，不用另外驗證）
   if (why !== 'end') return { win: 0 };   // 投降、超時
   if (winner < 0) return { win: 0, bad: 1 };
   return { win: winner === 0 ? 1 : winner === 2 ? 2 : 0 };
@@ -1341,15 +1347,17 @@ function handle_(q) {
         if (gOld) res.gacha=gOld.result;
         else {
           var gTime=parseInt(gid.split('-').pop(),36);if(!isFinite(gTime)||Math.abs(Date.now()-gTime)>86400000) return {ok:false,err:'expired',p:me};
-          if (num_(ga.n)>=GACHA_DAY) return {ok:false,err:'gachamax',p:me};
+          var gUseB=num_(ga.n)>=GACHA_DAY;   // v179 每天的次數用完，改用暗棋島贏來的次數
+          if (gUseB&&num_(gIsle.gb)<1) return {ok:false,err:'gachamax',p:me};
           if (num_(r[C.bal])<GACHA_COST) return {ok:false,err:'nocoin',p:me};
           r[C.bal]=num_(r[C.bal])-GACHA_COST;
           var gr=gachaGive_(r,gIsle,'gacha',GACHA_COST);
-          ga.n=num_(ga.n)+1;res.gacha=gr;
+          if (gUseB) gIsle.gb=num_(gIsle.gb)-1; else ga.n=num_(ga.n)+1;
+          res.gacha=gr;
           ga.receipts.push({id:gid,result:gr,t:Date.now()});if(ga.receipts.length>50)ga.receipts=ga.receipts.slice(-50);
         }
       }
-      gIsle.gacha=ga;r[C.isle]=JSON.stringify(gIsle);res.gachaLeft=Math.max(0,GACHA_DAY-num_(ga.n));res.gachaCost=GACHA_COST;
+      gIsle.gacha=ga;r[C.isle]=JSON.stringify(gIsle);res.gachaLeft=Math.max(0,GACHA_DAY-num_(ga.n))+num_(gIsle.gb);res.gachaBonus=num_(gIsle.gb);res.gachaCost=GACHA_COST;
       res.gachaLog=ga.receipts.slice(-6).reverse().map(function(x){return x.result});res.bn=bnews_();
     } else if (a === 'bsell') {
       /* 商店島：收藏裡的一隻神獸換資源 */
@@ -1544,10 +1552,9 @@ function handle_(q) {
         else if (!bq.g || bq.g.id !== bgid) return { ok: false, err: 'bqgone', p: me };
         else {
           var bg = bq.g, brp = bqReplay_(bg.deck, String(q.mv || ''), String(q.why || ''), Date.now() - num_(bg.t));
-          var bback = brp.win === 1 || brp.win === 2 ? BQ_STAKE[bg.lv] : 0;
-          if (bback) r[C.bal] = num_(r[C.bal]) + bback;
+          var bback = 0;   // v179 押注不論輸贏和都不退
           res.bq = { win: brp.win, back: bback, lv: bg.lv };
-          if (brp.win === 1) { res.bq.gacha = []; for (var bd = 0; bd < BQ_DRAW[bg.lv]; bd++) res.bq.gacha.push(gachaGive_(r, bqx, 'banqi', 0)); }
+          if (brp.win === 1) { bqx.gb = num_(bqx.gb) + BQ_DRAW[bg.lv]; res.bq.draws = BQ_DRAW[bg.lv]; res.bq.gb = bqx.gb; }   // v179 贏了：扭蛋島抽獎次數 +1／+2／+3
           if (brp.bad) res.bq.bad = 1;
           bq.w = num_(bq.w) + (brp.win === 1 ? 1 : 0);
           bq.last = { id: bgid, res: res.bq }; bq.g = null;

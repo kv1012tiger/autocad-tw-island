@@ -2117,7 +2117,7 @@ LINK_SPOTS.forEach(function(L,k){L.k='link';L.n=k});
   var N=LINK_SPOTS.length,B=SP.length;
   for(var k=N-1;k>=0;k--){var at=Math.min(SP.length,4+Math.round((k+.5)*(B-4)/N));SP.splice(at,0,LINK_SPOTS[k])}
 })();
-SP.push({k:'banqi',e:'♟️',name:'暗棋島',sub:'紅白機暗棋・贏扭蛋',c:'#f59e0b',g:['#fcd34d','#92400e'],dc:['🀄','♟️','✨']});   /* v172 暗棋島：AutoCAD 暗棋 v2.3.1 的網頁版，放在最後一格，其他島位置不變 */
+SP.push({k:'banqi',e:'♟️',name:'暗棋島',sub:'海島暗棋・贏扭蛋次數',c:'#f59e0b',g:['#fcd34d','#92400e'],dc:['🀄','♟️','✨']});   /* v172 暗棋島：AutoCAD 暗棋 v2.3.1 的網頁版，放在最後一格，其他島位置不變 */
 SP.forEach(function(s,i){s.si=i});
 function pad(n){return (n<10?'0':'')+n}
 var ISLE_OF={};ISLES.forEach(function(s,i){s.rows.forEach(function(r){ISLE_OF[r]=i})});
@@ -3820,9 +3820,9 @@ function betStore(k,p){try{if(p)localStorage.setItem(betKey(k),JSON.stringify(p)
 function betId(){var a=new Uint32Array(4);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(var i=0;i<4;i++)a[i]=Math.floor(Math.random()*4294967296);return Array.from(a).map(function(x){return x.toString(36)}).join('-')+'-'+Date.now().toString(36)}
 function betStatus(k){var owner=COINS.get().code;COINS.api({a:'betstatus'}).then(function(j){if(COINS.get().code===owner&&j&&j.ok&&j.betstats){BET.slot.left=j.betstats.slot;BET.rps.left=j.betstats.rps;BET.rps.rs=j.betstats.rs||0;if(V.t===k)betDraw(k)}}).catch(function(){if(V.t===k)toast('⚠️ 暫時無法讀取今日次數')})}
 /* 畫面在 iframe（assets/bet/slot.html、rps.html）裡：拉霸機台、海盜船長猜拳。輸贏與派彩仍由伺服器決定，iframe 透過 window.AIKB_BET 呼叫這裡 */
-var BET_V='2026120101',GACHA_V='2026112306',TRIAL_V='2026120801';
+var BET_V='2026120101',GACHA_V='2026121201',TRIAL_V='2026120801';
 /* 扭蛋島：頁面在 assets/bet/gacha.html（iframe），結果由後台 gacha 決定；網路斷掉時同一個 id 重送，不會重複扣 */
-var GA={owner:null,left:null,log:[],pend:null,err:false};
+var GA={owner:null,left:null,bonus:0,log:[],pend:null,err:false};
 function gaKey(){return 'aikb-gacha-pend-'+(COINS.get().code||'')}
 /* 今天還能抽幾次：這台裝置記住上次後台給的數字（台灣日期），打開時先顯示，不再預設 3 次 */
 function gaDay(){return new Date(Date.now()+8*3600000).toISOString().slice(0,10)}
@@ -3831,17 +3831,17 @@ function gaLeftSet(n){GA.left=n;GA.err=false;try{localStorage.setItem(gaLeftKey(
 function gaLeftCached(){try{var c=JSON.parse(localStorage.getItem(gaLeftKey())||'null');if(c&&c.d===gaDay()&&typeof c.n==='number')return c.n}catch(e){}return null}
 function gaSyncF(){var f=$('gaF');try{if(f&&f.contentWindow&&f.contentWindow.gachaSync)f.contentWindow.gachaSync()}catch(e){}}
 function gaLoad(){var code=COINS.get().code;if(!code)return;GA.err=false;
-  COINS.api({a:'gacha'}).then(function(j){if(COINS.get().code!==code)return;if(j&&j.ok){gaLeftSet(j.gachaLeft);GA.log=j.gachaLog||[];if(j.bn)bnSet(j.bn)}else if(GA.left==null)GA.err=true;gaSyncF()})
+  COINS.api({a:'gacha'}).then(function(j){if(COINS.get().code!==code)return;if(j&&j.ok){gaLeftSet(j.gachaLeft);GA.bonus=j.gachaBonus||0;GA.log=j.gachaLog||[];if(j.bn)bnSet(j.bn)}else if(GA.left==null)GA.err=true;gaSyncF()})
     .catch(function(){if(GA.left==null){GA.err=true;gaSyncF()}})}
 window.AIKB_GACHA={
-  state:function(){var w=COINS.get();return {login:!!w.code,coins:w.bal||0,left:GA.left,err:GA.err,sfx:SFX_ON,log:GA.log}},
+  state:function(){var w=COINS.get();return {login:!!w.code,coins:w.bal||0,left:GA.left,bonus:GA.bonus||0,err:GA.err,sfx:SFX_ON,log:GA.log}},
   reload:function(){gaLoad();gaSyncF()},
   spin:function(id){
     try{GA.pend=GA.pend||localStorage.getItem(gaKey())}catch(e){}
     var use=GA.pend||id;GA.pend=use;try{localStorage.setItem(gaKey(),use)}catch(e){}
     return COINS.api({a:'gacha',id:use}).then(function(j){
-      if(j&&j.gachaLeft!=null)gaLeftSet(j.gachaLeft);else if(j&&j.err==='gachamax')gaLeftSet(0);if(j&&j.gachaLog)GA.log=j.gachaLog;if(j&&j.bn)bnSet(j.bn);
-      if(!j||!j.ok){if(j&&j.err!=='bad'){GA.pend=null;try{localStorage.removeItem(gaKey())}catch(e){}}return {ok:false,msg:j&&j.err==='gachamax'?'今天 3 次抽完了，明天再來':COINS.errText(j)}}
+      if(j&&j.gachaLeft!=null){gaLeftSet(j.gachaLeft);GA.bonus=j.gachaBonus||0}else if(j&&j.err==='gachamax')gaLeftSet(0);if(j&&j.gachaLog)GA.log=j.gachaLog;if(j&&j.bn)bnSet(j.bn);
+      if(!j||!j.ok){if(j&&j.err!=='bad'){GA.pend=null;try{localStorage.removeItem(gaKey())}catch(e){}}return {ok:false,msg:j&&j.err==='gachamax'?'今天 3 次抽完了，明天再來（暗棋島贏了可以加次數）':COINS.errText(j)}}
       GA.pend=null;try{localStorage.removeItem(gaKey())}catch(e){}
       if(j.gacha&&j.gacha.k==='beast'&&MI.data&&!MI.fid)MI.at=0;
       if(j.gacha&&j.gacha.sand)setTimeout(function(){toast('✨ 額外掉了一把「五行結界砂」！可以撒在你守護的島上')},2600);
@@ -3867,7 +3867,7 @@ function renderGacha(){
   if(code)gaLoad();
 }
 /* v172 暗棋島：頁面在 assets/bet/banqi.html（iframe），規則與電腦照 AutoCAD 暗棋 v2.3.1；開局發牌、扣押注、結算都由後台決定 */
-var BANQI_V='2026121203',BQS={left:null,owner:null};
+var BANQI_V='2026121204',BQS={left:null,owner:null};
 function bqSyncF(){var f=$('bqF');try{if(f&&f.contentWindow&&f.contentWindow.bqSync)f.contentWindow.bqSync()}catch(e){}}
 function bqErr(j){var e=j&&j.err;return e==='bqmax'?'今天 10 局押金幣都下完了，選「練習」還可以繼續玩':e==='nocoin'?'金幣不夠押這個難度':e==='bqgone'?'這局已經被新開的局取代':COINS.errText(j)}
 function bqLoad(){var code=COINS.get().code;if(!code)return;COINS.api({a:'bq',op:'st'}).then(function(j){if(COINS.get().code!==code)return;if(j&&j.ok&&j.bq)BQS.left=j.bq.left;bqSyncF()}).catch(function(){})}
@@ -3882,21 +3882,19 @@ window.AIKB_BANQI={
   state:function(){var w=COINS.get();if(BQS.owner!==(w.code||'')){BQS.owner=w.code||'';BQS.left=null}return {login:!!w.code,code:w.code||'',nick:w.nick||'',coins:w.bal||0,left:BQS.left}},
   start:function(o){return COINS.api({a:'bq',op:'start',lv:o.lv,id:o.id}).then(function(j){if(j&&j.bq&&j.bq.left!=null)BQS.left=j.bq.left;if(!j||!j.ok)return {ok:false,msg:bqErr(j)};return {ok:true,gid:j.bq.gid,deck:j.bq.deck,lv:j.bq.lv}}).catch(function(){return {ok:false,net:true,msg:'網路不穩，再按一次開始（不會重複扣）'}})},
   end:function(o){return COINS.api({a:'bq',op:'end',gid:o.gid,mv:o.mv,why:o.why}).then(function(j){if(j&&j.bq&&j.bq.left!=null)BQS.left=j.bq.left;if(j&&!j.ok&&j.err==='bqgone')return {ok:true,bq:{win:0,gone:1}};if(!j||!j.ok)return {ok:false,msg:bqErr(j)};var r=j.bq||{};
-    if(r.win===1&&!r.bad){var gl=r.gacha||[];r.prizes=gl.map(bqPrize);toast('♟️ 暗棋贏了！抽到 '+r.prizes.map(function(p){return p.e+' '+p.t}).join('、'));
-      gl.forEach(function(g,i){if(g.k==='beast'){if(MI.data&&!MI.fid)MI.at=0;setTimeout(function(){toast(g.dup?'🐲 '+g.name+' 放進神獸收藏了':'🐲 '+g.name+' 住進你的小島了！')},2600+i*1200)}});
-      if(window.AIKB_GACHA)gl.forEach(function(g){if(g.k==='shard')AIKB_GACHA.done(g)})}
+    if(r.win===1&&!r.bad&&r.draws){toast('♟️ 暗棋贏了！扭蛋島抽獎次數 +'+r.draws+' 次（存著的共 '+(r.gb||r.draws)+' 次）');if(GA.left!=null)gaLeftSet(GA.left+r.draws);GA.bonus=r.gb||((GA.bonus||0)+r.draws)}   /* v179 贏了改成加扭蛋島次數 */
     return {ok:true,bq:r}}).catch(function(){return {ok:false,msg:'網路不穩，按「重新結算」再送一次'}})},
   login:function(){COINS.need(function(){renderBanqi()})},
   full:bqFull,
   size:function(h){var f=$('bqF');if(f&&V.t==='banqi'&&h>200)f.style.height=Math.ceil(h)+'px'}
 };
 function renderBanqi(){
-  pBody.innerHTML='<div class="ph" style="--c:#f59e0b"><span class="ph-e">♟️</span><div><div class="p-kicker">BANQI ISLAND・暗棋島</div><h3 id="pTitle">暗棋島</h3><p>AutoCAD 暗棋紅白機版，押金幣和電腦對下，贏了抽扭蛋，越難抽越多次</p></div></div>'+
+  pBody.innerHTML='<div class="ph" style="--c:#f59e0b"><span class="ph-e">♟️</span><div><div class="p-kicker">BANQI ISLAND・暗棋島</div><h3 id="pTitle">暗棋島</h3><p>押金幣和電腦對下，贏了增加扭蛋島抽獎次數（高手 +1、大師 +2、宗師 +3）</p></div></div>'+
     '<iframe class="bet-f" id="bqF" src="assets/bet/banqi.html?v='+BANQI_V+'" title="暗棋島" scrolling="no" allow="fullscreen"></iframe>'+
-    '<div class="p-sec"><h4>🎁 押注與獎勵</h4><p class="mi-note">開局時先扣押注；贏了退回押注，再抽扭蛋獎品（和扭蛋島同一份獎品與機率，有機會抽到神獸，不佔扭蛋島每天 3 次）；和局退回押注。</p>'+
-    '<table class="cad-t"><tr><th>電腦難度</th><th>押注（輸了扣）</th><th>贏了</th><th>每步限時</th></tr><tr><td>高手</td><td>🪙 1</td><td>退回＋抽 1 次</td><td>30 秒</td></tr><tr><td>大師</td><td>🪙 2</td><td>退回＋抽 2 次</td><td>20 秒</td></tr><tr><td>宗師</td><td>🪙 3</td><td>退回＋抽 3 次</td><td>15 秒</td></tr></table>'+
-    '<p class="mi-note">每天 10 局押金幣，之後選「練習」還能一直玩（沒有獎勵）。超時、投降都算輸；押金幣的局不能悔棋。按「開始」後會變成橫式全螢幕，按「✕ 離開」回到這裡，下次打開也會接著下（每一步重新倒數）。</p></div>'+
-    '<div class="p-sec"><h4>📖 規則</h4><p>8×4 半盤 32 子，你先翻第一顆，翻到的顏色就是你的陣營。大小：帥將 > 仕士 > 相象 > 俥車 > 傌馬 > 炮包 > 兵卒，同階可以互吃；兵卒可以吃帥將，帥將不能吃兵卒。每次上下左右走一格；炮包吃子要在同一直線上隔正好一顆棋（明暗皆可），距離不限。吃光對方或對方沒棋可走就贏；連續 50 步沒有翻棋也沒有吃子算和局。</p>'+
+    '<div class="p-sec"><h4>🎁 押注與獎勵</h4><p class="mi-note">開局時先扣押注，不論輸、贏、和都不退。贏了增加扭蛋島抽獎次數（存起來可累積、不過期；扭蛋島每天 3 次用完後才用，每抽一次一樣付 5 枚金幣）。</p>'+
+    '<table class="cad-t"><tr><th>電腦難度</th><th>押注（不退）</th><th>贏了</th><th>每步限時</th></tr><tr><td>高手</td><td>🪙 3</td><td>扭蛋 +1 次</td><td>30 秒</td></tr><tr><td>大師</td><td>🪙 5</td><td>扭蛋 +2 次</td><td>20 秒</td></tr><tr><td>宗師</td><td>🪙 10</td><td>扭蛋 +3 次</td><td>15 秒</td></tr></table>'+
+    '<p class="mi-note">每天 5 局押金幣，之後選「練習」還能一直玩（沒有獎勵）。超時、投降都算輸；輪到你時可以按「🤝 提和」，電腦沒有贏面就會同意（算和局），每局最多提 3 次；電腦看到自己沒救也會直接投降。押金幣的局不能悔棋。按「開始」後會變成橫式全螢幕，按「✕ 離開」回到這裡，下次打開也會接著下（每一步重新倒數）。</p></div>'+
+    '<div class="p-sec"><h4>📖 規則</h4><p>8×4 半盤 32 子，你先翻第一顆，翻到的顏色就是你的陣營。大小：帥將 > 仕士 > 相象 > 俥車 > 傌馬 > 炮包 > 兵卒，同階可以互吃；兵卒可以吃帥將，帥將不能吃兵卒。每次上下左右走一格；炮包吃子要在同一直線上隔正好一顆棋（明暗皆可），距離不限。吃光對方或對方沒棋可走就贏；雙方合計連續 30 步沒有翻棋也沒有吃子算和局。同一顆棋在兩格之間來回走滿 4 步後，第 5 步不能再走同一個來回，要換一步。</p>'+
     '<p>每局可以延長一次。電腦只知道還有哪些棋沒翻開，不會偷看暗棋。</p><p class="mi-note">音樂和音效預設靜音，點「🔇 靜音」切換。也能選「👥 雙人」兩人輪流下（不押金幣）。</p></div>';
   $('pStep').textContent='♟️ 暗棋島';footSimple('← 回地圖','');pNext.hidden=true;
   bqLoad();

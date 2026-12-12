@@ -44,10 +44,12 @@ body.full .wrap{max-width:none;padding:0;border:0;border-radius:0;background:non
 body.full #menu{display:none}
 body.full #stage{position:fixed;left:0;top:0;display:flex;align-items:center;justify-content:center;gap:6px;background:radial-gradient(ellipse at 40% 50%,#0e7a9c,#06324a 75%)}
 body.full #cvw{width:auto;aspect-ratio:auto;flex:none}
-body.full #side{display:flex;flex-direction:column;justify-content:center;gap:5px;width:var(--sw,72px);flex:none;max-height:100%}
-#side button{min-height:30px;font-size:11.5px;padding:3px 2px;line-height:1.15;border-width:1.5px;border-radius:10px}
-#side button.go{font-size:12.5px;min-height:38px}
-@media (max-height:340px){#side button{min-height:27px;font-size:11px}}
+/* v179 右側按鈕：用滿上下空間、加大、拉開間距，避免誤觸 */
+body.full #side{display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,2.6vh,14px);width:var(--sw,72px);flex:none;height:100%;max-height:100%;padding:clamp(4px,2vh,12px) 0;box-sizing:border-box}
+#side button{flex:1 1 0;min-height:34px;max-height:68px;font-size:13px;padding:3px 2px;line-height:1.15;border-width:2px;border-radius:12px}
+#side button small{display:block;font-size:10px;opacity:.8}
+#side button.go{font-size:14px}
+@media (max-height:340px){#side button{min-height:28px;font-size:11.5px}}
 </style>
 </head>
 <body>
@@ -61,7 +63,7 @@ body.full #side{display:flex;flex-direction:column;justify-content:center;gap:5p
    階級：7 帥將、6 仕士、5 相象、4 俥車、3 傌馬、2 炮包、1 兵卒。
    一步棋寫成 from*32+to；from 等於 to 代表翻棋。 */
 var BQ = (function () {
-  var Cols = 8, Rows = 4, Cells = 32, Hidden = 16, DrawAfter = 50, Counts = [0, 5, 2, 2, 2, 2, 2, 1];
+  var Cols = 8, Rows = 4, Cells = 32, Hidden = 16, DrawAfter = 30, Counts = [0, 5, 2, 2, 2, 2, 2, 1];
   var Worth = [0, 14, 48, 22, 32, 52, 100, 115], Win = 100000;
   function Side(p) { return p >> 3 & 1; }
   function Rank(p) { return p & 7; }
@@ -119,7 +121,7 @@ var BQ = (function () {
     this.nodes = 0; this.budget = Infinity; this.stopped = false; this.count = new Int32Array(16);
   }
   Brain.prototype.Choose = function () {
-    if (this.level >= 4) { var ms = new Master(this.b, this.pool, this.me, this.quiet, this.seen, this.level === 5 ? Master.GrandLimit : Master.Limit, this.deadline), mm = ms.Choose(); this.top = ms.top; return mm; }
+    if (this.level >= 3) { var ms = new Master(this.b, this.pool, this.me, this.quiet, this.seen, Master.Limits[this.level] || Master.Limit, this.deadline), mm = (ms.ban = this.ban, ms.Choose()); this.top = ms.top; return mm; }
     var b = this.b, list = new Int32Array(160), n = All(b, this.me, list, false);
     for (var i = 0; i < Cells; i++) if (b[i] === Hidden) list[n++] = i * 32 + i;
     if (n <= 1) return n === 1 ? list[0] : -1;
@@ -257,9 +259,12 @@ var BQ = (function () {
   }
   /* 每步最長思考時間（毫秒）：大師、宗師 */
   Master.Limit = 4800; Master.GrandLimit = 15000;
+  /* v179 難度各升一級：高手＝原本大師、大師＝原本宗師、宗師再想更久 */
+  Master.Limits = [0, 0, 0, 4800, 15000, 25000];
   Master.prototype.Choose = function () {
     var view = this.view, pool = this.pool, list = new Int32Array(160), n = All(view, this.me, list, false);
-    var moves = shuffle(Array.prototype.slice.call(list, 0, n)).map(function (m) { return { M: m, V: 0 }; });
+    var ban = this.ban;   /* v179 來回走子限制：這一步不能走 */
+    var moves = shuffle(Array.prototype.slice.call(list, 0, n)).filter(function (m) { return m !== ban; }).map(function (m) { return { M: m, V: 0 }; });
     var flips = shuffle(this.FlipCells()).map(function (i) { return { M: i * 32 + i, V: 0 }; });
     if (moves.length + flips.length === 0) return -1;
     var best = moves.length > 0 ? moves[0].M : flips[0].M;
@@ -474,9 +479,9 @@ function $(i) { return document.getElementById(i); }
 var H16 = BQ.Hidden, CELLS = 32;
 var S = 50, F = 5, TB = 19, BX = F, BY = TB + F, W = S * 8 + F * 2, HH = TB + S * 4 + F * 2;
 var LevelNames = ['', '簡單', '普通', '高手', '大師', '宗師'], LV = [3, 4, 5];
-var PlayerSec = [0, 60, 45, 30, 20, 15], AiSec = [0, 3, 5, 8, 10, 20], DuoSec = 30;
-/* 押金幣：開局先扣 STAKE 枚，贏了退回押注再抽 DRAWS 次扭蛋；和局退回押注 */
-var STAKE = [0, 0, 0, 1, 2, 3], DRAWS = [0, 0, 0, 1, 2, 3], DAYMAX = 10;
+var PlayerSec = [0, 60, 45, 30, 20, 15], AiSec = [0, 3, 5, 6, 16, 26], DuoSec = 30;   /* v179 難度各升一級：電腦每步最長 約 5／15／25 秒 */
+/* 押金幣（v179）：開局先扣 STAKE 枚（贏了也不退），贏了扭蛋島抽獎次數 +DRAWS；輸、和都不退；無翻無吃 30 步和局、可提和、來回走子限制 */
+var STAKE = [0, 0, 0, 3, 5, 10], DRAWS = [0, 0, 0, 1, 2, 3], DAYMAX = 5;
 function In(b, x, y) { return x >= b[0] && y >= b[1] && x < b[0] + b[2] && y < b[1] + b[3]; }
 
 /* ------------------------------------------------------------ 音效（2 方波＋三角波＋雜訊，樂曲重新編寫） */
@@ -676,19 +681,41 @@ function Answer(yes) {
   if (yes) { var loser = G.VsAi ? 0 : G.Turn; Finish(loser, Name(loser) + '投降'); }
   else Audio.Play('tick');
 }
-/* 電腦投降：輪到電腦時，它剩下的棋（含還蓋著的）不到 5 顆，而且你的棋力至少是它的 2.5 倍。後台結算用同一套條件重算 */
+/* 電腦投降：輪到電腦時，它剩下的棋（含還蓋著的）不到 7 顆，而且你的棋力至少是它的 2 倍。後台結算用同一套條件重算（v179 放寬） */
 var RESIGN_W = [0, 2, 4, 3, 4, 5, 6, 7];
 function AiHopeless() {
   if (!G.VsAi || G.FirstSide < 0 || !AiTurn()) return false;
+  var s = Power();
+  return s.an > 0 && s.an <= 6 && s.pv >= s.av * 2;
+}
+function Power() {
   var me = SideOf(0), pv = 0, av = 0, an = 0;
   for (var i = 0; i < CELLS; i++) { var p = G.board[i]; if (!p) continue; if ((p >> 3 & 1) === me) pv += RESIGN_W[p & 7]; else { av += RESIGN_W[p & 7]; an++; } }
-  return an > 0 && an <= 4 && pv * 2 >= av * 5;
+  return { pv: pv, av: av, an: an };
+}
+/* v179 提和：電腦沒有贏面（它的棋力不超過你的 1.2 倍）就同意，算和局（押注不退）；每局最多提 3 次 */
+var DRAW_ASK = 3;
+function CanOfferDraw() { return G.VsAi && G.State === 'Playing' && G.FirstSide >= 0 && G.Winner < 0 && !AiTurn() && !G.Anim && (G.drawAsk || 0) < DRAW_ASK; }
+function OfferDraw() {
+  if (!CanOfferDraw()) return;
+  G.drawAsk = (G.drawAsk || 0) + 1;
+  var s = Power();
+  if (s.av * 5 <= s.pv * 6) { StopThinking(); Deselect(); G.Anim = null; G.hintTime = 0; G.forfeit = true; G.timeout = false; G.aiResign = false; G.drawAgreed = true; G.Winner = 2; G.Log = '雙方同意和棋'; G.State = 'GameOver'; G.Tally[2]++; Audio.Music(''); Audio.Play('draw'); Over(); }
+  else { Tell('電腦不同意和棋（還可以提 ' + (DRAW_ASK - G.drawAsk) + ' 次）'); Audio.Play('deny'); }
+}
+/* v179 來回走子限制：同一方同一顆棋在兩格之間來回走滿 4 步，第 5 步不能再走同一個來回（後台也會檢查） */
+function Banned() {
+  var L = G.mlog, n = L.length;
+  if (n < 8) return -1;
+  var a = L[n - 8], b = L[n - 6], f = a >> 5, t = a & 31;
+  if (f === t || b !== t * 32 + f || L[n - 4] !== a || L[n - 2] !== b) return -1;
+  return a;
 }
 function AiResign() { G.aiResign = true; Finish(1, '電腦投降，你贏了'); }
 /* 投降或超時：直接結束這一局 */
 function Finish(loser, log, timeout) {
   StopThinking(); Deselect(); G.Anim = null; G.hintTime = 0;
-  G.forfeit = true; G.timeout = !!timeout; if (loser !== 1 || !G.VsAi) G.aiResign = false; G.Winner = 1 - loser; G.Log = log; G.State = 'GameOver'; G.Tally[G.Winner]++; Audio.Music('');
+  G.forfeit = true; G.timeout = !!timeout; G.drawAgreed = false; if (loser !== 1 || !G.VsAi) G.aiResign = false; G.Winner = 1 - loser; G.Log = log; G.State = 'GameOver'; G.Tally[G.Winner]++; Audio.Music('');
   Audio.Play(G.VsAi && G.Winner === 1 ? 'lose' : 'win');
   Over();
 }
@@ -698,7 +725,7 @@ function Notice() {
   if (G.FirstSide < 0) return '請翻開第一顆棋，翻到的顏色就是你的陣營';
   if (AiTurn()) return '電腦思考中' + '...'.slice(0, (G.Frame / 20 | 0) % 4);
   var who = G.VsAi ? '輪到你' : '輪到' + Name(G.Turn);
-  return who + '（' + SideName(SideToMove()) + '）' + (G.Quiet >= 30 ? '　再 ' + (BQ.DrawAfter - G.Quiet) + ' 步無翻無吃算和局' : '');
+  return who + '（' + SideName(SideToMove()) + '）' + (G.Quiet >= BQ.DrawAfter - 10 ? '　再 ' + (BQ.DrawAfter - G.Quiet) + ' 步無翻無吃算和局' : '');
 }
 function Tell(t) { G.Hint = t; G.hintTime = 120; }
 
@@ -722,7 +749,7 @@ function Restart() {
   if (G.stake && G.stake.pend) { flash('上一局還在結算，等一下'); settle(); return; }
   if (Locked()) { Tell('這局押了金幣，要下完或投降'); Audio.Play('deny'); return; }
   var coin = wager();
-  G.away = false; G.result = ''; G.prizes = null;
+  G.away = false; G.result = ''; G.prizes = null; G.drawAsk = 0; G.drawAgreed = false;
   if (!G.VsAi || !coin) { G.stake = null; Deal(); setFull(true); Begin(); return; }
   var st = API ? API.state() : null, lv = G.Level;
   if (!st || !st.login) { flash('要先登島才能押金幣，或選「練習」直接玩'); if (API && API.login) API.login(); return; }
@@ -792,7 +819,7 @@ function Act() {
   var p = G.View[G.Cursor];
   if (G.Selected >= 0) {
     if (G.Selected === G.Cursor) { Cancel(); return; }
-    if (G.Targets.indexOf(G.Cursor) >= 0) { Do(G.Selected * 32 + G.Cursor); return; }
+    if (G.Targets.indexOf(G.Cursor) >= 0) { if (Banned() === G.Selected * 32 + G.Cursor) { Tell('同一顆棋不能一直來回走，請換一步'); Audio.Play('deny'); return; } Do(G.Selected * 32 + G.Cursor); return; }
   }
   if (p === H16) { Do(G.Cursor * 32 + G.Cursor); return; }
   if (p === 0) { if (G.Selected >= 0) Tell('那一格走不到'); return; }
@@ -859,7 +886,7 @@ function Life(a) { return Travel(a) + (a.Victim !== 0 ? 14 : 0); }
 var worker = null, wseq = 0;
 function makeWorker() {
   try {
-    var src = $('bqcore').textContent + '\nonmessage=function(e){var d=e.data,m=-1,br=null;try{br=new BQ.Brain(d.view,d.pool,d.side,d.level,d.quiet,d.seen,Date.now()+d.ms);m=br.Choose()}catch(x){}postMessage({id:d.id,m:m,top:br&&br.top})};';
+    var src = $('bqcore').textContent + '\nonmessage=function(e){var d=e.data,m=-1,br=null;try{br=new BQ.Brain(d.view,d.pool,d.side,d.level,d.quiet,d.seen,Date.now()+d.ms);br.ban=d.ban;m=br.Choose()}catch(x){}postMessage({id:d.id,m:m,top:br&&br.top})};';
     var w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
     w.onmessage = function (e) { if (G.thinking && G.thinking.id === e.data.id) { G.thinking.top = e.data.top; G.thinking.m = e.data.m; } };
     return w;
@@ -868,11 +895,11 @@ function makeWorker() {
 function StartThinking() {
   var pool = new Array(16).fill(0);
   for (var i = 0; i < CELLS; i++) if (G.board[i] !== 0 && !G.up[i]) pool[G.board[i]]++; /* 只給各棋種剩餘數量，不給位置 */
-  var d = { id: ++wseq, view: G.View.slice(), pool: pool, side: SideToMove(), level: G.Level, quiet: G.Quiet, seen: G.seen, ms: Math.max(1500, AiSec[G.Level] * 1000 - 700) };
+  var d = { id: ++wseq, view: G.View.slice(), pool: pool, side: SideToMove(), level: G.Level, quiet: G.Quiet, seen: G.seen, ban: Banned(), ms: Math.max(1500, AiSec[G.Level] * 1000 - 700) };
   G.thinking = { id: d.id, m: null }; G.thinkTime = 0;
   if (!worker) worker = makeWorker();
   if (worker) worker.postMessage(d);
-  else setTimeout(function () { var br = new BQ.Brain(d.view, d.pool, d.side, d.level, d.quiet, d.seen, Date.now() + d.ms), m = br.Choose(); if (G.thinking && G.thinking.id === d.id) { G.thinking.top = br.top; G.thinking.m = m; } }, 30);
+  else setTimeout(function () { var br = new BQ.Brain(d.view, d.pool, d.side, d.level, d.quiet, d.seen, Date.now() + d.ms); br.ban = d.ban; var m = br.Choose(); if (G.thinking && G.thinking.id === d.id) { G.thinking.top = br.top; G.thinking.m = m; } }, 30);
 }
 /* 停止思考：背景執行緒直接換一個新的，舊的不管算到哪裡都丟掉 */
 function StopThinking() { if (G.thinking && G.thinking.m === null && worker) { worker.terminate(); worker = null; } G.thinking = null; }
@@ -918,7 +945,7 @@ function clearSave() { try { localStorage.removeItem(skey()); } catch (e) {} }
 function Over() {
   ui();
   if (!G.stake || G.stake.pend) return;
-  var why = !G.forfeit ? 'end' : G.timeout ? 'to' : G.aiResign ? 'ai' : 'sur';
+  var why = !G.forfeit ? 'end' : G.timeout ? 'to' : G.aiResign ? 'ai' : G.drawAgreed ? 'draw' : 'sur';
   G.stake.pend = { gid: G.stake.gid, mv: G.mlog.join('.'), why: why };
   save(); settle();
 }
@@ -929,9 +956,9 @@ function settle() {
     s.sending = false;
     if (!j || !j.ok) { G.result = (j && j.msg) || '結算沒送出，按「重新結算」'; ui(); return; }
     var r = j.bq || {}, back = STAKE[s.lv] || 0;
-    G.prizes = r.win === 1 && !r.bad ? (r.prizes || []) : null;
+    G.prizes = null;
     G.result = r.bad ? '這局沒有通過檢查，押注不退' : r.gone ? '這局已經被新開的局取代' :
-      r.win === 1 ? '退回 ' + back + ' 枚金幣，抽 ' + (G.prizes.length || DRAWS[s.lv]) + ' 次扭蛋' : r.win === 2 ? '和局，退回 ' + back + ' 枚金幣' : '輸了，扣 ' + back + ' 枚金幣';
+      r.win === 1 ? '扭蛋島抽獎次數 +' + (r.draws || DRAWS[s.lv]) + ' 次' : r.win === 2 ? '和局，押注 ' + back + ' 枚金幣不退' : '輸了，押注 ' + back + ' 枚金幣不退';
     s.pend = null; s.done = true; clearSave(); ui();
   });
 }
@@ -1040,7 +1067,7 @@ function Draw() {
   if (G.State === 'GameOver') Banner(Result(), G.stake && G.result ? G.result : Score(), G.Winner === 2 ? 0xF8F8F8 : G.VsAi && G.Winner === 1 ? 0x80C8F8 : 0xF8D040, G.prizes);
   if (G.Confirming) Banner('確定投降？', '按旁邊的「確定投降」或「取消」', 0xF8D040);
 }
-function Result() { return G.Winner === 2 ? '和局' : G.VsAi ? (G.Winner === 0 ? (G.aiResign ? '電腦投降，你贏了！' : '你贏了！') : '電腦獲勝') : Name(G.Winner) + '獲勝'; }
+function Result() { return G.Winner === 2 ? (G.drawAgreed ? '雙方同意和棋' : '和局') : G.VsAi ? (G.Winner === 0 ? (G.aiResign ? '電腦投降，你贏了！' : '你贏了！') : '電腦獲勝') : Name(G.Winner) + '獲勝'; }
 function Score() { return Name(0) + ' ' + G.Tally[0] + ' 勝　' + Name(1) + ' ' + G.Tally[1] + ' 勝　和 ' + G.Tally[2]; }
 function Tile(i, col, a) { cx.fillStyle = hex(col, a); cx.fillRect(BX + i % 8 * S + 0.6, BY + (i / 8 | 0) * S + 0.6, S - 1.2, S - 1.2); }
 function DrawBoard() {
@@ -1218,7 +1245,7 @@ function menuHTML() {
   h += '<div class="row2">' + B('ai', '🤖 對電腦', G.VsAi ? 'on' : '', G.busy) + B('duo', '👥 雙人', G.VsAi ? '' : 'on', G.busy) + '</div>';
   if (G.VsAi) {
     h += '<div class="lvs">' + LV.map(function (n) {
-      return B('lv' + n, '<b>' + LevelNames[n] + '</b><small>' + (coin ? '押 🪙 ' + STAKE[n] + '</small><small>贏了抽 🎁×' + DRAWS[n] : '練習不押') + '</small><small>每步 ' + PlayerSec[n] + ' 秒</small>', n === lv ? 'on' : '', G.busy);
+      return B('lv' + n, '<b>' + LevelNames[n] + '</b><small>' + (coin ? '押 🪙 ' + STAKE[n] + '</small><small>贏了扭蛋 +' + DRAWS[n] + ' 次' : '練習不押') + '</small><small>每步 ' + PlayerSec[n] + ' 秒</small>', n === lv ? 'on' : '', G.busy);
     }).join('') + '</div>';
     h += '<div class="row2">' + B('coin', '🪙 押金幣', coin ? 'on' : '', G.busy) + B('free', '🎲 練習（不押）', coin ? '' : 'on', G.busy) + '</div>';
   } else h += '<div class="row2">' + B('t30', '⏱️ 每步 ' + DuoSec + ' 秒', G.Timed ? 'on' : '', G.busy) + B('t0', '♾️ 不限時', G.Timed ? '' : 'on', G.busy) + '</div>';
@@ -1242,6 +1269,7 @@ function sideHTML() {
   }
   var play = G.State === 'Playing';
   if (Clocked()) h += B('ext', G.extended[G.Turn] ? '已延長' : '⏱️ +' + ExtraSec() + ' 秒', '', !CanExtend());
+  if (G.VsAi) h += B('draw', '🤝 提和' + (G.drawAsk ? '<small>' + (DRAW_ASK - G.drawAsk) + '/' + DRAW_ASK + '</small>' : ''), '', !CanOfferDraw());
   h += B('surr', '🏳️ 投降', '', !CanSurrender());
   if (!G.stake && G.VsAi) h += B('undo', '↩️ 悔棋', '', !CanUndo());
   h += B('pau', G.State === 'Paused' ? '▶ 繼續' : '⏸ 暫停', '', !(play || G.State === 'Paused'));
@@ -1271,6 +1299,7 @@ function onBtn(e) {
   else if (a === 're') settle();
   else if (a === 'ext') Extend();
   else if (a === 'surr') AskSurrender();
+  else if (a === 'draw') OfferDraw();
   else if (a === 'sur') { Continue(); AskSurrender(); }
   else if (a === 'yes') Answer(true);
   else if (a === 'no') Answer(false);
