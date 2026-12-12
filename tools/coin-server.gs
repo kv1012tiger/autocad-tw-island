@@ -1151,7 +1151,7 @@ function timed_(q) {
 
 /* v158 我的小島連續動作一次送：照順序一個一個做（每個各自排鎖、各自檢查，規則跟單獨送完全一樣），遇到失敗就停。
    rs 只放做過的；沒做到的（失敗之後的、忙線的、超過時間的）前台會留在隊伍裡再送。 */
-var MULTI_ACT = ['plant', 'pick', 'collect', 'chopwood', 'harvest', 'feed', 'pethome', 'pat', 'build', 'gdel', 'rush', 'fish', 'cook', 'job', 'jobdone', 'cxclaim', 'awaken', 'buysand', 'setopen', 'gshield', 'gclaim', 'adopt', 'xbuy', 'xswap', 'trade'];
+var MULTI_ACT = ['plant', 'pick', 'collect', 'chopwood', 'harvest', 'feed', 'pethome', 'petname', 'pat', 'build', 'gdel', 'rush', 'fish', 'cook', 'job', 'jobdone', 'cxclaim', 'awaken', 'buysand', 'setopen', 'gshield', 'gclaim', 'adopt', 'xbuy', 'xswap', 'trade'];
 var MULTI_MAX = 8, MULTI_MS = 6000, MULTI_ON = false;
 /* 斷線時瀏覽器會自己把同一個請求再送一次：同一批（同登島碼、同編號 id）只做一次，重送的等第一次做完、拿同一份結果 */
 function multi_(q) {
@@ -1808,7 +1808,7 @@ function handle_(q) {
     } else if (a === 'setopen') {
       r[C.open] = q.o ? '' : '否';
       res.island = islePub_(r, true);
-    } else if (a === 'build' || a === 'plant' || a === 'harvest' || a === 'pick' || a === 'moveitem' || a === 'chopwood' || a === 'adopt' || a === 'feed' || a === 'pat' || a === 'pethome' || a === 'collect' || a === 'fish' || a === 'cook' || a === 'job' || a === 'jobdone' || a === 'cxclaim' || a === 'twgo' || a === 'twq' || a === 'twa' || a === 'twquit' || a === 'awaken' || a === 'rush' || a === 'diaretry' || a === 'buysand' || a === 'gdel') {
+    } else if (a === 'build' || a === 'plant' || a === 'harvest' || a === 'pick' || a === 'moveitem' || a === 'chopwood' || a === 'adopt' || a === 'feed' || a === 'pat' || a === 'pethome' || a === 'petname' || a === 'collect' || a === 'fish' || a === 'cook' || a === 'job' || a === 'jobdone' || a === 'cxclaim' || a === 'twgo' || a === 'twq' || a === 'twa' || a === 'twquit' || a === 'awaken' || a === 'rush' || a === 'diaretry' || a === 'buysand' || a === 'gdel') {
       var out = isleAct_(a, q, r, me);
       if (out.err) return { ok: false, err: out.err, miss: out.miss, need: out.need, p: me };
       if (out.add) res.add = out.add;
@@ -2975,6 +2975,12 @@ function isleAct_(a, q, r, me) {
     }
     o.pets.push({ id: 'P' + now.toString(36).toUpperCase() + Math.floor(Math.random() * 1296).toString(36).toUpperCase(), k: String(q.k), n: text_(name, 8), full: 80, ft: now, aff: 0, pd: 0 });
     out.log = ['領養', an.name + '「' + name + '」' + (me.admin ? '（管理員免費）' : '（' + an.cost + ' 金幣）')];
+  } else if (a === 'petname') {   // 寵物改名（在我的小島點寵物）；空白就改回動物原名
+    var rp = null, rn = cleanNick_(q.name).slice(0, 8);
+    o.pets.forEach(function (p) { if (p.id === String(q.id || '')) rp = p; });
+    if (!rp || !ANIMALS[rp.k]) return { err: 'bad' };
+    var old = rp.n; rp.n = text_(rn.length >= 1 ? rn : ANIMALS[rp.k].name, 8);
+    out.log = ['寵物改名', old + ' → ' + rp.n];
   } else if (a === 'pethome') {   // 寵物帶回家（小島上不出現）或放出來
     var hp = null;
     o.pets.forEach(function (p) { if (p.id === String(q.id || '')) hp = p; });

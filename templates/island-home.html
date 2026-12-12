@@ -1460,6 +1460,7 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .pbub::after{content:"";position:absolute;left:var(--ax,50%);width:14px;height:14px;background:#fffdf5;transform:translateX(-50%) rotate(45deg)}
 .pbub.up::after{bottom:-6px}.pbub.dn::after{top:-6px}
 .pbub b{font-size:15px}
+.pbub .pnm{border:0;background:none;font-size:14px;padding:0 3px;cursor:pointer;vertical-align:1px}
 .pbub .pbx{position:absolute;right:-10px;top:-10px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:#334155;color:#fff;font:900 17px/1 system-ui,sans-serif;cursor:pointer;padding:0;display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.35);z-index:1}   /* v94 關閉鈕更明顯 */
 /* v94 地圖提醒泡泡的關閉鈕 */
 .bubble .gbx{position:absolute;right:-10px;top:-12px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:#334155;color:#fff;font:900 16px/26px system-ui,sans-serif;text-align:center;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.35);z-index:1}
@@ -3751,9 +3752,8 @@ function paintShop(){
   o+='<div class="p-sec"><h4>⛵ 船塢（你有 '+sh.own.length+' / '+SHIPC.length+' 艘）</h4><div class="sh-ships">'+SHIPC.map(function(c,i){
     var own=sh.own.indexOf(i)>=0,cur=sh.cur===i;
     return '<div class="sh-ship'+(cur?' cur':'')+'"><div class="sh-pv">'+shipSVG(i)+'</div><b>'+esc((sh.names&&sh.names[i])||SHIPN[i][0])+'</b><small>'+esc(SHIPN[i][1])+'</small>'+
-      (own?'<button class="btn btn-ghost btn-sm" type="button" data-shipname="'+i+'">✏️ 取名</button>':'')+
       (cur?'<span class="sh-tag">✅ 使用中</span>':own?'<button class="btn btn-ghost btn-sm" type="button" data-useship="'+i+'">換乘這艘</button>':'<button class="btn btn-primary btn-sm'+((w.bal||0)<c?' need':'')+'" type="button" data-buyship="'+i+'">🪙 '+c+' 買下</button>')+'</div>';
-  }).join('')+'</div><p class="mi-note">買下後就能隨時換乘，地圖上航行的就是你選的那艘船。</p></div>';
+  }).join('')+'</div><p class="mi-note">買的時候幫船取名字，之後要改名請到 🏝️ 我的小島點船。買下後就能隨時換乘，地圖上航行的就是你選的那艘船。</p></div>';
   var bys=w.buys||{},bmx=w.buyMax||5,dbmx=w.diaBuyMax||3,bl=function(k){return Math.max(0,(k==='dia'?dbmx:bmx)-(+bys[k]||0))};
   o+='<div class="p-sec"><h4>🪙 金幣買東西</h4><div class="mi-seeds">'+RTYPE.map(function(x){var l=bl(x.rk);return '<button class="mb-b" type="button" data-xbuy="'+x.rk+'"'+((w.bal||0)<1||!l?' disabled':'')+'>🪙1 → '+x.it+'×6<small>'+x.item+'・今天剩 '+l+' 次</small></button>'}).join('')+
     '<button class="mb-b" type="button" data-xbuy="dia"'+((w.bal||0)<20||!bl('dia')?' disabled':'')+'>🪙20 → 💎1<small>鑽石・今天剩 '+bl('dia')+' 次</small></button></div><p class="mi-note">水果、鐵礦、木材、石頭每種每天最多買 '+bmx+' 次；鑽石每天最多買 '+dbmx+' 次。</p></div>';
@@ -3783,9 +3783,6 @@ pBody.addEventListener('click',function(e){
     var nm=prompt('買下「'+SHIPN[bi][0]+'」要花 '+SHIPC[bi]+' 枚金幣。\n幫新船取個名字吧（最多 8 個字，別人參觀你的島時看得到）：',SHIPN[bi][0]);
     if(nm===null)return;nm=nm.trim();
     q={a:'buyship',k:bi,name:nm===SHIPN[bi][0]?'':nm};ok='🎉 買到「'+(nm||SHIPN[bi][0])+'」，已經換上！'}
-  else if(d.shipname!=null){
-    var ri=+d.shipname,cn=(((COINS.get().ship||{}).names)||{})[ri]||SHIPN[ri][0],nn=prompt('幫這艘船取個名字（最多 8 個字）：',cn);
-    if(nn===null)return;nn=nn.trim();q={a:'shipname',k:ri,name:nn===SHIPN[ri][0]?'':nn};ok='✏️ 船名改成「'+(nn||SHIPN[ri][0])+'」'}
   else if(d.useship!=null){q={a:'useship',k:+d.useship};ok='⛵ 換乘「'+SHIPN[+d.useship][0]+'」'}
   else if(d.xbuy!=null){q={a:'xbuy',k:d.xbuy,n:1};ok='✅ 買好了'}
   else if(d.xswap!=null){var f=$('shFrom').value,to=$('shTo').value;if(f===to){toast('⚠️ 要選兩種不同的物資');return}q={a:'xswap',f:f,t:to,n:1};ok='🔁 互換完成'}
@@ -4174,14 +4171,25 @@ function miInfo(t,kind){
     var needs=[];(R.landShip||[]).forEach(function(v,l){if(v===sk&&v)needs.push('擴地 Lv'+l)});(R.templeShip||[]).forEach(function(v,l){if(v===sk&&v)needs.push('五行神殿 Lv'+l)});
     h='<p>'+(me&&me.n!==me.d?'船型：'+esc(me.d)+'。':'')+(sk===d.shipCur?'這是你現在出航用的船，停在小島的碼頭邊。':'這艘船停在港口。')+'</p>'+
       (needs.length?'<p>擁有這艘船，才能升級：<b>'+needs.join('、')+'</b>。</p>':'')+
-      '<p>船可以在 🏪 商店島用金幣購買、取名字，航向別人的小島時就會開這艘船。擁有的船也是小島升級的門檻：擴地 Lv2／Lv3／Lv4 要彩旗帆船／海盜大帆船／商賈雙桅船，五行神殿 Lv3 要皇家旗艦。</p>'+
+      (me&&d.mine&&!MI.fid?'<p><button class="btn btn-ghost btn-sm" type="button" data-shipname="'+sk+'">✏️ 幫這艘船改名</button></p>':'')+
+      '<p>船在 🏪 商店島用金幣購買，買的時候取名字，之後在我的小島點船就能改名；航向別人的小島時就會開這艘船。擁有的船也是小島升級的門檻：擴地 Lv2／Lv3／Lv4 要彩旗帆船／海盜大帆船／商賈雙桅船，五行神殿 Lv3 要皇家旗艦。</p>'+
       '<b>船隊（'+own.length+' / '+SN.length+'）</b><div class="gq-ships">'+SN.map(function(n,i){var o=own.filter(function(x){return x.k===i})[0];return '<span class="'+(o?'':'off')+'">'+(o?'⛵ '+esc(o.n):'🔒 '+n)+'</span>'}).join('')+'</div>';
     t.classList.remove('rock');void t.offsetWidth;t.classList.add('rock');setTimeout(function(){t.classList.remove('rock')},1800);playSfx('row')}
   else{var M=d.mon||[],n=M.filter(function(m){return m[2]}).length;ttl='🏆 榮譽紀念碑 '+n+' / '+M.length;em=['🏆','👑','✨','🎉'];
     h='<p>完成越多成就，紀念碑就越高、越華麗，別人參觀也看得到。不能花錢買。</p><div class="mi-chk">'+M.map(function(m){return '<span class="'+(m[2]?'ok':'')+'">'+(m[2]?'✅':'⬜')+' '+m[0]+' '+m[1]+'</span>'}).join('')+'</div>'}
   fxAt(t,em);if(kind!=='ship')playSfx('chest');
   var ov=document.createElement('div');ov.className='gq-ov';ov.innerHTML='<div class="gq-box"><h3>'+ttl+'</h3>'+h+'<button class="btn btn-primary btn-sm" type="button">知道了</button></div>';
-  setTimeout(function(){document.body.appendChild(ov)},kind==='ship'?1100:0);ov.addEventListener('click',function(e){if(e.target===ov||e.target.closest('button'))ov.remove()});   /* 船先搖一下再出說明 */
+  setTimeout(function(){document.body.appendChild(ov)},kind==='ship'?1100:0);ov.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.dataset.shipname!=null){ov.remove();shipRename(+b.dataset.shipname);return}if(e.target===ov||b)ov.remove()});   /* 船先搖一下再出說明 */
+}
+/* 船改名：只在我的小島（點碼頭邊或港口的船）；空白就改回船型原名 */
+function shipRename(k){
+  var d=MI.data,sp=d&&(d.ships||[]).filter(function(x){return x.k===k})[0];if(!sp)return;
+  var nn=prompt('幫這艘船取個新名字（最多 8 個字）：',sp.n);if(nn===null)return;nn=nn.trim().slice(0,8);var nv=nn||sp.d;if(nv===sp.n)return;
+  COINS.api({a:'shipname',k:k,name:nn===sp.d?'':nn}).then(function(j){
+    if(!j||!j.ok){toast('⚠️ 改名沒有成功：'+COINS.errText(j||{}));return}
+    sp.n=nv;var w=COINS.get();if(w.ship){w.ship.names=w.ship.names||{};if(nv===sp.d)delete w.ship.names[k];else w.ship.names[k]=nv}
+    toast('✏️ 船名改成「'+nv+'」');if(typeof paintMine==='function'&&V.t==='mine')paintMine();boatSet();
+  }).catch(function(){toast('⚠️ 網路不穩，改名可能沒有記上，請重新整理確認')});
 }
 /* v84 神獸守護：論壇教學島的守護位子、守護試煉考卷（v137 取消分靈與靈脈試煉） */
 var GD={g:{},t:0,ld:null,known:false},GDN={beginner:'初階入門島',cad2d:'2D 討論島',quiz:'測驗練習島',cad3d:'3D 討論島',f44:'專案報告島',videos:'影片教學島',advanced:'進階討論島',courses:'光碟課程島',realtime:'即時動態島',announce:'最新公告島',career:'職場交流島',plugins:'外掛工具島',memberb:'專屬 B 資源島',sponsora:'贊助 A 資源島',cmdwiki:'指令百科島'},GDS=null,GD_NO={career:1,announce:1,courses:1,memberb:1,plugins:1,sponsora:1,videos:1,realtime:1,f44:1,quiz:1};   /* v152 這 6 座島沒有守護；v88 GDS＝目前顯示守護框的島（論壇島場景或指令百科島面板） */
@@ -4826,7 +4834,7 @@ function wipHTML(d){
 /* 停泊的船：參觀別人的島（或看自己的島）會看到岸邊停著他買過的船和船名 */
 function harborHTML(d){
   if(!d.ships||!d.ships.length)return '';
-  return '<div class="mi-harbor"><h4>⚓ 停泊的船（'+d.ships.length+' 艘）</h4><div class="hb-row">'+d.ships.map(function(sp){
+  return '<div class="mi-harbor"><h4>⚓ 停泊的船（'+d.ships.length+' 艘）'+(d.mine&&!MI.fid?'<span class="sh-left">點船可以改名</span>':'')+'</h4><div class="hb-row">'+d.ships.map(function(sp){
     return '<div class="hb-ship'+(sp.k===d.shipCur?' cur':'')+'" data-info="ship" data-sk="'+sp.k+'" role="button" aria-label="'+esc(sp.n)+'的說明"><div class="hb-pv">'+shipSVG(sp.k)+'</div><b>'+esc(sp.n)+'</b>'+(sp.n!==sp.d?'<small>'+esc(sp.d)+'</small>':'')+'</div>';
   }).join('')+'</div></div>';
 }
@@ -5169,7 +5177,7 @@ function petBubHTML(p){
   var F=VEG_KEYS.map(function(k){return [k,VEGI[k][0],VEGI[k][1],d.veg[k]||0]}).concat([['fruit','🍎','水果',fruit]]);
   if(d.fish)F.push(['fish','🐟','魚',d.fish]);   /* v83 魚、料理 */
   Object.keys(d.dish||{}).forEach(function(k){if(d.dish[k]>0&&(!(d.rules&&d.rules.dish&&d.rules.dish[k].beast)||PV_BEAST[p.k]))F.push(['d_'+k,DISHI[k],(d.rules&&d.rules.dish?d.rules.dish[k].name:k),d.dish[k]])});
-  return '<button class="pbx" type="button" data-pbx aria-label="關閉">×</button><b>'+(ANI[p.k]||['🐾'])[0]+' '+esc(p.n)+'</b> <span style="color:#8a6a2a">Lv'+p.lv+'・'+PV_STN[st]+'</span>'+
+  return '<button class="pbx" type="button" data-pbx aria-label="關閉">×</button><b>'+(ANI[p.k]||['🐾'])[0]+' '+esc(p.n)+'</b><button class="pnm" type="button" data-petname="'+esc(p.id)+'" aria-label="幫'+esc(p.n)+'改名">✏️</button> <span style="color:#8a6a2a">Lv'+p.lv+'・'+PV_STN[st]+'</span>'+
     '<div class="prow"><span>飽足度 '+p.full+(p.full<50?' 😟 餓了':'')+'</span><span>'+(p.patted?'✋ 今天摸過了':'✋ 點牠摸摸')+'</span></div><div class="pbar"><i style="width:'+p.full+'%"></i></div>'+
     '<div class="prow"><span>親密度 '+p.aff+'（'+(p.aff%10)+' / 10）</span><span>餵食加親密 '+Math.min(2,fa)+' / 2</span></div><div class="pbar af"><i style="width:'+(p.aff%10)*10+'%"></i></div>'+
     '<div class="pfood">'+F.map(function(f){return '<button type="button" data-feed="'+f[0]+'" data-id="'+esc(p.id)+'"'+(f[3]<1||p.full>=100?' disabled':'')+' aria-label="餵'+f[2]+'">'+f[1]+'<small>×'+f[3]+'</small></button>'}).join('')+'</div>'+
@@ -5177,7 +5185,7 @@ function petBubHTML(p){
 }
 function petBubPlace(sc,el,st){
   var p=MI.data&&MI.data.pets.filter(function(x){return x.id===PW.selId})[0];if(!p||!MI.data.mine){petBubClose();return}
-  var bub=sc.querySelector('.pbub'),sig=[p.id,p.full,p.aff,p.patted,p.fa,(MI.data.veg||{}).carrot,(MI.data.veg||{}).cabbage,(MI.data.veg||{}).pumpkin,((COINS.get().bag||{}).fruit||0),p.lv].join();
+  var bub=sc.querySelector('.pbub'),sig=[p.id,p.n,p.full,p.aff,p.patted,p.fa,(MI.data.veg||{}).carrot,(MI.data.veg||{}).cabbage,(MI.data.veg||{}).pumpkin,((COINS.get().bag||{}).fruit||0),p.lv].join();
   if(!bub){bub=document.createElement('div');bub.className='pbub';bub.setAttribute('role','dialog');sc.appendChild(bub)}
   if(bub._sig!==sig){bub._sig=sig;bub.innerHTML=petBubHTML(p)}
   var W=sc.clientWidth,H=sc.clientHeight,bw=228,bh=bub.offsetHeight,eh=el.offsetHeight||40,top=st.y-eh/2-(st.alt||0)-14,up=top-bh>2;
@@ -5216,7 +5224,7 @@ pBody.addEventListener('click',function(e){if(V.t!=='mine')return;var b=e.target
 function miAnchor(){var a=MI_ANC,box=$('miBox');if(!a||!a.k||Date.now()>a.u||!box)return;var hit=null;[].some.call(box.querySelectorAll('.mi-bd'),function(c){var t=((c.querySelector('b')||{}).textContent||'').trim();if(t.split(/\s/)[0]===a.k){hit=c;return true}});if(!hit)return;var d=hit.getBoundingClientRect().top-a.top;if(Math.abs(d)>1)pBody.scrollTop+=d}
 var MI_GG=0;
 function paintMine(){paintMineRaw();miAnchor();miGoGuard()}
-function miGoGuard(){if(!MI_GG||Date.now()-MI_GG>20000)return;var box=$('miBox');if(!box)return;var gk=box.querySelector('.mi-gpk');if(gk){MI_GG=0;setTimeout(function(){gk.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});rsAnim(gk,'mi-gflash')},80);return}var h=[].filter.call(box.querySelectorAll('h4'),function(x){return x.textContent.indexOf('神獸守護')>=0})[0];if(!h)return;MI_GG=0;var sec=h.closest('.p-sec')||h;sec.hidden=false;setTimeout(function(){sec.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});rsAnim(sec,'mi-gflash')},80)}
+function miGoGuard(){if(!MI_GG||Date.now()-MI_GG>20000)return;var box=$('miBox');if(!box)return;var gk=box.querySelector('.mi-gpk');if(gk){MI_GG=0;setTimeout(function(){gk.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});if(gk.isConnected)gk.click()},120);return}   /* v177 從信箱來的：直接打開禮物包，顯示領到什麼 */var h=[].filter.call(box.querySelectorAll('h4'),function(x){return x.textContent.indexOf('神獸守護')>=0})[0];if(!h)return;MI_GG=0;var sec=h.closest('.p-sec')||h;sec.hidden=false;setTimeout(function(){sec.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});rsAnim(sec,'mi-gflash')},80)}
 function paintMineRaw(){
   var d=MI.data,box=$('miBox');if(!d||!box||MI.drag)return;
   $('pTitle').textContent=d.nick+' 的小島';
@@ -5625,6 +5633,9 @@ pBody.addEventListener('click',function(e){
   var d=t.dataset,patId=null;
   if(d.dfx){decoFx(t,d.dfx,+d.lv||1);return}
   if(d.pbx!=null){petBubClose();return}
+  if(d.petname!=null){var np=MI.data&&MI.data.pets.filter(function(x){return x.id===d.petname})[0];if(!np)return;   /* 寵物改名：只在我的小島 */
+    var nn=prompt('幫'+np.n+'取個新名字（最多 8 個字）：',np.n);if(nn===null)return;nn=nn.trim().slice(0,8);var nk=np.id,nv=nn||(ANI[np.k]||['',''])[1];if(nv===np.n)return;
+    fastAct({a:'petname',id:nk,name:nn},t,function(dd){dd.pets.forEach(function(x){if(x.id===nk)x.n=nv})},function(){toast('✏️ 改名為「'+nv+'」')});return}
   if(d.mpet!=null){var mp=MI.data&&MI.data.pets.filter(function(x){return x.id===d.mpet})[0];if(!mp)return;
     if(!MI.data.mine){petFx(d.mpet,'joy');fxAt(t,['👋','💕','✨']);toast('👋 '+mp.n+' 跟你打招呼');return}
     PW.sel=t.getAttribute('data-pid');PW.selId=mp.id;var ms=PW.st[PW.sel];if(ms)ms.mood='';
