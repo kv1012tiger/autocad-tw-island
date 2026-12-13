@@ -640,6 +640,16 @@ body{overflow:hidden;background:#1581bd}
 .isle .dc3{left:30%;bottom:14%;font-size:calc(var(--w) * .07)}
 .spot:hover .isle,.spot:focus-visible .isle{transform:scale(1.04)}
 .spot:not(.awake) .rs{display:none}
+/* 只暫停裝飾動畫，保留按鈕、移動與計時。 */
+#world.resting :is(.rs,.boat span,.mdeco,.rip,.badge,.dbadge,.rbadge,.chestb),
+#world.resting .spot::before,#world.resting .isle::before,#world.resting .isle::after,
+#world.resting .dbadge::after,#world.resting .map::before,
+.spot:not(.awake)::before,.spot:not(.awake) .isle::before,.spot:not(.awake) .isle::after,
+.spot:not(.awake) :is(.rip,.badge,.dbadge,.rbadge,.chestb),.spot:not(.awake) .dbadge::after,
+.perf-lite .mi-pet :is(.spk,.bfx,.flame),.perf-lite .map :is(.rip,.mdeco),
+.mi-scene.pw-away .mi-pet *{animation-play-state:paused!important}
+:is([data-chop],[data-pick],[data-collect],.dbadge,.chestb,.panel button){touch-action:manipulation}
+.panel button:enabled:active,.spot:active .tag{opacity:.76}
 .rs{filter:none}
 .rs.w{font-size:max(22px,calc(var(--w) * .115));bottom:24%;margin-left:calc(var(--w) * -.06)}
 .rs.w.b1{bottom:13%}
@@ -1437,6 +1447,7 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .mi-pet[data-k=hamster].walk .ck{animation:pvCk .6s ease-in-out infinite alternate}
 @keyframes pvCk{to{transform:scale(1.18)}}
 .mi-pet.lgd svg{filter:drop-shadow(0 0 5px rgba(255,214,90,.95)) drop-shadow(0 0 12px rgba(255,170,40,.5))}
+.perf-lite .mi-pet.lgd svg{filter:drop-shadow(0 0 5px rgba(255,214,90,.95))}
 .mi-pet .spk{position:absolute;font-size:12px;font-style:normal;pointer-events:none;animation:pvSpk 2s ease-in-out infinite}
 .mi-pet .spk.b{animation-delay:1s}
 @keyframes pvSpk{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
@@ -1446,10 +1457,15 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .mi-pet .bfx{animation:pvBfx 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes pvBfx{0%,100%{opacity:.25;transform:translateY(2px) scale(.7)}50%{opacity:1;transform:translateY(-3px) scale(1.1)}}
 .mi-pet.lgd.el-water svg{filter:drop-shadow(0 0 5px rgba(79,195,247,.95)) drop-shadow(0 0 12px rgba(124,77,255,.55))}
+.perf-lite .mi-pet.lgd.el-water svg{filter:drop-shadow(0 0 5px rgba(79,195,247,.95))}
 .mi-pet.lgd.el-fire svg{filter:drop-shadow(0 0 5px rgba(255,152,0,.95)) drop-shadow(0 0 12px rgba(229,57,53,.6))}
+.perf-lite .mi-pet.lgd.el-fire svg{filter:drop-shadow(0 0 5px rgba(255,152,0,.95))}
 .mi-pet.lgd.el-metal svg{filter:drop-shadow(0 0 5px rgba(255,224,130,.95)) drop-shadow(0 0 12px rgba(255,255,255,.6))}
+.perf-lite .mi-pet.lgd.el-metal svg{filter:drop-shadow(0 0 5px rgba(255,224,130,.95))}
 .mi-pet.lgd.el-earth svg{filter:drop-shadow(0 0 5px rgba(188,170,164,.95)) drop-shadow(0 0 12px rgba(255,183,77,.55))}
+.perf-lite .mi-pet.lgd.el-earth svg{filter:drop-shadow(0 0 5px rgba(188,170,164,.95))}
 .mi-pet.lgd.el-wood svg{filter:drop-shadow(0 0 5px rgba(156,204,101,.95)) drop-shadow(0 0 12px rgba(255,213,79,.55))}
+.perf-lite .mi-pet.lgd.el-wood svg{filter:drop-shadow(0 0 5px rgba(156,204,101,.95))}
 .mi-pet em.bst{background:linear-gradient(90deg,#fff59d,#ffffff)}
 .ptrail{position:absolute;pointer-events:none;font-size:12px;line-height:1;animation:pvTrail 1.4s ease-out forwards;z-index:1}
 @keyframes pvTrail{from{opacity:.9;transform:translate(-50%,-50%) scale(.6)}to{opacity:0;transform:translate(-50%,-90%) scale(1.1)}}
@@ -3229,7 +3245,7 @@ function msgNow(){var d=new Date(),z=function(n){return (n<10?'0':'')+n};return 
 function redrawMsg(id){var m=MB.list.filter(function(x){return x.id===id})[0],el=pBody.querySelector('.mb[data-mid="'+id+'"]');if(m&&el){el.outerHTML=msgHTML(m);mbImgLoad()}}
 
 /* ---------- 物資島：連續點擊採集（每座島手感、音效、特效不同），每天隨機總量、偶爾撿到鑽石 ---------- */
-var RS={st:null,until:0,timer:0,seq:0,round:null,busy:false,cd:{},nx:{},pend:{},opt:{}};
+var RS={st:null,until:0,timer:0,seq:0,round:null,busy:false,cd:{},nx:{},opt:{}};
 /* 這座島還要等幾秒才能再採：後台回報的冷卻（每座島 30～120 秒不同）加上這次剛採的 */
 function cdLeft(R){
   var w=COINS.get(),sec=w.cd&&w.cd[R.id],a=sec!=null?(w.cdT||0)+sec*1000:0,b=RS.cd[R.id]||0;
@@ -3262,12 +3278,16 @@ function renderRes(n){
   var my=++RS.seq,w=COINS.get();
   (w.code?COINS.api({a:'isles',isle:R.id}):COINS.call({a:'isles'})).then(function(j){if(j&&j.nx!=null&&j.nxi)RS.nx[j.nxi]=j.nx;if(my===RS.seq&&j&&j.isles){setSt(j.isles);resStock()}}).catch(function(){if(my===RS.seq&&$('rsStock'))$('rsStock').textContent='⚠️ 暫時連不上物資島，請稍後再試'});
 }
-/* 背包數字：得到物資時先顯示舊的數字，小圖示一個一個飛進來再 +1（5→6→7→8），不要一下子跳到最後 */
+/* 立即更新背包，飛行動畫只做視覺回饋。 */
 /* RS.opt：這次採到、後台還沒確認的數量另外記，不寫進帳戶；別的同步帶回舊數字時才不會倒退 */
 function bagReal(k){var w=COINS.get();return (k==='dia'?(w.dia||0):k==='gold'?(w.bal||0):((w.bag||{})[k]||0))+(RS.opt[k]||0)}
-/* 背包顯示 = 真正的數字 − 還在路上飛的圖示；每飛進一個就 +1，後台改了數量也不會亂跳 */
-function bagVal(k){return Math.max(0,bagReal(k)-(RS.pend[k]||0))}
-function rsDrop(toks,n){for(var i=toks.length-1;i>=0&&n>0;i--){var t=toks[i];if(!t.done&&!t.dead&&t.k!=='dia'){t.dead=true;RS.pend[t.k]=Math.max(0,(RS.pend[t.k]||0)-1);n--}}resBag()}
+function bagVal(k){return Math.max(0,bagReal(k))}
+function rsDrop(toks,n){
+  for(var i=toks.length-1;i>=0&&n>0;i--){
+    var t=toks[i];if(!t.done&&!t.dead&&t.k!=='dia'){t.dead=true;n--}
+  }
+  resBag();
+}
 function resBag(){
   var el=$('rsBag'),w=COINS.get(),mini=$('rsMini');if(!el)return;
   if(mini){var cur=RESI[V.i]&&RESI[V.i].rk;mini.innerHTML=w.code?RTYPE.map(function(x){return '<span data-k="'+x.rk+'"'+(x.rk===cur?' class="hl"':'')+'>'+x.it+'<b>'+bagVal(x.rk)+'</b></span>'}).join('')+'<span data-k="dia">💎<b>'+bagVal('dia')+'</b></span><span data-k="gold"'+(cur==='gold'?' class="hl"':'')+'>🪙<b>'+bagVal('gold')+'</b></span>':''}
@@ -3587,8 +3607,8 @@ function rsGain(R,g,cx,cy){
   var lab=document.createElement('div');lab.className='rs-plus'+(g.dia?' dia':'');
   lab.innerHTML=(g.n?'+'+g.n+' '+R.it:'')+(g.dia?(g.n?'<br>':'')+'💎 +'+g.dia+' 鑽石！':'');
   lab.style.left=cx+'px';lab.style.top=cy+'px';fx.appendChild(lab);setTimeout(function(){lab.remove()},1900);
-  var icons=[];for(var i=0;i<g.n;i++)icons.push([R.it,R.rk]);for(i=0;i<g.dia;i++)icons.push(['💎','dia']);
-  var toks=icons.map(function(ic){RS.pend[ic[1]]=(RS.pend[ic[1]]||0)+1;return {k:ic[1]}});
+  var icons=[],cap=perfLite?2:5;for(var i=0;i<Math.min(g.n,cap);i++)icons.push([R.it,R.rk]);for(i=0;i<Math.min(g.dia,cap);i++)icons.push(['💎','dia']);
+  var toks=icons.map(function(ic){return {k:ic[1]}});
   resBag();
   /* 背包不在畫面上：先把畫面輕輕捲到「我的背包」，再開始飛（採集已結束，捲動不會誤點） */
   var bagEl=$('rsBag'),br=bagEl?bagEl.getBoundingClientRect():null,wait=0;
@@ -3600,17 +3620,17 @@ function rsGain(R,g,cx,cy){
       var e=document.createElement('span');e.className='rs-fly'+(ic[1]==='dia'?' dia':'');e.textContent=ic[0];
       e.style.left=cx+'px';e.style.top=cy+'px';fx.appendChild(e);
       var ok=tr&&tr.width,dx=ok?tr.left+22-cx:0,dy=ok?tr.top+tr.height/2-cy:-220;
-      var land=function(){e.remove();var kk=ic[1],tk=toks[k];if(tk.dead||tk.done)return;tk.done=true;RS.pend[kk]=Math.max(0,(RS.pend[kk]||0)-1);resBag();
-        var t2=document.querySelector('#rsBag [data-k="'+kk+'"]');if(t2){rsAnim(t2,'bump');var r2=t2.getBoundingClientRect(),pl=document.createElement('b');pl.className='rs-p1';pl.textContent='+1';pl.style.left=(r2.right-14)+'px';pl.style.top=r2.top+'px';fx.appendChild(pl);setTimeout(function(){pl.remove()},800)}
+      var land=function(){e.remove();var kk=ic[1],tk=toks[k];if(tk.dead||tk.done)return;tk.done=true;
+        var t2=document.querySelector('#rsBag [data-k="'+kk+'"]');if(t2)rsAnim(t2,'bump');
         if(!reduce&&SFX_ON)tone(1200+k*90,0,.08,'sine',.06)};
       if(reduce||!e.animate){e.style.transform='translate('+dx.toFixed(0)+'px,'+dy.toFixed(0)+'px)';setTimeout(land,300);return}
       var mx=dx*.35+(k%2?40:-40),my=Math.min(dy,0)*.55-90;   /* 弧線：先往上拋，再落進背包 */
-      e.animate([{transform:'translate(0,0) scale(1)'},{transform:'translate('+mx.toFixed(0)+'px,'+my.toFixed(0)+'px) scale(1.3)',offset:.45},{transform:'translate('+dx.toFixed(0)+'px,'+dy.toFixed(0)+'px) scale(.75)'}],{duration:820,easing:'cubic-bezier(.3,.1,.4,1)',fill:'forwards'}).onfinish=land;
-    },wait+250+k*170);
+      e.animate([{transform:'translate(0,0) scale(1)'},{transform:'translate('+mx.toFixed(0)+'px,'+my.toFixed(0)+'px) scale(1.3)',offset:.45},{transform:'translate('+dx.toFixed(0)+'px,'+dy.toFixed(0)+'px) scale(.75)'}],{duration:480,easing:'cubic-bezier(.3,.1,.4,1)',fill:'forwards'}).onfinish=land;
+    },wait+40+k*65);
   });
-  RS.gainEnd=Date.now()+wait+250+Math.max(0,icons.length-1)*170+900;   /* v133 物資飛完的時間：加碼小考等它結束才出現 */
+  RS.gainEnd=Date.now()+wait+40+Math.max(0,icons.length-1)*65+540;   /* v133 物資飛完的時間：加碼小考等它結束才出現 */
   toast(g.dia?(g.n?'💎 哇！撿到 '+g.dia+' 顆鑽石，還有 '+R.it+' +'+g.n+' '+R.item:'💎 哇！剛才還撿到 '+g.dia+' 顆鑽石！'):R.it+' +'+g.n+' '+R.item+'！');
-  setTimeout(function(){toks.forEach(function(t){if(!t.done&&!t.dead){t.dead=true;RS.pend[t.k]=Math.max(0,(RS.pend[t.k]||0)-1)}});resBag()},wait+250+icons.length*170+2500);   /* 動畫跑完一定對回背包真正的數字 */
+
   return toks;
 }
 pBody.addEventListener('click',function(e){
@@ -4913,6 +4933,7 @@ function buildCost(k){var d=MI.data,R=d&&d.rules;if(!R)return null;if(k==='house
   return R.deco[k]?R.deco[k].cost:null}
 function costOK(cost){var w=COINS.get(),b=w.bag||{};for(var k in cost){var have=k==='dia'?(w.dia||0):(b[k]||0);if(have<cost[k])return false}return true}
 function renderMine(fid){
+  MI.closed=false;
   MI.fid=fid||null;MI.data=null;MI.fit=null;clearInterval(MI.timer);clearInterval(MI.hbT);
   var w=COINS.get();
   pBody.innerHTML='<div class="ph" style="--c:#fde047"><span class="ph-e">🏝️</span><div><div class="p-kicker">'+(fid?'VISIT・參觀小島':'MY ISLAND・我的小島')+'</div><h3 id="pTitle">'+(fid?'船長的小島':(w.nick?esc(w.nick)+' 的小島':'我的小島'))+'</h3><p id="miSub">'+(fid?'看看他蓋了什麼，好友還能幫忙澆水':'用採集到的物資蓋房子、種菜、養寵物')+'</p></div></div>'+(fid&&MI.backBoard?'<button class="btn btn-primary btn-sm mi-bback" type="button" id="miBack">'+(MI.backBoard==='bag'?'🎒 返回我的背包':'🏆 返回排行榜')+'</button>':'')+'<div id="miBox"><p class="s-count">登上小島中…</p></div>';
@@ -5019,7 +5040,7 @@ function sceneHTML(d){
 }
 /* 🔍 放大：把小島畫面複製一份，用全螢幕看；雙指縮放、拖曳、點兩下放大／還原（不靠瀏覽器本身的縮放，每次都能用）
    放大畫面是「活的」：寵物位置每一格同步、小島重畫就重新複製；點寵物／果樹／菜田／木材／泡泡按鈕，會轉給下面真正的小島處理 */
-var MZ=null,MZ_SYNC='.mi-pet,.mi-pet *,.pbub,.mi-wb';
+var MZ=null,MZ_SYNC='.mi-pet,.mi-pet>i,.mi-pet>.psh,.pbub,.mi-wb';
 function mzPath(root,el){var p=[];while(el&&el!==root){if(!el.parentNode)return null;p.unshift(Array.prototype.indexOf.call(el.parentNode.children,el));el=el.parentNode}return el===root?p:null}
 function mzAt(root,p){var el=root;for(var i=0;el&&p&&i<p.length;i++)el=el.children[p[i]];return el}
 function mzRect(el){if(MZ&&el&&MZ.src.contains(el)){var c=mzAt(MZ.cl,mzPath(MZ.src,el));if(c)return c.getBoundingClientRect()}return el.getBoundingClientRect()}   /* 放大時，動畫從放大畫面上的位置冒出來 */
@@ -5048,6 +5069,8 @@ function miZoom(){
   var mo=new MutationObserver(function(ms){if(ms.some(function(m){return [].concat([].slice.call(m.addedNodes),[].slice.call(m.removedNodes)).some(function(n){return !(n.classList&&(n.classList.contains('ptrail')||n.classList.contains('fxe')))})||m.type==='characterData'}))MZ.dirty=true});
   mo.observe($('miBox'),{childList:true,subtree:true,characterData:true});
   (function sync(){if(!MZ)return;
+    if(!MZ.dirty&&MZ.src.isConnected&&MZ.lastTick===PW.t0&&PW.raf){MZ.raf=requestAnimationFrame(sync);return}
+    MZ.lastTick=PW.t0;
     if(MZ.dirty||!MZ.src.isConnected)reclone();if(!MZ)return;
     var a=MZ.src.querySelectorAll(MZ_SYNC),b=MZ.cl.querySelectorAll(MZ_SYNC);
     if(a.length!==b.length)reclone();
@@ -5117,18 +5140,49 @@ function pwPick(G,st){
   var cd=1e9;(PW.all||[]).forEach(function(o){if(o.id!==st.id)cd=Math.min(cd,Math.hypot(st.x-o.s.x,st.y-o.s.y))});
   return fb&&fbd>cd+8?fb:null;
 }
+// 定期取樣，連續兩次順暢才恢復完整特效。
+var perfLite=false,perfGood=0;
+(function sampleLoad(){
+  if(document.hidden){setTimeout(sampleLoad,3000);return}
+  var start=performance.now(),frames=0;
+  requestAnimationFrame(function sample(t){
+    if(document.hidden||t-start>1800){setTimeout(sampleLoad,3000);return}
+    frames++;
+    if(t-start<800){requestAnimationFrame(sample);return}
+    var fps=frames*1000/(t-start);
+    perfGood=fps>=48?perfGood+1:0;
+    if(fps<38)perfLite=true;
+    else if(perfGood>=2)perfLite=false;
+    document.documentElement.classList.toggle('perf-lite',perfLite);
+    setTimeout(sampleLoad,3000);
+  });
+})();
+var petObserver=hasIO?new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.target!==PW.sc)return;
+    PW.away=!e.isIntersecting;e.target.classList.toggle('pw-away',PW.away);
+    if(!PW.away&&!PW.raf){PW.t0=0;PW.raf=requestAnimationFrame(pwTick)}
+  });
+}):null;
 function pwTick(t){
   PW.raf=0;
-  var sc=document.querySelector('.mi-scene');
-  if(!sc||V.t!=='mine'||!document.body.contains(sc))return;
+  var sc=PW.sc;
+  if(!sc||V.t!=='mine'||!sc.isConnected||(PW.away&&!MZ))return;
+  if(PW.t0&&t-PW.t0<(perfLite?48:PW.pets.length>=6?31:15)){PW.raf=requestAnimationFrame(pwTick);return}
   var dt=Math.min(.1,Math.max(0,(t-(PW.t0||t))/1000));PW.t0=t;
-  if(!PW.g||PW.g.sc!==sc||t-PW.g.t>400)PW.g=pwGeom(sc,t);
+  var measure=!PW.g||PW.g.sc!==sc||t-PW.g.t>600;
+  if(measure)PW.g=pwGeom(sc,t);
   var G=PW.g;
   if(G.w<80||G.a<20){PW.raf=requestAnimationFrame(pwTick);return}
-  PW.all=[];sc.querySelectorAll('.mi-pet').forEach(function(el){var s0=PW.st[el.getAttribute('data-pid')];if(s0&&s0.x!=null){s0.r=Math.max(12,((el.firstChild&&el.firstChild.offsetWidth)||36)*.32);PW.all.push({id:el.getAttribute('data-pid'),s:s0,r:s0.r})}});
-  sc.querySelectorAll('.mi-pet').forEach(function(el){
+  PW.all=[];
+  PW.pets.forEach(function(el){
+    if(measure)el._radius=Math.max(12,((el.firstChild&&el.firstChild.offsetWidth)||36)*.32);
+    var id=el.dataset.pid,s0=PW.st[id];
+    if(s0&&s0.x!=null){s0.r=el._radius;PW.all.push({id:id,s:s0,r:s0.r})}
+  });
+  PW.pets.forEach(function(el){
     var id=el.getAttribute('data-pid'),st=PW.st[id];if(st){st.id=id}
-    if(!st){st=PW.st[id]={id:id,x:null,y:0,wait:Math.random()*1.5,dir:1,w:G.w,h:G.h,mv:0,r:Math.max(12,((el.firstChild&&el.firstChild.offsetWidth)||36)*.32)};var p0=pwPick(G,st);st.x=p0?p0[0]:G.cx;st.y=p0?p0[1]:G.cy+G.b*.5;PW.all.push({id:id,s:st,r:st.r})}   /* 新出現的寵物也要避開已經站好的寵物 */
+    if(!st){st=PW.st[id]={id:id,x:null,y:0,wait:Math.random()*1.5,dir:1,w:G.w,h:G.h,mv:0,r:el._radius};var p0=pwPick(G,st);st.x=p0?p0[0]:G.cx;st.y=p0?p0[1]:G.cy+G.b*.5;PW.all.push({id:id,s:st,r:st.r})}   /* 新出現的寵物也要避開已經站好的寵物 */
     if(st.w!==G.w||st.h!==G.h){st.x*=G.w/st.w;st.y*=G.h/st.h;st.w=G.w;st.h=G.h;st.mv=0;st.wait=.3}
     var pk=el.getAttribute('data-k'),pst=+el.getAttribute('data-st')||0,isSel=PW.sel===id;
     if(!PW.rm&&!isSel){
@@ -5150,11 +5204,16 @@ function pwTick(t){
         if(st.wait<=0){st.mood='';if(pk==='parrot'&&pst)st.fly=Math.random()<.6;if(pk==='dragon'||pk==='phoenix')st.fly=true;var q=pwPick(G,st);if(q){st.tx=q[0];st.ty=q[1];st.spd=(PV_SPD[pk]||30)*(.85+Math.random()*.3)*(st.fly?(PV_BEAST[pk]?1.2:2.3):1)*(pk==='dog'&&Math.random()<.3?1.8:1)*(PV_BEAST[pk]?.5:1);st.mv=1}else st.wait=1}
       }
     }
+    // 靜止時不重寫整組姿勢，保留點選、心情及短暫互動。
+    var pose=[st.x,st.y,st.dir,st.mood,isSel,st.fx&&t<st.fx.u?st.fx.c:''].join('|');
+    if(!st.mv&&!st.fly&&!(st.alt>.01)&&!isSel&&el._pose===pose)return;
+    el._pose=st.mv||st.fly||st.alt>.01?null:pose;
     el.style.transform='translate('+st.x.toFixed(1)+'px,'+st.y.toFixed(1)+'px)';
-    el.style.zIndex=Math.round(st.y);
+
     if((pk==='dragon'||pk==='phoenix')&&st.fly==null)st.fly=true;
-    if(PV_TRAIL[pk]&&st.mv&&!isSel&&(!st.tr||t-st.tr>650)){st.tr=t;var tr=document.createElement('span');tr.className='ptrail';tr.textContent=PV_TRAIL[pk];tr.style.left=st.x.toFixed(0)+'px';tr.style.top=(st.y+(pk==='qilin'?14:6)).toFixed(0)+'px';sc.appendChild(tr);setTimeout(function(){tr.remove()},1450)}
+    if(PV_TRAIL[pk]&&st.mv&&!isSel&&(!st.tr||t-st.tr>(perfLite?1300:650))){st.tr=t;var tr=document.createElement('span');tr.className='ptrail';tr.textContent=PV_TRAIL[pk];tr.style.left=st.x.toFixed(0)+'px';tr.style.top=(st.y+(pk==='qilin'?14:6)).toFixed(0)+'px';sc.appendChild(tr);setTimeout(function(){tr.remove()},1450)}
     var alt=st.alt||0,ta=st.fly&&pst?(isSel?26:42):0;alt+=(ta-alt)*Math.min(1,dt*3);st.alt=alt;
+    el.style.zIndex=Math.round(st.y)+(alt>4?300:0);
     el.classList.toggle('walk',!!st.mv&&!isSel&&alt<10);
     el.classList.toggle('fly',alt>4);
     el.classList.toggle('sleep',st.mood==='sleep'&&!isSel);
@@ -5162,8 +5221,8 @@ function pwTick(t){
     el.classList.toggle('psel',isSel);
     ['roll','eat','joy','hm'].forEach(function(c){el.classList.toggle(c,!!(st.fx&&st.fx.c===c&&t<st.fx.u))});
     if(pst){var fy=alt>4?Math.sin(t/260)*3:0;el.firstChild.style.transform='translateY('+(-alt+fy).toFixed(1)+'px) scaleX('+(st.dir>0?1:-1)+')';
-      var shd=el.querySelector('.psh');if(shd){var k2=1-Math.min(.5,alt/90);shd.style.transform='scale('+k2.toFixed(2)+')';shd.style.opacity=k2.toFixed(2)}
-      if(alt>4)el.style.zIndex=Math.round(st.y)+300}
+      var shd=el._shadow;if(shd){var k2=1-Math.min(.5,alt/90);shd.style.transform='scale('+k2.toFixed(2)+')';shd.style.opacity=k2.toFixed(2)}
+    }
     else el.firstChild.style.transform=st.dir>0?'scaleX(-1)':'';
     if(isSel)petBubPlace(sc,el,st);
   });
@@ -5202,7 +5261,22 @@ function petFoodFly(btn,pid,em){
     if(k<1)requestAnimationFrame(an);else{e.remove();petFx(pid,'eat');burst(x1+13,y1+13,['😋','💕',em])}})(t0);
 }
 pBody.addEventListener('click',function(e){if(V.t==='mine'&&PW.sel&&!e.target.closest('.pbub,[data-mpet]'))petBubClose()});
-function pwStart(){if(PW.raf)cancelAnimationFrame(PW.raf);PW.raf=0;PW.t0=0;PW.g=null;pwTick(performance.now())}
+function pwStop(){
+  if(PW.raf)cancelAnimationFrame(PW.raf);
+  if(petObserver)petObserver.disconnect();
+  PW.raf=0;PW.t0=0;PW.g=null;PW.away=false;
+  PW.sc=null;PW.pets=null;PW.all=[];
+}
+function pwStart(){
+  pwStop();
+  PW.sc=document.querySelector('#miBox .mi-scene');
+  if(!PW.sc)return;
+  PW.pets=PW.sc.querySelectorAll('.mi-pet');
+  if(!PW.pets.length)return;
+  PW.pets.forEach(function(el){el._shadow=el.querySelector('.psh')});
+  if(petObserver)petObserver.observe(PW.sc);
+  pwTick(performance.now());
+}
 function guideHTML(d){
   if(!d.mine||(!GUIDE.replay&&d.starterGuide!==0))return '';
   var steps=[['🏝️ 歡迎上島','你已有免費 Lv1 小屋，島會隨建造慢慢成長。'],['🌳 免費種果樹','向下找到「建造」，第一棵果樹不需材料。長大結果後，點樹就能摘果。'],['🥕 菜田','你已有一塊菜田，用水果換種子種菜；成熟後點田收成。'],['🌲 木材樹','島上有一棵成熟的贈送木材樹，點它採木材，之後會再生長。'],['⛏️ 採集資源','回地圖前往果園、森林、礦山和採石島採集，材料可以建造和升級。']];
@@ -5222,7 +5296,7 @@ pBody.addEventListener('click',function(e){if(V.t!=='mine')return;var b=e.target
 ['wheel','touchstart'].forEach(function(ev){pBody.addEventListener(ev,function(){MI_ANC=null},{passive:true})});
 function miAnchor(){var a=MI_ANC,box=$('miBox');if(!a||!a.k||Date.now()>a.u||!box)return;var hit=null;[].some.call(box.querySelectorAll('.mi-bd'),function(c){var t=((c.querySelector('b')||{}).textContent||'').trim();if(t.split(/\s/)[0]===a.k){hit=c;return true}});if(!hit)return;var d=hit.getBoundingClientRect().top-a.top;if(Math.abs(d)>1)pBody.scrollTop+=d}
 var MI_GG=0;
-function paintMine(){paintMineRaw();miAnchor();miGoGuard()}
+function paintMine(){clearTimeout(MI.paintLater);if(MI.closed&&V.t==='mine')return;paintMineRaw();miAnchor();miGoGuard()}
 function miGoGuard(){if(!MI_GG||Date.now()-MI_GG>20000)return;var box=$('miBox');if(!box)return;var gk=box.querySelector('.mi-gpk');if(gk){MI_GG=0;setTimeout(function(){gk.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});if(gk.isConnected)gk.click()},120);return}   /* v177 從信箱來的：直接打開禮物包，顯示領到什麼 */var h=[].filter.call(box.querySelectorAll('h4'),function(x){return x.textContent.indexOf('神獸守護')>=0})[0];if(!h)return;MI_GG=0;var sec=h.closest('.p-sec')||h;sec.hidden=false;setTimeout(function(){sec.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});rsAnim(sec,'mi-gflash')},80)}
 function paintMineRaw(){
   var d=MI.data,box=$('miBox');if(!d||!box||MI.drag)return;
@@ -5428,7 +5502,23 @@ function fastAct(q,btn,local,fx,post,fail){
   if(!MI_FAST.queue.length)MI_FAST.code=COINS.get().code;
   local(MI.data,COINS.get());
   MI_FAST.queue.push({q:q,local:local,post:post,fail:fail});MI.seq++;
-  if(fx)fx();paintMine();fastDrain();
+  if(fx)fx();
+  if(V.t==='mine'&&['pick','harvest','chopwood','collect'].includes(q.a)){
+    // 同步移除場景與清單的採收入口，連點結束後再重建一次完整面板。
+    var attr=q.a==='chopwood'?'chop':q.a,key=q.a==='chopwood'?q.id:q.a==='collect'?q.k:q.i;
+    pBody.querySelectorAll('[data-'+attr+']').forEach(function(el){
+      if(el.dataset[attr]!==String(key))return;
+      if(el.tagName==='BUTTON'){el.disabled=true;el.hidden=true;return}
+      el.removeAttribute('data-'+attr);el.removeAttribute('role');el.removeAttribute('aria-label');
+      el.classList.remove('ready','full');
+      if(attr==='harvest')el.textContent='';
+      else if(attr==='chop')el.textContent='🌱';
+      else{var badge=el.querySelector('.mi-fr');if(badge)badge.remove()}
+    });
+    clearTimeout(MI.paintLater);
+    MI.paintLater=setTimeout(function(){if(V.t==='mine'&&fastOwn())paintMine()},320);
+  }else paintMine();
+  fastDrain();
 }
 /* 點建造：材料與施工倒數馬上更新（網頁先算、先顯示），後台在背景確認；失敗就還原成後台的狀態 */
 /* v98 花園裝飾：擺上去／撤除都先更新畫面，後台在背景確認；失敗就重讀 */
@@ -6070,7 +6160,8 @@ pBody.addEventListener('click',function(e){
 });
 /* ---------- 地圖上的標記：漂流寶物（隨機金幣、鑽石）、資源島現在可以採集、問答島還沒領的金幣 ---------- */
 var KEYSP={};SP.forEach(function(s){KEYSP[spotHash(s)]=s});
-var DR={slot:0,left:0,t:0,map:{},timer:0,busy:false};
+var DR={slot:0,left:0,t:0,map:{},timer:0,pending:new Set(),tail:Promise.resolve()};
+function dropKey(code,k){return JSON.stringify([code,DR.slot,k])}
 function drLoad(){
   clearTimeout(DR.timer);
   return COINS.call({a:'drops'}).then(function(j){
@@ -6088,7 +6179,7 @@ function dropPaint(){
   Object.keys(DR.map).concat(Object.keys(KEYSP)).forEach(function(k,i,arr){
     if(arr.indexOf(k)!==i)return;
     var s=KEYSP[k];if(!s||!s.el)return;
-    var t=DR.map[k],show=!!t&&mine.indexOf(k)<0;
+    var t=DR.map[k],show=!!t&&mine.indexOf(k)<0&&!DR.pending.has(dropKey(w.code,k));
     if(show&&w.dr&&mx){if(t==='c'&&w.dr.c>=mx.c)show=false;if(t==='d'&&w.dr.g>=mx.g)show=false}
     var b=s.el.querySelector('.dbadge');
     if(!b){if(!show)return;b=document.createElement('span');b.className='dbadge';b.setAttribute('role','button');b.dataset.dk=k;s.el.appendChild(b)}
@@ -6097,19 +6188,27 @@ function dropPaint(){
   });
 }
 function claimDrop(k,el){
-  if(DR.busy)return;
+
   var w=COINS.get();
   if(!w.code){COINS.need(function(){claimDrop(k,el)});return}
   var t=DR.map[k];if(!t){drLoad();return}
   var rc=el.getBoundingClientRect(),cx=rc.left+rc.width/2,cy=rc.top+rc.height/2;
-  DR.busy=true;
-  COINS.api({a:'drop',k:k,s:DR.slot}).then(function(j){
-    DR.busy=false;
+  var code=w.code,slot=DR.slot,key=dropKey(code,k);
+  if(DR.pending.has(key)||(w.dr&&w.dr.k&&w.dr.k.indexOf(k)>=0))return;
+  DR.pending.add(key);el.hidden=true;
+  burst(cx,cy,['✨','⭐']);playSfx('tap');
+  // 依點擊順序送出，避免較舊的錢包回覆覆蓋新餘額。
+  DR.tail=DR.tail.then(function(){
+    if(code!==COINS.get().code||slot!==DR.slot)return;
+    return COINS.api({a:'drop',k:k,s:slot});
+  }).then(function(j){
+    if(!j||code!==COINS.get().code)return;
     if(!j.ok){toast('⚠️ '+COINS.errText(j));if(j.err==='nodrop')drLoad();else dropPaint();return}
     burst(cx,cy,t==='d'?['💎','✨','💎','⭐']:['🪙','✨','🪙','⭐']);playSfx(t==='d'?'chest':'candy');
     toast(t==='d'?'💎 撿到 1 顆漂流鑽石！':'🪙 撿到 1 枚漂流金幣！');
-    dropPaint();
-  }).catch(function(){DR.busy=false;toast('⚠️ 暫時連不上，請稍後再試')});
+  }).catch(function(){
+    if(code===COINS.get().code)toast('⚠️ 暫時連不上，請稍後再試');
+  }).finally(function(){DR.pending.delete(key);dropPaint()});
 }
 $('spots').addEventListener('click',function(e){
   var b=e.target.closest('.dbadge');if(!b)return;
@@ -6146,7 +6245,7 @@ function claimChest(b,then){
     else toast('⚠️ '+r.msg);
     ckMapPaint();
   },function(){CK_OPENING=false;toast('⚠️ 網路不穩，等一下再打開寶箱');ckMapPaint()});
-  setTimeout(then,250);
+  requestAnimationFrame(function(){then()});
 }
 COINS.on(function(ev){if(!ev||ev.t==='chest'||ev.t==='logout'||ev.t==='identity'||ev.t==='sync')ckMapPaint()});
 ckMapPaint();
@@ -6367,6 +6466,7 @@ function actsHTML(){
   return '<button class="act" type="button" data-share="'+esc(h)+'" data-title="'+esc(title)+'">🔗<span class="tx"> 分享</span></button>'+(s?'<button class="act" type="button" id="pFavBtn" data-fav="'+s.si+'"></button>':'');
 }
 function render(dir){
+  if(PW&&PW.sc)pwStop();
   pPrev.classList.remove('btn-primary');pPrev.classList.add('btn-ghost');pNext.hidden=false;
   panel.classList.toggle('ff',V.t==='isle'||V.t==='res'||V.t==='hut');
   if(V.t==='isle')renderIsle(V.i);else if(V.t==='hut')renderHut(V.i);else if(V.t==='home')renderHome();else if(V.t==='castle')renderCastle();else if(V.t==='dock')renderDock();else if(V.t==='session')renderSession(V.i);else if(V.t==='msg')renderMsg();else if(V.t==='res')renderRes(V.i);else if(V.t==='game')renderGame(V.i);else if(V.t==='slot'||V.t==='rps')renderBet(V.t);else if(V.t==='gacha')renderGacha();else if(V.t==='banqi')renderBanqi();else if(V.t==='trial')renderTrial();else if(V.t==='temple')renderTemple();else if(V.t==='cmdwiki')renderCmdwiki();else if(V.t==='shop')renderShop();else if(V.t==='link')renderLink(V.i);else if(V.t==='mine')renderMine(V.i===1?MI.visitFid:null);else if(V.t==='pets')renderPets();else if(V.t==='sail')renderSail();else if(V.t==='voyage')renderVoyage();
@@ -6384,20 +6484,24 @@ function openPanel(t,i,dir){
   if(!panel.classList.contains('open')){
     opener=document.activeElement;
     if(pinch){pinch=null;try{zoomEnd()}catch(e){}}world.style.touchAction='';
-    panel.classList.add('open');backdrop.classList.add('open');panel.setAttribute('aria-hidden','false');document.documentElement.classList.add('lock');
+    world.classList.add('resting');panel.classList.add('open');backdrop.classList.add('open');panel.setAttribute('aria-hidden','false');document.documentElement.classList.add('lock');
     setTimeout(function(){$('pClose').focus({preventScroll:true})},60);
   }
   if(isBet)bgmStop();else if(wasBet&&SFX_ON)bgmStart();
   musicSync();
   playSfx('tap');
 }
-function closePanel(){setTimeout(function(){try{gpPaint(COINS.get())}catch(e){}},400);
+function closePanel(){
+  if(V.t==='mine'){
+    MI.closed=true;clearTimeout(MI.paintLater);clearInterval(MI.timer);clearInterval(MI.hbT);pwStop();
+  }
+  setTimeout(function(){try{gpPaint(COINS.get())}catch(e){}},400);
   var wasBet=panel.classList.contains('open')&&(V.t==='slot'||V.t==='rps'||V.t==='gacha'||V.t==='banqi');
   if(V.t==='banqi'){var bqf=$('bqF');try{if(bqf&&bqf.contentWindow&&bqf.contentWindow.bqLeave)bqf.contentWindow.bqLeave()}catch(e){}bqFull(false);if(bqf)bqf.remove()}   /* v172 關掉暗棋島就停止對局（押物資的局會存起來，下次打開接著下） */
   var hh=location.hash,mm=hh.match(/^(#isle-[^/]+)\/\d+$/);
   if(/^#(qa-\d+|res-\d+|home|castle|search|tarot|dock|msg|game|slot|rps|banqi|mine|pets|shop)$/.test(hh))history.replaceState(history.state,'',location.pathname+location.search);
   else if(mm)history.replaceState(history.state,'',mm[1]);
-  panel.classList.remove('open');backdrop.classList.remove('open');panel.setAttribute('aria-hidden','true');document.documentElement.classList.remove('lock');
+  world.classList.remove('resting');panel.classList.remove('open');backdrop.classList.remove('open');panel.setAttribute('aria-hidden','true');document.documentElement.classList.remove('lock');
   if(opener&&opener.focus)opener.focus({preventScroll:true});
   if(wasBet&&SFX_ON)bgmStart();
   musicSync();
@@ -6594,8 +6698,8 @@ function bgmInit(a){
   l.connect(lg);lg.connect(f.frequency);src.connect(f);f.connect(g);g.connect(BGM.master);src.start();l.start();BGM.nodes.push(src,l);
 }
 var MEL=[587.33,698.46,880,698.46,783.99,659.25,554.37,0,587.33,698.46,880,1174.66,932.33,880,783.99,0];
-function bgmTick(a){
-  var t=a.currentTime+.05,f=MEL[BGM.step%MEL.length];
+function bgmTick(a,t){
+  var f=MEL[BGM.step%MEL.length];
   if(f){bnote(a,f,t,.6,'triangle',.04);bnote(a,f*2,t,.3,'sine',.012)}
   if(BGM.step%2===0)bnote(a,BGM.step%8<4?146.83:110,t,.3,'triangle',.06);/* 輕快低音「咚」 */
   if(BGM.step%32===20&&Math.random()<.7){bnote(a,392,t+.1,.35,'sine',.05);bnote(a,349.23,t+.5,.5,'sine',.045)}
@@ -6606,7 +6710,18 @@ function bgmStart(){
   if(!SFX_ON||BGM.on||RES_BGM||CW_BGM||(!reader.hidden&&reader.classList.contains('game'))||(panel.classList.contains('open')&&(V.t==='slot'||V.t==='rps'||V.t==='gacha'||V.t==='banqi')))return;var a=ac();if(!a)return;BGM.on=true;
   BGM.master=a.createGain();BGM.master.gain.setValueAtTime(0,a.currentTime);BGM.master.gain.linearRampToValueAtTime(BGM_VOL,a.currentTime+2.5);BGM.master.connect(a.destination);
   try{bgmInit(a)}catch(e){}
-  BGM.timer=setInterval(function(){if(!document.hidden)try{bgmTick(a)}catch(e){}},BGM_STEP);
+  // 用音訊時鐘預排，長時間中斷後從下一拍續播，避免補播一串音符。
+  var next=a.currentTime+.05;
+  function schedule(){
+    if(document.hidden||!BGM.on)return;
+    var now=a.currentTime;
+    if(next<now)next=now+.03;
+    while(next<now+.85){
+      var at=next;next+=BGM_STEP/1000;
+      try{bgmTick(a,at)}catch(e){}
+    }
+  }
+  schedule();BGM.timer=setInterval(schedule,150);
 }
 function bgmStop(){
   if(!BGM.on)return;BGM.on=false;clearInterval(BGM.timer);
