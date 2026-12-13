@@ -110,7 +110,14 @@ h2{font-size:1.05rem;margin:0 0 8px;font-weight:900}
 .btn small{font-weight:400;font-size:.75rem;opacity:.85}
 .btn.sm0{padding:6px 12px;font-size:.85rem}
 .btn.sm{padding:5px 10px;font-size:.8rem;margin-left:auto}
-.clist{display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--line);padding-top:8px;font-size:.84rem}
+.cfold{border-top:1px dashed var(--line);padding-top:8px;font-size:.84rem}
+.cfold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;font-weight:700;padding:6px 8px;border-radius:10px;background:var(--sea)}
+.cfold>summary::-webkit-details-marker{display:none}
+.cfold>summary small{font-weight:400;opacity:.75}
+.cfold>summary i{margin-left:auto;font-style:normal;font-weight:400;font-size:.78rem;opacity:.8}
+.cfold>summary i::after{content:' ▸';display:inline-block;transition:transform .2s}
+.cfold[open]>summary i{font-size:0}.cfold[open]>summary i::after{content:'收起 ▾';font-size:.78rem}
+.clist{display:flex;flex-direction:column;gap:6px;padding-top:6px}
 .citem{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--sea);border-radius:10px;padding:6px 8px}
 .citem .stars{font-size:.78rem;letter-spacing:1px}
 .cbtns{display:flex;gap:6px;margin-left:auto}.cbtns .btn.sm{margin-left:0}
@@ -356,6 +363,7 @@ function feedFast(id,btn){
     if(!feedN())feedIdle(2300);
   });
 }
+var CFOPEN={};
 function render(){
   if(!API||!API.state().login){$('view').innerHTML='<section class="box empty"><p>登島後才能挑戰試煉、收集神獸碎片。</p>'+(API?'<button class="btn" type="button" id="lg">🏝️ 登島</button>':'')+'</section>';if($('lg'))$('lg').onclick=function(){API.login()};report();return}
   if(!D.p){$('view').innerHTML='<section class="box empty">讀取中…</section>';report();return}
@@ -533,7 +541,7 @@ function forge(k){
 /* ---------- 神獸 ---------- */
 function vDex(){
   var own=B.filter(function(b){return beasts()[b.k]||coll(b.k).length}),maxHp=hp(BK.tortoise,31,10),b0=bt(),feedMax=(b0.max||{}).feed||2,sellIv=(D.p&&D.p.bsellIv)||2,sell=(D.p&&D.p.bsell)||{wood:66,stone:66,iron:66,dia:6};
-  function clistHTML(b,cl){return (cl.length?'<div class="clist"><b>🗃 收藏中（'+cl.length+' 隻）</b>'+cl.map(function(c,i){var cs=stars(c.iv),g=sell.wood+c.iv*sellIv;return '<div class="citem"><span class="stars">'+starHTML(cs)+'</span><span>IV '+c.iv+'・Lv '+(1+Math.min(9,Math.floor((c.aff||0)/10)))+'・HP '+hp(b,c.iv,1+Math.min(9,Math.floor((c.aff||0)/10)))+'</span><span class="cbtns"><button class="btn ghost sm" type="button" data-sw="'+b.k+'" data-i="'+i+'">換上小島</button>'+ihBtns(b,c,i)+'<button class="btn ghost sm" type="button" data-sell="'+b.k+'" data-i="'+i+'" title="換成 🪵'+g+' 🪨'+g+' 🔩'+g+' 💎'+sell.dia+'">🏪 換 🪵🪨🔩'+g+'</button></span></div>'}).join('')+'</div>':'')}
+  function clistHTML(b,cl){return (cl.length?'<details class="cfold" data-cf="'+b.k+'"'+(CFOPEN[b.k]?' open':'')+'><summary>🗃 收藏中（'+cl.length+' 隻）<small>・最高 IV '+Math.max.apply(null,cl.map(function(c){return c.iv}))+'</small><i>點開</i></summary><div class="clist">'+cl.map(function(c,i){var cs=stars(c.iv),g=sell.wood+c.iv*sellIv;return '<div class="citem"><span class="stars">'+starHTML(cs)+'</span><span>IV '+c.iv+'・Lv '+(1+Math.min(9,Math.floor((c.aff||0)/10)))+'・HP '+hp(b,c.iv,1+Math.min(9,Math.floor((c.aff||0)/10)))+'</span><span class="cbtns"><button class="btn ghost sm" type="button" data-sw="'+b.k+'" data-i="'+i+'">換上小島</button>'+ihBtns(b,c,i)+'<button class="btn ghost sm" type="button" data-sell="'+b.k+'" data-i="'+i+'" title="換成 🪵'+g+' 🪨'+g+' 🔩'+g+' 💎'+sell.dia+'">🏪 換 🪵🪨🔩'+g+'</button></span></div>'}).join('')+'</div></details>':'')}
   /* v114 親密度傳承：⬆️ 小島那隻的親密度 80% 傳給收藏這隻（傳完牠住進小島）；⬇️ 收藏這隻的親密度 80% 傳給小島那隻。傳出去的那隻會消失 */
   function ihBtns(b,c,i){var x=beasts()[b.k];if(!x)return '';var up=(c.aff||0)+Math.floor((x.aff||0)*.8),dn=(x.aff||0)+Math.floor((c.aff||0)*.8),lv=function(a){return Math.min(10,1+Math.floor(a/10))};
     return (x.aw?'':'<button class="btn ghost sm" type="button" data-ih="'+b.k+'" data-i="'+i+'" data-dir="out" title="小島那隻會消失">💗 小島那隻傳給牠（→Lv '+lv(up)+'）</button>')+
@@ -557,6 +565,8 @@ function vDex(){
   document.querySelectorAll('[data-stash]').forEach(function(x){x.onclick=function(){
     if(x.dataset.arm!=='1'){x.dataset.arm='1';x.textContent='確定收進收藏？';setTimeout(function(){if(x.isConnected)render()},3000);return}
     act({a:'bstash',id:x.dataset.stash},function(j){return '📦 '+((j.bstash||{}).name||'神獸')+'收進收藏了'})}});
+  /* v188 收藏清單預設收起；打開的那一區重畫後維持打開 */
+  document.querySelectorAll('[data-cf]').forEach(function(x){x.addEventListener('toggle',function(){CFOPEN[x.dataset.cf]=x.open})});
   document.querySelectorAll('[data-sw]').forEach(function(x){x.onclick=function(){act({a:'bswap',k:x.dataset.sw,i:+x.dataset.i},function(){return '已換上小島'})}});
   document.querySelectorAll('[data-ih]').forEach(function(x){x.onclick=function(){
     if(x.dataset.arm!=='1'){x.dataset.arm='1';x.textContent=x.dataset.dir==='out'?'確定？小島那隻會消失':'確定？收藏這隻會消失';setTimeout(function(){if(x.isConnected)render()},3000);return}
