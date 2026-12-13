@@ -615,12 +615,14 @@ function genQ_(seed) {
       return mk('模型用公尺（m）畫、圖紙用 mm，配置視埠要以 1:' + N + ' 顯示，ZOOM 比例要輸入？', genN_(1000 / N) + 'XP', ['1/' + N + 'XP', genN_(100 / N) + 'XP', genN_(N / 1000) + 'XP'], '模型 1 m = 1000 mm，1:' + N + ' 時在圖紙上是 1000 ÷ ' + N + ' = ' + genN_(1000 / N) + ' mm，所以輸入 ' + genN_(1000 / N) + 'XP。', function () { return genN_(10000 / N) + 'XP'; }); },
     function () { var k = ri(1, 12), P = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17]]); a = P[0] * k; b = P[1] * k; x = ri(0, 10) * 10; y = ri(0, 10) * 10; return mk('從 ' + pt(x, y) + ' 輸入 @' + a + ',' + b + ' 畫一條線，用 DIST 量這條線長是多少？', P[2] * k, [a + b, Math.abs(b - a) || b * 2, P[2] * k + k], '長度 = √(' + a + '² + ' + b + '²) = ' + P[2] * k + '。'); }
   ];
-  for (var t = 0; t < 5; t++) { var r = pick(T)(); if (r) return r; }
+  for (var t = 0; t < 5; t++) { var ti = Math.floor(R() * T.length), r = T[ti](); if (r) { r.c = d < 3 && (d === 1 ? ti <= 1 : ti === 0) ? 1 : 0; return r; } }   // v198 c:1＝指令題（縮寫／用途），其他是計算題
   return null;
 }
 function qAt_(b, i) { return b === 'gen' ? genQ_(i) : (qbank_()[b] || [])[i]; }
 /* 把挑好的題目，依比例換成隨機題（同樣難度） */
-function genMix_(list, p) { return list.map(function (x) { if (Math.random() >= p) return x; var d = Math.max(1, Math.min(3, num_(x.q.d) || 2)), sd = genSeed_(d), g = genQ_(sd); return g ? { b: 'gen', i: sd, q: g } : x; }); }
+/* v198 站長：座標、數學計算、XP 比例題拿掉，新出的隨機題只用指令題（困難沒有指令題，就不換） */
+function genCmdSeed_(d) { if (d >= 3) return 0; for (var t = 0; t < 80; t++) { var sd = genSeed_(d), g = genQ_(sd); if (g && g.c) return sd; } return 0; }
+function genMix_(list, p) { return list.map(function (x) { if (Math.random() >= p) return x; var d = Math.max(1, Math.min(3, num_(x.q.d) || 2)), sd = genCmdSeed_(d), g = sd ? genQ_(sd) : null; return g ? { b: 'gen', i: sd, q: g } : x; }); }
 function gnm_(list) { var m = {}; (list || []).forEach(function (g) { if (g && g.is && BOARD_NAME[g.is]) m[g.is] = BOARD_NAME[g.is]; }); return m; }   // v148 禮物包／紀錄要顯示的島名
 /* v157 守護獎勵紀錄：從「小島紀錄」最後面往前找這位船長最近 30 次，找到就停；結果記 5 小時，領獎時更新（版本用時間，避免讀到舊的） */
 function glogKey_(code) { return 'glog:' + code + ':' + (cget_('glogv:' + code) || 0); }

@@ -1201,6 +1201,7 @@ button.lk{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .tw-st{font-size:13px;margin:4px 0}
 .cad-t{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.cad-t th,.cad-t td{border:1px solid rgba(244,114,182,.35);padding:4px 6px;text-align:left}.cad-t th{background:rgba(244,114,182,.15)}
 /* v151 五行塔專屬對戰畫面 */
+.twx-og{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.twx-og .tw-o{margin:0;min-height:56px;display:flex;align-items:center;word-break:break-word}   /* v198 五行塔選項 2×2 */
 .twx-ov{position:fixed;inset:0;z-index:9200;overflow:auto;color:#f8fafc;background:radial-gradient(ellipse at 50% 0%,#3b0764 0%,#0f172a 55%,#020617 100%);animation:twxFade .25s ease-out}
 html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .twx-wrap{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:10px 12px calc(16px + env(safe-area-inset-bottom))}
@@ -1920,7 +1921,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 
 <script src="assets/js/beasts.js?v=dbeb7dbc"></script>
 <script src="assets/js/pets.js?v=76f5fb78"></script>
-<script src="assets/js/coins.js?v=0a0b9011"></script>
+<script src="assets/js/coins.js?v=f19593fb"></script>
 <script src="assets/bet/bgm.js?v=2026121501"></script>
 <script>
 (function(){
@@ -4593,7 +4594,7 @@ function twxPaint(intro){
   h+='<p class="twx-tip">'+(adj<0?'✨ 你剋對手：答錯少扣 1 顆心':adj>0?'⚠️ 對手剋你：答錯多扣 1 顆心':gel?'屬性不相剋':'🌈 魔王每題換屬性')+(rt?'・'+rt:'')+'</p>';
   var atk=R.atk||[0,1,2,3],hu=R.hurt||[0,1,2,3];
   if(B.q){var q=B.q;
-    h+='<div class="twx-act"><div class="tw-tb"><i id="twTb"></i><span id="twTs"></span></div><p class="twx-qq"><b>'+TW_LV[q.lv][1]+' '+TW_LV[q.lv][0]+'</b>　'+esc(q.q)+'</p>'+q.o.map(function(x,i){return '<button class="tw-o" type="button" data-twa="'+i+'">'+'ABCD'[i]+'. '+esc(x)+'</button>'}).join('')+
+    h+='<div class="twx-act"><div class="tw-tb"><i id="twTb"></i><span id="twTs"></span></div><p class="twx-qq"><b>'+TW_LV[q.lv][1]+' '+TW_LV[q.lv][0]+'</b>　'+esc(q.q)+'</p><div class="twx-og">'+q.o.map(function(x,i){return '<button class="tw-o" type="button" data-twa="'+i+'">'+'ABCD'[i]+'. '+esc(x)+'</button>'}).join('')+'</div>'+
       '<div class="twx-nl"><small>下一題難度：</small>'+[1,2,3].map(function(l){return '<button type="button" class="'+(twLvFix(g,TWX.lv)===l?'on':'')+'" data-twnl="'+l+'"'+(twLvOk(g,l)?'':' disabled')+'>'+TW_LV[l][1]+' '+TW_LV[l][0]+'</button>'}).join('')+'</div></div>';
   }else if(TWX.ld){h+='<div class="twx-act"><p class="twx-ask">🎲 下一題出題中…</p></div>'}
   else{h+='<div class="twx-act"><p class="twx-ask">選題目難度（之後會自動用同樣難度出下一題，可以隨時改）：</p><div class="tw-lv">'+[1,2,3].map(function(l){return '<button class="btn '+(l===3?'btn-primary':'btn-ghost')+'" type="button" data-twlv="'+l+'"'+(twLvOk(g,l)?'':' disabled')+'>'+TW_LV[l][1]+' '+TW_LV[l][0]+'<small>⚔️ '+atk[l]+'・💔 '+Math.max(1,hu[l]+adj)+'</small></button>'}).join('')+'</div>'+
