@@ -1299,7 +1299,7 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
  body:has(.gqz-ov) #fx,body:has(.gpk-ov) #fx{z-index:9500}   /* v133 加碼小考開著時，特效和飛進背包的動畫在彈窗上面 */
  .gqz-big{margin:6px 0 2px;font:900 40px/1.15 "Noto Sans TC",sans-serif;color:#15803d;text-shadow:0 2px 0 #fde68a,0 0 18px rgba(250,204,21,.8);animation:gqzBig .7s cubic-bezier(.2,1.6,.4,1) both}.gqz-big.void{color:#9ca3af;text-decoration:line-through;text-shadow:none;font-size:28px}
  .gqz-bsub{font-size:14px;font-weight:800;color:#166534}@keyframes gqzBig{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.25);opacity:1}100%{transform:scale(1)}}
- .gqz-note{margin:6px 0 10px;font-size:13px;color:#57534e}.gqz-ask .row2{gap:8px;flex-wrap:wrap}.gqz-go{background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;border:0;font-weight:800}
+ .gqz-note{margin:6px 0 10px;font-size:13px;color:#57534e}.gqz-auto{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:14px;font-weight:700;color:#44403c;cursor:pointer}.gqz-auto input{width:20px;height:20px;flex:none;accent-color:#ea580c}   /* v205 今天不再顯示、自動進入加碼挑戰 */.gqz-ask .row2{gap:8px;flex-wrap:wrap}.gqz-go{background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;border:0;font-weight:800}
  .gqz-res{margin:8px 0;font-size:14px;line-height:1.6}.gqz-res .ans{font-size:13px;color:#166534}.gqz-ok{color:#15803d;font-size:16px}.gqz-ng{color:#b91c1c}
  .wb-note{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#eef2ff;color:#3730a3;font-size:13px;font-weight:700}
  .wb-r{margin:10px 0;border:1px solid #fde68a;border-radius:12px;background:#fff;padding:0 10px}.wb-r>summary{cursor:pointer;padding:10px 0;font-weight:800;color:#92400e}.wb-r>summary small{font-weight:600;color:#6b7280}
@@ -3558,15 +3558,20 @@ function gqzEnter(){var w=COINS.get();gqzTip(!!w.code);if(!w.code)return;
 function gqzShow(R,z,armP){
   if(!z||document.querySelector('.gqz-ov')||RS.gqzW)return;
   var dl=Math.max(0,(RS.gainEnd||0)-Date.now()),n0=RS.gqzNn||R.lo;
+  var AK='aikb-gqzauto-'+(COINS.get().code||''),tdy=new Date(Date.now()+288e5).toISOString().slice(0,10);   /* v205 勾了「今天不再顯示」就直接出題（隔天 0 點恢復詢問） */
+  var go=function(){var goP=Promise.resolve(armP).then(function(j){if(!j||!j.ok||j.gqzA!==z.id)return j;return COINS.api({a:'gqzgo',id:z.id}).then(function(){return j},function(){return j})});gqzRun(R,z,goP,n0)};
   RS.gqzW=setTimeout(function(){RS.gqzW=0;if(V.t!=='res'||RESI[V.i]!==R||document.querySelector('.gqz-ov'))return;
+    var auto=false;try{auto=localStorage.getItem(AK)===tdy}catch(e){}
+    if(auto){go();return}
     var gold=R.rk==='gold',ov=document.createElement('div');ov.className='gq-ov gqz-ov';
     ov.innerHTML='<div class="gq-box gqz-box gqz-ask"><div class="gqz-hd"><h3>📚 加碼小考</h3></div>'+
       '<p class="gqz-sub">'+esc(R.name)+' 採集完成！答對再送 '+(gold?'🪙 +1（困難題 +2）':R.it+' 加碼 50%（困難題 100%）')+'</p>'+
       '<p class="gqz-note">一題指令百科題、限時 20 秒，按下去才開始計時（2 分鐘內要接受）</p>'+
+      '<label class="gqz-auto"><input type="checkbox" data-gzauto>今天不再顯示，採集完自動進入加碼挑戰</label>'+
       '<div class="row2"><button class="btn btn-sm gqz-go" type="button" data-gzgo>⚔️ 接受挑戰</button><button class="btn btn-ghost btn-sm" type="button" data-gzx>跳過（物資照拿）</button></div></div>';
     document.body.appendChild(ov);playSfx('tap');
     ov.addEventListener('click',function(e){if(e.target.closest('[data-gzx]')){ov.remove();return}
-      if(e.target.closest('[data-gzgo]')){ov.remove();var goP=Promise.resolve(armP).then(function(j){if(!j||!j.ok||j.gqzA!==z.id)return j;return COINS.api({a:'gqzgo',id:z.id}).then(function(){return j},function(){return j})});gqzRun(R,z,goP,n0)}});
+      if(e.target.closest('[data-gzgo]')){var ck=ov.querySelector('[data-gzauto]');if(ck&&ck.checked)try{localStorage.setItem(AK,tdy)}catch(e2){}ov.remove();go()}});
   },dl);
 }
 function gqzRun(R,z,armP,n0){
