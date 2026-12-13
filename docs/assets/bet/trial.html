@@ -173,112 +173,11 @@ h2{font-size:1.05rem;margin:0 0 8px;font-weight:900}
   </nav>
   <main id="view"></main>
 </div>
+<script src="../js/beasts.js?v=2026121304"></script>
 <script>
 (function(){
 'use strict';
-var PV_UID=0;
-function pvEye(x,y,dark){return '<circle cx="'+x+'" cy="'+y+'" r="2.4" fill="'+(dark?'#f4f4f4':'#1d1d1d')+'"/><circle cx="'+(x+.8)+'" cy="'+(y-.8)+'" r=".8" fill="'+(dark?'#222':'#fff')+'"/>'}
-function pvCrown(x,y){return '<g><path d="M'+(x-7)+' '+y+'l2-8 3.5 4.5 1.5-6.5 1.5 6.5 3.5-4.5 2 8z" fill="#ffd54f" stroke="#b7791f" stroke-width="1"/><circle cx="'+x+'" cy="'+(y-3)+'" r="1.4" fill="#e53935"/></g>'}
-/* 神獸外觀（水靈龍、火鳳凰、木麒麟、金白虎、土靈龜）：一抽到就是畫出來的樣子；Lv3 加屬性特效、Lv5 傳說加王冠與光暈 */
-function pvBeastFx(el,st){
-  if(st<2)return '';
-  var o='';
-  if(el==='water')[[8,18,2.6],[74,10,2],[30,8,1.8],[80,48,2.2]].forEach(function(c,i){o+='<path class="bfx" style="animation-delay:'+(i*.4)+'s" d="M'+c[0]+' '+(c[1]-c[2]*1.6)+' Q'+(c[0]+c[2])+' '+c[1]+' '+c[0]+' '+(c[1]+c[2])+' Q'+(c[0]-c[2])+' '+c[1]+' '+c[0]+' '+(c[1]-c[2]*1.6)+'Z" fill="#81d4fa"/>'});
-  if(el==='fire')[[6,20],[70,6],[26,10],[82,40]].forEach(function(c,i){o+='<path class="bfx" style="animation-delay:'+(i*.35)+'s" d="M'+c[0]+' '+(c[1]-5)+' Q'+(c[0]+3.5)+' '+c[1]+' '+c[0]+' '+(c[1]+3)+' Q'+(c[0]-3.5)+' '+c[1]+' '+c[0]+' '+(c[1]-5)+'Z" fill="#ffb74d"/>'});
-  if(el==='wood')[[8,22,'#f48fb1'],[76,8,'#a5d6a7'],[28,8,'#fff59d'],[80,46,'#f48fb1']].forEach(function(c,i){o+='<g class="bfx" style="animation-delay:'+(i*.45)+'s"><circle cx="'+c[0]+'" cy="'+c[1]+'" r="2.6" fill="'+c[2]+'"/><circle cx="'+c[0]+'" cy="'+c[1]+'" r="1" fill="#fff"/></g>'});
-  if(el==='metal')[[8,20],[76,8],[28,8],[82,44]].forEach(function(c,i){o+='<path class="bfx" style="animation-delay:'+(i*.4)+'s" d="M'+c[0]+' '+(c[1]-4)+' L'+(c[0]+1.2)+' '+(c[1]-1.2)+' L'+(c[0]+4)+' '+c[1]+' L'+(c[0]+1.2)+' '+(c[1]+1.2)+' L'+c[0]+' '+(c[1]+4)+' L'+(c[0]-1.2)+' '+(c[1]+1.2)+' L'+(c[0]-4)+' '+c[1]+' L'+(c[0]-1.2)+' '+(c[1]-1.2)+'Z" fill="#ffe082"/>'});
-  if(el==='earth')[[6,24],[78,10],[26,10],[82,46]].forEach(function(c,i){o+='<path class="bfx" style="animation-delay:'+(i*.45)+'s" d="M'+(c[0]-3)+' '+(c[1]+2)+' L'+(c[0]-1)+' '+(c[1]-3)+' L'+(c[0]+3)+' '+(c[1]-2)+' L'+(c[0]+3)+' '+(c[1]+2)+'Z" fill="#bcaaa4" stroke="#6d4c41" stroke-width=".6"/>'});
-  return o;
-}
-function pvDragon(st,id){
-  var o='',b=st===3?'url(#dg'+id+')':'#0288d1';
-  o+='<path d="M12 46 L2 37 L6 47 L1 56Z" fill="#4fc3f7"/>';
-  o+='<path class="lg a" d="M30 46 l-2 10 h5 l1-9z" fill="#0277bd"/><path class="lg b" d="M47 41 l-1 11 h5 l0-10z" fill="#0277bd"/>';
-  o+='<path d="M10 45 C18 31 28 56 40 43 S57 29 63 34" stroke="'+b+'" stroke-width="12" fill="none" stroke-linecap="round"/>';
-  o+='<path d="M11 48 C19 35 28 59 40 47 S56 33 62 38" stroke="#b3e5fc" stroke-width="4" fill="none" stroke-linecap="round"/>';
-  [[18,33],[29,45],[43,35],[54,30]].forEach(function(c){o+='<path d="M'+(c[0]-3)+' '+c[1]+' l3-7 l3 7z" fill="#e1f5fe"/>'});
-  var hd='<path d="M62 23 L57 10 M67 22 L66 8" stroke="#fff59d" stroke-width="2.8" stroke-linecap="round"/>'+
-    '<ellipse cx="66" cy="30" rx="11" ry="8.5" fill="#29b6f6"/><ellipse cx="74" cy="33" rx="7" ry="5" fill="#4fc3f7"/>'+
-    '<circle cx="66" cy="27" r="3.2" fill="#fff"/>'+pvEye(66.5,27)+'<circle cx="79" cy="31" r="1.2" fill="#01579b"/>'+
-    '<path d="M77 36 Q86 39 83 47 M74 37 Q78 44 74 49" stroke="#b3e5fc" stroke-width="1.6" fill="none" stroke-linecap="round"/>'+
-    (st===3?pvCrown(64,20):'');
-  if(st>=2)o+='<circle cx="80" cy="52" r="4" fill="#e1f5fe" stroke="#4fc3f7"/><circle cx="79" cy="51" r="1.3" fill="#fff"/>';
-  o+='<g class="hd">'+hd+'</g>';
-  return o;
-}
-function pvPhoenix(st,id){
-  var o='',w=st===3?'url(#ph'+id+')':'#ff9800';
-  o+='<path d="M40 56 L37 61 M46 56 L49 61" stroke="#8d6e63" stroke-width="2.4" stroke-linecap="round"/>';
-  o+='<g class="tl"><path d="M32 46 Q14 46 4 62 Q18 54 34 50Z" fill="#ff5722"/><path d="M33 48 Q20 56 14 64 Q26 58 36 51Z" fill="#ffc107"/><path d="M31 44 Q12 38 2 46 Q16 44 32 48Z" fill="#ff7043"/></g>';
-  o+='<ellipse cx="42" cy="38" rx="13" ry="17" fill="#ff7043" transform="rotate(-18 42 38)"/>';
-  o+='<ellipse cx="47" cy="42" rx="7" ry="11" fill="#ffcc80" transform="rotate(-18 47 42)"/>';
-  o+='<g class="wg"><path d="M32 28 Q20 44 34 54 Q44 44 40 28Z" fill="'+w+'"/><path d="M27 42 Q29 52 34 54 Q31 47 32 41Z" fill="#ffeb3b"/></g>';
-  var hd='<path d="M46 11 Q44 3 49 1 Q48 6 51 9 Q52 2 57 2 Q53 7 54 11Z" fill="#ffc107"/>'+
-    '<circle cx="50" cy="20" r="11" fill="#ff7043"/><circle cx="53" cy="18" r="3.4" fill="#fff"/>'+pvEye(53.5,18)+
-    '<path d="M58 16 Q67 18 61 27 Q60 23 57 23Z" fill="#ffd54f" stroke="#6d4c41" stroke-width="1"/><circle cx="46" cy="23" r="2.4" fill="#ffab91" opacity=".7"/>'+
-    (st===3?pvCrown(50,8):'');
-  o+='<g class="hd">'+hd+'</g>';
-  return o;
-}
-function pvQilin(st,id){
-  var o='',b=st===3?'url(#ql'+id+')':'#66bb6a',d='#2e7d32';
-  o+='<g class="tl"><path d="M21 38 Q10 34 8 26" stroke="'+b+'" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M8 26 Q2 22 6 16 Q10 20 12 18 Q12 24 8 26Z" fill="'+d+'"/></g>';
-  [[22,'a'],[30,'b'],[48,'b'],[56,'a']].forEach(function(l){o+='<rect class="lg '+l[1]+'" x="'+l[0]+'" y="44" width="6" height="14" rx="3" fill="#43a047"/><rect class="lg '+l[1]+'" x="'+l[0]+'" y="54" width="6" height="4" rx="1.5" fill="#3e2723"/>'});
-  o+='<ellipse cx="40" cy="42" rx="21" ry="12" fill="'+b+'"/>';
-  [[30,38],[38,36],[46,38],[34,44],[42,43]].forEach(function(c){o+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="2" fill="#a5d6a7"/>'});
-  o+='<ellipse cx="44" cy="48" rx="13" ry="5" fill="#c5e1a5"/>';
-  var hd='<path d="M50 30 Q52 16 60 14 Q58 24 56 32Z" fill="'+d+'"/>'+
-    '<path d="M60 18 L56 6 M58 11 L53 9 M66 17 L70 5 M68 10 L73 8" stroke="#8d6e63" stroke-width="2.2" stroke-linecap="round"/>'+
-    '<ellipse cx="55" cy="6" rx="3" ry="1.8" fill="#81c784"/><ellipse cx="71" cy="4" rx="3" ry="1.8" fill="#81c784"/>'+
-    '<circle cx="63" cy="26" r="11" fill="'+b+'"/><ellipse cx="71" cy="30" rx="7" ry="5" fill="#c5e1a5"/>'+pvEye(65,23)+
-    '<circle cx="76" cy="28" r="1.8" fill="#1b5e20"/><circle cx="60" cy="30" r="2.4" fill="#ff8fa3" opacity=".45"/>'+
-    (st>=2?'<path d="M58 34 Q64 39 70 35" stroke="#f48fb1" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="64" cy="38" r="2.4" fill="#fff59d"/>':'')+
-    (st===3?pvCrown(63,13):'');
-  o+='<g class="hd">'+hd+'</g>';
-  return o;
-}
-function pvBeastDefs(k,id){
-  if(k==='dragon')return '<linearGradient id="dg'+id+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4dd0e1"/><stop offset=".5" stop-color="#7c4dff"/><stop offset="1" stop-color="#29b6f6"/></linearGradient>';
-  if(k==='phoenix')return '<linearGradient id="ph'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffeb3b"/><stop offset=".5" stop-color="#ff9800"/><stop offset="1" stop-color="#e53935"/></linearGradient>';
-  if(k==='tiger')return '<linearGradient id="tg'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffd54f"/></linearGradient>';
-  if(k==='tortoise')return '<linearGradient id="tt'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a1887f"/><stop offset=".5" stop-color="#ffb74d"/><stop offset="1" stop-color="#6d4c41"/></linearGradient>';
-  if(k==='qilin')return '<linearGradient id="ql'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ccc65"/><stop offset=".6" stop-color="#ffd54f"/><stop offset="1" stop-color="#43a047"/></linearGradient>';
-  return '';
-}
-function pvTiger(st,id){
-  var o='',b=st===3?'url(#tg'+id+')':'#f5f5f0',d='#37474f';
-  o+='<path class="tl" d="M21 38 Q6 36 8 22 Q9 16 14 17" stroke="'+b+'" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M9 26 l4 1 M8 21 l4 0" stroke="'+d+'" stroke-width="1.6"/>';
-  [[22,'a'],[30,'b'],[48,'b'],[56,'a']].forEach(function(l){o+='<rect class="lg '+l[1]+'" x="'+l[0]+'" y="44" width="7.5" height="14" rx="3.5" fill="#eceff1"/>'});
-  o+='<ellipse cx="40" cy="42" rx="21" ry="13" fill="'+b+'"/>';
-  o+='<path d="M28 31 q3 6 0 13 M35 30 q3 7 0 14 M42 30 q3 7 0 14 M49 31 q3 6 0 12" stroke="'+d+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
-  o+='<ellipse cx="44" cy="49" rx="13" ry="5.5" fill="#ffffff"/>';
-  if(st>=2)o+='<path d="M52 34 Q59 41 67 36" stroke="#ffc107" stroke-width="3.6" fill="none" stroke-linecap="round"/><circle cx="59" cy="40" r="2.6" fill="#ffd54f" stroke="#b7791f" stroke-width=".8"/>';
-  var hd='<circle cx="54" cy="18" r="4.6" fill="'+b+'"/><circle cx="54" cy="18" r="2.2" fill="#ffb3c1"/><circle cx="70" cy="16" r="4.6" fill="'+b+'"/><circle cx="70" cy="16" r="2.2" fill="#ffb3c1"/>'+
-    '<circle cx="62" cy="28" r="13" fill="'+b+'"/><path d="M58 17 l2 5 M62 15 v5 M66 17 l-2 5" stroke="'+d+'" stroke-width="1.8" stroke-linecap="round"/>'+
-    '<path d="M50 27 l5 1 M50 31 l5 0" stroke="'+d+'" stroke-width="1.6" stroke-linecap="round"/>'+
-    '<ellipse cx="70" cy="32" rx="7" ry="5" fill="#ffffff"/>'+pvEye(64,25)+'<path d="M74 28 l3 2 l-3 2z" fill="#f48fb1"/>'+
-    '<path d="M70 35 q3 2 6 0" stroke="#5d4037" stroke-width="1" fill="none"/><path d="M73 33 l8 -1 M73 35 l8 1" stroke="#90a4ae" stroke-width=".7"/>'+
-    (st===3?pvCrown(62,15):'');
-  o+='<g class="hd">'+hd+'</g>';
-  return o;
-}
-function pvTortoise(st,id){
-  var o='',sh=st===3?'url(#tt'+id+')':'#8d6e63';
-  [[16,'a'],[27,'b'],[50,'b'],[60,'a']].forEach(function(l){o+='<rect class="lg '+l[1]+'" x="'+l[0]+'" y="45" width="10" height="12" rx="4" fill="#a1887f"/>'});
-  o+='<path d="M12 48 Q8 44 4 46" stroke="#a1887f" stroke-width="4.5" stroke-linecap="round" fill="none"/>';
-  var hd='<ellipse cx="70" cy="40" rx="10.5" ry="8.5" fill="#bcaaa4"/>'+pvEye(73,37)+'<path d="M76 43 q3 1 5 -1" stroke="#4e342e" stroke-width="1.2" fill="none"/>'+(st===3?pvCrown(70,31):'');
-  o+='<g class="hd">'+hd+'</g>';
-  o+='<path d="M10 48 Q12 18 40 16 Q68 18 68 48Z" fill="'+sh+'" stroke="#4e342e" stroke-width="1.6"/>';
-  o+='<path d="M22 34 L30 24 L38 32 L46 20 L56 34" fill="none" stroke="'+(st===3?'#fff59d':'#d7ccc8')+'" stroke-width="1.8" stroke-linejoin="round"/>';
-  o+='<path d="M28 18 L34 6 L40 14 L46 4 L54 18Z" fill="#78909c" stroke="#455a64" stroke-width="1.2" stroke-linejoin="round"/><path d="M40 14 L46 4 L49 9Z" fill="#eceff1"/>';
-  if(st>=2)o+='<circle cx="30" cy="16" r="2.4" fill="#66bb6a"/><circle cx="54" cy="17" r="2.4" fill="#66bb6a"/><circle cx="33" cy="14" r="1.6" fill="#81c784"/>';
-  o+='<rect x="8" y="45" width="62" height="6" rx="3" fill="#5d4037"/>';
-  return o;
-}
-var PV_BEAST={dragon:'water',phoenix:'fire',qilin:'wood',tiger:'metal',tortoise:'earth'};
-
-function beastSVG(k,st){var id=++PV_UID,b=k==='dragon'?pvDragon(st,id):k==='phoenix'?pvPhoenix(st,id):k==='tiger'?pvTiger(st,id):k==='tortoise'?pvTortoise(st,id):pvQilin(st,id);
-  return '<svg viewBox="-4 -8 92 76" aria-hidden="true">'+(st===3?'<defs>'+pvBeastDefs(k,id)+'</defs>':'')+'<g class="'+(k==='dragon'||k==='phoenix'?'flt':'')+'">'+b+'</g>'+pvBeastFx(PV_BEAST[k],st)+'</svg>'}
+function beastSVG(k,st,pet){return IslandBeasts.render(k,st,pet)}
 var BN={dragon:['水靈龍','💧 水','#4fc3f7'],phoenix:['火鳳凰','🔥 火','#ff9800'],qilin:['木麒麟','🌿 木','#9ccc65'],tiger:['金白虎','✨ 金','#ffe082'],tortoise:['土靈龜','🪨 土','#bcaaa4']};
 /* ---- 神獸試煉島（正式版）：結果都由伺服器決定，這裡只負責畫面與出題 ---- */
 var API=null;try{API=parent!==window&&parent.AIKB_TRIAL?parent.AIKB_TRIAL:null}catch(e){}
@@ -369,7 +268,7 @@ function stars(iv){return iv>=28?5:iv>=22?4:iv>=15?3:iv>=8?2:1}
 function starHTML(n){return '★'.repeat(n)+'<span style="opacity:.3">'+'★'.repeat(5-n)+'</span>'}
 function hp(b,iv,lv){return Math.round(b.base*(1+iv/31*0.5)*(1+(lv-1)*0.15))}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function art(k,st){return beastSVG(k,st==null?2:st)}
+function art(k,st,pet){return beastSVG(k,st==null?2:st,pet)}
 function partEl(b,p,none){return '<div class="part '+p+(none?' none':'')+'" aria-hidden="true"><div class="ghost">'+art(b.k,0)+'</div><div class="lit">'+art(b.k,0)+'</div></div>'}
 function nid(){return Math.random().toString(36).slice(2,12)+'-'+Date.now().toString(36)}
 function toast(t){if(API&&API.toast){API.toast(t);return}var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2200)}
@@ -623,7 +522,7 @@ function forge(k){
       var r=j.forge;sfx(r.win?'sumwin':'sumfail');
       if(!r.win){inn.innerHTML='<div class="orb" style="--c:#555;filter:grayscale(1)">'+art(k,0)+'</div><div class="big">召喚失敗</div><p class="sub">碎片化成了靈氣，'+b.n+' 下次成功率提高到 <b style="color:var(--gold)">'+r.next+'%</b>。</p><button class="btn" type="button" id="ovx">知道了</button>';$('ovx').onclick=function(){ov.remove();render()};return}
       var st=stars(r.iv),msg=r.where==='pet'?'住進你的小島了！':r.where==='swap'?'比原本那隻強，住進小島；原本那隻放進收藏。':'沒有比小島上那隻強，放進神獸收藏。';
-      inn.innerHTML='<div class="orb" style="--c:'+b.c+'">'+art(k,3)+'</div><div class="big">🎉 召喚成功！'+b.n+'</div><div class="stars">'+starHTML(st)+'</div>'+
+      inn.innerHTML='<div class="orb" style="--c:'+b.c+'">'+art(k,3,r)+'</div><div class="big">🎉 召喚成功！'+b.n+'</div><div class="stars">'+starHTML(st)+'</div>'+
         '<p class="sub">'+(r.floor?'難度 '+r.d+' 保底 IV '+r.floor+'・':'')+'個體值 IV <b>'+r.iv+'</b>・Lv 1・HP <b style="color:var(--ok)">'+hp(b,r.iv,1)+'</b></p><p>'+msg+'</p><button class="btn" type="button" id="ovx">去看神獸</button>';
       $('ovx').onclick=function(){ov.remove();view='dex';render()};
     },Math.max(0,1700-(Date.now()-t0)));
@@ -642,7 +541,7 @@ function vDex(){
   function emptyCard(b){var cl=coll(b.k);return '<article class="bcard" style="--c:'+b.c+'"><div class="bhead"><div class="emo" style="opacity:.55">'+art(b.k,2)+'</div><div><b class="big">'+b.n+'</b><div class="sub">小島上沒有住'+b.n+'，可以從收藏挑一隻換上去</div></div></div>'+clistHTML(b,cl)+'</article>'}
   $('view').innerHTML='<section class="box"><h2>📖 我的神獸</h2><p class="sub">每種神獸只有一隻住小島（預設戰力 HP 最高的），其他放收藏，可以換上小島，或換成資源（IV 愈高換愈多）。小島上的也能「📦 收進收藏」，收藏裡的可以送給好友。🍑 神獸果：<b>'+(b0.fr||0)+'</b> 顆，每隻每天最多餵 '+feedMax+' 顆。</p>'+
    (own.length?'<div class="cards">'+own.map(function(b){var x=beasts()[b.k];if(!x)return emptyCard(b);var lv=x.lv||1,h=hp(b,x.iv||0,lv),st=stars(x.iv||0),aff=x.aff||0,fed=x.bfn||0,cl=coll(b.k);
-    return '<article class="bcard" style="--c:'+b.c+'"><div class="bhead"><div class="emo">'+art(b.k,2)+'</div><div><b class="big">'+b.n+'</b><div class="stars">'+starHTML(st)+'</div></div></div>'+
+    return '<article class="bcard" style="--c:'+b.c+'"><div class="bhead"><div class="emo">'+art(b.k,lv>=5?3:lv>=3?2:1,x)+'</div><div><b class="big">'+b.n+'</b><div class="stars">'+starHTML(st)+'</div></div></div>'+
     '<div class="hp"><span>HP</span><b>'+h+'</b><span class="sub">最高 '+hp(b,31,10)+'</span></div><div class="hpbar"><i style="width:'+Math.round(h/maxHp*100)+'%"></i></div>'+
     '<div class="kv"><span>屬性</span><b>'+b.el+'</b><span>等級</span><b>Lv '+lv+' / 10</b><span>個體值 IV</span><b>'+(x.iv||0)+' / 31</b><span>基礎 HP</span><b>'+b.base+'</b></div>'+
     '<div class="affl"><span>親密度 <b>'+aff+'</b>'+(lv<10?'（下一級還差 '+(10-aff%10)+'）':'（已滿級）')+'</span><div class="hpbar aff"><i style="width:'+(lv>=10?100:(aff%10)*10)+'%"></i></div></div>'+
@@ -651,7 +550,7 @@ function vDex(){
     '</article>'}).join('')+'</div>'
    :'<div class="empty">還沒有神獸。<br>到「⚔️ 關卡」拿碎片召喚，或到扭蛋島試試手氣。</div>')+
    '<h2 style="margin-top:14px">各神獸 HP 範圍</h2><div class="tblw"><table class="tbl"><tr><th>神獸</th><th>Lv1 IV0</th><th>Lv1 IV31</th><th>Lv10 IV0</th><th>Lv10 IV31</th></tr>'+
-   B.map(function(b){return '<tr><td>'+b.e+' '+b.n+'</td><td>'+hp(b,0,1)+'</td><td>'+hp(b,31,1)+'</td><td>'+hp(b,0,10)+'</td><td>'+hp(b,31,10)+'</td></tr>'}).join('')+'</table></div>'+
+   B.map(function(b){return '<tr><td>'+IslandBeasts.icon(b.k)+' '+b.n+'</td><td>'+hp(b,0,1)+'</td><td>'+hp(b,31,1)+'</td><td>'+hp(b,0,10)+'</td><td>'+hp(b,31,10)+'</td></tr>'}).join('')+'</table></div>'+
    '<p class="sub">HP = 基礎 HP ×（1 + IV÷31×0.5）×（1 +（Lv−1）×0.15）。親密度每 10 點升一級：小島上摸摸、餵食都會加，神獸果一顆 +5。</p></section>';
   function act(q,ok){if(D.busy)return;D.busy=true;render();api(q).then(function(j){D.busy=false;if(!j.ok)toast('⚠️ '+errMsg(j));else if(ok)toast(ok(j));render()})}
   document.querySelectorAll('[data-feed]').forEach(function(x){x.onclick=function(){feedFast(x.dataset.feed,x)}});

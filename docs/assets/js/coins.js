@@ -3,6 +3,15 @@
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbyvv3G6pw8MywtKOpG4pSCu79lsYvDbxDlsMSrUOYsPVCOirw5v1m1rLeyfm_4Dbm84/exec';
   var LINE = 'https://lin.ee/4xw8yKI';
+  // 文章頁也能獨立打開背包、排行；首頁已同步載入共用圖像。
+  if (!window.IslandBeasts && document.currentScript) {
+    var artScript = document.createElement('script');
+    artScript.src = new URL('beasts.js?v=2026121304', document.currentScript.src).href;
+    document.head.appendChild(artScript);
+  }
+  function beastIcon(k, pet) {
+    return window.IslandBeasts ? window.IslandBeasts.icon(k, pet) : '🐲';
+  }
   var KEY = 'aikb-player';
   var TOP = window.top === window;
   var guestMode = false; try { guestMode = sessionStorage.getItem('cw-guest-mode') === '1'; } catch (e) {}
@@ -544,7 +553,7 @@
             var go = r.fid && window.ISLE_VISIT, sail = go ? '<span class="go" aria-hidden="true">⛵</span>' : '';   // 整列可點：航向他的小島參觀
             var isFr = r.fid && (P.fl || []).indexOf(String(r.fid)) >= 0, tg = (isFr ? '<span class="fr">👥 好友</span>' : '') + (topMe(r) || (r.on && !old) ? '<span class="on">🟢 在線</span>' : '');   // 標記放在名字下方一行，名字不會被擠掉
             return '<li class="' + (r.nick === P.nick ? 'me' : '') + (isFr ? ' frd' : '') + '"' + (go ? ' data-sail="' + esc(r.fid) + '" data-n="' + esc(r.nick) + '" role="button" tabindex="0"' : '') + '><span class="r">' + (['🥇', '🥈', '🥉'][i] || (i + 1)) + '</span><span class="a">' + av(r) + '</span><span class="n">' + esc(r.nick) + (tg ? '<span class="lbtg">' + tg + '</span>' : '') +
-              (k === 'res' ? '<span class="s">' + bagLine(r.bag) + '</span>' : '') + (k === 'beast' && r.bs ? '<span class="bsl">' + r.bs.map(function (b) { return '<i><u>' + ({ dragon: '🐉 水靈龍', phoenix: '🔥 火鳳凰', qilin: '🦌 木麒麟', tiger: '🐯 金白虎', tortoise: '🐢 土靈龜' }[b.k] || '🐲 神獸') + '</u> <u>IV' + b.iv + '・Lv' + b.lv + '</u>' + (b.hp != null ? ' <b>HP ' + b.hp + '</b>' : '') + '</i>'; }).join('') + '</span>' : '') + (k === 'tw' ? '<span class="s">' + ({ dragon: '🐉', phoenix: '🔥', qilin: '🦌', tiger: '🐯', tortoise: '🐢' }[r.bk] || '🐲') + ' 帶這隻爬・困難答對 ' + (r.hq || 0) + ' 題</span>' : '') + '</span><span class="c">' + v + '</span>' + sail + '</li>';
+              (k === 'res' ? '<span class="s">' + bagLine(r.bag) + '</span>' : '') + (k === 'beast' && r.bs ? '<span class="bsl">' + r.bs.map(function (b) { return '<i><u>' + beastIcon(b.k, b) + ' ' + ({ dragon: '水靈龍', phoenix: '火鳳凰', qilin: '木麒麟', tiger: '金白虎', tortoise: '土靈龜' }[b.k] || '神獸') + '</u> <u>IV' + b.iv + '・Lv' + b.lv + '</u>' + (b.hp != null ? ' <b>HP ' + b.hp + '</b>' : '') + '</i>'; }).join('') + '</span>' : '') + (k === 'tw' ? '<span class="s">' + beastIcon(r.bk) + ' 帶這隻爬・困難答對 ' + (r.hq || 0) + ' 題</span>' : '') + '</span><span class="c">' + v + '</span>' + sail + '</li>';
           }).join('') + '</ol>';
         }
         function show(k) {
@@ -685,7 +694,7 @@
         function binHTML() {
           return (P.bin || []).map(function (g) {
             var bn = BNAME[g.k] || ['🐲', g.k], days = Math.max(1, Math.ceil((g.left || 0) / 86400000));
-            return '<div style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.07);margin-bottom:8px"><div><b>' + bn[0] + ' ' + bn[1] + '</b> <small style="display:inline">IV ' + g.iv + '・來自 ' + esc(g.nick || '好友') + '・' + days + ' 天內要決定</small></div>' +
+            return '<div style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.07);margin-bottom:8px"><div><b>' + beastIcon(g.k, g) + ' ' + bn[1] + '</b> <small style="display:inline">IV ' + g.iv + '・來自 ' + esc(g.nick || '好友') + '・' + days + ' 天內要決定</small></div>' +
               '<div class="k" style="margin-top:6px"><button class="cw-mini p" type="button" data-bin="' + esc(g.id) + '" data-do="pet">🏝️ 住進小島</button>' +
               '<button class="cw-mini p" type="button" data-bin="' + esc(g.id) + '" data-do="bag">📦 收藏起來</button>' +
               '<button class="cw-mini" type="button" data-bin="' + esc(g.id) + '" data-do="no">↩️ 婉拒</button></div></div>';
@@ -694,7 +703,7 @@
         function beastGiftHTML(fid) {
           var bb = P.bbag || {}, ks = Object.keys(bb).filter(function (k) { return bb[k] > 0 && BNAME[k]; });
           if (!ks.length) return '';
-          return '<div class="k" style="margin-top:6px">' + ks.map(function (k) { return '<button class="cw-mini p" type="button" data-bgift="' + k + '" data-f="' + esc(fid) + '">' + BNAME[k][0] + ' 送' + BNAME[k][1] + '（收藏 ' + bb[k] + '）</button>'; }).join('') + '</div><small>🐲 神獸收藏可以送給好友：對方會收到通知，自己選住進小島或收藏起來（7 天內沒回應會退回）。互送就是交換。</small>';
+          return '<div class="k" style="margin-top:6px">' + ks.map(function (k) { return '<button class="cw-mini p" type="button" data-bgift="' + k + '" data-f="' + esc(fid) + '">' + beastIcon(k) + ' 送' + BNAME[k][1] + '（收藏 ' + bb[k] + '）</button>'; }).join('') + '</div><small>🐲 神獸收藏可以送給好友：對方會收到通知，自己選住進小島或收藏起來（7 天內沒回應會退回）。互送就是交換。</small>';
         }
         /* v80 悄悄話附圖：選好的圖先縮到 1024px JPEG，送出時一起帶上 */
         function pimgHTML(key) {   /* v81 最多 4 張 */
