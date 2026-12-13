@@ -419,7 +419,7 @@ function twcPay_(o, r, out) {
     var dia = function (n) { r[C.dia] = num_(r[C.dia]) + n; r[C.tdia] = num_(r[C.tdia]) + n; gl.push({ k: 'dia', n: n }); };
     var sand = function (n) { su.sand += n; gl.push({ k: 'sand', n: n }); };
     var gem = function (lv, n) { for (var i = 0; i < n; i++) { var gg = gemRand_(lv); gemAdd_(o, gg.el, lv, 1); gl.push({ k: 'gem', n: 1, el: gg.el, lv: lv }); } };
-    if (fl === 30) { coin = rint_(30, 50); var rn = rint_(20, 40); ['wood', 'stone', 'iron'].forEach(function (kk) { r[BAG_COL[kk]] = num_(r[BAG_COL[kk]]) + rn; }); gl.push({ k: 'res3', n: rn }); sand(2); }
+    if (fl === 30) { coin = rint_(30, 50); ['wood', 'stone', 'iron'].forEach(function (kk) { var rn = rint_(20, 40); r[BAG_COL[kk]] = num_(r[BAG_COL[kk]]) + rn; gl.push({ k: kk, n: rn }); }); sand(2); }   // v202 木材、石頭、鐵礦各自抽 20～40
     else if (fl === 50) { coin = rint_(60, 90); var fn = rint_(2, 3); bt.fr += fn; gl.push({ k: 'bfruit', n: fn }); sand(3); }
     else if (fl === 80) { coin = rint_(100, 150); for (var i = 0; i < 2; i++) { var sb = BEASTS[Math.floor(Math.random() * BEASTS.length)], sp = BT_PARTS[Math.floor(Math.random() * 3)]; bt.sh[sb + '.' + sp] = num_(bt.sh[sb + '.' + sp]) + 1; gl.push({ k: 'shard', n: 1, b: sb, part: sp }); } sand(4); dia(2); }
     else if (fl === 90) { coin = rint_(150, 200); dia(rint_(3, 5)); sand(5); gem(2, 1); }
@@ -1984,7 +1984,7 @@ function handle_(q) {
     } else if (a === 'setopen') {
       r[C.open] = q.o ? '' : '否';
       res.island = islePub_(r, true);
-    } else if (a === 'build' || a === 'plant' || a === 'harvest' || a === 'pick' || a === 'moveitem' || a === 'chopwood' || a === 'adopt' || a === 'feed' || a === 'pat' || a === 'pethome' || a === 'petname' || a === 'collect' || a === 'fish' || a === 'cook' || a === 'job' || a === 'jobdone' || a === 'cxclaim' || a === 'twgo' || a === 'twq' || a === 'twa' || a === 'twquit' || a === 'tword' || a === 'awaken' || a === 'gemx' || a === 'gemup' || a === 'gemref' || a === 'rush' || a === 'diaretry' || a === 'buysand' || a === 'gdel') {
+    } else if (a === 'build' || a === 'plant' || a === 'harvest' || a === 'pick' || a === 'moveitem' || a === 'chopwood' || a === 'adopt' || a === 'feed' || a === 'pat' || a === 'pethome' || a === 'petname' || a === 'collect' || a === 'fish' || a === 'cook' || a === 'job' || a === 'jobdone' || a === 'cxclaim' || a === 'twgo' || a === 'twq' || a === 'twa' || a === 'twquit' || a === 'tword' || a === 'awaken' || a === 'gemx' || a === 'gemup' || a === 'gemref' || a === 'twpay' || a === 'rush' || a === 'diaretry' || a === 'buysand' || a === 'gdel') {
       var out = isleAct_(a, q, r, me);
       if (out.err) return { ok: false, err: out.err, miss: out.miss, need: out.need, p: me };
       if (out.add) res.add = out.add;
@@ -3128,6 +3128,8 @@ function isleAct_(a, q, r, me) {
     ab.fr -= AW_COST.bfruit; BT_PARTS.forEach(function (pp) { ab.sh[ap.k + '.' + pp] -= AW_COST.shard; if (!ab.sh[ap.k + '.' + pp]) delete ab.sh[ap.k + '.' + pp]; });
     r[C.dia] = num_(r[C.dia]) - AW_COST.dia; ap.aw = 1; o.cx[ap.k + '.aw'] = 1;
     out.log = ['覺醒', ANIMALS[ap.k].name];
+  } else if (a === 'twpay') {   // v202 打開五行塔就補發技能認證資源（不必按挑戰，一定存檔）
+    twOf_(o); out.tw = { bf: twcPay_(o, r, out) };
   } else if (a === 'gemx') {   // v201 萃取五行寶石：✨×3＋💎×3，每天 3 次
     if (o.tl < 2) return { err: 'needtemple', need: 2 };
     var xg = gemOf_(o), xu = guOf_(o);
