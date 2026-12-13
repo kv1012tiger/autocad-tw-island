@@ -178,6 +178,7 @@ h1{margin:10px 0 2px;font-size:22px;text-align:center;letter-spacing:.06em;color
     <div class="log" id="log"></div>
   </div>
 </div>
+<script src="bgm.js?v=2026121401"></script>
 <script src="../js/beasts.js?v=2026121304"></script>
 <script>
 (function(){
@@ -226,7 +227,11 @@ function sClick(){tone(320,.08,'square',.06)}
 function sCrank(){for(var i=0;i<8;i++)tone(180+i*20,.05,'square',.05,i*.1)}
 function sPop(){tone(660,.12,'triangle',.15);tone(990,.15,'triangle',.1,.06)}
 function sWin(big){var n=big?[523,659,784,1047,1319]:[523,659,784];n.forEach(function(f,i){tone(f,.22,'triangle',.12,i*.11)})}
-$('sfx').addEventListener('click',function(){S.sfx=!S.sfx;if(API&&API.setSfx)API.setSfx(S.sfx);sync()});
+$('sfx').addEventListener('click',function(){S.sfx=!S.sfx;if(API&&API.setSfx)API.setSfx(S.sfx);sync();bgmSync()});
+/* v193 背景音樂（嘉年華風）：跟著 🔊 開關；第一次點畫面時再開（瀏覽器規定要有點擊才能出聲）；切到背景就停 */
+function bgmSync(){var G=window.GBGM;if(!G)return;if(S.sfx&&!document.hidden)G.start('gacha');else G.stop()}
+function bgmMood(x,h){var G=window.GBGM;if(!G)return;G.tempo(x);G.heart(!!h)}
+document.addEventListener('pointerdown',bgmSync,{once:true});document.addEventListener('visibilitychange',bgmSync);setTimeout(bgmSync,300);
 
 /* ---- 特效 ---- */
 function burst(x,y,em,n,spread){for(var i=0;i<n;i++){(function(){var e=document.createElement('span');e.className='fx';e.textContent=em[Math.floor(Math.random()*em.length)];document.body.appendChild(e);
@@ -248,20 +253,20 @@ function spin(){
   var cap=$('cap');cap.className='cap';cap.style.removeProperty('--gl');
   sync();sClick();
   var cr=$('crank');cr.classList.remove('spin');void cr.getBBox();cr.classList.add('spin');
-  var m=$('mach');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake');sCrank();
+  var m=$('mach');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake');sCrank();bgmMood(1.35);if(window.GBGM)GBGM.roll(1);   /* 轉動中：音樂加快＋鼓聲滾奏 */
   var t0=Date.now(),pr=API?API.spin(newId()):fake();
   pr.then(function(j){
-    if(!j||!j.ok){S.busy=false;$('msg').textContent='⚠️ '+((j&&j.msg)||'這次沒有抽成功，金幣沒有扣');sync();return}
+    if(!j||!j.ok){bgmMood(1);S.busy=false;$('msg').textContent='⚠️ '+((j&&j.msg)||'這次沒有抽成功，金幣沒有扣');sync();return}
     S.res=j.gacha;var wait=Math.max(0,(reduce?100:1000)-(Date.now()-t0));
     setTimeout(function(){dropCap(j.gacha)},wait);
-  }).catch(function(){S.busy=false;$('msg').textContent='⚠️ 網路不穩，請再試一次（金幣沒有扣）';sync()});
+  }).catch(function(){bgmMood(1);S.busy=false;$('msg').textContent='⚠️ 網路不穩，請再試一次（金幣沒有扣）';sync()});
 }
 function dropCap(g){
   var cap=$('cap');cap.className='cap show drop'+(g.tier==='r'?' r':'');
   if(g.tier!=='r')cap.style.setProperty('--cc',TIER[g.tier][0]);
   if(g.tier==='p'||g.tier==='y'||g.tier==='r'){cap.style.setProperty('--gl',g.tier==='r'?'#fff':TIER[g.tier][0]);setTimeout(function(){cap.classList.add('glow')},900)}
   $('crk1').classList.remove('on');$('crk2').classList.remove('on');
-  S.cap=g;S.taps=0;S.busy=false;
+  S.cap=g;S.taps=0;S.busy=false;bgmMood(1.1,g.tier==='p'||g.tier==='y'||g.tier==='r');   /* 發光的扭蛋：加心跳 */
   tone(400,.1,'sine',.1,.4);tone(300,.1,'sine',.1,.6);
   setTimeout(function(){$('tapn').classList.add('on')},800);
   sync();
@@ -275,7 +280,7 @@ function tapCap(){
 }
 function openCap(g){
   var cap=$('cap'),c=capCenter(),big=g.tier==='p'||g.tier==='y'||g.tier==='r';
-  cap.classList.add('open');sPop();S.cap=null;
+  cap.classList.add('open');sPop();S.cap=null;bgmMood(1);if(big&&window.GBGM)GBGM.boom();
   if(g.tier==='r'){$('dark').classList.add('on');setTimeout(function(){$('beam').classList.add('on')},250);$('rays').style.setProperty('--rc','rgba(255,240,180,.4)')}
   else $('rays').style.setProperty('--rc',g.tier==='w'?'rgba(255,255,255,.18)':'rgba(255,255,255,.32)');
   setTimeout(function(){
