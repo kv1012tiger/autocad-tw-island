@@ -1897,7 +1897,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
         <li>好友可以：🎁 每天送對方 1 個物資、✉️ 傳悄悄話（100 字）、🏝️ 參觀小島、💧 澆水。</li>
         <li>📮 <b>留言碼頭</b>：公開留言與互相回覆（300 字，每天合計 10 則，可貼網址）。</li>
         <li>📢 <b>公告</b>：站長發的最新消息，登島時會通知你，也能按上方 📢 重看。</li>
-        <li>🏆 <b>排行榜</b>有七頁：金幣、物資、鑽石、島主、神獸、五行塔、🎓 CAD 總積分（五行塔與總積分每週一重置）。</li>
+        <li>🏆 <b>排行榜</b>有七頁：金幣、物資、鑽石、島主、神獸、五行塔、🎓 CAD 總積分（五行塔比每週往上爬幾層、總積分每週一重置）。</li>
       </ul></section>
       <section class="hp" data-p="5" hidden><ul>
         <li>🎮 <b>指令快打島</b>（60 秒點指令）和 <b>指令跑酷島</b>（看提示跑向正確指令）各有一個 AutoCAD 指令遊戲和全站排行榜。</li>
@@ -4435,10 +4435,10 @@ var TW_RULE={15:'不能選簡單題',20:'每題只有 12 秒',25:'答錯時魔�
 function twHearts(n,mx){var o='';for(var i=0;i<mx;i++)o+=i<n?'❤️':'🖤';return o}
 function twGotTxt(gl){var NM={coin:'🪙',bfruit:'🍑 神獸果',sand:'✨ 結界砂',dia:'💎',chest:'🎁 守護寶箱',res3:'🪵🪨🔩 各',wood:'🪵 木材',stone:'🪨 石頭',iron:'🔩 鐵礦'};return (gl||[]).map(function(g){if(g.k==='cert')return '🏅 '+((TWC_T[g.n]||[])[2]||'')+'技能認證（第 '+g.n+' 層）';if(g.k==='gem')return gemName(g.el,g.lv)+' ×'+g.n;if(g.k==='chest')return '🎁 守護寶箱（💎 +'+g.n+'）';if(g.k==='shard')return '🧩 '+((ANI[g.b]||[])[1]||'神獸')+'的'+({head:'頭',body:'身',foot:'腳'}[g.part]||'')+'碎片 ×1';return (NM[g.k]||g.k)+' ×'+g.n+(g.x2?'（全困難加倍）':'')+(g.top?'（登頂）':'')}).join('、')}
 function twRankHtml(){var j=TW.rk;if(!j)return '<div class="tw-rk"><small>🏆 本週排行榜載入中…</small></div>';
-  var row=function(x){return '<li class="'+(x.me?'me':'')+'"'+(x.fid?' data-twsail="'+esc(x.fid)+'" data-n="'+esc(x.nick)+'"':'')+'><span>'+(['🥇','🥈','🥉'][x.rk-1]||x.rk)+'</span><b>'+esc(x.nick)+'</b><small>'+(PV_BEAST[x.bk]?beastIcon(x.bk):'')+' 第 '+x.fl+' 層・困難答對 '+x.hq+'</small>'+(x.fid?'<i>⛵</i>':'')+'</li>'};
-  var o='<div class="tw-rk"><b>🏆 本週排行榜</b>'+(TW.rkOld?' <small class="tw-rkup">更新中…</small>':'')+(j.top.length?'<ol>'+j.top.slice(0,3).map(row).join('')+'</ol>':'<p class="mi-note">這週還沒有人過關，你來搶第一！</p>');
-  o+='<p class="mi-note" style="margin:4px 0">'+(j.me?'📍 我的名次：第 <b>'+j.me.rk+'</b> 名（第 '+j.me.fl+' 層）':'📍 我還沒上榜，過第 1 層就上榜')+'・共 '+j.total+' 人・每週一結算：🥇 💎5＋👑 冠軍、🥈 💎3、🥉 💎2</p>';
-  if(j.prev&&j.prev.length)o+='<p class="mi-note" style="margin:0">🏛️ 上週名人堂：'+j.prev.map(function(x){return (['👑','🥈','🥉'][x.rk-1])+' '+esc(x.nick)+'（'+x.fl+' 層）'}).join('、')+'</p>';
+  var row=function(x){return '<li class="'+(x.me?'me':'')+'"'+(x.fid?' data-twsail="'+esc(x.fid)+'" data-n="'+esc(x.nick)+'"':'')+'><span>'+(['🥇','🥈','🥉'][x.rk-1]||x.rk)+'</span><b>'+esc(x.nick)+'</b><small>'+(PV_BEAST[x.bk]?beastIcon(x.bk):'')+' 本週 +'+(x.up!=null?x.up:x.fl)+' 層（第 '+x.fl+' 層）・困難 '+x.hq+'</small>'+(x.fid?'<i>⛵</i>':'')+'</li>'};
+  var o='<div class="tw-rk"><b>🏆 本週排行榜</b>'+(TW.rkOld?' <small class="tw-rkup">更新中…</small>':'')+(j.top.length?'<ol>'+j.top.slice(0,3).map(row).join('')+'</ol>':'<p class="mi-note">這週還沒有人往上爬，你來搶第一！</p>');
+  o+='<p class="mi-note" style="margin:4px 0">'+(j.me?'📍 我的名次：第 <b>'+j.me.rk+'</b> 名（本週 +'+(j.me.up!=null?j.me.up:j.me.fl)+' 層）':'📍 我還沒上榜，這週再過 1 層就上榜')+'・共 '+j.total+' 人・比本週往上爬幾層，每週一結算：🥇 💎5＋👑 冠軍、🥈 💎3、🥉 💎2</p>';
+  if(j.prev&&j.prev.length)o+='<p class="mi-note" style="margin:0">🏛️ 上週名人堂：'+j.prev.map(function(x){return (['👑','🥈','🥉'][x.rk-1])+' '+esc(x.nick)+'（'+(x.up!=null?'+'+x.up:x.fl)+' 層）'}).join('、')+'</p>';
   return o+'</div>'}
 /* v195 排行榜先顯示手機上記住的上一份（標「更新中」），後台回來再換新 */
 function twRkKey(){return 'aikb-twrk-'+(COINS.get().code||'')}
@@ -4539,7 +4539,7 @@ function twSelSave(){clearTimeout(TW.selT);TW.selT=0;var ks=TW.selK;if(!ks)retur
 function twSelFlush(cb){var p=TW.selT?twSelSave():TW.selP;(p||Promise.resolve(true)).then(function(ok){cb(ok!==false)})}
 function twPaint(){
   var bx=$('twBox');if(!bx||V.t!=='temple')return;var d=TW.d,w=COINS.get();if(!TWX.open)clearInterval(TW.tm);
-  var head='<h4>🏯 五行塔</h4><p class="mi-note">有 <b>3 種神獸</b>就能挑戰，共 <b>100 層</b>、越高越難。每天出戰前<b>選 3 隻神獸</b>組隊<b>輪流上陣</b>（今天出戰後就不能換，明天 0 點可以重選）：每回合選題目難度 🟢 簡單 1、🟡 普通 2、🔴 困難 3——答對打對手幾滴，答錯上陣的神獸扣幾顆 ❤️ 心（血量）（剋對手少扣 1、被剋多扣 1），心用完自動換下一隻。神獸等級越高心（血量）越多（Lv1 3 顆～Lv10 8 顆，覺醒再 +2），所以培養越多強神獸越能爬高。五行相剋：💧水剋🔥火、🔥火剋⚙️金、⚙️金剋🌿木、🌿木剋⛰️土、⛰️土剋💧水。<b>不能回心</b>：還活著的神獸帶著剩下的心（血量）繼續打下一層；3 隻都倒下，今天就不能再挑戰，<b>每天台灣時間 0 點</b>全隊的心（血量）回滿，從原本的層數繼續爬。每 5 層一隻大魔王，每週一層數歸零、心回滿。</p>';
+  var head='<h4>🏯 五行塔</h4><p class="mi-note">有 <b>3 種神獸</b>就能挑戰，共 <b>100 層</b>、越高越難。每天出戰前<b>選 3 隻神獸</b>組隊<b>輪流上陣</b>（今天出戰後就不能換，明天 0 點可以重選）：每回合選題目難度 🟢 簡單 1、🟡 普通 2、🔴 困難 3——答對打對手幾滴，答錯上陣的神獸扣幾顆 ❤️ 心（血量）（剋對手少扣 1、被剋多扣 1），心用完自動換下一隻。神獸等級越高心（血量）越多（Lv1 3 顆～Lv10 8 顆，覺醒再 +2），所以培養越多強神獸越能爬高。五行相剋：💧水剋🔥火、🔥火剋⚙️金、⚙️金剋🌿木、🌿木剋⛰️土、⛰️土剋💧水。<b>不能回心</b>：還活著的神獸帶著剩下的心（血量）繼續打下一層；3 隻都倒下，今天就不能再挑戰，<b>每天台灣時間 0 點</b>全隊的心（血量）回滿，從原本的層數繼續爬。每 5 層一隻大魔王。<b>層數不會歸零</b>：今天、明天、下週都從目前的層數接著往上爬，一路爬到第 100 層登頂。每週排行榜比的是<b>本週往上爬了幾層</b>。</p>';
   if(!w.code){bx.innerHTML=head+'<button class="btn btn-primary btn-sm" type="button" data-twlogin>⚓ 登島後挑戰</button>';twcPaint();return}
   if(!d){bx.innerHTML=head+'<div id="twRk">'+twRankHtml()+'</div><p class="mi-note">載入中…</p>';twcPaint();return}   /* v195 小島資料還沒回來也先顯示排行榜 */
   var rk='<div id="twRk">'+twRankHtml()+'</div>',T=d.tw||{},B=T.b,R=(d.rules&&d.rules.tw)||{},tm=T.team||{ord:[],n:0},FL=(d.rules&&d.rules.twFloors)||100,o='';
@@ -4548,7 +4548,7 @@ function twPaint(){
     bx.innerHTML=head+rk+'<p class="tw-st">🔒 要有 '+CAP+' 種神獸才能挑戰五行塔（目前 '+(tm.n||0)+' / '+CAP+'），還沒有：'+miss.map(function(k){return beastIcon(k)+' '+esc((ANI[k]||[])[1]||k)}).join('、')+'</p><p class="mi-note">到 🐲 神獸試煉島試煉，或到 🎁 扭蛋島抽神獸。</p>';twcPaint();return}
   var g=T.next,full=tm.ord.every(function(m){return m.h>=m.mx}),canPick=!B&&!tm.lk&&(tm.pool||[]).length>CAP;
   if(!canPick)TW.pk=null;else if(!TW.pk)TW.pk=(tm.sel||[]).slice();
-  o+='<p class="tw-st">本週已爬到第 <b>'+(T.fl||0)+'</b> / '+FL+' 層・本週困難答對 '+(T.hq||0)+' 題・最高紀錄 '+(T.top||0)+' 層</p>';
+  o+='<p class="tw-st">目前在第 <b>'+(T.fl||0)+'</b> / '+FL+' 層・本週往上爬 <b>'+(T.up||0)+'</b> 層・本週困難答對 '+(T.hq||0)+' 題・最高紀錄 '+(T.top||0)+' 層</p>';
   if(canPick)o+='<p class="tw-st">🐾 選 '+CAP+' 隻神獸出戰（點一下選／取消，已選 '+TW.pk.length+' / '+CAP+'）：</p><div class="tw-pick">'+tm.pool.map(function(m){var on=TW.pk.indexOf(m.k)>=0;return '<button type="button" class="tw-pk'+(on?' on':'')+'" data-twpick="'+esc(m.k)+'">'+beastIcon(m.k,m)+'<b>'+(on?'✅ ':'')+(m.aw?'👑':'')+esc(m.n)+'</b><small>Lv'+m.lv+'・'+ELN[PV_BEAST[m.k]][0]+'・❤️ 心（血量） '+m.mx+'</small></button>'}).join('')+'</div><p class="mi-note">⚠️ 今天第一次出戰後，這 '+CAP+' 隻就鎖定到明天 0 點，不能換。</p>';
   o+='<p class="tw-st">🐾 出戰隊伍（'+CAP+' 隻，由上往下輪流上陣'+(B?'':'，按「⬆️ 先上」換順序')+(tm.lk?'・🔒 今天已鎖定':'')+'）：</p>'+twTeamHtml(tm,!B);
   if(tm.wait)o+='<p class="mi-note" style="color:#b91c1c">💥 '+CAP+' 隻神獸都倒下了，今天不能再挑戰。明天 0 點（還有 <b>'+twMs(tm.wait)+'</b>）全隊的心（血量）回滿，再接著爬。</p>';
@@ -4557,7 +4557,7 @@ function twPaint(){
   else if(g){var rt=twRuleTxt(g);o+='<p class="tw-st">下一層：第 '+g.fl+' 層 '+twGuardEm(g)+' <b>'+(g.boss?'👹 魔王 ':'')+esc(g.n)+'</b>・'+ELN[g.el==='*'?'water':g.el][0]+(g.el==='*'?' 五行變幻':' '+ELN[g.el][1]+'屬性')+'・血量 '+g.hp+(rt?'・'+rt:'')+'</p>';
     if(tm.act&&!tm.wait)o+=canPick&&TW.pk.length!==CAP?'<p class="mi-note">👆 再選 '+(CAP-TW.pk.length)+' 隻神獸就能出戰</p>':'<div class="tw-b"><button class="btn btn-primary" type="button" data-twgo>⚔️ 挑戰第 '+g.fl+' 層</button></div>';
     else if(!tm.wait)o+='<p class="mi-note">神獸們的心（血量）都用完了，明天 0 點回滿再挑戰。</p>'}
-  else o+='<p class="tw-st">🎉 這週已經爬到塔頂了！下週一重置。</p>';
+  else o+='<p class="tw-st">🎉 你已經登頂第 '+FL+' 層了！</p>';
   o+='<p class="mi-note">🎁 每層 🪙 2＋（層數÷5），31 層起每層 🪙 8；整層都選 🔴 困難過關 🪙 加倍；魔王送 🍑 ×2、15% ✨ 結界砂；第 10 層 🧩 碎片、第 20 層 💎2、第 100 層 🎁 守護寶箱（💎 +1）＋🍑 ×3；第 30／50／80／90／100 層拿 🏅 技能認證，每張另送一份隨機資源（金幣、物資、神獸果、碎片、結界砂、💎、🔮 五行寶石，等級越高越多；之前已經爬過的，下次挑戰時補發）。</p>';
   bx.innerHTML=head+rk+o;twcPaint();
 }
