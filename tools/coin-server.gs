@@ -421,7 +421,7 @@ function twQ_(o, tw, lvIn, now) {
   Object.keys(QB).forEach(function (bk) { (QB[bk] || []).forEach(function (qq, ix) { if (qq && qq.o && (qq.n || bk === 'practice') && !TW_NOQ[bk] && Math.max(1, Math.min(3, num_(qq.d) || 2)) === lv) pool.push({ b: bk, i: ix, q: qq }); }); });
   if (!pool.length) return { err: 'noq' };
   qsTier_(o, pool, 1); var lo = 9; pool.forEach(function (pq) { if (pq.r < lo) lo = pq.r; });
-  var cs = pool.filter(function (pq) { return pq.r === lo; }), pk = cs[Math.floor(Math.random() * cs.length)]; qsMark_(o, [pk]);
+  var cs = pool.filter(function (pq) { return pq.r === lo; }), pk = cs[Math.floor(Math.random() * cs.length)]; pk = genMix_([pk], GEN_TW)[0]; qsMark_(o, [pk]);   // v196 40% 隨機題
   var pm = pk.q.o.map(function (x, j) { return j; }); for (var z = pm.length - 1; z > 0; z--) { var w = Math.floor(Math.random() * (z + 1)), tt = pm[z]; pm[z] = pm[w]; pm[w] = tt; }
   if (g.el === '*') b.gel = EL_KEYS[Math.floor(Math.random() * 5)];   // 五行魔王每題換屬性
   b.q = { b: pk.b, i: pk.i, pm: pm, lv: lv, t: now, sec: g.sec }; b.qn = num_(b.qn) + 1;
@@ -470,7 +470,7 @@ function twPub_(t, o) {
   if (b) out.b = { g: twGuard_(t.wk, b.fl), fl: b.fl, ghp: b.ghp, gmx: b.gmx, gel: b.gel, hard: b.hard, allH: b.allH, qn: b.qn, q: b.q ? twQPub_(b.q) : null };
   return out;
 }
-function twQPub_(z) { var qq = (qbank_()[z.b] || [])[z.i]; if (!qq) return null; var id = 'T' + num_(z.t).toString(36) + z.i; return { id: id, q: qq.q, o: z.pm.map(function (j) { return qq.o[j]; }), lv: z.lv, sec: z.sec, left: Math.max(0, z.sec * 1000 - (Date.now() - num_(z.t))), h: gqzH_(id, z.pm.indexOf(num_(qq.a))), w: qq.w || '' }; }   // v151 帶答案記號 h（同加碼小考）：手機立即顯示對錯，傷害與獎勵仍由後台驗證
+function twQPub_(z) { var qq = qAt_(z.b, z.i); if (!qq) return null; var id = 'T' + num_(z.t).toString(36) + z.i; return { id: id, q: qq.q, o: z.pm.map(function (j) { return qq.o[j]; }), lv: z.lv, sec: z.sec, left: Math.max(0, z.sec * 1000 - (Date.now() - num_(z.t))), h: gqzH_(id, z.pm.indexOf(num_(qq.a))), w: qq.w || '' }; }   // v151 帶答案記號 h（同加碼小考）：手機立即顯示對錯，傷害與獎勵仍由後台驗證
 function twRec_(o, w) { var t = o.tw || {}; return num_(t.wk) === w ? t : t.last && num_(t.last.wk) === w ? t.last : null; }
 function twBetter_(a, b) { return num_(a.fl) - num_(b.fl) || num_(a.hq) - num_(b.hq) || num_(b.t) - num_(a.t); }   // >0 表示 a 比 b 前面
 /* 每週結算：船長下次登島（daily）時，看上週名次，前 3 名發 💎 並寄信 */
@@ -557,6 +557,70 @@ var NO_GUARD = { career: 1, announce: 1, courses: 1, memberb: 1, plugins: 1, spo
 var BOARD_NAME = { beginner: '初階入門島', cad2d: '2D 討論島', quiz: '測驗練習島', cad3d: '3D 討論島', f44: '專案報告島', videos: '影片教學島', advanced: '進階討論島',
   courses: '光碟課程島', realtime: '即時動態島', announce: '最新公告島', career: '職場交流島', plugins: '外掛工具島', memberb: '專屬 B 資源島', sponsora: '贊助 A 資源島', cmdwiki: '指令百科島' };   // v88 第 15 座：指令百科島（沒有文章，只考 AutoCAD 原廠指令）
 function qbank_() { return typeof QBANK !== 'undefined' && QBANK ? QBANK : {}; }
+/* v196 隨機出題：依規則即時產生 AutoCAD 題目（指令縮寫、用途、座標、比例、陣列…），數字每次不同。
+   題目用「種子」表示（b:'gen', i:種子），同一個種子永遠產生同一題，所以後台只記種子就能批改；種子 % 3 ＝ 難度 - 1。
+   隨機題不記入「做過的題目」紀錄（題庫題目省下來，不會被隨機題用掉） */
+var GEN_TW = 0.4, GEN_GT = 0.3, GEN_GQZ = 0.4;
+var GEN_CMD = [['LINE','L','畫直線'],['CIRCLE','C','畫圓'],['ARC','A','畫圓弧'],['PLINE','PL','畫聚合線'],['RECTANG','REC','畫矩形'],['POLYGON','POL','畫正多邊形'],['ELLIPSE','EL','畫橢圓'],['HATCH','H','填充剖面線'],
+  ['MOVE','M','移動物件'],['COPY','CO','複製物件'],['ROTATE','RO','旋轉物件'],['SCALE','SC','依比例縮放物件'],['MIRROR','MI','鏡射物件'],['OFFSET','O','偏移複製（畫平行線）'],['TRIM','TR','修剪物件'],['EXTEND','EX','把物件延伸到邊界'],
+  ['FILLET','F','倒圓角'],['CHAMFER','CHA','倒斜角'],['ARRAY','AR','陣列複製'],['ERASE','E','刪除物件'],['EXPLODE','X','分解物件'],['STRETCH','S','拉伸物件'],['LENGTHEN','LEN','改變物件長度'],['BREAK','BR','打斷物件'],
+  ['JOIN','J','接合物件'],['DIST','DI','量測兩點距離'],['AREA','AA','量測面積與周長'],['LAYER','LA','圖層管理'],['MATCHPROP','MA','複製物件特性'],['BLOCK','B','建立圖塊'],['INSERT','I','插入圖塊'],['WBLOCK','W','把圖塊寫成檔案'],
+  ['MTEXT','T','多行文字'],['TEXT','DT','單行文字'],['DIMSTYLE','D','標註型式管理'],['DIMLINEAR','DLI','線性標註'],['DIMALIGNED','DAL','對齊標註'],['DIMRADIUS','DRA','半徑標註'],['DIMDIAMETER','DDI','直徑標註'],['DIMANGULAR','DAN','角度標註'],
+  ['DIMCONTINUE','DCO','連續標註'],['DIMBASELINE','DBA','基線標註'],['DIVIDE','DIV','把物件等分（放點或圖塊）'],['XLINE','XL','畫建構線（兩端無限長）'],['SPLINE','SPL','畫雲形線'],['ZOOM','Z','縮放視圖'],['PAN','P','平移視圖'],['REGEN','RE','重生圖面'],
+  ['LTSCALE','LTS','設定整體線型比例'],['UNITS','UN','設定圖面單位'],['EXTRUDE','EXT','把 2D 輪廓擠出成 3D 實體'],['REVOLVE','REV','把 2D 輪廓旋轉成 3D 實體'],['UNION','UNI','實體聯集'],['SUBTRACT','SU','實體差集'],['INTERSECT','IN','實體交集'],
+  ['ALIGN','AL','用點對點方式對齊物件'],['LIST','LI','列出物件資料'],['GROUP','G','建立群組'],['BOUNDARY','BO','由封閉區域建立邊界'],['REGION','REG','建立面域'],['PEDIT','PE','編輯聚合線'],['BEDIT','BE','開啟圖塊編輯器'],
+  ['ATTDEF','ATT','定義圖塊屬性'],['MLEADER','MLD','多重引線'],['DONUT','DO','畫圓環'],['POINT','PO','畫點'],['PROPERTIES','PR','開啟性質選項板']];
+function genRng_(seed) { var s = (seed ^ 0x9e3779b9) >>> 0; return function () { s = (s + 0x6d2b79f5) >>> 0; var t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function genSeed_(d) { return (1 + Math.floor(Math.random() * 3e8)) * 3 + (Math.max(1, Math.min(3, d)) - 1); }
+function genN_(x) { x = Math.round(x * 1000) / 1000; return String(x); }
+function genQ_(seed) {
+  seed = Math.floor(Number(seed)); if (!(seed > 2)) return null;
+  var R = genRng_(seed), d = seed % 3 + 1, ri = function (a, b) { return a + Math.floor(R() * (b - a + 1)); }, pick = function (a) { return a[Math.floor(R() * a.length)]; };
+  var pt = function (x, y) { return '(' + genN_(x) + ', ' + genN_(y) + ')'; };
+  function mk(q, ok, wrong, w, more) {   // 正確答案放第 1 個（a:0），錯的去掉重複、不夠就用 more() 補
+    var o = [String(ok)], seen = {}; seen[o[0]] = 1;
+    var num = parseFloat(o[0]), suf = o[0].replace(/^-?[\d.]+/, ''), alt = [];   // 錯的答案不能有很長的小數（一看就知道不是答案）
+    if (isFinite(num) && /^-?[\d.]+/.test(o[0])) for (var z = 0; z < 8; z++) alt.push(genN_(num * pick([2, 0.5, 1.5, 3, 4, 0.25, 10, 0.1]) + (R() < 0.3 ? ri(1, 5) : 0)) + suf);
+    wrong.concat(more ? [more(), more(), more(), more(), more(), more()] : [], alt).forEach(function (x) { x = String(x); if (o.length < 4 && !seen[x] && !/\.\d{3}/.test(x)) { seen[x] = 1; o.push(x); } });
+    return o.length === 4 ? { q: q, o: o, a: 0, d: d, w: w, n: 1, g: 1 } : null;
+  }
+  function cmds(k) { var a = GEN_CMD.slice(), out = []; while (out.length < k) out.push(a.splice(Math.floor(R() * a.length), 1)[0]); return out; }
+  var T = [], c, x, y, a, b, n, L, s;
+  if (d === 1) T = [
+    function () { c = cmds(4); return mk('AutoCAD 指令縮寫「' + c[0][1] + '」代表哪個指令？', c[0][0], [c[1][0], c[2][0], c[3][0]], '在指令列輸入 ' + c[0][1] + ' 就是 ' + c[0][0] + '（' + c[0][2] + '）。'); },
+    function () { c = cmds(4); return mk(c[0][0] + '（' + c[0][1] + '）指令的用途是？', c[0][2], [c[1][2], c[2][2], c[3][2]], c[0][0] + '：' + c[0][2] + '。'); },
+    function () { a = ri(3, 120); if (R() < 0.5) return mk('用 CIRCLE 畫半徑 ' + a + ' 的圓，這個圓的直徑是多少？', a * 2, [a, genN_(a / 2), a * 3], '直徑 = 半徑 × 2 = ' + (a * 2) + '。'); return mk('CIRCLE 選「直徑(D)」輸入 ' + (a * 2) + '，這個圓的半徑是多少？', a, [a * 2, a * 4, genN_(a / 2)], '半徑 = 直徑 ÷ 2 = ' + a + '。'); },
+    function () { a = ri(2, 9); b = ri(2, 9); return mk('ARRAY 矩形陣列設定 ' + a + ' 列 × ' + b + ' 行，總共會有幾個物件（含原物件）？', a * b, [a + b, a * b - 1, (a + 1) * (b + 1)], '矩形陣列物件數 = 列數 × 行數 = ' + (a * b) + '。', function () { return a * b + ri(1, 9); }); },
+    function () { L = ri(2, 40) * 5; s = pick([2, 3, 4, 5, 0.5, 1.5, 2.5, 0.25]); return mk('長度 ' + L + ' 的直線用 SCALE 縮放，比例係數輸入 ' + s + '，縮放後長度是？', genN_(L * s), [genN_(L + s), genN_(L / s), genN_(L * s * s)], '比例係數直接乘上長度：' + L + ' × ' + s + ' = ' + genN_(L * s) + '。'); }
+  ];
+  else if (d === 2) T = [
+    function () { c = cmds(4); return mk('想要「' + c[0][2] + '」，要用哪個指令？', c[0][0] + '（' + c[0][1] + '）', [c[1][0] + '（' + c[1][1] + '）', c[2][0] + '（' + c[2][1] + '）', c[3][0] + '（' + c[3][1] + '）'], c[0][2] + '用 ' + c[0][0] + '，縮寫 ' + c[0][1] + '。'); },
+    function () { x = ri(-5, 20) * 10; y = ri(-5, 20) * 10; a = ri(-9, 9) * 10 || 30; b = ri(-9, 9) * 10 || -20; return mk('上一點在 ' + pt(x, y) + '，下一點輸入 @' + a + ',' + b + '，新的點座標是？', pt(x + a, y + b), [pt(a, b), pt(x - a, y - b), pt(x + b, y + a)], '@ 是相對座標：X ' + x + ' + ' + a + '、Y ' + y + ' + ' + b + '。', function () { return pt(x + a + ri(-3, 3) * 10, y + b + ri(1, 3) * 10); }); },
+    function () { x = ri(0, 20) * 10; y = ri(0, 20) * 10; L = pick([10, 20, 25, 30, 40, 50, 60, 100]); var an = pick([0, 90, 180, 270]), dx = { 0: 1, 90: 0, 180: -1, 270: 0 }, dy = { 0: 0, 90: 1, 180: 0, 270: -1 };
+      var w = [0, 90, 180, 270].filter(function (z) { return z !== an; }).map(function (z) { return pt(x + L * dx[z], y + L * dy[z]); });
+      return mk('上一點在 ' + pt(x, y) + '，輸入 @' + L + '<' + an + '（AutoCAD 預設 0° 朝右、逆時針為正），新的點座標是？', pt(x + L * dx[an], y + L * dy[an]), w, an + '° 方向：' + (an === 0 ? '往右' : an === 90 ? '往上' : an === 180 ? '往左' : '往下') + ' ' + L + '。'); },
+    function () { a = ri(2, 12) * 10; b = ri(2, 12) * 10; return mk('RECTANG 從 (0,0) 畫到 @' + a + ',' + b + '，用 AREA 量到的面積是？', a * b, [2 * (a + b), a * b / 2, a + b], '矩形面積 = ' + a + ' × ' + b + ' = ' + (a * b) + '；周長才是 ' + 2 * (a + b) + '。'); },
+    function () { if (R() < 0.5) { var F = pick([90, 120, 180, 270]), m = pick([2, 3, 5, 6, 9, 10, 15].filter(function (z) { return F % z === 0; })); n = m + 1; return mk('環形陣列放 ' + n + ' 個物件、填滿角度 ' + F + '°（頭尾都有物件），相鄰兩個物件夾幾度？', genN_(F / m), [genN_(F / n), genN_(360 / n), genN_(F / m * 2)], '填滿角度不是 360° 時，頭尾都有物件：' + n + ' 個物件中間有 ' + m + ' 個間隔，' + F + ' ÷ ' + m + ' = ' + genN_(F / m) + '°。', function () { return genN_(F / m + ri(1, 9)); }); }
+      n = pick([3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36, 40, 45, 60, 72]); return mk('環形陣列放 ' + n + ' 個物件、填滿 360°，相鄰兩個物件夾幾度？', genN_(360 / n), [genN_(720 / n), genN_(180 / n), genN_(360 / n + 10)], '360 ÷ ' + n + ' = ' + genN_(360 / n) + '°。'); },
+    function () { n = ri(3, 30); L = n * pick([5, 10, 20, 25, 50]); return mk('長度 ' + L + ' 的直線用 DIVIDE 分成 ' + n + ' 等分，會放幾個點？', n - 1, [n, n + 1, 2 * n], '等分 ' + n + ' 段，中間的分段點有 ' + n + ' - 1 = ' + (n - 1) + ' 個（兩端不放）。', function () { return n + ri(2, 6); }); },
+    function () { var N = pick([10, 20, 25, 30, 50, 100, 150, 200, 250, 300, 500, 1000]); a = ri(1, 40) * 5; return mk('圖面比例 1:' + N + '（圖面單位 mm），圖上量到 ' + a + ' mm，實際長度是幾公尺？', genN_(a * N / 1000) + ' m', [genN_(a * N / 100) + ' m', genN_(a * N / 10000) + ' m', genN_(a / N) + ' m'], a + ' × ' + N + ' = ' + (a * N) + ' mm = ' + genN_(a * N / 1000) + ' m。'); }
+  ];
+  else T = [
+    function () { x = ri(0, 10) * 10; y = ri(0, 10) * 10; a = ri(1, 8) * 10; b = ri(1, 8) * 10; L = ri(1, 6) * 10; return mk('從 ' + pt(x, y) + ' 開始，先輸入 @' + a + ',' + b + '，再輸入 @' + L + '<180，最後一點的座標是？', pt(x + a - L, y + b), [pt(x + a + L, y + b), pt(x + a, y + b - L), pt(a - L, b)], '先到 ' + pt(x + a, y + b) + '，180° 是往左 ' + L + '。', function () { return pt(x + a - L, y + b + ri(1, 4) * 10); }); },
+    function () { a = ri(2, 8) * 10; b = ri(2, 8) * 10; s = ri(1, 4) * 5; return mk(a + ' × ' + b + ' 的矩形聚合線，用 OFFSET 往外偏移 ' + s + '（OFFSETGAPTYPE 預設 0，角落保持直角），新矩形的面積是？', (a + 2 * s) * (b + 2 * s), [(a + s) * (b + s), a * b + 4 * s, (a + 2 * s) * b], '往外偏移每邊各多 ' + s + '：(' + a + '+' + 2 * s + ') × (' + b + '+' + 2 * s + ')。'); },
+    function () { a = ri(4, 60) * 5; s = pick([2, 3, 4, 0.5, 1.5, 2.5]); return mk('面積 ' + a + ' 的封閉物件用 SCALE 縮放，比例係數 ' + s + '，縮放後面積是？', genN_(a * s * s), [genN_(a * s), genN_(a * s * 2), genN_(a + s * s)], '長度乘 ' + s + '，面積要乘 ' + s + '² = ' + genN_(s * s) + '。'); },
+    function () { a = ri(2, 30) * 10; b = genN_(a * pick([0.25, 0.5, 1.5, 2, 2.5, 3, 4, 5, 0.75, 1.25])) * 1; return mk('SCALE 用「參考(R)」：參考長度輸入 ' + a + '，新長度輸入 ' + b + '，實際的比例係數是？', genN_(b / a), [genN_(a / b), genN_(b - a), genN_(b / a * 2)], '比例係數 = 新長度 ÷ 參考長度 = ' + b + ' ÷ ' + a + '。'); },
+    function () { var N = pick([10, 20, 25, 30, 50, 75, 100, 150, 200, 250, 300, 500, 1000]); if (R() < 0.5) return mk('圖面單位是 mm（圖紙也是 mm），配置視埠要以 1:' + N + ' 顯示，ZOOM 比例要輸入？', '1/' + N + 'XP', [N + 'XP', '1/' + (N * 10) + 'XP', '1/' + N], 'XP 是相對圖紙空間的比例；mm 圖、1:' + N + ' 就輸入 1/' + N + 'XP。');
+      N = pick([10, 20, 25, 50, 100, 200, 250, 500, 1000]);   // 1000 ÷ N 要整除，答案才好看
+      return mk('模型用公尺（m）畫、圖紙用 mm，配置視埠要以 1:' + N + ' 顯示，ZOOM 比例要輸入？', genN_(1000 / N) + 'XP', ['1/' + N + 'XP', genN_(100 / N) + 'XP', genN_(N / 1000) + 'XP'], '模型 1 m = 1000 mm，1:' + N + ' 時在圖紙上是 1000 ÷ ' + N + ' = ' + genN_(1000 / N) + ' mm，所以輸入 ' + genN_(1000 / N) + 'XP。', function () { return genN_(10000 / N) + 'XP'; }); },
+    function () { var k = ri(1, 12), P = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17]]); a = P[0] * k; b = P[1] * k; x = ri(0, 10) * 10; y = ri(0, 10) * 10; return mk('從 ' + pt(x, y) + ' 輸入 @' + a + ',' + b + ' 畫一條線，用 DIST 量這條線長是多少？', P[2] * k, [a + b, Math.abs(b - a) || b * 2, P[2] * k + k], '長度 = √(' + a + '² + ' + b + '²) = ' + P[2] * k + '。'); }
+  ];
+  for (var t = 0; t < 5; t++) { var r = pick(T)(); if (r) return r; }
+  return null;
+}
+function qAt_(b, i) { return b === 'gen' ? genQ_(i) : (qbank_()[b] || [])[i]; }
+/* 把挑好的題目，依比例換成隨機題（同樣難度） */
+function genMix_(list, p) { return list.map(function (x) { if (Math.random() >= p) return x; var d = Math.max(1, Math.min(3, num_(x.q.d) || 2)), sd = genSeed_(d), g = genQ_(sd); return g ? { b: 'gen', i: sd, q: g } : x; }); }
 function gnm_(list) { var m = {}; (list || []).forEach(function (g) { if (g && g.is && BOARD_NAME[g.is]) m[g.is] = BOARD_NAME[g.is]; }); return m; }   // v148 禮物包／紀錄要顯示的島名
 /* v157 守護獎勵紀錄：從「小島紀錄」最後面往前找這位船長最近 30 次，找到就停；結果記 5 小時，領獎時更新（版本用時間，避免讀到舊的） */
 function glogKey_(code) { return 'glog:' + code + ':' + (cget_('glogv:' + code) || 0); }
@@ -664,8 +728,8 @@ function qsTier_(o, pool, need) {
   Object.keys(bs).forEach(function (b) { bs[b].c = num_(bs[b].c) + 1; });   // 第幾輪
   return 1;
 }
-function qsMark_(o, picked) { picked.forEach(function (p) { var e = qsB_(o, p.b); e.s = bSet_(e.s, p.i, 1); }); }
-function qsWrong_(o, b, i, bad) { var e = qsB_(o, b); e.w = bSet_(e.w, i, bad ? 1 : 0); }
+function qsMark_(o, picked) { picked.forEach(function (p) { if (p.b === 'gen') return; var e = qsB_(o, p.b); e.s = bSet_(e.s, p.i, 1); }); }
+function qsWrong_(o, b, i, bad) { if (b === 'gen') return; var e = qsB_(o, b); e.w = bSet_(e.w, i, bad ? 1 : 0); }
 function gqPick_(pool, nE, nM, nH) {
   var by = { 1: [], 2: [], 3: [] }, out = [];
   pool.forEach(function (p) { var d = Math.max(1, Math.min(3, num_(p.q.d) || 2)); by[d].push(p); });
@@ -1712,7 +1776,7 @@ function handle_(q) {
       var zc = String(r[C.code]), zp = cget_('gqz:' + zc);
       if (!zp || zp.id !== String(q.id || '')) return { ok: false, err: 'gqzx', p: me };
       cdel_('gqz:' + zc);
-      var zq = (qbank_().cmdwiki || [])[zp.i]; if (!zq) return { ok: false, err: 'gqzx', p: me };
+      var zq = qAt_(zp.b || 'cmdwiki', zp.i); if (!zq) return { ok: false, err: 'gqzx', p: me };
       var za = zp.pm.indexOf(num_(zq.a)), zlate = Date.now() - num_(zp.g || zp.t) > GQZ_TTL + GQZ_GRACE,   // v133 從接受挑戰算起
         zd = num_(zq.d) || 2;
       var zok = !zlate && q.ans !== '' && q.ans != null && num_(q.ans) === za, zb = 0;
@@ -1721,7 +1785,7 @@ function handle_(q) {
         if (zp.k === 'gold') res.add = num_(res.add) + zb;
         else if (RES[zp.k]) { r[RES[zp.k].col] = num_(r[RES[zp.k].col]) + zb; r[C.tres] = num_(r[C.tres]) + zb; }
       }
-      try { var zo = isleOf_(r); qsWrong_(zo, 'cmdwiki', zp.i, !(q.ans !== '' && q.ans != null && num_(q.ans) === za)); r[C.isle] = JSON.stringify(zo); } catch (e) {}   // v132
+      try { var zo = isleOf_(r); qsWrong_(zo, zp.b || 'cmdwiki', zp.i, !(q.ans !== '' && q.ans != null && num_(q.ans) === za)); r[C.isle] = JSON.stringify(zo); } catch (e) {}   // v132
       res.gq = { ok: zok ? 1 : 0, late: zlate ? 1 : 0, a: za, why: zq.w || '', b: zb, k: zp.k, d: zd };
     } else if (a === 'gather') {
       var rk = String(q.isle || '');
@@ -1949,7 +2013,7 @@ function handle_(q) {
       if (pool.length < GQ_N) return { ok: false, err: 'noqbank', p: me };
       var gmix = gsplit ? [0, 5, 3] : gis === 'cmdwiki' ? [7, 7, 6] : [4, 3, 3];   // v149 一般島 10 題   // v122
       res.qcyc = qsTier_(go, pool, Math.max(GQ_N, gmix[0] + gmix[1] + gmix[2]));   // v132 題目不重複
-      var paper = gqPick_(pool, gmix[0], gmix[1], gmix[2]); qsMark_(go, paper);
+      var paper = genMix_(gqPick_(pool, gmix[0], gmix[1], gmix[2]), GEN_GT); qsMark_(go, paper);   // v196 30% 隨機題
       gu2.t[gis] = num_(gu2.t[gis]) + 1;
       go.gp = { is: gis, bk: gbk, t: gnow, ids: paper.map(function (p) { return [p.b, p.i]; }), pm: paper.map(function (p) { var o4 = p.q.o.map(function (x, k) { return k; }); for (var z = o4.length - 1; z > 0; z--) { var w = Math.floor(Math.random() * (z + 1)), tt = o4[z]; o4[z] = o4[w]; o4[w] = tt; } return o4; }) };
       res.paper = { is: gis, bk: gbk, ttl: gis === 'cmdwiki' ? CW_TTL : GQ_TTL, qs: paper.map(function (p, k) { return { q: p.q.q, o: go.gp.pm[k].map(function (ix) { return p.q.o[ix]; }), d: num_(p.q.d) || 2 }; }), left: GT_DAY - gu2.t[gis] };
@@ -1960,7 +2024,7 @@ function handle_(q) {
       so.gp = null; r[C.isle] = JSON.stringify(so);   // 同一份考卷只能交一次
       if (snow - sp.t > (sp.is === 'cmdwiki' ? CW_TTL : GQ_TTL) + CW_GRACE) return { ok: false, err: 'gexpired', p: me };
       var ans = Array.isArray(q.ans) ? q.ans : [], score = 0, right = [];
-      sp.ids.forEach(function (id, k) { var qq = (QB2[id[0]] || [])[id[1]]; var okk = !!qq && sp.pm[k][num_(ans[k])] === num_(qq.a) && ans[k] != null && ans[k] !== ''; if (okk) score++; right.push({ ok: okk ? 1 : 0, a: qq ? sp.pm[k].indexOf(num_(qq.a)) : -1, why: qq && qq.w ? qq.w : '' }); });
+      sp.ids.forEach(function (id, k) { var qq = qAt_(id[0], id[1]); var okk = !!qq && sp.pm[k][num_(ans[k])] === num_(qq.a) && ans[k] != null && ans[k] !== ''; if (okk) score++; right.push({ ok: okk ? 1 : 0, a: qq ? sp.pm[k].indexOf(num_(qq.a)) : -1, why: qq && qq.w ? qq.w : '' }); });
       try { sp.ids.forEach(function (id, k) { qsWrong_(so, id[0], id[1], !right[k].ok); }); r[C.isle] = JSON.stringify(so); } catch (e) {}   // v132 答錯的題目，新一輪先出
       var sms = snow - sp.t, sres = { score: score, n: sp.ids.length, ms: sms, right: right, is: sp.is };
       var spet = null; so.pets.forEach(function (p) { if (p.k === sp.bk && isBeast_(p.k)) spet = p; });
@@ -2495,11 +2559,11 @@ function gqzH_(id, a) { var s = String(id) + ':' + a, h = 5381; for (var i = 0; 
 function gqzNew_(o) {
   var QB = qbank_().cmdwiki || [], pool = []; QB.forEach(function (qq, ix) { if (qq && qq.o) pool.push({ b: 'cmdwiki', i: ix, q: qq }); }); if (!pool.length) return null;
   qsTier_(o, pool, 1); var lo = 9; pool.forEach(function (p) { if (p.r < lo) lo = p.r; });   // v132 題目不重複（和指令百科島考試共用紀錄）
-  var cs = pool.filter(function (p) { return p.r === lo; }), pk = cs[Math.floor(Math.random() * cs.length)], ix = pk.i, qq = pk.q; qsMark_(o, [pk]);
+  var cs = pool.filter(function (p) { return p.r === lo; }), pk = genMix_([cs[Math.floor(Math.random() * cs.length)]], GEN_GQZ)[0], ix = pk.i, qq = pk.q; qsMark_(o, [pk]);   // v196 40% 隨機題
   var pm = qq.o.map(function (x, j) { return j; }); for (var z = pm.length - 1; z > 0; z--) { var w = Math.floor(Math.random() * (z + 1)), tt = pm[z]; pm[z] = pm[w]; pm[w] = tt; }
-  return { id: 'Z' + Date.now().toString(36) + Math.floor(Math.random() * 1e9).toString(36), i: ix, pm: pm };
+  return { id: 'Z' + Date.now().toString(36) + Math.floor(Math.random() * 1e9).toString(36), b: pk.b, i: ix, pm: pm };
 }
-function gqzPub_(z) { var qq = (qbank_().cmdwiki || [])[z.i]; if (!qq) return undefined; return { id: z.id, q: qq.q, o: z.pm.map(function (j) { return qq.o[j]; }), d: num_(qq.d) || 2, ttl: GQZ_TTL, h: gqzH_(z.id, z.pm.indexOf(num_(qq.a))), w: qq.w || '' }; }
+function gqzPub_(z) { var qq = qAt_(z.b || 'cmdwiki', z.i); if (!qq) return undefined; return { id: z.id, q: qq.q, o: z.pm.map(function (j) { return qq.o[j]; }), d: num_(qq.d) || 2, ttl: GQZ_TTL, h: gqzH_(z.id, z.pm.indexOf(num_(qq.a))), w: qq.w || '' }; }
 function gqzNext_(code, r) { var zn = cget_('gqzn:' + code); if (!zn) { var o = isleOf_(r); zn = gqzNew_(o); if (zn) { cput_('gqzn:' + code, zn, 1800); r[C.isle] = JSON.stringify(o); } } return zn ? gqzPub_(zn) : undefined; }
 /* 採集完成：啟用預先給的那一題（沒有就現出一題，回 res.gqz），再準備下一題 res.gqzN */
 function gqzArm_(code, k, n, res, o) {
@@ -2973,7 +3037,7 @@ function isleAct_(a, q, r, me) {
   } else if (a === 'twa') {   // v149 作答：答對打守衛；答錯扣目前上陣那隻的心（v192 剋對手少扣 1、被剋多扣 1；心用完換下一隻，5 隻都倒下才算輸）
     var tw = twOf_(o), b = tw.b, tm = twSync_(o, tw, now);
     if (!b || !b.q) return { err: 'twnob' };
-    var z = b.q, qq = (qbank_()[z.b] || [])[z.i], g = twGuard_(tw.wk, b.fl), k = Math.floor(num_(q.k)), act = twAct_(tw);
+    var z = b.q, qq = qAt_(z.b, z.i), g = twGuard_(tw.wk, b.fl), k = Math.floor(num_(q.k)), act = twAct_(tw);
     if (!qq) { b.q = null; return { err: 'noq' }; }
     if (!act) { b.q = null; tw.b = null; tw.wp = now; return { err: 'twwait', left: TW_WAIT }; }
     var late = now - num_(z.t) > z.sec * 1000 + TW_GRACE, right = !late && q.k != null && z.pm[k] === num_(qq.a);
