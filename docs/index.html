@@ -6982,8 +6982,8 @@ function mapBuild(){
   if(!act.length){if(b)b.hidden=true;if(left.length&&!MAPB.fin){MAPB.fin=true;toast('🏝️ 你的小島有東西蓋好了！');setTimeout(function(){minePrefetchForce()},800)}return}
   MAPB.fin=false;
   if(!b){b=document.createElement('span');b.className='cbadge';b.setAttribute('aria-hidden','true');s.appendChild(b)}
-  var m=Math.min.apply(null,act),sec=Math.ceil(m/1000),mm=Math.floor(sec/60),ss=sec%60;
-  b.textContent='🔨 '+mm+':'+(ss<10?'0':'')+ss;b.hidden=false;
+  var m=Math.min.apply(null,act),sec=Math.ceil(m/1000),dd=Math.floor(sec/86400),hh=Math.floor(sec%86400/3600),mm=Math.floor(sec%3600/60),ss=sec%60;
+  b.textContent='🔨 '+(sec>=3600?(dd?dd+' 天 ':'')+hh+' 小時 '+mm+' 分':mm+' 分 '+ss+' 秒');b.hidden=false;
 }
 function minePrefetchForce(){var w=COINS.get();if(!w.code)return;COINS.api({a:'island'}).then(function(j){if(j&&j.ok&&j.island)miCachePut(j.island)}).catch(function(){})}
 setInterval(mapBuild,1000);
