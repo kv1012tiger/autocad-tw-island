@@ -1201,7 +1201,7 @@ button.lk{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .tw-st{font-size:13px;margin:4px 0}
 .cad-t{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.cad-t th,.cad-t td{border:1px solid rgba(244,114,182,.35);padding:4px 6px;text-align:left}.cad-t th{background:rgba(244,114,182,.15)}
 /* v151 五行塔專屬對戰畫面 */
-.twx-og{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.twx-og .tw-o{margin:0;min-height:56px;display:flex;align-items:center;word-break:break-word}   /* v198 五行塔選項 2×2 */
+.twx-og{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;grid-auto-flow:column;gap:8px;margin:6px 0}.twx-og .tw-o{margin:0;min-height:56px;display:flex;align-items:center;word-break:break-word}   /* v198 五行塔選項 2×2；v199 左邊 A、B 上下，右邊 C、D */
 .twx-ov{position:fixed;inset:0;z-index:9200;overflow:auto;color:#f8fafc;background:radial-gradient(ellipse at 50% 0%,#3b0764 0%,#0f172a 55%,#020617 100%);animation:twxFade .25s ease-out}
 html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .twx-wrap{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:10px 12px calc(16px + env(safe-area-inset-bottom))}
@@ -1221,7 +1221,7 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .twx-stage.boss.twx-in{animation:twxQuake .6s .1s}
 .twx-tip{text-align:center;font-size:14px;font-weight:700;margin:10px 0 6px;min-height:20px}.twx-tip.good{color:#86efac}.twx-tip.bad{color:#fca5a5}
 .twx-act{background:rgba(15,23,42,.6);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px}
-.twx-act .tw-lv .btn{min-width:30%;flex:1;padding:10px 6px}.twx-ask{text-align:center;font-weight:800;margin:2px 0 8px}.twx-note{text-align:center;font-size:12px;opacity:.85;margin:8px 0 2px}.twx-qq{font-size:15px;margin:8px 0}
+.twx-act .tw-lv .btn{min-width:30%;flex:1;padding:10px 6px}.twx-ask{text-align:center;font-weight:800;margin:2px 0 8px}.twx-note{text-align:center;font-size:12px;opacity:.85;margin:8px 0 2px}.twx-qq{font-size:18px;line-height:1.55;font-weight:600;margin:10px 0}
 .twx-act .tw-o{background:#f8fafc}.twx-btns{display:flex;flex-direction:column;gap:8px;align-items:stretch;margin-top:10px}
 .twx-art{position:relative;flex:0 0 132px;width:132px}.twx-fl{display:block;position:relative;font-style:normal}.twx-fl svg{display:block;width:132px;height:auto;overflow:visible}
 .twx-art .bob{animation:twxBob 1.6s ease-in-out infinite alternate}.twx-art .bfx{animation:pvBfx 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.twx-art .spk{position:absolute;font-size:14px;line-height:1;font-style:normal;animation:pvSpk 2s ease-in-out infinite}.twx-art .spk.b{animation-delay:1s}
