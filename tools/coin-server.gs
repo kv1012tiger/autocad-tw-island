@@ -719,7 +719,7 @@ var BEAST_SELL_IV = 2;   // v62：換資源依個體值加成，IV 每 1 點木�
 var BT_PARTS = ['head', 'body', 'foot'], BT_SHARD_DAY = 5, BT_FRUIT_DAY = 5, BT_FORGE = 40, BT_PITY = 20;
 var BT_FRUIT_AFF = 5, BT_FEED_DAY = 2, BEAST_LV_MAX = 10, SLOT_FRUIT_P = 0.08, SLOT_FRUIT_DAY = 3, SLOT_SHARD_P = 0.10, SLOT_SHARD_DAY = 2, BT_GAP = 6 * 1000;   // v69：試煉兩場結算間隔 15→6 秒（8 題不可能 6 秒內答完）
 /* v107 拉霸七種圖案的機率（%）：🥥🦜🏴‍☠️💰💎 各 12、🍑 神獸果 15、🧩 碎片 25；舊網頁（沒送 sv:2）照舊五種等機率 */
-var SLOT_W = [12, 12, 12, 12, 12, 15, 25];
+var SLOT_W = [12, 12, 12, 12, 12, 15, 25], SLOT_LUCK = 0.25, SLOT_RES_P = 0.5;   // v194 幸運補上機率；沒中獎時拿隨機資源的機率（中獎一定拿）
 function slotSym_() { var x = Math.random() * 100; for (var i = 0; i < SLOT_W.length; i++) { if (x < SLOT_W[i]) return i; x -= SLOT_W[i]; } return SLOT_W.length - 1; }
 function partRoll_() { var x = Math.random() * 100; return x < 20 ? 'head' : x < 60 ? 'body' : 'foot'; }   // 頭 20%、身 40%、腳 40%
 function ivRoll_() { return Math.floor(Math.random() * 32); }
@@ -1391,6 +1391,7 @@ function handle_(q) {
             /* v58：五種圖案（4 = 💎）；兩個一樣 3 枚、三個一樣 10 枚；💎 兩個一樣 3 顆鑽石、三個一樣 10 顆鑽石 */
             var sv2=num_(q.sv)>=2;   // v107 新網頁才有 🍑(5)、🧩(6)
             for(var br=0;br<3;br++)roll.push(sv2?slotSym_():Math.floor(Math.random()*5));
+            if(roll[0]!==roll[1]&&roll[0]!==roll[2]&&roll[1]!==roll[2]&&Math.random()<SLOT_LUCK)roll[2]=roll[Math.floor(Math.random()*2)];   // v194 沒中時 25% 第三格幸運補上（中獎率約 42%→56%）
             var uniq=roll.filter(function(x,i){return roll.indexOf(x)===i}).length,same=uniq===3?-1:roll[0]===roll[1]||roll[0]===roll[2]?roll[0]:roll[1],s3=0;
             if(uniq===1&&same>=5)s3=same;   // v107 三個 🍑 送神獸果 ×2、三個 🧩 送碎片 ×1（不算每天上限）
             else if(uniq<3){var big=uniq===1?10:3;if(same===4)bdia=big;else paid=big;}
@@ -1405,7 +1406,7 @@ function handle_(q) {
           }
           r[C.bal]=num_(r[C.bal])-1+paid;r[C.earned]=num_(r[C.earned])+Math.max(0,paid-1);bets[bt]=num_(bets[bt])+1;
           if(bdia)r[C.dia]=num_(r[C.dia])+bdia;
-          res.bet={kind:bt,roll:roll,paid:paid,result:result};if(bdia)res.bet.dia=bdia;if(streak!==null)res.bet.streak=streak;if(bt==='slot'){var sfb=btOf_(betIsland);if(s3===5){sfb.fr+=2;res.bet.bf3=2;}if(s3===6){var tsk=BEASTS[Math.floor(Math.random()*BEASTS.length)],tsp=partRoll_();sfb.sh[tsk+'.'+tsp]=num_(sfb.sh[tsk+'.'+tsp])+1;res.bet.sh3={b:tsk,part:tsp,name:ANIMALS[tsk].name,el:ANIMALS[tsk].beast};}if(sfb.sf<SLOT_FRUIT_DAY&&Math.random()<SLOT_FRUIT_P){sfb.sf++;sfb.fr++;res.bet.bfruit=1;}if(sfb.ss<SLOT_SHARD_DAY&&Math.random()<SLOT_SHARD_P){var ssk=BEASTS[Math.floor(Math.random()*BEASTS.length)],ssp=partRoll_();sfb.ss++;sfb.sh[ssk+'.'+ssp]=num_(sfb.sh[ssk+'.'+ssp])+1;res.bet.bshard={b:ssk,part:ssp,name:ANIMALS[ssk].name,el:ANIMALS[ssk].beast};}}bets.receipts.push({id:bid,kind:bt,result:res.bet});if(bets.receipts.length>100)bets.receipts=bets.receipts.slice(-100);
+          res.bet={kind:bt,roll:roll,paid:paid,result:result};if(bdia)res.bet.dia=bdia;if(bt==='slot'&&(uniq<3||Math.random()<SLOT_RES_P)){var srk=['wood','stone','iron'][Math.floor(Math.random()*3)],srn=uniq<3?3+Math.floor(Math.random()*6):2+Math.floor(Math.random()*4);r[BAG_COL[srk]]=num_(r[BAG_COL[srk]])+srn;res.bet.res={k:srk,n:srn};}   // v194 隨機資源：中獎 3～8、沒中 50% 拿 2～5if(streak!==null)res.bet.streak=streak;if(bt==='slot'){var sfb=btOf_(betIsland);if(s3===5){sfb.fr+=2;res.bet.bf3=2;}if(s3===6){var tsk=BEASTS[Math.floor(Math.random()*BEASTS.length)],tsp=partRoll_();sfb.sh[tsk+'.'+tsp]=num_(sfb.sh[tsk+'.'+tsp])+1;res.bet.sh3={b:tsk,part:tsp,name:ANIMALS[tsk].name,el:ANIMALS[tsk].beast};}if(sfb.sf<SLOT_FRUIT_DAY&&Math.random()<SLOT_FRUIT_P){sfb.sf++;sfb.fr++;res.bet.bfruit=1;}if(sfb.ss<SLOT_SHARD_DAY&&Math.random()<SLOT_SHARD_P){var ssk=BEASTS[Math.floor(Math.random()*BEASTS.length)],ssp=partRoll_();sfb.ss++;sfb.sh[ssk+'.'+ssp]=num_(sfb.sh[ssk+'.'+ssp])+1;res.bet.bshard={b:ssk,part:ssp,name:ANIMALS[ssk].name,el:ANIMALS[ssk].beast};}}bets.receipts.push({id:bid,kind:bt,result:res.bet});if(bets.receipts.length>100)bets.receipts=bets.receipts.slice(-100);
         }
       }
       betIsland.bets=bets;r[C.isle]=JSON.stringify(betIsland);res.betstats={slot:10-num_(bets.slot),rps:10-num_(bets.rps),rs:num_(bets.rs)};
