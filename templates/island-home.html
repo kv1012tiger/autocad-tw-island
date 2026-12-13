@@ -4875,7 +4875,7 @@ var GUIDE={step:0,replay:false,prompted:'',saving:false};
 function petTitle(lv){return PET_TITLE[Math.min(PET_TITLE.length,lv)-1]}
 function bLeft(d,k){var ms=k==='house'?(d.hb?d.hb.left:0):(d.bb&&d.bb[k]!=null?d.bb[k]:0);return Math.max(0,ms-(Date.now()-MI.at))}
 var RUSHED={};   /* v95 已按立即完成、等後台確認中的項目 */
-function bText(d,k){if(RUSHED[k])return '✅ 完工';var s=Math.ceil(bLeft(d,k)/1000),m=Math.floor(s/60);s%=60;return m+':'+(s<10?'0':'')+s}
+function bText(d,k){if(RUSHED[k])return '✅ 完工';var s=Math.ceil(bLeft(d,k)/1000),dd=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);if(s>=3600)return (dd?dd+' 天 ':'')+h+' 小時 '+m+' 分';return m+' 分 '+(s%60)+' 秒'}   /* v206 施工倒數：超過 24 小時寫天、時、分；1 小時以上寫時、分；不到 1 小時寫分、秒 */
 function bAny(d){return !!(d&&(d.hb||Object.keys(d.bb||{}).length))}
 /* 施工中面板：列出每一項施工的倒數與進度條（放在小島畫面正下方，一眼就看到） */
 function wipHTML(d){
