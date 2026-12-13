@@ -1487,6 +1487,7 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .mi-fd .bar i{display:block;height:100%;background:linear-gradient(90deg,#86efac,#22c55e)}
 .mi-fd small{display:block;margin-top:4px;color:var(--muted);font-size:13px}
 .mi-seeds{display:flex;flex-wrap:wrap;gap:6px}
+.bs-f{margin-bottom:8px}.bs-f>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,209,102,.35)}.bs-f>summary::-webkit-details-marker{display:none}.bs-f>summary .bs-e{font-size:26px;line-height:1}.bs-f>summary small{opacity:.75}.bs-f>summary i{margin-left:auto;font-style:normal;font-size:.8rem;opacity:.85}.bs-f>summary i::after{content:'點開 ▸'}.bs-f[open]>summary i::after{content:'收起 ▾'}.bs-f>.bs-l{margin-top:8px}
 .bs-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.bs-b{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:16px;text-align:left;touch-action:manipulation}.bs-b .bs-e{font-size:26px;line-height:1}.bs-b b{display:block;font-size:14.5px}.bs-b small{display:block;margin-top:2px;font-size:12.5px;font-weight:400;opacity:.9}.bs-b.arm{background:rgba(239,68,68,.22);border-color:#f87171}.bs-b.arm small{font-weight:800;opacity:1}.bs-b:disabled{opacity:.6;cursor:default}
 .mi-seeds .mb-b small{display:block;font-size:11.5px;font-weight:400;opacity:.8}
 .mb-b[disabled]{opacity:.4;cursor:default}
@@ -3744,6 +3745,8 @@ function renderShop(){
   var code=COINS.get().code||'';if(SH.owner!==code){SH.owner=code;SH.q=code?shopRead(code):[];SH.busy=false} else if(!SH.q.length&&code)SH.q=shopRead(code);
   paintShop();if(SH.q.length)shopSync();
 }
+/* v190 神獸收藏依種類分組（保持原本低等在前的順序，種類照第一次出現的順序） */
+function bsGroups(l){var m={},out=[];l.forEach(function(x){if(!m[x.k]){m[x.k]={k:x.k,l:[]};out.push(m[x.k])}m[x.k].l.push(x)});return out}
 function paintShop(){
   var box=$('shBox');if(!box||V.t!=='shop')return;
   var prevFrom=$('shFrom'),prevTo=$('shTo'),fromVal=prevFrom?prevFrom.value:'fruit',toVal=prevTo?prevTo.value:'wood';
@@ -3755,8 +3758,8 @@ function paintShop(){
   o+='<div class="p-sec"><h4>💎 鑽石換金幣<span class="sh-left">今天還能換 '+dleft+' 次</span></h4><div class="mi-seeds"><button class="mb-b" type="button" data-sell="dia"'+((w.dia||0)<1||!dleft?' disabled':'')+'>💎1 → 🪙10<small>'+((w.dia||0)<1?'你還沒有鑽石':'找鸚鵡商人鑑定')+'</small></button></div><p class="mi-note">每天最多 '+(w.diaSellMax||3)+' 次。鑽石可以在物資島採集、看文章時撿到。</p></div>';
   /* v168 神獸換資源：收藏的每一隻分開列，低等的排前面，自己挑；換掉拿不回來，所以要點兩下 */
   var bsl=w.bsell||{wood:66,stone:66,iron:66,dia:6},bsi=w.bsellIv||2,bl0=bsList(w);
-  if(bl0.length)o+='<div class="p-sec"><h4>🐲 神獸收藏換資源<span class="sh-left">收藏 '+bl0.length+' 隻</span></h4><p class="mi-note">點你要換的那一隻，再點一次確認。低等的排前面。</p><div class="bs-l">'+bl0.map(function(x){var g=x.iv*bsi,go=SH.bs===x.key,ar=!SH.bs&&SH.arm&&SH.arm.key===x.key&&Date.now()<SH.arm.u;
-    return '<button class="mb-b bs-b'+(ar?' arm':'')+'" type="button" data-bsell="'+x.key+'"'+(SH.bs?' disabled':'')+'><span class="bs-e">'+beastIcon(x.k,x)+'</span><span class="bs-t"><b>'+(ANI[x.k]||['',x.k])[1]+' Lv'+x.lv+'・IV '+x.iv+(x.sh?' ✨異色':'')+(x.aw?' 👑覺醒':'')+'</b><small>'+(go?'⏳ 換取中…':ar?'⚠️ 確定換掉這隻？再點一次':'換 🪵'+(bsl.wood+g)+' 🪨'+(bsl.stone+g)+' 🔩'+(bsl.iron+g)+' 💎'+bsl.dia)+'</small></span></button>'}).join('')+'</div><p class="mi-note">IV 每 1 點，木、石、鐵各多 '+bsi+'；等級不影響換到的數量。換掉的神獸拿不回來，也可以改送給好友。住在小島上的神獸不會列在這裡，要先到 🐲 神獸試煉島的「神獸」頁「📦 收進收藏」。</p></div>';
+  if(bl0.length)o+='<div class="p-sec"><h4>🐲 神獸收藏換資源<span class="sh-left">收藏 '+bl0.length+' 隻</span></h4><p class="mi-note">點神獸種類打開，再點你要換的那一隻、再點一次確認。低等的排前面。</p>'+bsGroups(bl0).map(function(gp){var ivs=gp.l.map(function(x){return x.iv}),lo=Math.min.apply(null,ivs),hi=Math.max.apply(null,ivs);return '<details class="bs-f" data-bsf="'+gp.k+'"'+(SH.bsOpen&&SH.bsOpen[gp.k]?' open':'')+'><summary><span class="bs-e">'+beastIcon(gp.k)+'</span><b>'+(ANI[gp.k]||['',gp.k])[1]+' ×'+gp.l.length+'</b><small>IV '+(lo===hi?lo:lo+'～'+hi)+'</small><i></i></summary><div class="bs-l">'+gp.l.map(function(x){var g=x.iv*bsi,go=SH.bs===x.key,ar=!SH.bs&&SH.arm&&SH.arm.key===x.key&&Date.now()<SH.arm.u;
+    return '<button class="mb-b bs-b'+(ar?' arm':'')+'" type="button" data-bsell="'+x.key+'"'+(SH.bs?' disabled':'')+'><span class="bs-e">'+beastIcon(x.k,x)+'</span><span class="bs-t"><b>'+(ANI[x.k]||['',x.k])[1]+' Lv'+x.lv+'・IV '+x.iv+(x.sh?' ✨異色':'')+(x.aw?' 👑覺醒':'')+'</b><small>'+(go?'⏳ 換取中…':ar?'⚠️ 確定換掉這隻？再點一次':'換 🪵'+(bsl.wood+g)+' 🪨'+(bsl.stone+g)+' 🔩'+(bsl.iron+g)+' 💎'+bsl.dia)+'</small></span></button>'}).join('')+'</div></details>'}).join('')+'<p class="mi-note">IV 每 1 點，木、石、鐵各多 '+bsi+'；等級不影響換到的數量。換掉的神獸拿不回來，也可以改送給好友。住在小島上的神獸不會列在這裡，要先到 🐲 神獸試煉島的「神獸」頁「📦 收進收藏」。</p></div>';
   o+='<div class="p-sec"><h4>⛵ 船塢（你有 '+sh.own.length+' / '+SHIPC.length+' 艘）</h4><div class="sh-ships">'+SHIPC.map(function(c,i){
     var own=sh.own.indexOf(i)>=0,cur=sh.cur===i;
     return '<div class="sh-ship'+(cur?' cur':'')+'"><div class="sh-pv">'+shipSVG(i)+'</div><b>'+esc((sh.names&&sh.names[i])||SHIPN[i][0])+'</b><small>'+esc(SHIPN[i][1])+'</small>'+
@@ -3772,6 +3775,8 @@ function paintShop(){
     RTYPE.map(function(x){return '<button class="mb-b" type="button" data-sell="'+x.rk+'"'+((b[x.rk]||0)<10||!left?' disabled':'')+'>'+x.it+'×10 → 🪙1<small>'+x.item+'</small></button>'}).join('')+'</div>'+
     '<p class="mi-note">物資賣金幣每天最多 '+(w.tradeMax||3)+' 次（和背包兌換所共用）。買 1 枚金幣只能換 6 個物資，賣出要 10 個才換 1 枚，所以不能無限賺。</p></div>';
   box.innerHTML=o;
+  /* v190 神獸換資源按種類收折：打開的那一種重畫後維持打開 */
+  box.querySelectorAll('[data-bsf]').forEach(function(d){d.addEventListener('toggle',function(){SH.bsOpen=SH.bsOpen||{};SH.bsOpen[d.dataset.bsf]=d.open})});
   var f=$('shFrom'),t=$('shTo');if(f&&t){f.value=fromVal;t.value=toVal}
 }
 pBody.addEventListener('click',function(e){
