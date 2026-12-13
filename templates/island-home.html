@@ -4526,6 +4526,17 @@ function twAdj(k,gel){var el=PV_BEAST[k];return !gel||!el?0:TWB[el]===gel?-1:TWB
 function twTeamOf(){return (((TW.d||{}).tw)||{}).team||{ord:[],n:0}}
 function twxAct(){var tm=twTeamOf();return (tm.ord||[]).filter(function(m){return m.k===tm.act})[0]||null}
 function twTeamHtml(tm,ctl){if(!tm||!tm.ord||!tm.ord.length)return '';return '<div class="tw-team">'+tm.ord.map(function(m,i){var on=m.k===tm.act;return '<div class="tw-tm'+(on?' on':'')+(m.h?'':' down')+'"><span class="tw-tmi">'+beastIcon(m.k,m)+'</span><span class="tw-tmt"><b>'+(i+1)+'. '+(m.aw?'👑':'')+esc(m.n)+(on?' <em>上陣中</em>':'')+'</b><small>Lv'+m.lv+'・'+ELN[PV_BEAST[m.k]][0]+' '+ELN[PV_BEAST[m.k]][1]+'・❤️ 心（血量） '+m.h+' / '+m.mx+'</small><span class="tw-tmh">'+twHearts(m.h,m.mx)+'</span></span>'+(ctl&&i?'<button class="btn btn-ghost btn-sm" type="button" data-tword="'+esc(m.k)+'" title="讓牠排第一個上陣">⬆️ 先上</button>':'')+'</div>'}).join('')+'</div>'}
+/* v209 選隊：點了畫面馬上換（先改本機的隊伍），0.6 秒後在背景存到後台；連續點只存最後一組；存檔中按挑戰會等存好再出戰 */
+function twSelLocal(ks){var tm=twTeamOf();if((tm.sel||[]).slice().sort().join()===ks.slice().sort().join()){clearTimeout(TW.selT);TW.selT=0;TW.selK=null;return}
+  var P={};(tm.pool||[]).forEach(function(m){P[m.k]=m});var H={};(tm.ord||[]).forEach(function(m){H[m.k]=m.h});
+  tm.sel=ks.slice();tm.ord=ks.map(function(k){var m=P[k],o={};for(var x in m)o[x]=m[x];o.h=H[k]!=null?H[k]:m.mx;return o});tm.act=(tm.ord.filter(function(m){return m.h>0})[0]||{}).k||null;
+  TW.selK=ks.slice();clearTimeout(TW.selT);TW.selT=setTimeout(twSelSave,600)}
+function twSelSave(){clearTimeout(TW.selT);TW.selT=0;var ks=TW.selK;if(!ks)return TW.selP||Promise.resolve(true);TW.selK=null;
+  var p=(TW.selP||Promise.resolve()).then(function(){return COINS.api({a:'twsel',ks:ks.join(',')})}).then(function(j){
+    if(TW.selP===p)TW.selP=null;if(!j||!j.ok){toast('⚠️ 出戰隊伍沒有存到：'+COINS.errText(j||{}));TW.pk=null;TW.selK=null;twLoad();return false}
+    if(!TW.selK&&!TW.selP&&j.island){TW.d=j.island;if(!MI.fid)miCachePut(j.island);if(!TW.busy&&!TWX.open)twPaint()}return true},function(){if(TW.selP===p)TW.selP=null;toast('⚠️ 暫時連不上，出戰隊伍沒有存到');TW.pk=null;TW.selK=null;twLoad();return false});
+  TW.selP=p;return p}
+function twSelFlush(cb){var p=TW.selT?twSelSave():TW.selP;(p||Promise.resolve(true)).then(function(ok){cb(ok!==false)})}
 function twPaint(){
   var bx=$('twBox');if(!bx||V.t!=='temple')return;var d=TW.d,w=COINS.get();if(!TWX.open)clearInterval(TW.tm);
   var head='<h4>🏯 五行塔</h4><p class="mi-note">有 <b>3 種神獸</b>就能挑戰，共 <b>100 層</b>、越高越難。每天出戰前<b>選 3 隻神獸</b>組隊<b>輪流上陣</b>（今天出戰後就不能換，明天 0 點可以重選）：每回合選題目難度 🟢 簡單 1、🟡 普通 2、🔴 困難 3——答對打對手幾滴，答錯上陣的神獸扣幾顆 ❤️ 心（血量）（剋對手少扣 1、被剋多扣 1），心用完自動換下一隻。神獸等級越高心（血量）越多（Lv1 3 顆～Lv10 8 顆，覺醒再 +2），所以培養越多強神獸越能爬高。五行相剋：💧水剋🔥火、🔥火剋⚙️金、⚙️金剋🌿木、🌿木剋⛰️土、⛰️土剋💧水。<b>不能回心</b>：還活著的神獸帶著剩下的心（血量）繼續打下一層；3 隻都倒下，今天就不能再挑戰，<b>每天台灣時間 0 點</b>全隊的心（血量）回滿，從原本的層數繼續爬。每 5 層一隻大魔王，每週一層數歸零、心回滿。</p>';
@@ -4665,12 +4676,12 @@ pBody.addEventListener('click',function(e){
   if(t.dataset.cadboard!=null){COINS.board('cad');return}
   if(t.dataset.twsail!=null){if(t.dataset.twsail===COINS.get().fid)location.hash='#mine';else window.ISLE_VISIT(t.dataset.twsail,t.dataset.n);return}
   if(t.dataset.twretry!=null){if(TW.busy)return;twWait(t,'處理中…',$('twBox'));twAct({a:'diaretry',k:'tower'},function(){toast('💎 神獸們的心都回滿了！');twPaint()});return}
-  if(t.dataset.twpick!=null){if(TW.busy||!TW.pk)return;playSfx('tap');var pk=t.dataset.twpick,i=TW.pk.indexOf(pk),tm0=twTeamOf(),cap=tm0.cap||3;if(i>=0)TW.pk.splice(i,1);else if(TW.pk.length<cap)TW.pk.push(pk);else{toast('已經選了 '+cap+' 隻，先點一隻取消再換');return}
-    if(TW.pk.length===cap&&TW.pk.slice().sort().join()!==(tm0.sel||[]).slice().sort().join()){twWait(null,'',$('twBox'));twAct({a:'twsel',ks:TW.pk.join(',')},function(){TW.pk=null;twPaint();toast('🐾 出戰隊伍換好了')},function(){TW.pk=null})}else twPaint();return}
+  if(t.dataset.twpick!=null){if(!TW.pk)return;playSfx('tap');var pk=t.dataset.twpick,i=TW.pk.indexOf(pk),cap=twTeamOf().cap||3;if(i>=0)TW.pk.splice(i,1);else if(TW.pk.length<cap)TW.pk.push(pk);else{toast('已經選了 '+cap+' 隻，先點一隻取消再換');return}
+    if(TW.pk.length===cap)twSelLocal(TW.pk.slice());twPaint();return}
   if(t.dataset.tword!=null){if(TW.busy)return;playSfx('tap');twWait(t,'',$('twBox'));twAct({a:'tword',k:t.dataset.tword},function(){twPaint()});return}
   if(t.dataset.twlogin!=null){COINS.need(function(){twLoad()});return}
   if(t.dataset.twopen!=null){playSfx('tap');TWX.pend=null;twxOpen();return}
-  if(t.dataset.twgo!=null){if(TW.busy)return;playSfx('tap');TWX.pend=twxPend();if(!TWX.pend){twLoad();return}twxOpen()}
+  if(t.dataset.twgo!=null){if(TW.busy)return;playSfx('tap');if(TW.selT||TW.selP){twWait(t,'存隊伍中…',$('twBox'));twSelFlush(function(ok){if(!ok){twPaint();return}TWX.pend=twxPend();if(!TWX.pend){twLoad();return}twxOpen()});return}TWX.pend=twxPend();if(!TWX.pend){twLoad();return}twxOpen()}
 });
 document.addEventListener('click',function(e){if(e.target.closest('[data-gotemple]'))location.hash='#temple'});
 function betDraw(k){var f=$('betF');if(!f||V.t!==k)return;try{if(f.contentWindow&&f.contentWindow.betSync)f.contentWindow.betSync()}catch(e){}}
