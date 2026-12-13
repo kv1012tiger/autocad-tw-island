@@ -107,6 +107,7 @@
   }
   function tick() {
     if (!on || !A) return;
+    if (next < A.currentTime - 0.1) next = A.currentTime + 0.05;   /* v195 音訊剛被叫醒：不要把錯過的音符一次全部補播 */
     var spb = 60 / ((kind === 'slot' ? 128 : kind === 'res' ? 96 : kind === 'trial' ? 72 : kind === 'cw' ? 110 : kind === 'lib' ? 76 : kind === 'gacha' ? 140 : 100) * tempo) / 4;
     while (next < A.currentTime + 0.2) {
       (kind === 'slot' ? slotStep : kind === 'res' ? resStep : kind === 'trial' ? trialStep : kind === 'cw' ? cwStep : kind === 'lib' ? libStep : kind === 'gacha' ? gachaStep : rpsStep)(step, next);
@@ -115,7 +116,8 @@
     }
   }
   window.GBGM = {
-    start: function (k) { kind = k; if (on || !ac()) return; on = true; step = 0; next = A.currentTime + 0.08; clearInterval(timer); timer = setInterval(tick, 50); },
+    start: function (k) { kind = k; if (!ac() || on) return; on = true;   /* v195 先 ac()：手機第一次被擋（還沒點過畫面），之後點畫面要能把音訊叫醒 */
+      step = 0; next = A.currentTime + 0.08; clearInterval(timer); timer = setInterval(tick, 50); },
     stop: function () { on = false; clearInterval(timer); },
     tempo: function (x) { tempo = x; },
     heart: function (b) { heart = !!b; },

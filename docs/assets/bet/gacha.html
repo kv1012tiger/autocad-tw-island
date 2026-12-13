@@ -178,7 +178,7 @@ h1{margin:10px 0 2px;font-size:22px;text-align:center;letter-spacing:.06em;color
     <div class="log" id="log"></div>
   </div>
 </div>
-<script src="bgm.js?v=2026121401"></script>
+<script src="bgm.js?v=2026121501"></script>
 <script src="../js/beasts.js?v=2026121304"></script>
 <script>
 (function(){
@@ -231,7 +231,7 @@ $('sfx').addEventListener('click',function(){S.sfx=!S.sfx;if(API&&API.setSfx)API
 /* v193 背景音樂（嘉年華風）：跟著 🔊 開關；第一次點畫面時再開（瀏覽器規定要有點擊才能出聲）；切到背景就停 */
 function bgmSync(){var G=window.GBGM;if(!G)return;if(S.sfx&&!document.hidden)G.start('gacha');else G.stop()}
 function bgmMood(x,h){var G=window.GBGM;if(!G)return;G.tempo(x);G.heart(!!h)}
-document.addEventListener('pointerdown',bgmSync,{once:true});document.addEventListener('visibilitychange',bgmSync);setTimeout(bgmSync,300);
+document.addEventListener('pointerdown',bgmSync);document.addEventListener('visibilitychange',bgmSync);setTimeout(bgmSync,300);
 
 /* ---- 特效 ---- */
 function burst(x,y,em,n,spread){for(var i=0;i<n;i++){(function(){var e=document.createElement('span');e.className='fx';e.textContent=em[Math.floor(Math.random()*em.length)];document.body.appendChild(e);

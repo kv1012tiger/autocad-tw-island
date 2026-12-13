@@ -149,7 +149,7 @@ body{font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:
   <div class="info"><span>下注 1 枚・這把贏 <b id="nw">3</b> 枚（連勝加倍）・平手回 1</span><span class="streak">連勝 <b id="streak">0</b></span></div>
   
 </div>
-<script src="bgm.js?v=2026112201"></script>
+<script src="bgm.js?v=2026121501"></script>
 <script>
 (function(){
 'use strict';
@@ -182,7 +182,7 @@ var K='rps',API=null;try{API=parent!==window&&parent.AIKB_BET?parent.AIKB_BET:nu
 function fakeServer(h){return new Promise(function(r){setTimeout(function(){var c=['rock','paper','scissors'][Math.floor(Math.random()*3)];var w=BEAT[h]===c;r({ok:true,bet:{roll:[h,c],paid:h===c?1:w?winPay(streak):0,streak:h===c?streak:w?streak+1:0}})},400+Math.random()*600)})}
 /* 背景音樂：跟著 🔊 開關；第一次點畫面時再開（瀏覽器規定要有點擊才能出聲）；切到背景就停 */
 function bgmSync(){if(!window.GBGM)return;if(sfx&&!document.hidden)GBGM.start(K);else GBGM.stop()}
-document.addEventListener('pointerdown',bgmSync,{once:true});document.addEventListener('visibilitychange',bgmSync);setTimeout(bgmSync,300);
+document.addEventListener('pointerdown',bgmSync);document.addEventListener('visibilitychange',bgmSync);setTimeout(bgmSync,300);
 var ST={login:true,coins:20,left:10,pending:false};
 function sync(){
   if(busy)return;

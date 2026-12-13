@@ -112,7 +112,7 @@ body{font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:
   
 </div>
 <div class="jp" id="jp"><div class="rays"></div><b>JACKPOT!</b></div>
-<script src="bgm.js?v=2026112201"></script>
+<script src="bgm.js?v=2026121501"></script>
 <script>
 (function(){
 'use strict';
@@ -180,7 +180,7 @@ window.betSync=sync;
 if(API){try{sfx=!!API.state(K).sfx;$('sfx').textContent=sfx?'🔊':'🔇'}catch(e){}}
 /* 背景音樂：跟著 🔊 開關；第一次點畫面時再開（瀏覽器規定要有點擊才能出聲）；切到背景就停 */
 function bgmSync(){if(!window.GBGM)return;if(sfx&&!document.hidden)GBGM.start(K);else GBGM.stop()}
-document.addEventListener('pointerdown',bgmSync,{once:true});document.addEventListener('visibilitychange',bgmSync);setTimeout(bgmSync,300);
+document.addEventListener('pointerdown',bgmSync);document.addEventListener('visibilitychange',bgmSync);setTimeout(bgmSync,300);
 
 function play(retry){
   if(busy)return;
@@ -190,7 +190,7 @@ function play(retry){
   $('machine').classList.remove('win');reels.forEach(function(r){r.el.classList.remove('hit')});
   $('msg').innerHTML=(retry?'確認上一局……':'轉轉轉……')+'<small>祝你好運，船長！</small>';
   tone(220,880,.35,'sawtooth',.04);
-  reels.forEach(function(r,i){r.mode='spin';r.v=0;setTimeout(function(){r.v=26+i*2},i*90)});
+  reels.forEach(function(r,i){r.mode='spin';r.v=0;setTimeout(function(){if(!QK&&r.mode==='spin')r.v=26+i*2;else if(r.mode==='spin')r.v=6},i*90)});
   if(window.GBGM){GBGM.tempo(1.4);GBGM.riser(1.2)}$('machine').classList.add('hot');   /* 轉動中：音樂加快、燈跑快、音調往上爬 */
   var t0=performance.now();
   (API?API.play(K,'spin',!!retry):fakeServer()).then(function(res){
@@ -220,7 +220,9 @@ function quick(tok){var bet=PEND;if(!bet)return;SEQ++;TM.forEach(clearTimeout);T
     var p=r.p,k=Math.ceil(p+1);while(STR[i][((k+1)%L+L)%L]!==sym)k++;
     if(r.mode==='idle'&&STR[i][((Math.round(p)+1)%L+L)%L]===sym){if(++n===3&&tk===SEQ)done1(bet);return}
     r.p0=p;r.D=k-p;r.v0=Math.max(r.v,20);r.T=200+i*60;r.t0=performance.now();r.mode='stop';r.done=function(){if(++n===3&&tk===SEQ)done1(bet)}})}
-function stopNow(){if(!busy)return;QK=true;tone(520,260,.12,'square',.06);$('spin').disabled=true;$('spin').textContent='⏹ 停止中…';if(PEND)quick()}
+function stopNow(){if(!busy)return;QK=true;tone(520,260,.12,'square',.06);$('spin').disabled=true;$('spin').textContent='⏹ 停止中…';if(PEND){quick();return}
+  /* v195 結果還沒從後台回來：先讓滾輪明顯慢下來、顯示開獎中，結果一到就停 */
+  reels.forEach(function(r){if(r.mode==='spin')r.v=Math.min(r.v,6)});$('machine').classList.remove('hot');if(window.GBGM)GBGM.tempo(1);$('msg').innerHTML='🎰 開獎中…<small>結果一到馬上停</small>'}
 function finish(bet){
   $('machine').classList.remove('hot');if(window.GBGM){GBGM.tempo(1);GBGM.heart(false)}
   if(!API){ST.coins+=bet.paid-1;ST.left--}

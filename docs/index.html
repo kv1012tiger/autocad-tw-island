@@ -1508,7 +1508,7 @@ button.mi-pc{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;
 .twx-team{display:flex;justify-content:center;gap:6px;margin:6px 0}.twx-team span{display:flex;flex-direction:column;align-items:center;padding:3px 5px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}.twx-team span.on{border-color:#fde047;background:rgba(253,224,71,.18)}.twx-team span.down{opacity:.4;filter:grayscale(1)}.twx-team svg{width:30px;height:30px}.twx-team small{font-size:11px}
 .twx-nl{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:8px}.twx-nl small{opacity:.8}.twx-nl button{font:inherit;font-size:12px;padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:inherit;cursor:pointer}.twx-nl button.on{background:#f59e0b;border-color:#f59e0b;color:#1f1300;font-weight:800}.twx-nl button:disabled{opacity:.35;cursor:not-allowed}
 .twx-cert{font-size:16px}.twx-btns small{display:block;font-size:11px;font-weight:600;opacity:.85}
-.bs-f{margin-bottom:8px}.bs-f>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,209,102,.35)}.bs-f>summary::-webkit-details-marker{display:none}.bs-f>summary .bs-e{font-size:26px;line-height:1}.bs-f>summary small{opacity:.75}.bs-f>summary i{margin-left:auto;font-style:normal;font-size:.8rem;opacity:.85}.bs-f>summary i::after{content:'點開 ▸'}.bs-f[open]>summary i::after{content:'收起 ▾'}.bs-f>.bs-l{margin-top:8px}
+.tw-rkup{font-size:11px;font-weight:600;opacity:.7}.bs-f{margin-bottom:8px}.bs-f>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,209,102,.35)}.bs-f>summary::-webkit-details-marker{display:none}.bs-f>summary .bs-e{font-size:26px;line-height:1}.bs-f>summary small{opacity:.75}.bs-f>summary i{margin-left:auto;font-style:normal;font-size:.8rem;opacity:.85}.bs-f>summary i::after{content:'點開 ▸'}.bs-f[open]>summary i::after{content:'收起 ▾'}.bs-f>.bs-l{margin-top:8px}
 .bs-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.bs-b{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:16px;text-align:left;touch-action:manipulation}.bs-b .bs-e{font-size:26px;line-height:1}.bs-b b{display:block;font-size:14.5px}.bs-b small{display:block;margin-top:2px;font-size:12.5px;font-weight:400;opacity:.9}.bs-b.arm{background:rgba(239,68,68,.22);border-color:#f87171}.bs-b.arm small{font-weight:800;opacity:1}.bs-b:disabled{opacity:.6;cursor:default}
 .mi-seeds .mb-b small{display:block;font-size:11.5px;font-weight:400;opacity:.8}
 .mb-b[disabled]{opacity:.4;cursor:default}
@@ -1921,7 +1921,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 <script src="assets/js/beasts.js?v=dbeb7dbc"></script>
 <script src="assets/js/pets.js?v=76f5fb78"></script>
 <script src="assets/js/coins.js?v=0a0b9011"></script>
-<script src="assets/bet/bgm.js?v=2026120302"></script>
+<script src="assets/bet/bgm.js?v=2026121501"></script>
 <script>
 (function(){
 'use strict';
@@ -4427,11 +4427,14 @@ function twHearts(n,mx){var o='';for(var i=0;i<mx;i++)o+=i<n?'❤️':'🖤';ret
 function twGotTxt(gl){var NM={coin:'🪙',bfruit:'🍑 神獸果',sand:'✨ 結界砂',dia:'💎',chest:'🎁 守護寶箱',res3:'🪵🪨🔩 各'};return (gl||[]).map(function(g){if(g.k==='cert')return '🏅 '+((TWC_T[g.n]||[])[2]||'')+'技能認證（第 '+g.n+' 層）';if(g.k==='shard')return '🧩 '+((ANI[g.b]||[])[1]||'神獸')+'的'+({head:'頭',body:'身',foot:'腳'}[g.part]||'')+'碎片 ×1';return (NM[g.k]||g.k)+' ×'+g.n+(g.x2?'（全困難加倍）':'')+(g.top?'（登頂）':'')}).join('、')}
 function twRankHtml(){var j=TW.rk;if(!j)return '<div class="tw-rk"><small>🏆 本週排行榜載入中…</small></div>';
   var row=function(x){return '<li class="'+(x.me?'me':'')+'"'+(x.fid?' data-twsail="'+esc(x.fid)+'" data-n="'+esc(x.nick)+'"':'')+'><span>'+(['🥇','🥈','🥉'][x.rk-1]||x.rk)+'</span><b>'+esc(x.nick)+'</b><small>'+(PV_BEAST[x.bk]?beastIcon(x.bk):'')+' 第 '+x.fl+' 層・困難答對 '+x.hq+'</small>'+(x.fid?'<i>⛵</i>':'')+'</li>'};
-  var o='<div class="tw-rk"><b>🏆 本週排行榜</b>'+(j.top.length?'<ol>'+j.top.slice(0,3).map(row).join('')+'</ol>':'<p class="mi-note">這週還沒有人過關，你來搶第一！</p>');
+  var o='<div class="tw-rk"><b>🏆 本週排行榜</b>'+(TW.rkOld?' <small class="tw-rkup">更新中…</small>':'')+(j.top.length?'<ol>'+j.top.slice(0,3).map(row).join('')+'</ol>':'<p class="mi-note">這週還沒有人過關，你來搶第一！</p>');
   o+='<p class="mi-note" style="margin:4px 0">'+(j.me?'📍 我的名次：第 <b>'+j.me.rk+'</b> 名（第 '+j.me.fl+' 層）':'📍 我還沒上榜，過第 1 層就上榜')+'・共 '+j.total+' 人・每週一結算：🥇 💎5＋👑 冠軍、🥈 💎3、🥉 💎2</p>';
   if(j.prev&&j.prev.length)o+='<p class="mi-note" style="margin:0">🏛️ 上週名人堂：'+j.prev.map(function(x){return (['👑','🥈','🥉'][x.rk-1])+' '+esc(x.nick)+'（'+x.fl+' 層）'}).join('、')+'</p>';
   return o+'</div>'}
-function twRankLoad(){COINS.api({a:'twtop'}).then(function(j){if(j&&j.ok){TW.rk=j;var r=$('twRk');if(r)r.innerHTML=twRankHtml()}}).catch(function(){})}
+/* v195 排行榜先顯示手機上記住的上一份（標「更新中」），後台回來再換新 */
+function twRkKey(){return 'aikb-twrk-'+(COINS.get().code||'')}
+function twRankLoad(){if(!TW.rk){try{var c=JSON.parse(localStorage.getItem(twRkKey())||'null');if(c&&c.top){TW.rk=c;TW.rkOld=1;var r0=$('twRk');if(r0)r0.innerHTML=twRankHtml()}}catch(e){}}else{TW.rkOld=1;var r1=$('twRk');if(r1)r1.innerHTML=twRankHtml()}
+  COINS.api({a:'twtop'}).then(function(j){if(j&&j.ok){TW.rk=j;TW.rkOld=0;try{localStorage.setItem(twRkKey(),JSON.stringify(j))}catch(e){}var r=$('twRk');if(r)r.innerHTML=twRankHtml()}}).catch(function(){TW.rkOld=0;var r=$('twRk');if(r)r.innerHTML=twRankHtml()})}
 function twGuardEm(g){return g.boss?(g.e||TW_BOSSE[g.fl]||'👹'):(TW_GEM[g.el]||'👾')}
 /* v192 五行塔技能認證：30／50／80／90／100 層，永久保留；網頁畫成 SVG，可查看、下載 PNG；編號可查驗 */
 var TWC_FL=[30,50,80,90,100];
@@ -4518,7 +4521,7 @@ function twPaint(){
   var bx=$('twBox');if(!bx||V.t!=='temple')return;var d=TW.d,w=COINS.get();if(!TWX.open)clearInterval(TW.tm);
   var head='<h4>🏯 五行塔</h4><p class="mi-note">集滿 <b>5 種神獸</b>就能挑戰，共 <b>100 層</b>、越高越難。5 隻神獸組隊<b>輪流上陣</b>：每回合選題目難度 🟢 簡單 1、🟡 普通 2、🔴 困難 3——答對打對手幾滴，答錯上陣的神獸扣幾顆心（剋對手少扣 1、被剋多扣 1），心用完自動換下一隻。神獸等級越高心越多（Lv1 3 顆～Lv10 8 顆，覺醒再 +2），所以培養越多強神獸越能爬高。五行相剋：💧水剋🔥火、🔥火剋⚙️金、⚙️金剋🌿木、🌿木剋⛰️土、⛰️土剋💧水。<b>過關不回心</b>，每隻每 20 分鐘回 1 顆；5 隻都倒下要修復 1 小時（或 💎2 立刻回滿）。每 5 層一隻大魔王，每週一層數歸零、心回滿。</p>';
   if(!w.code){bx.innerHTML=head+'<button class="btn btn-primary btn-sm" type="button" data-twlogin>⚓ 登島後挑戰</button>';twcPaint();return}
-  if(!d){bx.innerHTML=head+'<p class="mi-note">載入中…</p>';twcPaint();return}
+  if(!d){bx.innerHTML=head+'<div id="twRk">'+twRankHtml()+'</div><p class="mi-note">載入中…</p>';twcPaint();return}   /* v195 小島資料還沒回來也先顯示排行榜 */
   var rk='<div id="twRk">'+twRankHtml()+'</div>',T=d.tw||{},B=T.b,R=(d.rules&&d.rules.tw)||{},tm=T.team||{ord:[],n:0},FL=(d.rules&&d.rules.twFloors)||100,o='';
   if((tm.n||0)<5){var have={};(tm.ord||[]).forEach(function(m){have[m.k]=1});var miss=Object.keys(PV_BEAST).filter(function(k){return !have[k]});
     bx.innerHTML=head+rk+'<p class="tw-st">🔒 要集滿 5 種神獸才能挑戰五行塔（目前 '+(tm.n||0)+' / 5），還缺：'+miss.map(function(k){return beastIcon(k)+' '+esc((ANI[k]||[])[1]||k)}).join('、')+'</p><p class="mi-note">到 🐲 神獸試煉島試煉，或到 🎁 扭蛋島抽神獸。</p>';twcPaint();return}
