@@ -345,6 +345,7 @@ var GARDEN = { flower: { name: '花圃', cost: { fruit: 5, wood: 3 }, pts: 3, lv
 var TEMPLE = [null, {}, { stone: 50, iron: 30 }, { stone: 180, iron: 120, dia: 5 }];
 var TEMPLE_NEED = [0, 0, 1, 5], TEMPLE_MAX = 3;
 var TEMPLE_MS = [0, 0, 12, 36].map(function (h) { return h * 3600000; });   // v87
+var TW_MIN = 3;   // v197 五行塔最少要幾種神獸
 var TEMPLE_OPEN = [null, '📖 神獸圖鑑', '🧬 神獸技能', '🔥 神獸覺醒'];   // v192 五行塔改成集滿 5 種神獸就能挑戰，不看神殿等級
 /* v83 神獸技能（五行神殿 Lv2 起）：島上有那種神獸就發揮；效果看 IV 與等級（8%～20%），覺醒後加倍 */
 var SKILL = { water: { name: '水靈潤田', d: '種菜時間縮短' }, fire: { name: '火鳳旺灶', d: '料理時間縮短、鍛鐵爐產量增加' },
@@ -3020,7 +3021,7 @@ function isleAct_(a, q, r, me) {
     var tw = twOf_(o), tm = twSync_(o, tw, now);
     if (tw.b) { out.tw = { b: 1 }; return out; }   // 有打到一半的戰鬥：直接接著打
     if (num_(tw.fl) >= TW_FLOORS) return { err: 'twtop' };
-    if (Object.keys(tm).length < 5) return { err: 'tw5' };
+    if (Object.keys(tm).length < TW_MIN) return { err: 'tw5', need: TW_MIN };   // v197 集滿 3 種就能挑戰，隊伍 3～5 隻
     if (num_(tw.wp) && now < num_(tw.wp) + TW_WAIT) return { err: 'twwait', left: num_(tw.wp) + TW_WAIT - now };
     if (!twAct_(tw)) return { err: 'twwait', left: TW_REGEN - (now - num_(tw.rt)) };
     tw.wp = 0;

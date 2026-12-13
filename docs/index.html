@@ -1920,7 +1920,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 
 <script src="assets/js/beasts.js?v=dbeb7dbc"></script>
 <script src="assets/js/pets.js?v=76f5fb78"></script>
-<script src="assets/js/coins.js?v=0a0b9011"></script>
+<script src="assets/js/coins.js?v=4c1b55d3"></script>
 <script src="assets/bet/bgm.js?v=2026121501"></script>
 <script>
 (function(){
@@ -4519,12 +4519,12 @@ function twxAct(){var tm=twTeamOf();return (tm.ord||[]).filter(function(m){retur
 function twTeamHtml(tm,ctl){if(!tm||!tm.ord||!tm.ord.length)return '';return '<div class="tw-team">'+tm.ord.map(function(m,i){var on=m.k===tm.act;return '<div class="tw-tm'+(on?' on':'')+(m.h?'':' down')+'"><span class="tw-tmi">'+beastIcon(m.k,m)+'</span><span class="tw-tmt"><b>'+(i+1)+'. '+(m.aw?'👑':'')+esc(m.n)+(on?' <em>上陣中</em>':'')+'</b><small>Lv'+m.lv+'・'+ELN[PV_BEAST[m.k]][0]+' '+ELN[PV_BEAST[m.k]][1]+'・❤️ '+m.h+' / '+m.mx+'</small><span class="tw-tmh">'+twHearts(m.h,m.mx)+'</span></span>'+(ctl&&i?'<button class="btn btn-ghost btn-sm" type="button" data-tword="'+esc(m.k)+'" title="讓牠排第一個上陣">⬆️ 先上</button>':'')+'</div>'}).join('')+'</div>'}
 function twPaint(){
   var bx=$('twBox');if(!bx||V.t!=='temple')return;var d=TW.d,w=COINS.get();if(!TWX.open)clearInterval(TW.tm);
-  var head='<h4>🏯 五行塔</h4><p class="mi-note">集滿 <b>5 種神獸</b>就能挑戰，共 <b>100 層</b>、越高越難。5 隻神獸組隊<b>輪流上陣</b>：每回合選題目難度 🟢 簡單 1、🟡 普通 2、🔴 困難 3——答對打對手幾滴，答錯上陣的神獸扣幾顆心（剋對手少扣 1、被剋多扣 1），心用完自動換下一隻。神獸等級越高心越多（Lv1 3 顆～Lv10 8 顆，覺醒再 +2），所以培養越多強神獸越能爬高。五行相剋：💧水剋🔥火、🔥火剋⚙️金、⚙️金剋🌿木、🌿木剋⛰️土、⛰️土剋💧水。<b>過關不回心</b>，每隻每 20 分鐘回 1 顆；5 隻都倒下要修復 1 小時（或 💎2 立刻回滿）。每 5 層一隻大魔王，每週一層數歸零、心回滿。</p>';
+  var head='<h4>🏯 五行塔</h4><p class="mi-note">集滿 <b>3 種神獸</b>就能挑戰，共 <b>100 層</b>、越高越難。有幾種神獸就派幾隻（3～5 隻）組隊<b>輪流上陣</b>：每回合選題目難度 🟢 簡單 1、🟡 普通 2、🔴 困難 3——答對打對手幾滴，答錯上陣的神獸扣幾顆心（剋對手少扣 1、被剋多扣 1），心用完自動換下一隻。神獸等級越高心越多（Lv1 3 顆～Lv10 8 顆，覺醒再 +2），所以培養越多強神獸越能爬高。五行相剋：💧水剋🔥火、🔥火剋⚙️金、⚙️金剋🌿木、🌿木剋⛰️土、⛰️土剋💧水。<b>過關不回心</b>，每隻每 20 分鐘回 1 顆；全隊都倒下要修復 1 小時（或 💎2 立刻回滿）。每 5 層一隻大魔王，每週一層數歸零、心回滿。</p>';
   if(!w.code){bx.innerHTML=head+'<button class="btn btn-primary btn-sm" type="button" data-twlogin>⚓ 登島後挑戰</button>';twcPaint();return}
   if(!d){bx.innerHTML=head+'<div id="twRk">'+twRankHtml()+'</div><p class="mi-note">載入中…</p>';twcPaint();return}   /* v195 小島資料還沒回來也先顯示排行榜 */
   var rk='<div id="twRk">'+twRankHtml()+'</div>',T=d.tw||{},B=T.b,R=(d.rules&&d.rules.tw)||{},tm=T.team||{ord:[],n:0},FL=(d.rules&&d.rules.twFloors)||100,o='';
-  if((tm.n||0)<5){var have={};(tm.ord||[]).forEach(function(m){have[m.k]=1});var miss=Object.keys(PV_BEAST).filter(function(k){return !have[k]});
-    bx.innerHTML=head+rk+'<p class="tw-st">🔒 要集滿 5 種神獸才能挑戰五行塔（目前 '+(tm.n||0)+' / 5），還缺：'+miss.map(function(k){return beastIcon(k)+' '+esc((ANI[k]||[])[1]||k)}).join('、')+'</p><p class="mi-note">到 🐲 神獸試煉島試煉，或到 🎁 扭蛋島抽神獸。</p>';twcPaint();return}
+  if((tm.n||0)<3){var have={};(tm.ord||[]).forEach(function(m){have[m.k]=1});var miss=Object.keys(PV_BEAST).filter(function(k){return !have[k]});
+    bx.innerHTML=head+rk+'<p class="tw-st">🔒 要集滿 3 種神獸才能挑戰五行塔（目前 '+(tm.n||0)+' / 3），還沒有：'+miss.map(function(k){return beastIcon(k)+' '+esc((ANI[k]||[])[1]||k)}).join('、')+'</p><p class="mi-note">到 🐲 神獸試煉島試煉，或到 🎁 扭蛋島抽神獸。</p>';twcPaint();return}
   var g=T.next,full=tm.ord.every(function(m){return m.h>=m.mx});
   o+='<p class="tw-st">本週已爬到第 <b>'+(T.fl||0)+'</b> / '+FL+' 層・本週困難答對 '+(T.hq||0)+' 題・最高紀錄 '+(T.top||0)+' 層</p>';
   o+='<p class="tw-st">🐾 出戰隊伍（由上往下輪流上陣'+(B?'':'，按「⬆️ 先上」換順序')+'）：</p>'+twTeamHtml(tm,!B);
@@ -4580,7 +4580,7 @@ function twxPaint(intro){
         '<div class="twx-btns">'+(certs.length?'<button class="btn btn-primary" type="button" data-twcview="'+certs[certs.length-1].n+'">🏅 查看認證</button>':'')+
         (can?'<button class="btn '+(certs.length?'btn-ghost':'btn-primary')+'" type="button" data-x="next">⚔️ 挑戰第 '+nx.fl+' 層'+(TWX.at?'<small id="twxAt">（3 秒後自動前進）</small>':'')+'</button>':'')+
         '<button class="btn btn-ghost" type="button" data-x="back">⏸️ 休息一下（心會保留）</button></div></div>'}
-    else h+='<div class="twx-end lose"><div class="twx-big">💥</div><h3>5 隻神獸都倒下了……</h3><p>要修復 <b>1 小時</b>才能再挑戰；修復期間每隻照樣每 20 分鐘回 1 顆心。已經爬到的層數不會不見。</p>'+
+    else h+='<div class="twx-end lose"><div class="twx-big">💥</div><h3>全隊神獸都倒下了……</h3><p>要修復 <b>1 小時</b>才能再挑戰；修復期間每隻照樣每 20 分鐘回 1 顆心。已經爬到的層數不會不見。</p>'+
         '<div class="twx-btns"><button class="btn btn-primary" type="button" data-x="heal">💎'+(R.healDia||2)+' 立刻修復（全隊的心回滿）</button><button class="btn btn-ghost" type="button" data-x="back">← 回五行神殿</button></div></div>';
     o.innerHTML='<div class="twx-wrap">'+h+'</div>';return}
   var g=B.g||{},m=twxAct()||{k:'',n:'',lv:1,h:0,mx:0},gel=B.gel,adj=twAdj(m.k,gel),rt=twRuleTxt(g),el=PV_BEAST[m.k]||'water';
