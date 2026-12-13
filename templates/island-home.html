@@ -3881,7 +3881,7 @@ window.AIKB_GACHA={
       if(!j||!j.ok){if(j&&j.err!=='bad'){GA.pend=null;try{localStorage.removeItem(gaKey())}catch(e){}}return {ok:false,msg:j&&j.err==='gachamax'?'今天 3 次抽完了，明天再來（暗棋島贏了可以加次數）':COINS.errText(j)}}
       GA.pend=null;try{localStorage.removeItem(gaKey())}catch(e){}
       if(j.gacha&&j.gacha.k==='beast'&&MI.data&&!MI.fid)MI.at=0;
-      if(j.gacha&&j.gacha.sand)setTimeout(function(){toast('✨ 額外掉了一把「五行結界砂」！可以撒在你守護的島上')},2600);
+      if(j.gacha&&j.gacha.sand)setTimeout(function(){toast('✨ 額外掉了一把「五行結界砂」！可以拿去五行神殿萃取寶石')},2600);
       return {ok:true,gacha:j.gacha};
     }).catch(function(){return {ok:false,msg:'網路不穩，再按一次會確認剛才那一抽（不會重複扣）'}});
   },
@@ -4427,7 +4427,7 @@ var TW_GEM={water:'🦀',fire:'🦎',wood:'🐗',metal:'🦂',earth:'🦏'},TW_B
 var TW_LV=[null,['簡單','🟢'],['普通','🟡'],['困難','🔴']];
 var TW_RULE={15:'不能選簡單題',20:'每題只有 12 秒',25:'答錯時魔王回 2 血',30:'每題換屬性、不能選簡單題、每題 12 秒、答錯時魔王回 2 血'};
 function twHearts(n,mx){var o='';for(var i=0;i<mx;i++)o+=i<n?'❤️':'🖤';return o}
-function twGotTxt(gl){var NM={coin:'🪙',bfruit:'🍑 神獸果',sand:'✨ 結界砂',dia:'💎',chest:'🎁 守護寶箱',res3:'🪵🪨🔩 各'};return (gl||[]).map(function(g){if(g.k==='cert')return '🏅 '+((TWC_T[g.n]||[])[2]||'')+'技能認證（第 '+g.n+' 層）';if(g.k==='shard')return '🧩 '+((ANI[g.b]||[])[1]||'神獸')+'的'+({head:'頭',body:'身',foot:'腳'}[g.part]||'')+'碎片 ×1';return (NM[g.k]||g.k)+' ×'+g.n+(g.x2?'（全困難加倍）':'')+(g.top?'（登頂）':'')}).join('、')}
+function twGotTxt(gl){var NM={coin:'🪙',bfruit:'🍑 神獸果',sand:'✨ 結界砂',dia:'💎',chest:'🎁 守護寶箱',res3:'🪵🪨🔩 各'};return (gl||[]).map(function(g){if(g.k==='cert')return '🏅 '+((TWC_T[g.n]||[])[2]||'')+'技能認證（第 '+g.n+' 層）';if(g.k==='gem')return gemName(g.el,g.lv)+' ×'+g.n;if(g.k==='shard')return '🧩 '+((ANI[g.b]||[])[1]||'神獸')+'的'+({head:'頭',body:'身',foot:'腳'}[g.part]||'')+'碎片 ×1';return (NM[g.k]||g.k)+' ×'+g.n+(g.x2?'（全困難加倍）':'')+(g.top?'（登頂）':'')}).join('、')}
 function twRankHtml(){var j=TW.rk;if(!j)return '<div class="tw-rk"><small>🏆 本週排行榜載入中…</small></div>';
   var row=function(x){return '<li class="'+(x.me?'me':'')+'"'+(x.fid?' data-twsail="'+esc(x.fid)+'" data-n="'+esc(x.nick)+'"':'')+'><span>'+(['🥇','🥈','🥉'][x.rk-1]||x.rk)+'</span><b>'+esc(x.nick)+'</b><small>'+(PV_BEAST[x.bk]?beastIcon(x.bk):'')+' 第 '+x.fl+' 層・困難答對 '+x.hq+'</small>'+(x.fid?'<i>⛵</i>':'')+'</li>'};
   var o='<div class="tw-rk"><b>🏆 本週排行榜</b>'+(TW.rkOld?' <small class="tw-rkup">更新中…</small>':'')+(j.top.length?'<ol>'+j.top.slice(0,3).map(row).join('')+'</ol>':'<p class="mi-note">這週還沒有人過關，你來搶第一！</p>');
@@ -4538,13 +4538,13 @@ function twPaint(){
     if(tm.act&&!tm.wait)o+='<div class="tw-b"><button class="btn btn-primary" type="button" data-twgo>⚔️ 挑戰第 '+g.fl+' 層</button></div>';
     else if(!tm.wait)o+='<p class="mi-note">神獸們的心都用完了，明天 0 點回滿再挑戰。</p>'}
   else o+='<p class="tw-st">🎉 這週已經爬到塔頂了！下週一重置。</p>';
-  o+='<p class="mi-note">🎁 每層 🪙 2＋（層數÷5），31 層起每層 🪙 8；整層都選 🔴 困難過關 🪙 加倍；魔王送 🍑 ×2、15% ✨ 結界砂；第 10 層 🧩 碎片、第 20 層 💎2、第 100 層 🎁 守護寶箱＋🍑 ×3；第 30／50／80／90／100 層拿 🏅 技能認證。</p>';
+  o+='<p class="mi-note">🎁 每層 🪙 2＋（層數÷5），31 層起每層 🪙 8；整層都選 🔴 困難過關 🪙 加倍；魔王送 🍑 ×2、15% ✨ 結界砂；第 10 層 🧩 碎片、第 20 層 💎2、第 100 層 🎁 守護寶箱＋🍑 ×3；第 30／50／80／90／100 層拿 🏅 技能認證，每張另送一份隨機資源（金幣、物資、神獸果、碎片、結界砂、💎、🔮 五行寶石，等級越高越多；之前已經爬過的，下次挑戰時補發）。</p>';
   bx.innerHTML=head+rk+o;twcPaint();
 }
 var TWB={water:'fire',fire:'metal',metal:'wood',wood:'earth',earth:'water'};
 /* v151 五行塔先用手機存的小島資料畫出來，背景再跟後台更新（不用等「載入中」） */
 function twLoad(){var mc=miCacheGet();TW.d=mc?mc.d:null;twPaint();if(TW.d)cadPaint(TW.d);if(!COINS.get().code)return;twRankLoad();COINS.api({a:'island'}).then(function(j){if(j&&j.ok&&j.island){TW.d=j.island;if(!MI.fid)miCachePut(j.island)}if(!TW.busy){twPaint();cadPaint(TW.d)}}).catch(function(){if(TW.d)return;var b=$('twBox');if(b)b.innerHTML='<h4>🏯 五行塔</h4><p class="mi-note">⚠️ 暫時連不上，請稍後再試</p>'})}
-function twAct(q,cb,fail){if(TW.busy)return;TW.busy=true;COINS.api(q).then(function(j){TW.busy=false;if(!j||!j.ok){toast('⚠️ '+COINS.errText(j));if(fail)fail(j);twLoad();return}if(j.island){TW.d=j.island;if(!MI.fid)miCachePut(j.island)}if(cb)cb(j);else{twPaint();if(TWX.open)twxPaint()}}).catch(function(){TW.busy=false;toast('⚠️ 暫時連不上，請稍後再試');if(fail)fail(null);twLoad()})}
+function twAct(q,cb,fail){if(TW.busy)return;TW.busy=true;COINS.api(q).then(function(j){TW.busy=false;if(!j||!j.ok){toast('⚠️ '+COINS.errText(j));if(fail)fail(j);twLoad();return}if(j.island){TW.d=j.island;if(!MI.fid)miCachePut(j.island)}if(j.tw&&j.tw.bf&&j.tw.bf.length)setTimeout(function(){j.tw.bf.forEach(function(c){toast('🏅 '+((TWC_T[c.n]||[])[2]||'')+'認證補發資源：'+twGotTxt(c.got),6000)})},400);if(cb)cb(j);else{twPaint();if(TWX.open)twxPaint()}}).catch(function(){TW.busy=false;toast('⚠️ 暫時連不上，請稍後再試');if(fail)fail(null);twLoad()})}
 /* 按下去立刻有反應：按鈕變「⏳」、同一區其他按鈕鎖住 */
 function twWait(btn,txt,scope){if(scope)[].forEach.call(scope.querySelectorAll('button'),function(x){if(x!==btn&&!x.hasAttribute('data-x'))x.disabled=true});if(btn){btn.classList.add('tw-wait');btn.disabled=true;if(txt)btn.innerHTML='<span class="tw-spin"></span>'+txt}}
 
@@ -4939,7 +4939,7 @@ var FAC_SVG={lumber:'<svg class="fac-svg" viewBox="0 0 64 64" aria-hidden="true"
   fish:'<svg class="fac-svg" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="50" rx="30" ry="11" fill="#38bdf8" opacity=".55"/><path d="M4 46q3-2 6 0t6 0M46 37q3-2 6 0t6 0M47 54q3-2 6 0" stroke="#e0f2fe" stroke-width="1.5" fill="none" stroke-linecap="round"/><g fill="#6b3d16" stroke="#42230a" stroke-width="1"><rect x="12" y="46" width="4" height="13" rx="1"/><rect x="42" y="46" width="4" height="13" rx="1"/></g><path d="M20 22h19l7 27H12z" fill="#c98a4b" stroke="#6b3d16" stroke-width="2" stroke-linejoin="round"/><path d="M19 27h21.3M17.7 32h23.9M16.4 37.5h26.6M15 43h29.4" stroke="#8d5a2b" stroke-width="1.5"/><path d="M12 49h34v4H12z" fill="#9a6230" stroke="#6b3d16" stroke-width="1.5"/><path d="M14 39q-1-9 5-17M44 39q1-9-5-17" stroke="#f5deb3" stroke-width="1.6" fill="none"/><g fill="#a9713a" stroke="#5b3414" stroke-width="1.3"><rect x="17" y="15" width="4" height="10" rx="1.5"/><rect x="38" y="15" width="4" height="10" rx="1.5"/><rect x="11" y="33" width="5" height="17" rx="1.5"/><rect x="42" y="33" width="5" height="17" rx="1.5"/></g><path d="M11 38h5M42 38h5" stroke="#fff3d6" stroke-width="2"/><path d="M37 41 54 8" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round"/><circle cx="39.5" cy="37.5" r="2" fill="#cbd5e1" stroke="#475569" stroke-width=".8"/><path d="M54 8q4 8 3 24" stroke="#f8fafc" stroke-width="1" fill="none"/><circle cx="57" cy="33" r="2.2" fill="#ef4444" stroke="#fff" stroke-width=".8"/><path d="M52 41.5q4-4 8-.5l2.5-2v5.5l-2.5-2q-4 3-8-1z" fill="#fbbf24" stroke="#b45309" stroke-width=".8" stroke-linejoin="round"/><path d="M22 36h9l-1.2 8h-6.6z" fill="#94a3b8" stroke="#475569" stroke-width="1.2" stroke-linejoin="round"/><ellipse cx="26.5" cy="36" rx="4.5" ry="1.5" fill="#38bdf8" stroke="#475569" stroke-width="1"/><path d="M25 36q-1-4 2-5l2-1-.5 2.5q.5 2-1 3.5z" fill="#60a5fa" stroke="#1d4ed8" stroke-width=".7"/></svg>'};FACI.kitchen=['🍳','料理小屋','',''];FACI.studio=['📐','CAD 繪圖工作室','',''];
 var DISHI={pie:'🥧',salad:'🥗',soup:'🍲',grill:'🍤',feast:'🍱'},NEEDI={fruit:['🍎','水果'],carrot:['🥕','胡蘿蔔'],cabbage:['🥬','高麗菜'],pumpkin:['🎃','南瓜'],fish:['🐟','魚'],bfruit:['🍑','神獸果']};
 var ELN={water:['💧','水'],fire:['🔥','火'],wood:['🌿','木'],metal:['⚙️','金'],earth:['⛰️','土']},BEAST_OF={water:'dragon',fire:'phoenix',wood:'qilin',metal:'tiger',earth:'tortoise'};
-var TEMPLE_ABOUT=[null,'📖 神獸圖鑑','🧬 神獸技能＋🏯 五行塔（在 🐲 神獸試煉島）＋✨ 結界砂','🔥 神獸覺醒（Lv10 神獸變成覺醒型態：戴上王冠、技能效果加倍，五行塔多 2 顆心）'];   /* v149 神殿改 3 級 */
+var TEMPLE_ABOUT=[null,'📖 神獸圖鑑','🧬 神獸技能＋🏯 五行塔（在 🐲 神獸試煉島）＋🔮 萃取五行寶石','🔥 神獸覺醒（Lv10 神獸變成覺醒型態：戴上王冠、技能效果加倍，五行塔多 2 顆心）＋💠 寶石萃煉異色'];   /* v149 神殿改 3 級 */
 function foodPlus(fd){var R=MI.data&&MI.data.rules||{};return fd==='fruit'?10:fd==='fish'?(R.fishFood||45):/^d_/.test(fd)?((R.dish||{})[fd.slice(2)]||{}).food||50:VEGI[fd][5]}
 function miNo(msg,t){if(!msg)return false;toast(msg);t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');return true}   /* v166 條件不夠：馬上說明、按鈕搖一下，不用等後台 */
 function needHas(d,w,k){return k==='fruit'?(w.bag?w.bag.fruit||0:null):k==='fish'?d.fish||0:k==='bfruit'?(w.bt?w.bt.fr||0:null):(d.veg||{})[k]||0}
@@ -5438,12 +5438,12 @@ function paintMineRaw(){
   o+='<p class="mi-note">拿到過就點亮，之後送人也不會熄。同一版本搜集五隻送 💎'+((R.cxRow||{}).dia||3)+'、同一種集滿一列（3 個版本）送 🍑'+((R.cxCol||{}).bfruit||5)+'、全滿 15 格送 💎'+((R.cxAll||{}).dia||10)+'；異色是隱藏格（召喚時 1% 機率）。</p>'+(cxBtn.length?'<div class="tw-b">'+cxBtn.map(function(b){return CXC[b[0]]?'<button class="btn btn-ghost btn-sm" type="button" disabled>✅ '+b[1]+' 已領</button>':'<button class="btn btn-primary btn-sm" type="button" data-cx="'+b[0]+'">🎁 領 '+b[1]+b[2]+'</button>'}).join('')+'</div>':'');
   var AC=R.awCost||{bfruit:10,shard:2,dia:5},LVM=R.beastLvMax||10;
   o+='<h4>🔥 神獸覺醒</h4>'+(tl2<3?'<p class="mi-note">🔒 五行神殿升到 Lv3 才能覺醒（要 5 種神獸＋⛵ 皇家旗艦）。覺醒後戴上王冠、技能效果加倍，五行塔多 2 顆心。覺醒要神獸 Lv'+LVM+'，花 🍑 神獸果 ×'+AC.bfruit+'、同種碎片頭身腳各 ×'+AC.shard+'、💎 ×'+AC.dia+'。</p>':
-    (bpets.length?'<div class="mi-build">'+bpets.map(function(p){var a=ANI[p.k]||['🐲',''];return '<div class="mi-bd'+(p.aw?' done':'')+'"><span class="mi-be">'+petIcon(p)+'</span><div><b>'+(p.aw?'覺醒':'')+esc(p.n)+' Lv'+p.lv+'</b><small>'+(p.aw?'已經覺醒・技能加倍、五行塔 +2 心':'要 Lv'+LVM+'・🍑 ×'+AC.bfruit+'（有 '+(d.bfr||0)+'）・碎片頭身腳各 ×'+AC.shard+'・💎 ×'+AC.dia)+'</small>'+(p.aw?'':'<button class="btn btn-primary btn-sm" type="button" data-awaken="'+esc(p.id)+'"'+(p.lv<LVM?' disabled':'')+'>🔥 覺醒</button>')+'</div></div>'}).join('')+'</div>':'<p class="mi-note">島上還沒有神獸。</p>'));
+    (bpets.length?'<div class="mi-build">'+bpets.map(function(p){var a=ANI[p.k]||['🐲',''];return '<div class="mi-bd'+(p.aw?' done':'')+'"><span class="mi-be">'+petIcon(p)+'</span><div><b>'+(p.aw?'覺醒':'')+esc(p.n)+' Lv'+p.lv+'</b><small>'+(p.aw?'已經覺醒・技能加倍、五行塔 +2 心':'要 Lv'+LVM+'・🍑 ×'+AC.bfruit+'（有 '+(d.bfr||0)+'）・碎片頭身腳各 ×'+AC.shard+'・💎 ×'+AC.dia)+'</small>'+(p.aw?gemRefBtns(p,d):'<button class="btn btn-primary btn-sm" type="button" data-awaken="'+esc(p.id)+'"'+(p.lv<LVM?' disabled':'')+'>🔥 覺醒</button>')+'</div></div>'}).join('')+'</div>':'<p class="mi-note">島上還沒有神獸。</p>'));
+  o+=gemPanel(d,tl2);   /* v201 五行寶石 */
   var GU=d.gu||{},GRu=(R.guard)||{};   /* v84 守護 */
   o+='<h4>🛡️ 神獸守護</h4>'+(tl2<2?'<p class="mi-note">🔒 五行神殿升到 Lv2，就能到論壇教學島挑戰守護試煉，放上神獸守護 3 小時。</p>':
-    '<div class="mi-chk">'+((GU.mine||[]).length?(GU.mine||[]).map(function(m){return '<span class="ok">'+beastIcon(m.bk,m)+' 守護 '+esc(GDN[m.is]||m.is)+'・還剩 '+hms(m.e-Date.now())+(m.shd?'・✨ 結界中':'')+'</span>'+(m.shd?'':'<button class="btn btn-ghost btn-sm" type="button" data-gshd="'+m.is+'"'+(GU.sand?'':' disabled')+'>✨ 撒五行結界砂</button>')}).join(''):'<span>目前沒有守護任何島。到地圖上的論壇教學島，點「🐲 挑戰守護試煉」。</span>')+'</div>'+
-    '<p class="mi-note">✨ 五行結界砂 ×'+(GU.sand||0)+'（今天撒了 '+(GU.sd||0)+' / '+(GRu.sandDay||3)+'）：撒在你守護的島上，結界期間別人不能挑戰。要神殿 Lv2、守護的神獸 Lv'+(GRu.sandLv||5)+' 以上，同時最多保護 '+(GRu.sandIsles||2)+' 座島。結界砂從守護獎勵、五行塔魔王、扭蛋、釣魚、圖鑑全滿隨機取得。</p>'+
-    '<button class="btn btn-ghost btn-sm" type="button" data-gbuysand>💎'+((R.sandDia)||3)+' 換 1 把結界砂</button> '+(GU.pend?'<button class="btn btn-primary btn-sm" type="button" data-gclaim>🎁 領守護獎勵（'+GU.pend+' 份）</button>':'<p class="mi-note">守護期間會累積獎勵（指令百科島每 30 分鐘、其他守護島每 1 小時），回來這裡領。</p>')+
+    '<div class="mi-chk">'+((GU.mine||[]).length?(GU.mine||[]).map(function(m){return '<span class="ok">'+beastIcon(m.bk,m)+' 守護 '+esc(GDN[m.is]||m.is)+'・還剩 '+hms(m.e-Date.now())+(m.shd?'・✨ 結界中':'')+'</span>'}).join(''):'<span>目前沒有守護任何島。到地圖上的論壇教學島，點「🐲 挑戰守護試煉」。</span>')+'</div>'+
+    (GU.pend?'<button class="btn btn-primary btn-sm" type="button" data-gclaim>🎁 領守護獎勵（'+GU.pend+' 份）</button>':'<p class="mi-note">守護期間會累積獎勵（指令百科島每 30 分鐘、其他守護島每 1 小時），回來這裡領。</p>')+
     '<p class="mi-note">🐲 今天派出：'+(bpets.map(function(p){return (GU.bd||{})[p.k]?petIcon(p):''}).join('')||'還沒有')+'（守護島 '+(GU.gn||0)+' / '+(GU.gmax||4)+'、指令百科島 '+(GU.gc||0)+' / 1）。每隻神獸每天守護 1 次，有幾隻神獸就能守幾座島。</p>');
   var MON=d.mon||[],mn=MON.filter(function(m){return m[2]}).length;
   o+='<h4>🏆 榮譽紀念碑（'+mn+' / '+MON.length+'）</h4><div class="mi-chk">'+MON.map(function(m){return '<span class="'+(m[2]?'ok':'')+'">'+(m[2]?'✅':'⬜')+' '+m[0]+' '+m[1]+'</span>'}).join('')+'</div><p class="mi-note">完成越多成就，島上的紀念碑越高、越華麗，別人參觀也看得到。</p></div>';
@@ -5548,6 +5548,21 @@ function fastDrain(){
     fastStop('⚠️ 網路不穩，已重新讀取你的小島，沒做到的請再點一次',1);
   });
 }
+/* v201 五行寶石：✨×3＋💎×3 萃取（每天 3 次），3 顆同屬性同等級合成高一級，覺醒神獸＋同屬性寶石萃煉成覺醒＋異色 */
+var GEM_EL={water:['💧','水'],fire:['🔥','火'],wood:['🌿','木'],metal:['⚙️','金'],earth:['⛰️','土']},GEM_ORD=['metal','wood','water','fire','earth'];
+function gemRule(){var R=MI.data&&MI.data.rules||{};return R.gem||{sand:3,dia:3,day:3,max:5,roll:[60,30,10],ref:[0,20,40,60,80,100]}}
+function gemElOf(k){for(var e in BEAST_OF)if(BEAST_OF[e]===k)return e;return ''}
+function gemName(el,lv){var e=GEM_EL[el]||['🔮',''];return e[0]+' '+e[1]+'寶石 Lv'+lv}
+function gemRefBtns(p,d){if(p.sh)return '<small>✨ 覺醒＋異色・已萃煉完成</small>';var G=(d.gem||{}).g||{},el=gemElOf(p.k),GR=gemRule(),o='';
+  if(!el)return '';for(var lv=1;lv<=GR.max;lv++){if((G[el+'.'+lv]||0)>0)o+='<button class="btn btn-primary btn-sm" type="button" data-gemref="'+esc(p.id)+'|'+lv+'">💠 用 '+gemName(el,lv)+' 萃煉（'+GR.ref[lv]+'%）</button> '}
+  return o||'<small>💠 要 '+(GEM_EL[el]||['',''])[0]+' '+(GEM_EL[el]||['',''])[1]+'屬性寶石才能萃煉成異色</small>'}
+function gemPanel(d,tl){var GR=gemRule(),GU=d.gu||{},G=(d.gem||{}).g||{},n=(d.gem||{}).n||0,R=MI.data&&MI.data.rules||{};
+  var o='<h4>🔮 五行寶石萃煉</h4>';
+  if(tl<2)return o+'<p class="mi-note">🔒 五行神殿升到 Lv2 就能萃取五行寶石。</p>';
+  o+='<p class="mi-note">神獸一般最多練到 🔥 覺醒，再來要用寶石萃煉成 <b>覺醒＋異色</b>。<br>① 萃取：✨ 結界砂 ×'+GR.sand+'＋💎 ×'+GR.dia+'，隨機得到金木水火土其中一種寶石（Lv1 '+GR.roll[0]+'%、Lv2 '+GR.roll[1]+'%、Lv3 '+GR.roll[2]+'%），每天 '+GR.day+' 次。<br>② 合成：3 顆同屬性同等級 → 1 顆高一級，最高 Lv'+GR.max+'。<br>③ 萃煉：覺醒神獸＋同屬性寶石，成功變異色（Lv1 '+GR.ref[1]+'%～Lv'+GR.max+' '+GR.ref[GR.max]+'%）；失敗寶石會消失，神獸不變。萃煉要神殿 Lv3。<br>結界砂從守護獎勵、五行塔魔王、扭蛋、釣魚、圖鑑、技能認證取得。</p>';
+  o+='<p class="mi-note">✨ 結界砂 ×'+(GU.sand||0)+'・今天萃取 '+n+' / '+GR.day+'</p><div class="tw-b"><button class="btn btn-primary btn-sm" type="button" data-gemx'+(n>=GR.day||(GU.sand||0)<GR.sand?' disabled':'')+'>🔮 萃取寶石（✨×'+GR.sand+' 💎×'+GR.dia+'）</button> <button class="btn btn-ghost btn-sm" type="button" data-gbuysand>💎'+((R.sandDia)||3)+' 換 1 把結界砂</button></div>';
+  var rows=GEM_ORD.map(function(el){var it=[];for(var lv=1;lv<=GR.max;lv++){var c=G[el+'.'+lv]||0;if(c)it.push('Lv'+lv+' ×'+c+(c>=3&&lv<GR.max?' <button class="btn btn-ghost btn-sm" type="button" data-gemup="'+el+'.'+lv+'">3 合 1 → Lv'+(lv+1)+'</button>':''))}return it.length?'<span class="ok">'+GEM_EL[el][0]+' '+GEM_EL[el][1]+'寶石：'+it.join('、')+'</span>':''}).join('');
+  return o+'<div class="mi-chk">'+(rows||'<span>還沒有寶石，先萃取看看。</span>')+'</div>'}
 function fastAct(q,btn,local,fx,post,fail){
   if(!MI.data||MI.fid){mineAct(q,btn,function(j){if(fx)fx();if(post)post(j)});return}
   if(!MI_FAST.queue.length)MI_FAST.code=COINS.get().code;
@@ -5769,7 +5784,13 @@ pBody.addEventListener('click',function(e){
   if(t.dataset.rush){var rk=t.dataset.rush;if(!MI.data)return;
     if(t.dataset.arm!=='1'){armSet('rush:'+rk);t.dataset.arm='1';t.innerHTML='確定花 💎'+rushCost(MI.data,rk)+'？';t.classList.add('btn-primary');t.classList.remove('btn-ghost');return}
     ARM.k='';t.dataset.arm='';rushFast(rk,t);return}
-  if(t.dataset.gbuysand!=null){var sdc=(MI.data&&MI.data.rules&&MI.data.rules.sandDia)||3;if(miNo((COINS.get().dia||0)<sdc&&'⚠️ 💎 鑽石不夠，還缺 ×'+(sdc-(COINS.get().dia||0)),t))return;if(!confirm('花 💎 '+sdc+' 換 1 把五行結界砂？'))return;
+  if(t.dataset.gemx!=null){var GR=gemRule();if(miNo((COINS.get().dia||0)<GR.dia&&'⚠️ 💎 鑽石不夠，還缺 ×'+(GR.dia-(COINS.get().dia||0)),t))return;if(!confirm('用 ✨ 結界砂 ×'+GR.sand+'＋💎 ×'+GR.dia+' 萃取 1 顆五行寶石？'))return;
+     mineAct({a:'gemx'},t,function(j){var g=j&&j.got;if(g&&g.k==='gem'){fxAt(t,['🔮','✨']);playSfx('chest');toast('🔮 萃取到 '+gemName(g.el,g.lv)+'！')}});return}
+   if(t.dataset.gemup){var gp=t.dataset.gemup.split('.');if(!confirm('用 3 顆 '+gemName(gp[0],+gp[1])+' 合成 1 顆 '+gemName(gp[0],+gp[1]+1)+'？'))return;
+     mineAct({a:'gemup',el:gp[0],lv:+gp[1]},t,function(j){var g=j&&j.got;if(g)toast('✨ 合成出 '+gemName(g.el,g.lv)+'！')});return}
+   if(t.dataset.gemref){var rp=t.dataset.gemref.split('|'),GR2=gemRule();if(!confirm('用這顆寶石萃煉？成功率 '+GR2.ref[+rp[1]]+'%，失敗寶石會消失、神獸不變。'))return;
+     mineAct({a:'gemref',id:rp[0],lv:+rp[1]},t,function(j){var g=j&&j.got;if(!g)return;if(g.ok){fxAt(t,['✨','🌈','✨']);playSfx('chest');toast('🌈 萃煉成功！變成覺醒＋異色神獸')}else toast('💨 萃煉失敗，寶石碎掉了，神獸沒事')});return}
+   if(t.dataset.gbuysand!=null){var sdc=(MI.data&&MI.data.rules&&MI.data.rules.sandDia)||3;if(miNo((COINS.get().dia||0)<sdc&&'⚠️ 💎 鑽石不夠，還缺 ×'+(sdc-(COINS.get().dia||0)),t))return;if(!confirm('花 💎 '+sdc+' 換 1 把五行結界砂？'))return;
     fastAct({a:'buysand'},t,function(dd,w){w.dia=Math.max(0,(w.dia||0)-sdc);if(dd.gu)dd.gu.sand=(dd.gu.sand||0)+1},function(){fxAt(t,['✨','🔮']);playSfx('chest');toast('✨ 換到 1 把五行結界砂')});return}
   var d=t.dataset,patId=null;
   if(d.dfx){decoFx(t,d.dfx,+d.lv||1);return}
