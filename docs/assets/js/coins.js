@@ -87,7 +87,7 @@
     if (j.err === 'cool') return '休息一下，' + j.wait + ' 秒後再採集';
     if (j.err === 'rest') return '這一回合採完了，休息 ' + Math.ceil(j.wait / 60) + ' 分鐘後可以再採';   // v108
     if (j.err === 'needhouse') return '要先把小屋升到 Lv' + j.need + ' 才能擺';   // v103
-    if (j.err === 'twwait') return '神獸們還在修復，' + (j.left ? '約 ' + Math.max(1, Math.ceil(j.left / 60000)) + ' 分鐘後' : '等一下') + '再挑戰（或花 💎2 立刻修復）';   // v192
+    if (j.err === 'twwait') return '5 隻神獸都倒下了，明天 0 點全隊的心回滿再挑戰';   // v200
     if (j.err === 'msgcool') return '留言太快了，' + j.wait + ' 秒後再試';
     if (j.err === 'few' && j.miss && Object.keys(j.miss).length) {
       var N = { fruit: '🍎 水果', iron: '🔩 鐵礦', wood: '🪵 木材', stone: '🪨 石頭', dia: '💎 鑽石' };

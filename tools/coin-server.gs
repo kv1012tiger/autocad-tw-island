@@ -387,7 +387,8 @@ function cxDone_(o, c) {
    v153 每層守衛與魔王都是 10 滴血；每回合自己選題目難度 1／2／3：答對打對手 1／2／3 滴，答錯自己也扣 1／2／3 顆心（沒有其他加減）。
    神獸的心看等級（練越高越耐打），覺醒 +2；開場時剋對手 +1、被剋 -1，最多 10 顆。 */
 var TW_FLOORS = 100, EL_BEAT = { water: 'fire', fire: 'metal', metal: 'wood', wood: 'earth', earth: 'water' }, EL_KEYS = ['water', 'fire', 'wood', 'metal', 'earth'];
-var TW_REGEN = 20 * 60 * 1000, TW_WAIT = 60 * 60 * 1000, TW_HEAL_DIA = 2;   // v192 每隻神獸每 20 分鐘回 1 顆心；全隊倒下至少等 1 小時；💎2 立刻全隊回滿
+var TW_REGEN = 0, TW_WAIT = 0, TW_HEAL_DIA = 0;   // v200 不再自動回心、不能修復；每天台灣時間 0 點全隊回滿（5 隻都倒下就等明天）
+function twToMid_() { var n = Date.now() + 8 * 3600000; return 86400000 - n % 86400000; }   // 距離台灣時間下一個 0 點的毫秒數
 var TW_TRIES = 3, TW_HEART = [0, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8], TW_AW_HEART = 2, TW_HP = 10, TW_ATK = [0, 1, 2, 3], TW_HURT = [0, 1, 2, 3], TW_SEC = 20, TW_GRACE = 5000;
 var TW_BOSS = { 5: { n: '青藤樹精', el: 'wood' }, 10: { n: '赤焰獅王', el: 'fire' }, 15: { n: '岩甲巨像', el: 'earth', noEasy: 1 },
   20: { n: '深海蛟王', el: 'water', sec: 12 }, 25: { n: '白金戰神', el: 'metal', heal: 2 }, 30: { n: '五行魔王', el: '*', noEasy: 1, sec: 12, heal: 2 },
@@ -443,24 +444,21 @@ function twOf_(o) {
   o.tw = t; twcGrant_(o, Date.now()); twSync_(o, t, Date.now()); return t;
 }
 function twHearts_(p) { return TW_HEART[Math.max(1, Math.min(BEAST_LV_MAX, petLv_(p)))] + (p.aw ? TW_AW_HEART : 0); }
-/* v192 隊伍：小島上每種神獸一隻（同種取戰力最高），心存在 tw.h[種類]，跨層保留、每 20 分鐘回 1 顆 */
+/* v192 隊伍：小島上每種神獸一隻（同種取戰力最高），心存在 tw.h[種類]，跨層保留；v200 當天不回心，每天 0 點全隊回滿 */
 function twTeam_(o) { var m = {}; o.pets.forEach(function (p) { if (!isBeast_(p.k)) return; if (!m[p.k] || beastPow_(p) > beastPow_(m[p.k])) m[p.k] = p; }); return m; }
 function twMax_(p) { return Math.min(10, twHearts_(p)); }
 function twSync_(o, t, now) {
   var tm = twTeam_(o), ks = Object.keys(tm); t.h = t.h && typeof t.h === 'object' ? t.h : {};
   ks.forEach(function (k) { var mx = twMax_(tm[k]); if (t.h[k] == null) t.h[k] = mx; t.h[k] = Math.min(mx, Math.max(0, num_(t.h[k]))); });
-  var rt = num_(t.rt) || now, n = Math.floor((now - rt) / TW_REGEN);
-  if (n > 0) { ks.forEach(function (k) { t.h[k] = Math.min(twMax_(tm[k]), num_(t.h[k]) + n); }); rt += n * TW_REGEN; }
-  if (ks.every(function (k) { return num_(t.h[k]) >= twMax_(tm[k]); })) rt = now;
-  t.rt = rt;
+  var dd = day_(); if (t.hd !== dd) { ks.forEach(function (k) { t.h[k] = twMax_(tm[k]); }); t.hd = dd; t.wp = 0; }   // v200 每天 0 點全隊回滿；當天不回心
   var ord = (t.ord || []).filter(function (k) { return tm[k]; });
   ks.sort(function (a, b) { return twMax_(tm[b]) - twMax_(tm[a]) || EL_KEYS.indexOf(ANIMALS[a].beast) - EL_KEYS.indexOf(ANIMALS[b].beast); }).forEach(function (k) { if (ord.indexOf(k) < 0) ord.push(k); });
   t.ord = ord; t.tmk = ks.length; return tm;
 }
 function twAct_(t) { for (var i = 0; i < (t.ord || []).length; i++) if (num_((t.h || {})[t.ord[i]]) > 0) return t.ord[i]; return null; }
 function twTeamPub_(o, t, now) {
-  var tm = twSync_(o, t, now), wait = num_(t.wp) ? Math.max(0, num_(t.wp) + TW_WAIT - now) : 0, full = t.ord.every(function (k) { return num_(t.h[k]) >= twMax_(tm[k]); });
-  return { ord: t.ord.map(function (k) { var p = tm[k]; return { k: k, id: p.id, n: p.n, lv: petLv_(p), aw: p.aw ? 1 : 0, sh: p.sh ? 1 : 0, h: num_(t.h[k]), mx: twMax_(p) }; }), act: twAct_(t), n: t.ord.length, wait: wait, regen: full ? 0 : Math.max(0, TW_REGEN - (now - num_(t.rt))) };
+  var tm = twSync_(o, t, now), wait = twAct_(t) ? 0 : twToMid_();
+  return { ord: t.ord.map(function (k) { var p = tm[k]; return { k: k, id: p.id, n: p.n, lv: petLv_(p), aw: p.aw ? 1 : 0, sh: p.sh ? 1 : 0, h: num_(t.h[k]), mx: twMax_(p) }; }), act: twAct_(t), n: t.ord.length, wait: wait, regen: 0 };
 }
 function twStart_(p, g) { var el = ANIMALS[p.k].beast, d = !g || g.el === '*' ? 0 : EL_BEAT[el] === g.el ? 1 : EL_BEAT[g.el] === el ? -1 : 0; return Math.max(1, Math.min(10, Math.min(10, twHearts_(p)) + d)); }   // v153 開場的心：剋對手 +1、被剋 -1，最多 10
 function beastPow_(p) { return Math.round(beastHp_(p.k, ivOf_(p), Math.min(BEAST_LV_MAX, petLv_(p))) * (p.aw ? 1.3 : 1)); }
@@ -3023,8 +3021,7 @@ function isleAct_(a, q, r, me) {
     if (tw.b) { out.tw = { b: 1 }; return out; }   // 有打到一半的戰鬥：直接接著打
     if (num_(tw.fl) >= TW_FLOORS) return { err: 'twtop' };
     if (Object.keys(tm).length < 5) return { err: 'tw5' };
-    if (num_(tw.wp) && now < num_(tw.wp) + TW_WAIT) return { err: 'twwait', left: num_(tw.wp) + TW_WAIT - now };
-    if (!twAct_(tw)) return { err: 'twwait', left: TW_REGEN - (now - num_(tw.rt)) };
+    if (!twAct_(tw)) return { err: 'twwait', left: twToMid_() };   // v200 5 隻都倒下：等明天 0 點
     tw.wp = 0;
     var g = twGuard_(tw.wk, num_(tw.fl) + 1);
     tw.b = { fl: g.fl, ghp: g.hp, gmx: g.hp, gel: g.el === '*' ? EL_KEYS[Math.floor(Math.random() * 5)] : g.el, hard: 0, allH: 1, qn: 0, q: null };
@@ -3041,7 +3038,7 @@ function isleAct_(a, q, r, me) {
     if (!b || !b.q) return { err: 'twnob' };
     var z = b.q, qq = qAt_(z.b, z.i), g = twGuard_(tw.wk, b.fl), k = Math.floor(num_(q.k)), act = twAct_(tw);
     if (!qq) { b.q = null; return { err: 'noq' }; }
-    if (!act) { b.q = null; tw.b = null; tw.wp = now; return { err: 'twwait', left: TW_WAIT }; }
+    if (!act) { b.q = null; tw.b = null; return { err: 'twwait', left: twToMid_() }; }
     var late = now - num_(z.t) > z.sec * 1000 + TW_GRACE, right = !late && q.k != null && z.pm[k] === num_(qq.a);
     var r1 = { ok: right, late: late ? 1 : 0, ans: z.pm.indexOf(num_(qq.a)), w: qq.w || '', lv: z.lv, who: act };
     if (right) {
@@ -3077,8 +3074,8 @@ function isleAct_(a, q, r, me) {
       r1.cad = cadAdd_(o, CAD_TW_FL + (g.boss ? CAD_TW_BOSS : 0), now);   // v150 CAD 總積分
       r1.win = 1; r1.got = gl; out.log = ['五行塔', '第 ' + tw.fl + ' 層過關' + (b.allH ? '（全困難）' : '')];
       try { CacheService.getScriptCache().remove('top8'); } catch (e) {}
-    } else if (!twAct_(tw)) {   // 5 隻都倒下：要等修復
-      tw.b = null; tw.wp = now; r1.lose = 1; out.log = ['五行塔', '第 ' + b.fl + ' 層全隊倒下'];
+    } else if (!twAct_(tw)) {   // 5 隻都倒下：等明天 0 點全隊回滿
+      tw.b = null; r1.lose = 1; out.log = ['五行塔', '第 ' + b.fl + ' 層全隊倒下'];
     }
     r1.team = twTeamPub_(o, tw, now);
     out.tw = r1;
@@ -3115,7 +3112,7 @@ function isleAct_(a, q, r, me) {
     var dk2 = String(q.k || '');
     if (dk2 === 'guard') return { err: 'noretry' };   // v137 守護試煉每天 1 次，不能花鑽石重考
     if (num_(r[C.dia]) < RETRY_DIA) return { err: 'few', miss: { dia: RETRY_DIA - num_(r[C.dia]) } };
-    if (dk2 === 'tower') { var dtw = twOf_(o), dtm = twSync_(o, dtw, now); if (dtw.ord.every(function (kk) { return num_(dtw.h[kk]) >= twMax_(dtm[kk]); }) && !num_(dtw.wp)) return { err: 'bad' }; dtw.ord.forEach(function (kk) { dtw.h[kk] = twMax_(dtm[kk]); }); dtw.wp = 0; dtw.rt = now; out.tw = { team: twTeamPub_(o, dtw, now) }; }   // v192 💎2 立刻修復：全隊的心回滿
+    if (dk2 === 'tower') return { err: 'noretry' };   // v200 五行塔不能花鑽石修復，等明天 0 點回滿
     else return { err: 'bad' };
     r[C.dia] = num_(r[C.dia]) - RETRY_DIA; out.log = ['再挑戰', dk2 + ' 💎' + RETRY_DIA];
   } else if (a === 'buysand') {   // v85 用 💎 3 換 1 把五行結界砂
