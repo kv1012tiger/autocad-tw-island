@@ -88,7 +88,7 @@ var RPS_WIN = 3, RPS_MAX = 24;   // v58 猜拳：贏 3 枚、連勝加倍、單�
    v179：押注改成 3／5／10 枚，贏了也不退；贏了改成增加扭蛋島抽獎次數 BQ_DRAW（存在小島 gb，可累積、不過期，用完每天的次數才用；每次照樣付 GACHA_COST），和局也不退；每天 5 局。v183：和局退回押注；加上禁止長捉（BQ_CHASE）。
    規則：無翻無吃 BQ_QUIET 步和局；同一方同一顆棋在兩格之間來回 4 步後，第 5 步不能再走同一來回（違規判不合格）；提和（why=draw）記和局 */
 var BQ_QUIET = 50;   // v185 30→50 步
-var BQ_STAKE = [0, 0, 0, 3, 5, 10], BQ_DRAW = [0, 0, 0, 1, 2, 3], BQ_DAY = 5;
+var BQ_STAKE = [0, 0, 0, 3, 5, 10], BQ_DRAW = [0, 0, 0, 1, 2, 3], BQ_DAY = 3;   // v192 每天 3 局：高手→大師→宗師 依序各 1 局（每天最多扭蛋 +6）；改用 bq.d3／bq.u 計數，上線當天大家都重新有 3 局
 /* 抽一次扭蛋獎品並發給玩家（v173 從扭蛋島拆出來，暗棋島贏了也用）；cost 用來算累計金幣 */
 function gachaGive_(r, gIsle, src, cost) {
   var tot=0,pick=null,rv;GACHA.forEach(function(g){tot+=g[2]});rv=Math.random()*tot;
@@ -345,7 +345,7 @@ var GARDEN = { flower: { name: '花圃', cost: { fruit: 5, wood: 3 }, pts: 3, lv
 var TEMPLE = [null, {}, { stone: 50, iron: 30 }, { stone: 180, iron: 120, dia: 5 }];
 var TEMPLE_NEED = [0, 0, 1, 5], TEMPLE_MAX = 3;
 var TEMPLE_MS = [0, 0, 12, 36].map(function (h) { return h * 3600000; });   // v87
-var TEMPLE_OPEN = [null, '📖 神獸圖鑑', '🧬 神獸技能＋🏯 五行塔', '🔥 神獸覺醒'];
+var TEMPLE_OPEN = [null, '📖 神獸圖鑑', '🧬 神獸技能', '🔥 神獸覺醒'];   // v192 五行塔改成集滿 5 種神獸就能挑戰，不看神殿等級
 /* v83 神獸技能（五行神殿 Lv2 起）：島上有那種神獸就發揮；效果看 IV 與等級（8%～20%），覺醒後加倍 */
 var SKILL = { water: { name: '水靈潤田', d: '種菜時間縮短' }, fire: { name: '火鳳旺灶', d: '料理時間縮短、鍛鐵爐產量增加' },
   wood: { name: '麒麟生林', d: '伐木場產量增加' }, metal: { name: '白虎聚財', d: '鍛鐵爐產量增加、釣到稀有物的機率提高' }, earth: { name: '靈龜厚土', d: '採石場產量增加、生產設施存放上限提高' } };
@@ -386,10 +386,27 @@ function cxDone_(o, c) {
 /* v149 五行塔（神殿 Lv2 起）：答題攻擊。每週一重置 30 層，每 5 層一隻大魔王；每天 3 次挑戰（輸一次用掉一次），💎2 可多一次。
    v153 每層守衛與魔王都是 10 滴血；每回合自己選題目難度 1／2／3：答對打對手 1／2／3 滴，答錯自己也扣 1／2／3 顆心（沒有其他加減）。
    神獸的心看等級（練越高越耐打），覺醒 +2；開場時剋對手 +1、被剋 -1，最多 10 顆。 */
-var TW_FLOORS = 30, EL_BEAT = { water: 'fire', fire: 'metal', metal: 'wood', wood: 'earth', earth: 'water' }, EL_KEYS = ['water', 'fire', 'wood', 'metal', 'earth'];
+var TW_FLOORS = 100, EL_BEAT = { water: 'fire', fire: 'metal', metal: 'wood', wood: 'earth', earth: 'water' }, EL_KEYS = ['water', 'fire', 'wood', 'metal', 'earth'];
+var TW_REGEN = 20 * 60 * 1000, TW_WAIT = 60 * 60 * 1000, TW_HEAL_DIA = 2;   // v192 每隻神獸每 20 分鐘回 1 顆心；全隊倒下至少等 1 小時；💎2 立刻全隊回滿
 var TW_TRIES = 3, TW_HEART = [0, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8], TW_AW_HEART = 2, TW_HP = 10, TW_ATK = [0, 1, 2, 3], TW_HURT = [0, 1, 2, 3], TW_SEC = 20, TW_GRACE = 5000;
 var TW_BOSS = { 5: { n: '青藤樹精', el: 'wood' }, 10: { n: '赤焰獅王', el: 'fire' }, 15: { n: '岩甲巨像', el: 'earth', noEasy: 1 },
-  20: { n: '深海蛟王', el: 'water', sec: 12 }, 25: { n: '白金戰神', el: 'metal', heal: 2 }, 30: { n: '五行魔王', el: '*', noEasy: 1, sec: 12, heal: 2 } };
+  20: { n: '深海蛟王', el: 'water', sec: 12 }, 25: { n: '白金戰神', el: 'metal', heal: 2 }, 30: { n: '五行魔王', el: '*', noEasy: 1, sec: 12, heal: 2 },
+  /* v191 加高到 100 層：31 層起依階段變難（twTier_），魔王再多一點補血、少一點秒數 */
+  35: { n: '碧波水母后', el: 'water', e: '🪼' }, 40: { n: '熔岩炎魔', el: 'fire', e: '🌋' }, 45: { n: '千年古木王', el: 'wood', e: '🌲' }, 50: { n: '玄鐵機關獸', el: 'metal', e: '🤖' },
+  55: { n: '黃沙巨蠍', el: 'earth', e: '🦂' }, 60: { n: '冰魄雪蛟', el: 'water', e: '🧊' }, 65: { n: '九天雷鳥', el: 'fire', e: '⚡' }, 70: { n: '翡翠藤蛇', el: 'wood', e: '🐍' },
+  75: { n: '天罡劍聖', el: 'metal', e: '⚔️' }, 80: { n: '崑崙山神', el: 'earth', e: '⛰️' }, 85: { n: '滄海龍王', el: 'water', e: '🌊' }, 90: { n: '南明火神', el: 'fire', e: '☀️' },
+  95: { n: '混沌巨獸', el: '*', e: '🌀' }, 100: { n: '五行天尊', el: '*', e: '🏯' } };
+/* v191 31 層起的階段：守衛血量、每題秒數、不能選簡單題、91 層起只有困難題；魔王另外補血、少 2 秒 */
+var TW_TIER = [{ to: 30, hp: 10, sec: 20 }, { to: 50, hp: 12, sec: 18, noEasy: 1 }, { to: 80, hp: 14, sec: 15, noEasy: 1, heal: 2 }, { to: 90, hp: 16, sec: 12, noEasy: 1, heal: 3 }, { to: 100, hp: 18, sec: 10, noEasy: 1, onlyHard: 1, heal: 3 }];
+function twTier_(fl) { for (var i = 0; i < TW_TIER.length; i++) if (fl <= TW_TIER[i].to) return TW_TIER[i]; return TW_TIER[TW_TIER.length - 1]; }
+/* v191 這些島的題目不出在五行塔（只在原本的島用） */
+var TW_NOQ = { quiz: 1, f44: 1, realtime: 1, memberb: 1, plugins: 1, career: 1 };
+/* v191 技能認證：歷史最高層到這些層就永久擁有，編號由登島碼與層數算出（推不回登島碼），可查驗 */
+var TW_CERT = [30, 50, 80, 90, 100], TW_CERT_NAME = { 30: '銅級認證・初階', 50: '銀級認證・中階', 80: '金級認證・高階', 90: '白金級認證・專家', 100: '鑽石級認證・五行宗師' };
+function twcId_(code, fl) { var h = hash_('twc|' + String(code).toUpperCase() + '|' + fl).toString(36).toUpperCase(); while (h.length < 5) h = '0' + h; return 'TW' + fl + '-' + h.slice(-5); }
+function twcGrant_(o, now) { var t = o.tw || {}, top = num_(t.top), m = o.twc && typeof o.twc === 'object' ? o.twc : {}, nw = []; TW_CERT.forEach(function (fl) { if (top >= fl && !m[fl]) { m[fl] = num_(t.t) || now; nw.push(fl); } }); o.twc = m; return nw; }
+function twcTop_(o) { var m = o.twc || {}, b = 0; TW_CERT.forEach(function (fl) { if (m[fl] || num_((o.tw || {}).top) >= fl) b = fl; }); return b; }
+function twcList_(o, code) { var m = o.twc || {}, top = num_((o.tw || {}).top); return TW_CERT.filter(function (fl) { return m[fl] || top >= fl; }).map(function (fl) { return { fl: fl, t: num_(m[fl]) || num_((o.tw || {}).t) || 0, id: twcId_(code, fl) }; }); }
 var TW_GNAME = { water: '水靈守衛', fire: '火焰守衛', wood: '森林守衛', metal: '鋼鐵守衛', earth: '岩土守衛' };
 var TW_PRIZE = [5, 3, 2];   // 每週前 3 名 💎
 function twWeek_() { return Math.floor((Date.now() + 8 * 3600000 - 4 * 86400000) / (7 * 86400000)); }
@@ -399,8 +416,9 @@ function twQ_(o, tw, lvIn, now) {
   if (!(lv >= 1 && lv <= 3)) return { err: 'bad' };
   var g = twGuard_(tw.wk, b.fl);
   if (g.noEasy && lv === 1) return { err: 'twnoeasy' };
+  if (g.onlyHard && lv !== 3) return { err: 'twonlyhard' };
   var QB = qbank_(), pool = [];   // v152 只抽 AutoCAD 原生題（n:1）＋蘋果爸實務觀念題（practice）
-  Object.keys(QB).forEach(function (bk) { (QB[bk] || []).forEach(function (qq, ix) { if (qq && qq.o && (qq.n || bk === 'practice') && Math.max(1, Math.min(3, num_(qq.d) || 2)) === lv) pool.push({ b: bk, i: ix, q: qq }); }); });
+  Object.keys(QB).forEach(function (bk) { (QB[bk] || []).forEach(function (qq, ix) { if (qq && qq.o && (qq.n || bk === 'practice') && !TW_NOQ[bk] && Math.max(1, Math.min(3, num_(qq.d) || 2)) === lv) pool.push({ b: bk, i: ix, q: qq }); }); });
   if (!pool.length) return { err: 'noq' };
   qsTier_(o, pool, 1); var lo = 9; pool.forEach(function (pq) { if (pq.r < lo) lo = pq.r; });
   var cs = pool.filter(function (pq) { return pq.r === lo; }), pk = cs[Math.floor(Math.random() * cs.length)]; qsMark_(o, [pk]);
@@ -411,23 +429,45 @@ function twQ_(o, tw, lvIn, now) {
 }
 function twGuard_(wk, fl) {
   var B = TW_BOSS[fl];
-  if (B) return { fl: fl, boss: 1, n: B.n, el: B.el, hp: TW_HP, noEasy: B.noEasy || 0, sec: B.sec || TW_SEC, heal: B.heal || 0 };
+  var tr = twTier_(fl);
+  if (B && fl <= 30) return { fl: fl, boss: 1, n: B.n, el: B.el, hp: TW_HP, noEasy: B.noEasy || 0, sec: B.sec || TW_SEC, heal: B.heal || 0 };
+  if (B) return { fl: fl, boss: 1, n: B.n, el: B.el, e: B.e || '', hp: tr.hp, noEasy: tr.noEasy || 0, onlyHard: tr.onlyHard || 0, sec: Math.max(8, tr.sec - 2), heal: (tr.heal || 1) };
   var rr = rng_(hash_('tw|' + wk + '|' + fl)), el = EL_KEYS[Math.floor(rr() * 5)];
-  return { fl: fl, boss: 0, n: TW_GNAME[el], el: el, hp: TW_HP, noEasy: 0, sec: TW_SEC, heal: 0 };
+  return { fl: fl, boss: 0, n: TW_GNAME[el], el: el, hp: tr.hp, noEasy: tr.noEasy || 0, onlyHard: tr.onlyHard || 0, sec: tr.sec, heal: 0 };
 }
 function twOf_(o) {
   var wk = twWeek_(), t = o.tw && typeof o.tw === 'object' ? o.tw : {};
   if (t.wk !== wk) { var last = num_(t.fl) > 0 || num_(t.hq) > 0 ? { wk: t.wk, fl: num_(t.fl), hq: num_(t.hq), t: num_(t.t), bk: t.bk || '' } : (t.last || null); t = { wk: wk, fl: 0, hq: 0, t: 0, top: num_(t.top), last: last, paid: num_(t.paid) }; }
   var d = day_(); if (t.d !== d) { t.d = d; t.n = 0; t.x = 0; }
-  if (t.b && num_(t.b.gmx) !== TW_HP) { t.b.ghp = Math.max(1, Math.ceil(num_(t.b.ghp) / Math.max(1, num_(t.b.gmx)) * TW_HP)); t.b.gmx = TW_HP; }   // v153 改版前打到一半的戰鬥：血量照比例換成 10 滴
-  o.tw = t; return t;
+  if (t.b && num_(t.b.fl) <= 30 && num_(t.b.gmx) !== TW_HP) { t.b.ghp = Math.max(1, Math.ceil(num_(t.b.ghp) / Math.max(1, num_(t.b.gmx)) * TW_HP)); t.b.gmx = TW_HP; }   // v153 改版前打到一半的戰鬥：血量照比例換成 10 滴
+  o.tw = t; twcGrant_(o, Date.now()); twSync_(o, t, Date.now()); return t;
 }
 function twHearts_(p) { return TW_HEART[Math.max(1, Math.min(BEAST_LV_MAX, petLv_(p)))] + (p.aw ? TW_AW_HEART : 0); }
+/* v192 隊伍：小島上每種神獸一隻（同種取戰力最高），心存在 tw.h[種類]，跨層保留、每 20 分鐘回 1 顆 */
+function twTeam_(o) { var m = {}; o.pets.forEach(function (p) { if (!isBeast_(p.k)) return; if (!m[p.k] || beastPow_(p) > beastPow_(m[p.k])) m[p.k] = p; }); return m; }
+function twMax_(p) { return Math.min(10, twHearts_(p)); }
+function twSync_(o, t, now) {
+  var tm = twTeam_(o), ks = Object.keys(tm); t.h = t.h && typeof t.h === 'object' ? t.h : {};
+  ks.forEach(function (k) { var mx = twMax_(tm[k]); if (t.h[k] == null) t.h[k] = mx; t.h[k] = Math.min(mx, Math.max(0, num_(t.h[k]))); });
+  var rt = num_(t.rt) || now, n = Math.floor((now - rt) / TW_REGEN);
+  if (n > 0) { ks.forEach(function (k) { t.h[k] = Math.min(twMax_(tm[k]), num_(t.h[k]) + n); }); rt += n * TW_REGEN; }
+  if (ks.every(function (k) { return num_(t.h[k]) >= twMax_(tm[k]); })) rt = now;
+  t.rt = rt;
+  var ord = (t.ord || []).filter(function (k) { return tm[k]; });
+  ks.sort(function (a, b) { return twMax_(tm[b]) - twMax_(tm[a]) || EL_KEYS.indexOf(ANIMALS[a].beast) - EL_KEYS.indexOf(ANIMALS[b].beast); }).forEach(function (k) { if (ord.indexOf(k) < 0) ord.push(k); });
+  t.ord = ord; t.tmk = ks.length; return tm;
+}
+function twAct_(t) { for (var i = 0; i < (t.ord || []).length; i++) if (num_((t.h || {})[t.ord[i]]) > 0) return t.ord[i]; return null; }
+function twTeamPub_(o, t, now) {
+  var tm = twSync_(o, t, now), wait = num_(t.wp) ? Math.max(0, num_(t.wp) + TW_WAIT - now) : 0, full = t.ord.every(function (k) { return num_(t.h[k]) >= twMax_(tm[k]); });
+  return { ord: t.ord.map(function (k) { var p = tm[k]; return { k: k, id: p.id, n: p.n, lv: petLv_(p), aw: p.aw ? 1 : 0, sh: p.sh ? 1 : 0, h: num_(t.h[k]), mx: twMax_(p) }; }), act: twAct_(t), n: t.ord.length, wait: wait, regen: full ? 0 : Math.max(0, TW_REGEN - (now - num_(t.rt))) };
+}
 function twStart_(p, g) { var el = ANIMALS[p.k].beast, d = !g || g.el === '*' ? 0 : EL_BEAT[el] === g.el ? 1 : EL_BEAT[g.el] === el ? -1 : 0; return Math.max(1, Math.min(10, Math.min(10, twHearts_(p)) + d)); }   // v153 開場的心：剋對手 +1、被剋 -1，最多 10
 function beastPow_(p) { return Math.round(beastHp_(p.k, ivOf_(p), Math.min(BEAST_LV_MAX, petLv_(p))) * (p.aw ? 1.3 : 1)); }
-function twPub_(t) {
-  var b = t.b, out = { fl: num_(t.fl), top: num_(t.top), hq: num_(t.hq), left: Math.max(0, TW_TRIES + num_(t.x) - num_(t.n)), next: num_(t.fl) < TW_FLOORS ? twGuard_(t.wk, num_(t.fl) + 1) : null };
-  if (b) out.b = { g: twGuard_(t.wk, b.fl), el: b.el, aw: b.aw, fl: b.fl, id: b.id, k: b.k, hp: b.hp, mx: b.mx, ghp: b.ghp, gmx: b.gmx, gel: b.gel, hard: b.hard, allH: b.allH, qn: b.qn, q: b.q ? twQPub_(b.q) : null };
+function twPub_(t, o) {
+  var b = t.b, out = { fl: num_(t.fl), top: num_(t.top), hq: num_(t.hq), next: num_(t.fl) < TW_FLOORS ? twGuard_(t.wk, num_(t.fl) + 1) : null };
+  if (o) out.team = twTeamPub_(o, t, Date.now());   // v192 5 隻神獸隊伍：每隻的心、目前上陣、修復等待
+  if (b) out.b = { g: twGuard_(t.wk, b.fl), fl: b.fl, ghp: b.ghp, gmx: b.gmx, gel: b.gel, hard: b.hard, allH: b.allH, qn: b.qn, q: b.q ? twQPub_(b.q) : null };
   return out;
 }
 function twQPub_(z) { var qq = (qbank_()[z.b] || [])[z.i]; if (!qq) return null; var id = 'T' + num_(z.t).toString(36) + z.i; return { id: id, q: qq.q, o: z.pm.map(function (j) { return qq.o[j]; }), lv: z.lv, sec: z.sec, left: Math.max(0, z.sec * 1000 - (Date.now() - num_(z.t))), h: gqzH_(id, z.pm.indexOf(num_(qq.a))), w: qq.w || '' }; }   // v151 帶答案記號 h（同加碼小考）：手機立即顯示對錯，傷害與獎勵仍由後台驗證
@@ -486,7 +526,7 @@ function monList_(o) {
   var three = ['lumber', 'quarry', 'forge'].every(function (k) { return num_((o.fac[k] || {}).lv) >= 8; });
   return [['🏠', '小屋蓋到 Lv10', o.h >= 10], ['🏝️', '擴地到 Lv4', o.xl >= 4], ['🌸', '花園裝飾擺滿 8 樣', o.gd.length >= Object.keys(GARDEN).length],
     ['⛩️', '五行神殿升到 Lv3', o.tl >= 3], ['🐲', '在試煉島召喚出 5 種神獸', earnN_(btOf_(o)) >= 5], ['📖', '神獸圖鑑點亮 10 格', Object.keys(o.cx || {}).length >= 10],
-    ['🏭', '伐木場、採石場、鍛鐵爐都到 Lv8', three], ['🏯', '五行塔爬到第 30 層', num_((o.tw || {}).top) >= TW_FLOORS]];
+    ['🏭', '伐木場、採石場、鍛鐵爐都到 Lv8', three], ['🏯', '五行塔爬到第 30 層', num_((o.tw || {}).top) >= 30]];
 }
 /* v84 神獸分靈守護島：論壇教學島各有 1 個守護位子。答對該島題庫的試煉（8 題、6 題以上）就能放上神獸分靈，守護 3 小時。
    題庫 QBANK 放在 Apps Script 另一個私人檔案（qbank.gs，不進公開 repo），網頁拿不到答案；守護狀態存在 ScriptProperties「guards」。 */
@@ -1233,7 +1273,8 @@ function handle_(q) {
   SHEETS_ = {};
   var a = String(q.a || '');
   if (a === 'top') return top_(q);
-  if (a === 'twtop') return twTop_(q);   // v149 五行塔週榜：只讀
+  if (a === 'twtop') return twTop_(q);
+  if (a === 'twcv') return twcVerify_(q);   // v191 查驗技能認證編號：只讀   // v149 五行塔週榜：只讀
   if (a === 'cwtop') return cwTop_(q);   // v97 能力試煉排行榜：只讀
   if (a === 'cwgt') return cwGuestPaper_(q);   // v116 旅人試考：出題（不用登島、不寫試算表）
   if (a === 'cwgs') return cwGuestSubmit_(q);   // v116 旅人試考：交卷（成績不上榜）
@@ -1568,6 +1609,7 @@ function handle_(q) {
     } else if (a === 'bq') {   // v172 暗棋島：st 查今天剩幾局、start 發牌並先扣押注、end 重下一遍再結算
       var bqx = isleOf_(r), bqd = day_(), bq = bqx.bq && typeof bqx.bq === 'object' ? bqx.bq : {}, bop = String(q.op || '');
       if (bq.d !== bqd) { bq.d = bqd; bq.n = 0; }
+      if (bq.d3 !== bqd) { bq.d3 = bqd; bq.u = 0; }
       if (bop === 'start') {
         var blv = Math.floor(num_(q.lv)), bid = String(q.id || '');
         if (!(blv >= 3 && blv <= 5) || !/^[A-Za-z0-9_-]{12,80}$/.test(bid)) return { ok: false, err: 'bad', p: me };
@@ -1575,10 +1617,11 @@ function handle_(q) {
         else {
           var bqt = parseInt(bid.split('-').pop(), 36);
           if (!isFinite(bqt) || Math.abs(Date.now() - bqt) > 86400000) return { ok: false, err: 'expired', p: me };
-          if (num_(bq.n) >= BQ_DAY) return { ok: false, err: 'bqmax', p: me };
+          if (num_(bq.u) >= BQ_DAY) return { ok: false, err: 'bqmax', p: me };
+          if (blv !== 3 + num_(bq.u)) return { ok: false, err: 'bqorder', need: 3 + num_(bq.u), p: me };   // v192 要依序：高手→大師→宗師
           if (num_(r[C.bal]) < BQ_STAKE[blv]) return { ok: false, err: 'nocoin', p: me };
           r[C.bal] = num_(r[C.bal]) - BQ_STAKE[blv];
-          bq.g = { id: bid, lv: blv, deck: bqDeck_(), t: Date.now() }; bq.n = num_(bq.n) + 1;   // 上一局沒結算就開新局：上一局算輸
+          bq.g = { id: bid, lv: blv, deck: bqDeck_(), t: Date.now() }; bq.n = num_(bq.n) + 1; bq.u = num_(bq.u) + 1;   // 上一局沒結算就開新局：上一局算輸
           res.bq = { gid: bid, deck: bq.g.deck, lv: blv };
         }
       } else if (bop === 'end') {
@@ -1596,7 +1639,7 @@ function handle_(q) {
           bq.last = { id: bgid, res: res.bq }; bq.g = null;
         }
       } else if (bop !== 'st') return { ok: false, err: 'bad', p: me };
-      res.bq = res.bq || {}; res.bq.left = Math.max(0, BQ_DAY - num_(bq.n)); res.bq.day = BQ_DAY;
+      res.bq = res.bq || {}; res.bq.left = Math.max(0, BQ_DAY - num_(bq.u)); res.bq.day = BQ_DAY; res.bq.next = num_(bq.u) < BQ_DAY ? 3 + num_(bq.u) : 0;
       if (bq.g) res.bq.open = bq.g.id;
       bqx.bq = bq; r[C.isle] = JSON.stringify(bqx);
     } else if (a === 'dl' || a === 'memberdl') {
@@ -1851,7 +1894,7 @@ function handle_(q) {
     } else if (a === 'setopen') {
       r[C.open] = q.o ? '' : '否';
       res.island = islePub_(r, true);
-    } else if (a === 'build' || a === 'plant' || a === 'harvest' || a === 'pick' || a === 'moveitem' || a === 'chopwood' || a === 'adopt' || a === 'feed' || a === 'pat' || a === 'pethome' || a === 'petname' || a === 'collect' || a === 'fish' || a === 'cook' || a === 'job' || a === 'jobdone' || a === 'cxclaim' || a === 'twgo' || a === 'twq' || a === 'twa' || a === 'twquit' || a === 'awaken' || a === 'rush' || a === 'diaretry' || a === 'buysand' || a === 'gdel') {
+    } else if (a === 'build' || a === 'plant' || a === 'harvest' || a === 'pick' || a === 'moveitem' || a === 'chopwood' || a === 'adopt' || a === 'feed' || a === 'pat' || a === 'pethome' || a === 'petname' || a === 'collect' || a === 'fish' || a === 'cook' || a === 'job' || a === 'jobdone' || a === 'cxclaim' || a === 'twgo' || a === 'twq' || a === 'twa' || a === 'twquit' || a === 'tword' || a === 'awaken' || a === 'rush' || a === 'diaretry' || a === 'buysand' || a === 'gdel') {
       var out = isleAct_(a, q, r, me);
       if (out.err) return { ok: false, err: out.err, miss: out.miss, need: out.need, p: me };
       if (out.add) res.add = out.add;
@@ -2386,6 +2429,21 @@ function topLists_() {
   try { cache.put('top8', JSON.stringify(out), TOP_TTL); } catch (e) {}
   return out;
 }
+/* v191 查驗技能認證：輸入編號，找出是哪位船長（只回暱稱、頭像、層數、取得日期，不回傳登島碼）；結果快取 6 小時 */
+function twcVerify_(q) {
+  var id = String(q.id || '').toUpperCase().replace(/\s+/g, ''), m = id.match(/^TW(30|50|80|90|100)-([0-9A-Z]{5})$/);
+  if (!m) return { ok: true, found: false, bad: 1 };
+  var ck = 'twcv:' + id, hit = cget_(ck); if (hit) return hit;
+  var fl = num_(m[1]), res = { ok: true, found: false, id: id };
+  rows_(players_()).some(function (r) {
+    if (!r[C.code] || twcId_(r[C.code], fl) !== id) return false;
+    var o = isleOf_(r), lst = twcList_(o, r[C.code]).filter(function (x) { return x.fl === fl; })[0];
+    if (lst) res = { ok: true, found: true, id: id, fl: fl, name: TW_CERT_NAME[fl], nick: plain_(r[C.nick]), av: plain_(r[C.av]), fid: String(r[C.fid] || ''), t: lst.t };
+    return true;
+  });
+  cput_(ck, res, res.found ? 21600 : 600);
+  return res;
+}
 function twTop_(q) {   // v149 五行塔週榜：前 20 名＋自己的名次＋上週前 3 名（不回傳登島碼）
   var T = topLists_(), code = String(q.code || '').toUpperCase(), L = T.tw || [], me = null;
   var pub = function (o, i) { return { rk: i + 1, nick: o.nick, av: o.av, fid: o.fid, fl: o.fl, hq: o.hq, bk: o.bk, me: !!code && o.c === code }; };
@@ -2716,24 +2774,26 @@ function islePub_(r, mine, viewer) {
       return { aw: p.aw ? 1 : 0, sh: p.sh ? 1 : 0, id: p.id, k: p.k, n: p.n, full: Math.round(fullNow_(p, now)), aff: num_(p.aff), lv: petLv_(p), patted: num_(p.pd) === day_(), fa: num_(p.fd) === day_() ? num_(p.fa) : 0, home: num_(p.home) ? 1 : 0, iv: isBeast_(p.k) ? ivOf_(p) : undefined, bfn: isBeast_(p.k) && num_(p.bfd) === day_() ? num_(p.bfn) : 0, beast: isBeast_(p.k) ? ANIMALS[p.k].beast : '' };
     })
   };
+  out.twc = twcTop_(o);   // v191 技能認證最高等級（參觀的人也看得到）
+  if (mine) out.twcs = twcList_(o, r[C.code]);   // v191 自己的認證清單（含編號，可查看、下載）
   if (mine) {   // v83
     var twp = twOf_(o), tdy = day_();   // v149
     out.fish = o.fish; out.dish = o.dish; out.ck = o.ck ? { d: o.ck.d, left: Math.max(0, num_(o.ck.e) - now), total: Math.max(1, num_(o.ck.e) - num_(o.ck.s || o.ck.e - 60000)) } : null;
     out.job = o.job ? { j: num_(o.job.j), left: Math.max(0, num_(o.job.e) - now), total: Math.max(1, num_(o.job.e) - num_(o.job.s || o.job.e - 60000)) } : null;
     out.jd = o.jd && o.jd.d === tdy ? num_(o.jd.n) : 0; out.fs = o.fs && o.fs.d === tdy ? num_(o.fs.n) : 0;
     out.cx = o.cx; out.cxc = o.cxc; out.bfr = num_(btOf_(o).fr); out.bsh = btOf_(o).sh;
-    out.tw = twPub_(twp);   // v149 五行塔：目前層數、今天剩幾次、下一層守衛、進行中的戰鬥
+    out.tw = twPub_(twp, o);   // v149 五行塔：目前層數、今天剩幾次、下一層守衛、進行中的戰鬥
     var gG = guardsGet_(), gu = guOf_(o), myCode = String(r[C.code]).toUpperCase();   // v84 守護
     out.gu = { sand: gu.sand, sd: gu.sd, sp: gu.sp, t: gu.t, cd: gu.cd, bd: gu.bd, gn: num_(gu.gn), gc: num_(gu.gc), gmax: GUARD_DAY_MAX, pend: guardPend_(o, gG, myCode, now), mine: Object.keys(gG).filter(function (is) { return gG[is].code === myCode && num_(gG[is].e) > now; }).map(function (is) { return { is: is, bk: gG[is].bk, e: gG[is].e, shd: num_(gG[is].shd) > now ? gG[is].shd : 0 }; }) };
     if (out.gu.pend) { try { out.gu.prev = guardPrev_(r, o, gG, myCode, now); } catch (e) {} }   // v162
     out.skills = EL_KEYS.map(function (el) { return { el: el, pct: Math.round(skillPct_(o, el) * 100) }; }).filter(function (x) { return x.pct > 0; });
     var cdm = cadOf_(o); out.cad = { p: num_(cdm.p), t: num_(cdm.t) };   // v150
-    var twN = twOf_(o), twG = num_(twN.fl) < TW_FLOORS ? twGuard_(twN.wk, num_(twN.fl) + 1) : null; out.twHeart = {}; o.pets.forEach(function (p) { if (isBeast_(p.k)) out.twHeart[p.id] = twStart_(p, twG); });   // v153 已含下一層的相剋
+    // v192 五行塔改組隊：每隻的心改在 out.tw.team
   }
   if (mine) { out.open = r[C.open] !== '否'; out.vis = o.vis.map(function (x) { return { n: x.n, a: x.a, t: x.t, f: x.f }; }); out.veg = o.veg; out.rules = { house: HOUSE, houseMs: HOUSE_MS, fieldMs: FIELD_MS, decoMs: DECO_MS, field: FIELD, deco: DECO,
     up: UPC, upPts: FT_PTS, upMult: LV_MULT, treeMax: TREE_MAX, treeCost: Array.apply(null, Array(TREE_MAX)).map(function (x, n) { return o.starterTree && n===0 ? {} : treeCost_(n); }), treeGrow: TREE_GROW, treeEvery: TREE_EVERY, treeCap: TREE_CAP, veg: VEG, animals: ANIMALS, fruitFood: FRUIT_FOOD,
     guard: { ms: GUARD_MS, drop: GUARD_DROP_MS, drops: GUARD_DROPS, pass: GUARD_PASS, n: GQ_N, day: GT_DAY, cd: GUARD_CD, readMax: GUARD_READ_MAX, sandDay: SAND_DAY, sandIsles: SAND_ISLES, sandLv: SAND_LV, split: SPLIT, boards: Object.keys(qbank_()).filter(function (k) { return BOARD_NAME[k] && !NO_GUARD[k] && (qbank_()[k] || []).filter(function (qq) { return qq.n; }).length >= GQ_N; }) },
-    fishDay: FISH_DAY, fishFood: FISH_FOOD, dish: DISH, jobs: JOBS, jobDay: JOB_DAY, skill: SKILL, cxRow: CX_ROW, cxCol: CX_COL, cxAll: CX_ALL, awCost: AW_COST, twFloors: TW_FLOORS, tw: { tries: TW_TRIES, heart: TW_HEART, awHeart: TW_AW_HEART, atk: TW_ATK, hurt: TW_HURT, sec: TW_SEC, boss: TW_BOSS, prize: TW_PRIZE, retry: RETRY_DIA }, beastLvMax: BEAST_LV_MAX,
+    fishDay: FISH_DAY, fishFood: FISH_FOOD, dish: DISH, jobs: JOBS, jobDay: JOB_DAY, skill: SKILL, cxRow: CX_ROW, cxCol: CX_COL, cxAll: CX_ALL, awCost: AW_COST, twFloors: TW_FLOORS, tw: { regen: TW_REGEN, wait: TW_WAIT, healDia: TW_HEAL_DIA, heart: TW_HEART, awHeart: TW_AW_HEART, atk: TW_ATK, hurt: TW_HURT, sec: TW_SEC, boss: TW_BOSS, prize: TW_PRIZE, retry: RETRY_DIA }, beastLvMax: BEAST_LV_MAX,
     land: LAND, landMs: LAND_MS, landShip: LAND_SHIP, templeShip: TEMPLE_SHIP, shipNames: SHIPS.map(function (x) { return x.name; }), houseCap: HOUSE_CAP, decoCap: DECO_CAP, rushDia: RUSH_DIA, rushMax: RUSH_MAX, rushBigMin: RUSH_BIG_MIN, retryDia: RETRY_DIA, sandDia: SAND_DIA, temple: TEMPLE, templeNeed: TEMPLE_NEED, templeMs: TEMPLE_MS, templeOpen: TEMPLE_OPEN, garden: GARDEN, facMs: FAC_MS, depotPct: DEPOT_PCT,
     fac: (function () { var m = {}; Object.keys(FAC).forEach(function (k) { var x = FAC[k], c = [null]; for (var l = 1; l <= x.max; l++) c.push(facCost_(k, l)); m[k] = { name: x.name, res: x.res || '', xl: x.xl, max: x.max, cost: c, r: x.r || null, cap: x.cap || null }; }); return m; })() }; }
   else out.watered = wd.indexOf(out.fid) >= 0;
@@ -2891,16 +2951,16 @@ function isleAct_(a, q, r, me) {
     if (rw.bfruit) btOf_(o).fr += rw.bfruit;
     o.cxc[cc] = 1; out.got = { k: rw.dia ? 'dia' : 'bfruit', n: rw.dia || rw.bfruit }; out.log = ['圖鑑', cc];
     if (cc === 'all') { guOf_(o).sand += SAND_CX; out.got.sand = SAND_CX; }
-  } else if (a === 'twgo') {   // v149 五行塔：帶一隻神獸開始挑戰下一層
-    if (o.tl < 2) return { err: 'needtemple', need: 2 };
-    var tw = twOf_(o), tp = null;
+  } else if (a === 'twgo') {   // v149 五行塔：開始挑戰下一層（v192 改成 5 隻神獸組隊輪流上陣，心跨層保留）
+    var tw = twOf_(o), tm = twSync_(o, tw, now);
     if (tw.b) { out.tw = { b: 1 }; return out; }   // 有打到一半的戰鬥：直接接著打
     if (num_(tw.fl) >= TW_FLOORS) return { err: 'twtop' };
-    if (num_(tw.n) >= TW_TRIES + num_(tw.x)) return { err: 'twlost' };
-    o.pets.forEach(function (p) { if (p.id === String(q.id || '') && isBeast_(p.k)) tp = p; });
-    if (!tp) return { err: 'bad' };
-    var g = twGuard_(tw.wk, num_(tw.fl) + 1), hh = twStart_(tp, g);
-    tw.b = { fl: g.fl, id: tp.id, k: tp.k, el: ANIMALS[tp.k].beast, aw: tp.aw ? 1 : 0, hp: hh, mx: hh, ghp: g.hp, gmx: g.hp, gel: g.el === '*' ? EL_KEYS[Math.floor(Math.random() * 5)] : g.el, hard: 0, allH: 1, qn: 0, q: null };
+    if (Object.keys(tm).length < 5) return { err: 'tw5' };
+    if (num_(tw.wp) && now < num_(tw.wp) + TW_WAIT) return { err: 'twwait', left: num_(tw.wp) + TW_WAIT - now };
+    if (!twAct_(tw)) return { err: 'twwait', left: TW_REGEN - (now - num_(tw.rt)) };
+    tw.wp = 0;
+    var g = twGuard_(tw.wk, num_(tw.fl) + 1);
+    tw.b = { fl: g.fl, ghp: g.hp, gmx: g.hp, gel: g.el === '*' ? EL_KEYS[Math.floor(Math.random() * 5)] : g.el, hard: 0, allH: 1, qn: 0, q: null };
     if (q.lv != null) { var ge = twQ_(o, tw, q.lv, now); if (ge) { tw.b = null; return ge; } }   // v151 出戰時一起選難度：一次呼叫就出題（少等一趟）
     out.tw = { b: 1 };
   } else if (a === 'twq') {   // v149 選難度出一題（1 簡單／2 普通／3 困難；答案不給前台）
@@ -2909,32 +2969,36 @@ function isleAct_(a, q, r, me) {
     if (tw.b.q) { out.tw = { b: 1 }; return out; }   // 這題還沒答：不能換難度重抽
     var qe = twQ_(o, tw, q.lv, now); if (qe) return qe;
     out.tw = { b: 1 };
-  } else if (a === 'twa') {   // v149 作答：答對打守衛，答錯扣自己的心（超過時間算答錯）
-    var tw = twOf_(o), b = tw.b;
+  } else if (a === 'twa') {   // v149 作答：答對打守衛；答錯扣目前上陣那隻的心（v192 剋對手少扣 1、被剋多扣 1；心用完換下一隻，5 隻都倒下才算輸）
+    var tw = twOf_(o), b = tw.b, tm = twSync_(o, tw, now);
     if (!b || !b.q) return { err: 'twnob' };
-    var z = b.q, qq = (qbank_()[z.b] || [])[z.i], g = twGuard_(tw.wk, b.fl), k = Math.floor(num_(q.k));
+    var z = b.q, qq = (qbank_()[z.b] || [])[z.i], g = twGuard_(tw.wk, b.fl), k = Math.floor(num_(q.k)), act = twAct_(tw);
     if (!qq) { b.q = null; return { err: 'noq' }; }
+    if (!act) { b.q = null; tw.b = null; tw.wp = now; return { err: 'twwait', left: TW_WAIT }; }
     var late = now - num_(z.t) > z.sec * 1000 + TW_GRACE, right = !late && q.k != null && z.pm[k] === num_(qq.a);
-    var r1 = { ok: right, late: late ? 1 : 0, ans: z.pm.indexOf(num_(qq.a)), w: qq.w || '', lv: z.lv };
+    var r1 = { ok: right, late: late ? 1 : 0, ans: z.pm.indexOf(num_(qq.a)), w: qq.w || '', lv: z.lv, who: act };
     if (right) {
       r1.dmg = TW_ATK[z.lv]; b.ghp = Math.max(0, b.ghp - r1.dmg);
       if (z.lv === 3) { b.hard = num_(b.hard) + 1; tw.hq = num_(tw.hq) + 1; r1.cad = cadAdd_(o, CAD_TW_HARD, now); } else b.allH = 0;
       qsWrong_(o, z.b, z.i, false);
     } else {
-      r1.hurt = TW_HURT[z.lv]; b.hp = Math.max(0, b.hp - r1.hurt); b.allH = 0;
+      var mel = ANIMALS[act].beast, gel2 = b.gel || g.el, adj = gel2 === '*' ? 0 : EL_BEAT[mel] === gel2 ? -1 : EL_BEAT[gel2] === mel ? 1 : 0;
+      r1.hurt = Math.max(1, TW_HURT[z.lv] + adj); r1.adj = adj; tw.h[act] = Math.max(0, num_(tw.h[act]) - r1.hurt); b.allH = 0;
+      if (!tw.h[act]) { r1.down = act; r1.next = twAct_(tw); }
       if (g.heal && b.ghp > 0) { r1.heal = Math.min(g.heal, b.gmx - b.ghp); b.ghp += r1.heal; }
       qsWrong_(o, z.b, z.i, true);
     }
     b.q = null;
     if (b.ghp <= 0) {   // 過關
-      tw.fl = b.fl; tw.top = Math.max(num_(tw.top), tw.fl); tw.t = now; tw.bk = b.k; tw.b = null;
-      var tc = 2 + Math.floor(tw.fl / 5), gl = [];
+      tw.fl = b.fl; tw.top = Math.max(num_(tw.top), tw.fl); tw.t = now; tw.bk = act; tw.b = null;
+      var tc = 2 + Math.floor(Math.min(tw.fl, 30) / 5), gl = [];   // v191 31 層起每層金幣維持第 30 層的量（避免金幣暴增）
       if (b.allH) tc *= 2;
       out.add = tc; gl.push({ k: 'coin', n: tc, x2: b.allH ? 1 : 0 });
       if (g.boss) { btOf_(o).fr += 2; gl.push({ k: 'bfruit', n: 2 }); if (Math.random() < SAND_TOWER_P) { guOf_(o).sand++; gl.push({ k: 'sand', n: 1 }); } }
-      if (tw.fl === 10) { var sp = BT_PARTS[Math.floor(Math.random() * 3)], sk = b.k + '.' + sp; btOf_(o).sh[sk] = num_(btOf_(o).sh[sk]) + 1; gl.push({ k: 'shard', n: 1, b: b.k, part: sp }); }
+      if (tw.fl === 10) { var sp = BT_PARTS[Math.floor(Math.random() * 3)], sk = act + '.' + sp; btOf_(o).sh[sk] = num_(btOf_(o).sh[sk]) + 1; gl.push({ k: 'shard', n: 1, b: act, part: sp }); }
       if (tw.fl === 20) { r[C.dia] = num_(r[C.dia]) + 2; r[C.tdia] = num_(r[C.tdia]) + 2; gl.push({ k: 'dia', n: 2 }); }
-      if (tw.fl === TW_FLOORS) {   // 登頂：守護寶箱＋🍑3
+      twcGrant_(o, now).forEach(function (cf) { gl.push({ k: 'cert', n: cf }); });   // v191 技能認證
+      if (tw.fl === TW_FLOORS) {   // 登頂（v191 改成第 100 層）：守護寶箱＋🍑3
         r[C.dia] = num_(r[C.dia]) + 1; gl.push({ k: 'chest', n: 1 });
         var big = Math.floor(Math.random() * 4);
         if (big === 0) { out.add += 20; gl.push({ k: 'coin', n: 20 }); }
@@ -2946,14 +3010,18 @@ function isleAct_(a, q, r, me) {
       r1.cad = cadAdd_(o, CAD_TW_FL + (g.boss ? CAD_TW_BOSS : 0), now);   // v150 CAD 總積分
       r1.win = 1; r1.got = gl; out.log = ['五行塔', '第 ' + tw.fl + ' 層過關' + (b.allH ? '（全困難）' : '')];
       try { CacheService.getScriptCache().remove('top8'); } catch (e) {}
-    } else if (b.hp <= 0) {   // 落敗：用掉一次
-      tw.n = num_(tw.n) + 1; tw.b = null; r1.lose = 1; out.log = ['五行塔', '第 ' + b.fl + ' 層落敗'];
+    } else if (!twAct_(tw)) {   // 5 隻都倒下：要等修復
+      tw.b = null; tw.wp = now; r1.lose = 1; out.log = ['五行塔', '第 ' + b.fl + ' 層全隊倒下'];
     }
+    r1.team = twTeamPub_(o, tw, now);
     out.tw = r1;
-  } else if (a === 'twquit') {   // v149 放棄這層（算輸一次）
-    var tw = twOf_(o);
-    if (!tw.b) return { err: 'twnob' };
-    out.log = ['五行塔', '第 ' + tw.b.fl + ' 層放棄']; tw.n = num_(tw.n) + 1; tw.b = null; out.tw = { lose: 1 };
+  } else if (a === 'twquit') {   // v192 休息一下：戰鬥與剩下的心都保留（舊版「放棄這層」不再扣次數）
+    out.tw = { pause: 1 };
+  } else if (a === 'tword') {   // v192 指定哪一隻先上陣
+    var tw = twOf_(o), tm = twSync_(o, tw, now), fk = String(q.k || '');
+    if (!tm[fk]) return { err: 'bad' };
+    tw.ord = [fk].concat(tw.ord.filter(function (x) { return x !== fk; }));
+    out.tw = { team: twTeamPub_(o, tw, now) };
   } else if (a === 'awaken') {   // v83 覺醒
     if (o.tl < 3) return { err: 'needtemple', need: 3 };   // v149 覺醒改神殿 Lv3
     var ap = null; o.pets.forEach(function (p) { if (p.id === String(q.id || '') && isBeast_(p.k)) ap = p; });
@@ -2980,7 +3048,7 @@ function isleAct_(a, q, r, me) {
     var dk2 = String(q.k || '');
     if (dk2 === 'guard') return { err: 'noretry' };   // v137 守護試煉每天 1 次，不能花鑽石重考
     if (num_(r[C.dia]) < RETRY_DIA) return { err: 'few', miss: { dia: RETRY_DIA - num_(r[C.dia]) } };
-    if (dk2 === 'tower') { var dtw = twOf_(o); if (num_(dtw.n) < TW_TRIES + num_(dtw.x)) return { err: 'bad' }; dtw.x = num_(dtw.x) + 1; }   // v149 今天的次數用完：多一次
+    if (dk2 === 'tower') { var dtw = twOf_(o), dtm = twSync_(o, dtw, now); if (dtw.ord.every(function (kk) { return num_(dtw.h[kk]) >= twMax_(dtm[kk]); }) && !num_(dtw.wp)) return { err: 'bad' }; dtw.ord.forEach(function (kk) { dtw.h[kk] = twMax_(dtm[kk]); }); dtw.wp = 0; dtw.rt = now; out.tw = { team: twTeamPub_(o, dtw, now) }; }   // v192 💎2 立刻修復：全隊的心回滿
     else return { err: 'bad' };
     r[C.dia] = num_(r[C.dia]) - RETRY_DIA; out.log = ['再挑戰', dk2 + ' 💎' + RETRY_DIA];
   } else if (a === 'buysand') {   // v85 用 💎 3 換 1 把五行結界砂

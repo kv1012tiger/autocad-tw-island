@@ -518,7 +518,7 @@ var S = 50, F = 5, TB = 19, BX = F, BY = TB + F, W = S * 8 + F * 2, HH = TB + S 
 var LevelNames = ['', '簡單', '普通', '高手', '大師', '宗師'], LV = [3, 4, 5];
 var PlayerSec = [0, 60, 45, 30, 20, 25], AiSec = [0, 3, 5, 6, 16, 26], DuoSec = 30;   /* v179 難度各升一級：電腦每步最長 約 5／15／25 秒；v181 宗師玩家限時 15→25 秒，跟電腦一樣 */
 /* 押金幣（v179）：開局先扣 STAKE 枚（贏了也不退），贏了扭蛋島抽獎次數 +DRAWS；輸了不退、v183 和局退回押注；無翻無吃 50 步和局（v185，剩 10 步上方顯示倒數）、可提和、來回走子限制、禁止長捉 */
-var STAKE = [0, 0, 0, 3, 5, 10], DRAWS = [0, 0, 0, 1, 2, 3], DAYMAX = 5;
+var STAKE = [0, 0, 0, 3, 5, 10], DRAWS = [0, 0, 0, 1, 2, 3], DAYMAX = 3;   // v192 每天 3 局押金幣：高手→大師→宗師 依序各 1 局
 function In(b, x, y) { return x >= b[0] && y >= b[1] && x < b[0] + b[2] && y < b[1] + b[3]; }
 
 /* ------------------------------------------------------------ 音效（2 方波＋三角波＋雜訊，樂曲重新編寫） */
@@ -799,7 +799,8 @@ function Restart() {
   if (!G.VsAi || !coin) { G.stake = null; Deal(); setFull(true); Begin(); return; }
   var st = API ? API.state() : null, lv = G.Level;
   if (!st || !st.login) { flash('要先登島才能押金幣，或選「練習」直接玩'); if (API && API.login) API.login(); return; }
-  if (st.left != null && st.left <= 0) { flash('今天 ' + DAYMAX + ' 局押金幣都下完了，選「練習」還可以繼續玩'); return; }
+  if (st.left != null && st.left <= 0) { flash('今天 ' + DAYMAX + ' 局押金幣（高手、大師、宗師各 1 局）都下完了，選「練習」還可以繼續玩'); return; }
+  if (st.next && lv !== st.next) { G.Level = lv = st.next; flash('押金幣要依序下：今天下一局是「' + LevelNames[lv] + '」，已幫你換好，再按一次開始'); ui(); return; }
   if ((st.coins || 0) < STAKE[lv]) { flash('金幣不夠：' + LevelNames[lv] + '要押 ' + STAKE[lv] + ' 枚，你有 ' + (st.coins || 0) + ' 枚'); Audio.Play('deny'); return; }
   G.busy = true; G.stake = null; Deal(); G.State = 'Dealing'; setFull(true); flash('發牌中…');
   /* 網路斷掉時下一次用同一個編號再送，後台不會重複扣 */
@@ -1297,7 +1298,8 @@ function menuHTML() {
   h += '<div class="row2">' + B('ai', '🤖 對電腦', G.VsAi ? 'on' : '', G.busy) + B('duo', '👥 雙人', G.VsAi ? '' : 'on', G.busy) + '</div>';
   if (G.VsAi) {
     h += '<div class="lvs">' + LV.map(function (n) {
-      return B('lv' + n, '<b>' + LevelNames[n] + '</b><small>' + (coin ? '押 🪙 ' + STAKE[n] + '</small><small>贏了扭蛋 +' + DRAWS[n] + ' 次' : '練習不押') + '</small><small>你每步 ' + PlayerSec[n] + ' 秒</small>', n === lv ? 'on' : '', G.busy);
+      var used = coin && st && st.login && st.left != null && (st.next ? n < st.next : true), lock = coin && st && st.next && n > st.next;
+      return B('lv' + n, '<b>' + LevelNames[n] + '</b><small>' + (coin ? (used ? '✅ 今天下過了' : lock ? '🔒 先下完' + LevelNames[n - 1] : '押 🪙 ' + STAKE[n]) + '</small><small>贏了扭蛋 +' + DRAWS[n] + ' 次' : '練習不押') + '</small><small>你每步 ' + PlayerSec[n] + ' 秒</small>', n === lv ? 'on' : '', G.busy);
     }).join('') + '</div>';
     h += '<div class="row2">' + B('coin', '🪙 押金幣', coin ? 'on' : '', G.busy) + B('free', '🎲 練習（不押）', coin ? '' : 'on', G.busy) + '</div>';
   } else h += '<div class="row2">' + B('t30', '⏱️ 每步 ' + DuoSec + ' 秒', G.Timed ? 'on' : '', G.busy) + B('t0', '♾️ 不限時', G.Timed ? '' : 'on', G.busy) + '</div>';
@@ -1306,7 +1308,7 @@ function menuHTML() {
   var info = '';
   if (G.VsAi && coin) {
     if (!st || !st.login) info = '登島後才能押金幣；選「練習」不用登島也能玩';
-    else info = '🪙 金幣 <b>' + (st.coins || 0) + '</b> 枚・今天還有 <b>' + (st.left == null ? '…' : st.left) + '</b> 局押金幣（每天 ' + DAYMAX + ' 局）';
+    else info = '🪙 金幣 <b>' + (st.coins || 0) + '</b> 枚・今天還有 <b>' + (st.left == null ? '…' : st.left) + '</b> 局押金幣（每天高手→大師→宗師依序各 1 局，最多扭蛋 +6 次）';
   } else info = G.VsAi ? '練習局不押金幣，也不會有獎勵' : '兩個人輪流用同一支手機下，不押金幣';
   h += '<p class="inf">' + info + '</p>' + B('snd', SND[Audio.Mode], 'sm');
   return h;
@@ -1382,7 +1384,7 @@ function layout() {
 window.addEventListener('resize', function () { layout(); });
 function fit() { if (API && API.size && !G.full) API.size(Math.ceil($('wrap').getBoundingClientRect().height) + 4); }
 if (window.ResizeObserver) new ResizeObserver(fit).observe($('wrap'));
-window.bqSync = function () { if (G.stake && G.stake.pend && !G.stake.sending) settle(); ui(); };
+window.bqSync = function () { if (G.stake && G.stake.pend && !G.stake.sending) settle(); var st = API ? API.state() : null; if (st && st.next && G.VsAi && wager() && G.State === 'Title') G.Level = st.next; ui(); };   // v192 押金幣時自動選今天該下的等級
 window.bqLeave = function () { Audio.Off(); if (G.full) { try { if (API && API.full) API.full(false); } catch (e) {} } };
 window.BQG = G; /* 測試用 */
 G.Level = (function () { try { var v = +localStorage.getItem('aikb-bq-lv'); return LV.indexOf(v) >= 0 ? v : 3; } catch (e) { return 3; } })();
