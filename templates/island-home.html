@@ -1487,6 +1487,16 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .mi-fd .bar i{display:block;height:100%;background:linear-gradient(90deg,#86efac,#22c55e)}
 .mi-fd small{display:block;margin-top:4px;color:var(--muted);font-size:13px}
 .mi-seeds{display:flex;flex-wrap:wrap;gap:6px}
+.pcard-ov{position:fixed;inset:0;z-index:9000;background:rgba(3,14,22,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.pcard{width:min(360px,100%);background:linear-gradient(180deg,#123c52,#0b2a3b);border:2px solid #ffd166;border-radius:20px;padding:16px 18px 14px;text-align:center;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.pcard h4{margin:4px 0 2px;font-size:1.25rem}.pc-sub{margin:0 0 10px;opacity:.8;font-size:.9rem}
+.pc-art{display:flex;justify-content:center;align-items:center;min-height:120px;border-radius:16px;background:radial-gradient(circle,rgba(255,214,107,.28),transparent 70%)}.pc-art svg{max-width:100%;height:auto}.pc-emo{font-size:72px}
+.pc-tag{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:999px;background:#ffd166;color:#3a2400;vertical-align:middle}.pc-tag.sh{background:#c7a6ff}
+.pc-kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;text-align:left;margin:8px 0 4px;font-size:.95rem}.pc-kv span{opacity:.75}.pc-kv small{font-weight:400;opacity:.75}
+.pc-st{color:#ffd166;letter-spacing:1px;margin-left:4px}.pc-st i{font-style:normal;opacity:.3}
+.pc-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:6px}.pc-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd166,#ff8a3d)}.pc-bar.aff i{background:linear-gradient(90deg,#ff8fb8,#ff4f8b)}
+.pcard>.btn{margin-top:10px}
+button.mi-pc{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:inherit}
 .bs-f{margin-bottom:8px}.bs-f>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,209,102,.35)}.bs-f>summary::-webkit-details-marker{display:none}.bs-f>summary .bs-e{font-size:26px;line-height:1}.bs-f>summary small{opacity:.75}.bs-f>summary i{margin-left:auto;font-style:normal;font-size:.8rem;opacity:.85}.bs-f>summary i::after{content:'點開 ▸'}.bs-f[open]>summary i::after{content:'收起 ▾'}.bs-f>.bs-l{margin-top:8px}
 .bs-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.bs-b{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:16px;text-align:left;touch-action:manipulation}.bs-b .bs-e{font-size:26px;line-height:1}.bs-b b{display:block;font-size:14.5px}.bs-b small{display:block;margin-top:2px;font-size:12.5px;font-weight:400;opacity:.9}.bs-b.arm{background:rgba(239,68,68,.22);border-color:#f87171}.bs-b.arm small{font-weight:800;opacity:1}.bs-b:disabled{opacity:.6;cursor:default}
 .mi-seeds .mb-b small{display:block;font-size:11.5px;font-weight:400;opacity:.8}
@@ -4685,6 +4695,19 @@ var PV_SIZE=[0,58,64,70],BEAST_SCALE=1.5;   /* 神獸比一般寵物大 1.5 倍 
 var BEAST_BASE={dragon:105,phoenix:85,qilin:100,tiger:90,tortoise:120};
 function beastHp(k,iv,lv){return Math.round((BEAST_BASE[k]||100)*(1+(iv||0)/31*0.5)*(1+((lv||1)-1)*0.15))}
 function beastIcon(k,p){return IslandBeasts.icon(k,p)}
+/* v191 參觀別人的小島：點寵物或清單看資料卡（神獸：等級、IV、HP、親密度、覺醒、異色；一般寵物：等級、稱號、飽足度） */
+function ivStars(iv){var n=iv>=28?5:iv>=22?4:iv>=15?3:iv>=8?2:1;return '<span class="pc-st">'+'★★★★★'.slice(0,n)+'<i>'+'★★★★★'.slice(n)+'</i></span>'}
+function petCard(p,owner){if(!p)return;var old=document.querySelector('.pcard-ov');if(old)old.remove();var a=ANI[p.k]||['🐾',p.k],bk=PV_BEAST[p.k],o=document.createElement('div'),h;
+  o.className='pcard-ov';o.setAttribute('role','dialog');o.setAttribute('aria-label',p.n+' 的資料');
+  if(bk){var lv=p.lv||1,iv=p.iv||0,hp=beastHp(p.k,iv,lv),mx=beastHp(p.k,31,10),aff=p.aff||0,el=ELN[bk]||['',''],art='';try{art=IslandBeasts.render(p.k,Math.max(1,petStage(lv)),p,150)}catch(e){art=petIcon(p)}
+    h='<div class="pc-art el-'+bk+'">'+art+'</div><h4>'+esc(p.n)+(p.aw?' <span class="pc-tag aw">👑 覺醒</span>':'')+(p.sh?' <span class="pc-tag sh">✨ 異色</span>':'')+'</h4><p class="pc-sub">'+a[1]+'・'+el[0]+' '+el[1]+'屬性'+(owner?'・'+esc(owner)+' 的神獸':'')+'</p>'+
+      '<div class="pc-kv"><span>等級</span><b>Lv '+lv+' / 10</b><span>個體值 IV</span><b>'+iv+' / 31 '+ivStars(iv)+'</b><span>HP 戰力</span><b>'+hp+' <small>（最高 '+mx+'）</small></b></div>'+
+      '<div class="pc-bar"><i style="width:'+Math.round(hp/mx*100)+'%"></i></div>'+
+      '<div class="pc-kv"><span>親密度</span><b>'+aff+(lv<10?'<small>（下一級還差 '+(10-aff%10)+'）</small>':'<small>（已滿級）</small>')+'</b></div><div class="pc-bar aff"><i style="width:'+(lv>=10?100:(aff%10)*10)+'%"></i></div>';
+  }else{var full=p.full==null?null:p.full;h='<div class="pc-art pc-emo">'+petIcon(p)+'</div><h4>'+esc(p.n)+'</h4><p class="pc-sub">'+a[1]+(owner?'・'+esc(owner)+' 的寵物':'')+'</p><div class="pc-kv"><span>等級</span><b>Lv '+(p.lv||1)+' '+petTitle(p.lv||1)+'</b>'+(full!=null?'<span>飽足度</span><b>'+full+'%</b>':'')+'</div>'+(full!=null?'<div class="pc-bar"><i style="width:'+full+'%"></i></div>':'')}
+  o.innerHTML='<div class="pcard">'+h+'<button class="btn btn-ghost btn-sm" type="button" data-pcx>關閉</button></div>';
+  o.addEventListener('click',function(e){if(e.target===o||e.target.closest('[data-pcx]'))o.remove()});document.body.appendChild(o)}
+document.addEventListener('click',function(e){var t=e.target.closest('[data-vpet]');if(!t||!MI.data)return;var p=(MI.data.pets||[]).filter(function(x){return String(x.id)===t.dataset.vpet})[0];if(p)petCard(p,MI.data.mine?'':MI.data.nick)});
 function petIcon(p){return PV_BEAST[p.k]?beastIcon(p.k,p):(ANI[p.k]||['🐾'])[0]}
 var PV_BEAST={dragon:'water',phoenix:'fire',qilin:'wood',tiger:'metal',tortoise:'earth'};
 function petStageP(p){if(!ANI[p.k])return 0;var s0=petStage(p.lv);return PV_BEAST[p.k]?Math.max(1,s0):s0}
@@ -5218,7 +5241,7 @@ function paintMineRaw(){
     var growing=d.f.some(function(c){return c&&cropView(c).left>0});
     if(!d.friend)o+=strangerBox();else o+='<div class="p-sec"><h4>💧 幫忙澆水</h4><p class="mi-note">每天可以幫每位好友澆一次水：他的菜提早 1 小時長好，你也會拿到 1 個隨機物資。</p>'+
       (d.watered?'<button class="btn btn-ghost btn-sm" type="button" disabled>💧 今天已經澆過水了</button>':growing?'<button class="btn btn-primary btn-sm" type="button" data-mwater>💧 幫 '+esc(d.nick)+' 澆水</button>':'<button class="btn btn-ghost btn-sm" type="button" disabled>他的田裡現在沒有在長的菜</button>')+'</div>';
-    if(d.pets.length)o+='<div class="p-sec"><h4>🐾 '+esc(d.nick)+' 的寵物</h4><div class="mi-pets">'+d.pets.map(function(p){var a=ANI[p.k]||['🐾',''];return '<div class="mi-pc"><span class="mi-pe">'+petIcon(p)+'</span><div><b>'+esc(p.n)+'</b><small>'+a[1]+'・Lv'+p.lv+' '+petTitle(p.lv)+'</small></div></div>'}).join('')+'</div></div>';
+    if(d.pets.length)o+='<div class="p-sec"><h4>🐾 '+esc(d.nick)+' 的寵物</h4><div class="mi-pets">'+d.pets.map(function(p){var a=ANI[p.k]||['🐾',''];return '<button class="mi-pc" type="button" data-vpet="'+esc(p.id||'')+'" aria-label="看 '+esc(p.n)+' 的資料"><span class="mi-pe">'+petIcon(p)+'</span><div><b>'+esc(p.n)+'</b><small>'+a[1]+'・Lv'+p.lv+' '+(PV_BEAST[p.k]?'IV '+(p.iv||0)+(p.aw?' 👑':'')+(p.sh?' ✨':''):petTitle(p.lv))+'</small></div></button>'}).join('')+'</div></div>';
     box.innerHTML=o;fitIslandItems();pwStart();return;
   }
   var R=d.rules,w=COINS.get(),fruit=(w.bag||{}).fruit||0;
@@ -5635,7 +5658,7 @@ pBody.addEventListener('click',function(e){
     var nn=prompt('幫'+np.n+'取個新名字（最多 8 個字）：',np.n);if(nn===null)return;nn=nn.trim().slice(0,8);var nk=np.id,nv=nn||(ANI[np.k]||['',''])[1];if(nv===np.n)return;
     fastAct({a:'petname',id:nk,name:nn},t,function(dd){dd.pets.forEach(function(x){if(x.id===nk)x.n=nv})},function(){toast('✏️ 改名為「'+nv+'」')});return}
   if(d.mpet!=null){var mp=MI.data&&MI.data.pets.filter(function(x){return x.id===d.mpet})[0];if(!mp)return;
-    if(!MI.data.mine){petFx(d.mpet,'joy');fxAt(t,['👋','💕','✨']);toast('👋 '+mp.n+' 跟你打招呼');return}
+    if(!MI.data.mine){petFx(d.mpet,'joy');fxAt(t,['👋','💕','✨']);petCard(mp,MI.data.nick);return}   /* v191 參觀時點寵物：打開資料卡 */
     PW.sel=t.getAttribute('data-pid');PW.selId=mp.id;var ms=PW.st[PW.sel];if(ms)ms.mood='';
     if(mp.patted){petFx(mp.id,'hm',700);pwStart();fxAt(t,['💗']);toast(mp.n+' 蹭蹭你～今天已經摸過了，可以餵牠吃東西');return}
     patId=mp.id}
