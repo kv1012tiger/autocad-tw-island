@@ -1504,6 +1504,7 @@ button.mi-pc{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;
 .twc-bdb{border:0;background:none;padding:0;cursor:pointer;font:inherit}.twc-vf{margin-top:10px;padding-top:8px;border-top:1px dashed rgba(148,163,184,.5)}.twc-vr{display:flex;gap:6px}.twc-vr input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid #94a3b8;font:inherit;text-transform:uppercase}
 .twc-ov{position:fixed;inset:0;z-index:9600;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(2,6,23,.82)}.twc-box{max-width:min(96vw,900px);max-height:96vh;overflow:auto;text-align:center;color:#f8fafc}.twc-box img{width:100%;height:auto;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6)}.twc-act{display:flex;gap:8px;justify-content:center;margin:10px 0}.twc-box .mi-note{color:#e2e8f0}
 .twc-flag{position:absolute;left:4%;top:6%;z-index:6;display:flex;flex-direction:column;align-items:center;border:0;background:none;cursor:pointer;padding:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}.twc-flag i{font-style:normal;font-size:26px;line-height:1}.twc-flag b{font-size:16px;margin-top:-6px}
+.tw-pick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.tw-pk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:12px;border:2px solid rgba(148,163,184,.35);background:rgba(148,163,184,.12);color:inherit;font:inherit;cursor:pointer}.tw-pk.on{border-color:#22c55e;background:rgba(34,197,94,.16)}.tw-pk b{font-size:13px}.tw-pk small{font-size:11px;opacity:.85}.twx-hl{display:block}
 .tw-team{display:flex;flex-direction:column;gap:6px;margin:6px 0 8px}.tw-tm{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:rgba(148,163,184,.12);border:1px solid rgba(148,163,184,.35)}.tw-tm.on{border-color:#f59e0b;background:rgba(245,158,11,.14)}.tw-tm.down{opacity:.5}
 .tw-tmi svg{width:40px;height:40px}.tw-tmi{flex:0 0 auto;font-size:30px}.tw-tmt{flex:1;min-width:0;display:flex;flex-direction:column}.tw-tmt em{font-style:normal;font-size:11px;color:#b45309;font-weight:800}.tw-tmt small{font-size:12px;opacity:.85}.tw-tmh{font-size:11px;letter-spacing:-1px;word-break:break-all}
 .twx-team{display:flex;justify-content:center;gap:6px;margin:6px 0}.twx-team span{display:flex;flex-direction:column;align-items:center;padding:3px 5px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}.twx-team span.on{border-color:#fde047;background:rgba(253,224,71,.18)}.twx-team span.down{opacity:.4;filter:grayscale(1)}.twx-team svg{width:30px;height:30px}.twx-team small{font-size:11px}
@@ -1923,7 +1924,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 
 <script src="assets/js/beasts.js?v=dbeb7dbc"></script>
 <script src="assets/js/pets.js?v=76f5fb78"></script>
-<script src="assets/js/coins.js?v=7e7e8411"></script>
+<script src="assets/js/coins.js?v=99d9e238"></script>
 <script src="assets/bet/bgm.js?v=2026121501"></script>
 <script>
 (function(){
@@ -4524,24 +4525,27 @@ function twLvFix(g,l){l=l||3;if(twLvOk(g,l))return l;return twLvOk(g,2)?2:3}
 function twAdj(k,gel){var el=PV_BEAST[k];return !gel||!el?0:TWB[el]===gel?-1:TWB[gel]===el?1:0}
 function twTeamOf(){return (((TW.d||{}).tw)||{}).team||{ord:[],n:0}}
 function twxAct(){var tm=twTeamOf();return (tm.ord||[]).filter(function(m){return m.k===tm.act})[0]||null}
-function twTeamHtml(tm,ctl){if(!tm||!tm.ord||!tm.ord.length)return '';return '<div class="tw-team">'+tm.ord.map(function(m,i){var on=m.k===tm.act;return '<div class="tw-tm'+(on?' on':'')+(m.h?'':' down')+'"><span class="tw-tmi">'+beastIcon(m.k,m)+'</span><span class="tw-tmt"><b>'+(i+1)+'. '+(m.aw?'👑':'')+esc(m.n)+(on?' <em>上陣中</em>':'')+'</b><small>Lv'+m.lv+'・'+ELN[PV_BEAST[m.k]][0]+' '+ELN[PV_BEAST[m.k]][1]+'・❤️ '+m.h+' / '+m.mx+'</small><span class="tw-tmh">'+twHearts(m.h,m.mx)+'</span></span>'+(ctl&&i?'<button class="btn btn-ghost btn-sm" type="button" data-tword="'+esc(m.k)+'" title="讓牠排第一個上陣">⬆️ 先上</button>':'')+'</div>'}).join('')+'</div>'}
+function twTeamHtml(tm,ctl){if(!tm||!tm.ord||!tm.ord.length)return '';return '<div class="tw-team">'+tm.ord.map(function(m,i){var on=m.k===tm.act;return '<div class="tw-tm'+(on?' on':'')+(m.h?'':' down')+'"><span class="tw-tmi">'+beastIcon(m.k,m)+'</span><span class="tw-tmt"><b>'+(i+1)+'. '+(m.aw?'👑':'')+esc(m.n)+(on?' <em>上陣中</em>':'')+'</b><small>Lv'+m.lv+'・'+ELN[PV_BEAST[m.k]][0]+' '+ELN[PV_BEAST[m.k]][1]+'・❤️ 心（血量） '+m.h+' / '+m.mx+'</small><span class="tw-tmh">'+twHearts(m.h,m.mx)+'</span></span>'+(ctl&&i?'<button class="btn btn-ghost btn-sm" type="button" data-tword="'+esc(m.k)+'" title="讓牠排第一個上陣">⬆️ 先上</button>':'')+'</div>'}).join('')+'</div>'}
 function twPaint(){
   var bx=$('twBox');if(!bx||V.t!=='temple')return;var d=TW.d,w=COINS.get();if(!TWX.open)clearInterval(TW.tm);
-  var head='<h4>🏯 五行塔</h4><p class="mi-note">集滿 <b>5 種神獸</b>就能挑戰，共 <b>100 層</b>、越高越難。5 隻神獸組隊<b>輪流上陣</b>：每回合選題目難度 🟢 簡單 1、🟡 普通 2、🔴 困難 3——答對打對手幾滴，答錯上陣的神獸扣幾顆心（剋對手少扣 1、被剋多扣 1），心用完自動換下一隻。神獸等級越高心越多（Lv1 3 顆～Lv10 8 顆，覺醒再 +2），所以培養越多強神獸越能爬高。五行相剋：💧水剋🔥火、🔥火剋⚙️金、⚙️金剋🌿木、🌿木剋⛰️土、⛰️土剋💧水。<b>不能回心</b>：還活著的神獸帶著剩下的心繼續打下一層；5 隻都倒下，今天就不能再挑戰，<b>每天台灣時間 0 點</b>全隊的心回滿，從原本的層數繼續爬。每 5 層一隻大魔王，每週一層數歸零、心回滿。</p>';
+  var head='<h4>🏯 五行塔</h4><p class="mi-note">有 <b>3 種神獸</b>就能挑戰，共 <b>100 層</b>、越高越難。每天出戰前<b>選 3 隻神獸</b>組隊<b>輪流上陣</b>（今天出戰後就不能換，明天 0 點可以重選）：每回合選題目難度 🟢 簡單 1、🟡 普通 2、🔴 困難 3——答對打對手幾滴，答錯上陣的神獸扣幾顆 ❤️ 心（血量）（剋對手少扣 1、被剋多扣 1），心用完自動換下一隻。神獸等級越高心（血量）越多（Lv1 3 顆～Lv10 8 顆，覺醒再 +2），所以培養越多強神獸越能爬高。五行相剋：💧水剋🔥火、🔥火剋⚙️金、⚙️金剋🌿木、🌿木剋⛰️土、⛰️土剋💧水。<b>不能回心</b>：還活著的神獸帶著剩下的心（血量）繼續打下一層；3 隻都倒下，今天就不能再挑戰，<b>每天台灣時間 0 點</b>全隊的心（血量）回滿，從原本的層數繼續爬。每 5 層一隻大魔王，每週一層數歸零、心回滿。</p>';
   if(!w.code){bx.innerHTML=head+'<button class="btn btn-primary btn-sm" type="button" data-twlogin>⚓ 登島後挑戰</button>';twcPaint();return}
   if(!d){bx.innerHTML=head+'<div id="twRk">'+twRankHtml()+'</div><p class="mi-note">載入中…</p>';twcPaint();return}   /* v195 小島資料還沒回來也先顯示排行榜 */
   var rk='<div id="twRk">'+twRankHtml()+'</div>',T=d.tw||{},B=T.b,R=(d.rules&&d.rules.tw)||{},tm=T.team||{ord:[],n:0},FL=(d.rules&&d.rules.twFloors)||100,o='';
-  if((tm.n||0)<5){var have={};(tm.ord||[]).forEach(function(m){have[m.k]=1});var miss=Object.keys(PV_BEAST).filter(function(k){return !have[k]});
-    bx.innerHTML=head+rk+'<p class="tw-st">🔒 要集滿 5 種神獸才能挑戰五行塔（目前 '+(tm.n||0)+' / 5），還缺：'+miss.map(function(k){return beastIcon(k)+' '+esc((ANI[k]||[])[1]||k)}).join('、')+'</p><p class="mi-note">到 🐲 神獸試煉島試煉，或到 🎁 扭蛋島抽神獸。</p>';twcPaint();return}
-  var g=T.next,full=tm.ord.every(function(m){return m.h>=m.mx});
+  var CAP=tm.cap||3;
+  if((tm.n||0)<CAP){var have={};(tm.pool||tm.ord||[]).forEach(function(m){have[m.k]=1});var miss=Object.keys(PV_BEAST).filter(function(k){return !have[k]});
+    bx.innerHTML=head+rk+'<p class="tw-st">🔒 要有 '+CAP+' 種神獸才能挑戰五行塔（目前 '+(tm.n||0)+' / '+CAP+'），還沒有：'+miss.map(function(k){return beastIcon(k)+' '+esc((ANI[k]||[])[1]||k)}).join('、')+'</p><p class="mi-note">到 🐲 神獸試煉島試煉，或到 🎁 扭蛋島抽神獸。</p>';twcPaint();return}
+  var g=T.next,full=tm.ord.every(function(m){return m.h>=m.mx}),canPick=!B&&!tm.lk&&(tm.pool||[]).length>CAP;
+  if(!canPick)TW.pk=null;else if(!TW.pk)TW.pk=(tm.sel||[]).slice();
   o+='<p class="tw-st">本週已爬到第 <b>'+(T.fl||0)+'</b> / '+FL+' 層・本週困難答對 '+(T.hq||0)+' 題・最高紀錄 '+(T.top||0)+' 層</p>';
-  o+='<p class="tw-st">🐾 出戰隊伍（由上往下輪流上陣'+(B?'':'，按「⬆️ 先上」換順序')+'）：</p>'+twTeamHtml(tm,!B);
-  if(tm.wait)o+='<p class="mi-note" style="color:#b91c1c">💥 5 隻神獸都倒下了，今天不能再挑戰。明天 0 點（還有 <b>'+twMs(tm.wait)+'</b>）全隊的心回滿，再接著爬。</p>';
-  else if(!full)o+='<p class="mi-note">💗 今天不會回心，明天 0 點全隊回滿。</p>';
+  if(canPick)o+='<p class="tw-st">🐾 選 '+CAP+' 隻神獸出戰（點一下選／取消，已選 '+TW.pk.length+' / '+CAP+'）：</p><div class="tw-pick">'+tm.pool.map(function(m){var on=TW.pk.indexOf(m.k)>=0;return '<button type="button" class="tw-pk'+(on?' on':'')+'" data-twpick="'+esc(m.k)+'">'+beastIcon(m.k,m)+'<b>'+(on?'✅ ':'')+(m.aw?'👑':'')+esc(m.n)+'</b><small>Lv'+m.lv+'・'+ELN[PV_BEAST[m.k]][0]+'・❤️ 心（血量） '+m.mx+'</small></button>'}).join('')+'</div><p class="mi-note">⚠️ 今天第一次出戰後，這 '+CAP+' 隻就鎖定到明天 0 點，不能換。</p>';
+  o+='<p class="tw-st">🐾 出戰隊伍（'+CAP+' 隻，由上往下輪流上陣'+(B?'':'，按「⬆️ 先上」換順序')+(tm.lk?'・🔒 今天已鎖定':'')+'）：</p>'+twTeamHtml(tm,!B);
+  if(tm.wait)o+='<p class="mi-note" style="color:#b91c1c">💥 '+CAP+' 隻神獸都倒下了，今天不能再挑戰。明天 0 點（還有 <b>'+twMs(tm.wait)+'</b>）全隊的心（血量）回滿，再接著爬。</p>';
+  else if(!full)o+='<p class="mi-note">💗 今天不會回心（血量），明天 0 點全隊回滿。</p>';
   if(B){var bg=B.g||{};o+='<p class="tw-st">⏸️ 第 '+B.fl+' 層的戰鬥休息中：VS '+twGuardEm(bg)+' '+esc(bg.n||'守衛')+'（剩 '+B.ghp+' / '+B.gmx+' 血）</p><div class="tw-b"><button class="btn btn-primary" type="button" data-twopen>⚔️ 繼續戰鬥</button></div>'}
   else if(g){var rt=twRuleTxt(g);o+='<p class="tw-st">下一層：第 '+g.fl+' 層 '+twGuardEm(g)+' <b>'+(g.boss?'👹 魔王 ':'')+esc(g.n)+'</b>・'+ELN[g.el==='*'?'water':g.el][0]+(g.el==='*'?' 五行變幻':' '+ELN[g.el][1]+'屬性')+'・血量 '+g.hp+(rt?'・'+rt:'')+'</p>';
-    if(tm.act&&!tm.wait)o+='<div class="tw-b"><button class="btn btn-primary" type="button" data-twgo>⚔️ 挑戰第 '+g.fl+' 層</button></div>';
-    else if(!tm.wait)o+='<p class="mi-note">神獸們的心都用完了，明天 0 點回滿再挑戰。</p>'}
+    if(tm.act&&!tm.wait)o+=canPick&&TW.pk.length!==CAP?'<p class="mi-note">👆 再選 '+(CAP-TW.pk.length)+' 隻神獸就能出戰</p>':'<div class="tw-b"><button class="btn btn-primary" type="button" data-twgo>⚔️ 挑戰第 '+g.fl+' 層</button></div>';
+    else if(!tm.wait)o+='<p class="mi-note">神獸們的心（血量）都用完了，明天 0 點回滿再挑戰。</p>'}
   else o+='<p class="tw-st">🎉 這週已經爬到塔頂了！下週一重置。</p>';
   o+='<p class="mi-note">🎁 每層 🪙 2＋（層數÷5），31 層起每層 🪙 8；整層都選 🔴 困難過關 🪙 加倍；魔王送 🍑 ×2、15% ✨ 結界砂；第 10 層 🧩 碎片、第 20 層 💎2、第 100 層 🎁 守護寶箱（💎 +1）＋🍑 ×3；第 30／50／80／90／100 層拿 🏅 技能認證，每張另送一份隨機資源（金幣、物資、神獸果、碎片、結界砂、💎、🔮 五行寶石，等級越高越多；之前已經爬過的，下次挑戰時補發）。</p>';
   bx.innerHTML=head+rk+o;twcPaint();
@@ -4587,17 +4591,17 @@ function twxPaint(intro){
         '<div class="twx-team">'+twxStrip(tm)+'</div>'+
         '<div class="twx-btns">'+(certs.length?'<button class="btn btn-primary" type="button" data-twcview="'+certs[certs.length-1].n+'">🏅 查看認證</button>':'')+
         (can?'<button class="btn '+(certs.length?'btn-ghost':'btn-primary')+'" type="button" data-x="next">⚔️ 挑戰第 '+nx.fl+' 層'+(TWX.at?'<small id="twxAt">（3 秒後自動前進）</small>':'')+'</button>':'')+
-        '<button class="btn btn-ghost" type="button" data-x="back">⏸️ 休息一下（心會保留）</button></div></div>'}
-    else h+='<div class="twx-end lose"><div class="twx-big">💥</div><h3>5 隻神獸都倒下了……</h3><p>今天不能再挑戰了。<b>明天 0 點</b>全隊的心回滿，已經爬到的層數不會不見。</p>'+         '<div class="twx-btns"><button class="btn btn-ghost" type="button" data-x="back">← 回五行神殿</button></div></div>';
+        '<button class="btn btn-ghost" type="button" data-x="back">⏸️ 休息一下（心（血量）會保留）</button></div></div>'}
+    else h+='<div class="twx-end lose"><div class="twx-big">💥</div><h3>3 隻神獸都倒下了……</h3><p>今天不能再挑戰了。<b>明天 0 點</b>全隊的心（血量）回滿，已經爬到的層數不會不見。</p>'+         '<div class="twx-btns"><button class="btn btn-ghost" type="button" data-x="back">← 回五行神殿</button></div></div>';
     o.innerHTML='<div class="twx-wrap">'+h+'</div>';return}
   var g=B.g||{},m=twxAct()||{k:'',n:'',lv:1,h:0,mx:0},gel=B.gel,adj=twAdj(m.k,gel),rt=twRuleTxt(g),el=PV_BEAST[m.k]||'water';
   h='<div class="twx-top"><button class="twx-back" type="button" data-x="pause">'+(TWX.stop?'⏸️ 答完這題就休息':'⏸️ 休息一下')+'</button><b>🏯 第 '+B.fl+' 層'+(g.boss?'・👹 魔王':'')+'</b><span>第 '+(B.q?B.qn:(B.qn||0)+1)+' 回合</span></div>';
   h+='<div class="twx-stage el-'+(gel||'all')+(intro?' twx-in':'')+(g.boss?' boss':'')+'">'+
     '<div class="twx-side gd" id="twGd"><div class="twx-card"><b>'+(g.boss?'👹 ':'')+esc(g.n||'守衛')+'</b><small>'+(gel?ELN[gel][0]+' '+ELN[gel][1]:'🌈 五行變幻')+'</small><div class="twx-hp"><i style="width:'+(B.ghp/B.gmx*100)+'%"></i></div><small class="twx-num">'+B.ghp+' / '+B.gmx+'</small></div><span class="twx-e">'+twGuardEm(g)+'</span></div>'+
     '<div class="twx-vs">VS</div>'+
-    '<div class="twx-side me" id="twMe">'+(m.k?twxArt(m,m):'')+'<div class="twx-card"><b>'+(m.aw?'👑 ':'')+esc(m.n||'')+'</b><small>'+ELN[el][0]+' '+ELN[el][1]+'・Lv'+m.lv+'</small><div class="twx-h">'+twHearts(m.h,m.mx)+'</div></div></div></div>';
+    '<div class="twx-side me" id="twMe">'+(m.k?twxArt(m,m):'')+'<div class="twx-card"><b>'+(m.aw?'👑 ':'')+esc(m.n||'')+'</b><small>'+ELN[el][0]+' '+ELN[el][1]+'・Lv'+m.lv+'</small><small class="twx-hl">❤️ 心（血量） <b class="twx-hn">'+m.h+' / '+m.mx+'</b></small><div class="twx-h">'+twHearts(m.h,m.mx)+'</div></div></div></div>';
   h+='<div class="twx-team">'+twxStrip(tm)+'</div>';
-  h+='<p class="twx-tip">'+(adj<0?'✨ 你剋對手：答錯少扣 1 顆心':adj>0?'⚠️ 對手剋你：答錯多扣 1 顆心':gel?'屬性不相剋':'🌈 魔王每題換屬性')+(rt?'・'+rt:'')+'</p>';
+  h+='<p class="twx-tip">'+(adj<0?'✨ 你剋對手：答錯少扣 1 顆心（血量）':adj>0?'⚠️ 對手剋你：答錯多扣 1 顆心（血量）':gel?'屬性不相剋':'🌈 魔王每題換屬性')+(rt?'・'+rt:'')+'</p>';
   var atk=R.atk||[0,1,2,3],hu=R.hurt||[0,1,2,3];
   if(B.q){var q=B.q;
     h+='<div class="twx-act"><div class="tw-tb"><i id="twTb"></i><span id="twTs"></span></div><p class="twx-qq"><b>'+TW_LV[q.lv][1]+' '+TW_LV[q.lv][0]+'</b>　'+esc(q.q)+'</p><div class="twx-og">'+q.o.map(function(x,i){return '<button class="tw-o" type="button" data-twa="'+i+'">'+'ABCD'[i]+'. '+esc(x)+'</button>'}).join('')+'</div>'+
@@ -4609,7 +4613,7 @@ function twxPaint(intro){
   if(intro)twSfx(g.boss?'boss':'enter');
   if(B.q){TW.qEnd=Date.now()+B.q.left;var sec=B.q.sec*1000,last=99;TW.tm=setInterval(function(){var l=TW.qEnd-Date.now(),tb=$('twTb'),ts=$('twTs');if(!tb||!TWX.open){clearInterval(TW.tm);return}tb.style.width=Math.max(0,l/sec*100)+'%';tb.classList.toggle('hot',l<5000);var s=Math.max(0,Math.ceil(l/1000));ts.textContent='⏱️ '+s+' 秒';if(s<=5&&s<last&&s>0)twSfx('tick');last=s;if(l<=0){clearInterval(TW.tm);twxAnswer(-1,null)}},200)}
 }
-function twxStrip(tm){return (tm.ord||[]).map(function(m){return '<span class="'+(m.k===tm.act?'on':'')+(m.h?'':' down')+'" title="'+esc(m.n)+'">'+beastIcon(m.k,m)+'<small>❤️'+m.h+'</small></span>'}).join('')}
+function twxStrip(tm){return (tm.ord||[]).map(function(m){return '<span class="'+(m.k===tm.act?'on':'')+(m.h?'':' down')+'" title="'+esc(m.n)+'・心（血量） '+m.h+'">'+beastIcon(m.k,m)+'<small>❤️'+m.h+'</small></span>'}).join('')}
 function twxSay(t,cls){var a=document.querySelector('#twxOv .twx-tip');if(a){a.textContent=t;a.className='twx-tip '+(cls||'')}}
 /* v151 作答：題目帶答案記號 h（同加碼小考），按下去馬上顯示對錯與攻擊動畫；後台回來再對齊血量、心與獎勵 */
 function twxFx(okv,ans,btn,ghp,gmx,hp,mx){var ov=$('twxOv');if(!ov)return;var os=ov.querySelectorAll('[data-twa]'),me=$('twMe'),gd=$('twGd');
@@ -4617,7 +4621,7 @@ function twxFx(okv,ans,btn,ghp,gmx,hp,mx){var ov=$('twxOv');if(!ov)return;var os
   if(okv){if(me)me.classList.add('twx-atk');setTimeout(function(){if(gd){gd.classList.add('twx-hit');fxAt(gd,['⚔️','💥','✨'])}twSfx('hit');twxBars(ghp,gmx,null,mx)},260)}
   else{if(gd)gd.classList.add('twx-atk2');setTimeout(function(){if(me){me.classList.add('twx-shake');fxAt(me,['💢','💔'])}twSfx('hurt');twxBars(null,gmx,hp,mx)},260)}}
 function twxBars(ghp,gmx,hp,mx){var ov=$('twxOv');if(!ov)return;var bar=ov.querySelector('.twx-hp i'),nm=ov.querySelector('.twx-num'),hh=ov.querySelector('.twx-h');
-  if(ghp!=null){if(bar)bar.style.width=Math.max(0,ghp/(gmx||1)*100)+'%';if(nm)nm.textContent=Math.max(0,ghp)+' / '+gmx}if(hp!=null&&hh)hh.innerHTML=twHearts(Math.max(0,hp),mx)}
+  if(ghp!=null){if(bar)bar.style.width=Math.max(0,ghp/(gmx||1)*100)+'%';if(nm)nm.textContent=Math.max(0,ghp)+' / '+gmx}if(hp!=null&&hh){hh.innerHTML=twHearts(Math.max(0,hp),mx);var hn=ov.querySelector('.twx-hn');if(hn)hn.textContent=Math.max(0,hp)+' / '+mx}}
 /* v192 答完自動出下一題（同樣難度）；按了「休息一下」就答完這題後收起來 */
 function twxNextQ(){var B=twxBattle();if(!B){twxPaint();return}if(TWX.stop){twxClose();toast('⏸️ 休息中：戰鬥和神獸的心都保留，回來按「繼續戰鬥」');return}
   TWX.ld=1;twxPaint();twAct({a:'twq',lv:twLvFix(B.g||{},TWX.lv)},function(){TWX.ld=0;twxPaint()},function(){TWX.ld=0;twxPaint()})}
@@ -4629,12 +4633,12 @@ function twxAnswer(k,btn){clearInterval(TW.tm);if(TW.busy)return;var ov=$('twxOv
   var ca=-1;if(q.h&&q.id)for(var i=0;i<(q.o||[]).length;i++)if(gqzH(q.id,i)===q.h)ca=i;
   var known=ca>=0,ok=known&&k===ca,atk=R.atk||[0,1,2,3],hu=R.hurt||[0,1,2,3];
   var dmg=atk[q.lv]||1,hurt=Math.max(1,(hu[q.lv]||1)+twAdj(m0.k,B0.gel));
-  if(known){twxFx(ok,ca,btn,B0.ghp-dmg,B0.gmx,m0.h-hurt,m0.mx);twxSay(ok?'⚔️ 答對！造成 '+dmg+' 點傷害':(k<0?'⏰ 時間到！':'❌ 答錯了！')+'扣 '+hurt+' 顆心'+(!ok&&q.w?'（'+q.w+'）':''),ok?'good':'bad')}
+  if(known){twxFx(ok,ca,btn,B0.ghp-dmg,B0.gmx,m0.h-hurt,m0.mx);twxSay(ok?'⚔️ 答對！造成 '+dmg+' 點傷害':(k<0?'⏰ 時間到！':'❌ 答錯了！')+'扣 '+hurt+' 顆心（血量）'+(!ok&&q.w?'（'+q.w+'）':''),ok?'good':'bad')}
   else{var me=$('twMe');if(me)me.classList.add('twx-charge');twxSay(k<0?'⏰ 時間到！判定中…':'⚔️ 判定中…');twSfx('pick')}
   twAct({a:'twa',k:k},function(j){var r=j.tw||{},nb=((TW.d||{}).tw||{}).b,tm=r.team||twTeamOf(),mw=(tm.ord||[]).filter(function(x){return x.k===(r.who||m0.k)})[0]||m0;
     if(!known||!!r.ok!==ok)twxFx(!!r.ok,r.ans,btn,nb?nb.ghp:0,(nb||B0).gmx,mw.h,mw.mx);
     else twxBars(nb?nb.ghp:(r.ok?0:null),(nb||B0).gmx,r.ok?null:mw.h,mw.mx);
-    var msg=r.ok?'⚔️ 答對！造成 '+r.dmg+' 點傷害'+(r.cad&&r.cad.n&&!r.win?'・🎓 +'+r.cad.n:''):(r.late||k<0?'⏰ 時間到！':'❌ 答錯了！')+'扣 '+r.hurt+' 顆心'+(r.heal?'，對手回了 '+r.heal+' 血':'');
+    var msg=r.ok?'⚔️ 答對！造成 '+r.dmg+' 點傷害'+(r.cad&&r.cad.n&&!r.win?'・🎓 +'+r.cad.n:''):(r.late||k<0?'⏰ 時間到！':'❌ 答錯了！')+'扣 '+r.hurt+' 顆心（血量）'+(r.heal?'，對手回了 '+r.heal+' 血':'');
     if(r.w&&!r.ok)msg+='（'+r.w+'）';if(r.down)msg+='・💫 '+twxNm(r.down)+' 倒下了'+(r.next?'，換 '+twxNm(r.next)+' 上陣！':'');twxSay(msg,r.ok?'good':'bad');
     setTimeout(function(){
       if(r.win){var cert=(r.got||[]).some(function(x){return x.k==='cert'}),T2=((TW.d||{}).tw)||{},t2=T2.team||{};TWX.res={win:1,fl:B0.fl,got:r.got,cad:r.cad};
@@ -4657,10 +4661,12 @@ function twxClick(e){var t=e.target.closest('button');if(!t||t.disabled)return;v
 }
 window.addEventListener('hashchange',function(){if(TWX.open&&V.t!=='temple')twxClose()});
 pBody.addEventListener('click',function(e){
-  if(V.t!=='temple')return;var t=e.target.closest('[data-twgo],[data-twopen],[data-tword],[data-twlogin],[data-twretry],[data-twsail],[data-cadboard]');if(!t)return;
+  if(V.t!=='temple')return;var t=e.target.closest('[data-twgo],[data-twopen],[data-tword],[data-twpick],[data-twlogin],[data-twretry],[data-twsail],[data-cadboard]');if(!t)return;
   if(t.dataset.cadboard!=null){COINS.board('cad');return}
   if(t.dataset.twsail!=null){if(t.dataset.twsail===COINS.get().fid)location.hash='#mine';else window.ISLE_VISIT(t.dataset.twsail,t.dataset.n);return}
   if(t.dataset.twretry!=null){if(TW.busy)return;twWait(t,'處理中…',$('twBox'));twAct({a:'diaretry',k:'tower'},function(){toast('💎 神獸們的心都回滿了！');twPaint()});return}
+  if(t.dataset.twpick!=null){if(TW.busy||!TW.pk)return;playSfx('tap');var pk=t.dataset.twpick,i=TW.pk.indexOf(pk),tm0=twTeamOf(),cap=tm0.cap||3;if(i>=0)TW.pk.splice(i,1);else if(TW.pk.length<cap)TW.pk.push(pk);else{toast('已經選了 '+cap+' 隻，先點一隻取消再換');return}
+    if(TW.pk.length===cap&&TW.pk.slice().sort().join()!==(tm0.sel||[]).slice().sort().join()){twWait(null,'',$('twBox'));twAct({a:'twsel',ks:TW.pk.join(',')},function(){TW.pk=null;twPaint();toast('🐾 出戰隊伍換好了')},function(){TW.pk=null})}else twPaint();return}
   if(t.dataset.tword!=null){if(TW.busy)return;playSfx('tap');twWait(t,'',$('twBox'));twAct({a:'tword',k:t.dataset.tword},function(){twPaint()});return}
   if(t.dataset.twlogin!=null){COINS.need(function(){twLoad()});return}
   if(t.dataset.twopen!=null){playSfx('tap');TWX.pend=null;twxOpen();return}
