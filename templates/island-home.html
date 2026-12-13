@@ -3199,7 +3199,8 @@ pBody.addEventListener('click',function(e){
   if(d.threadCancel!=null){var oldThread=MB.thread;MB.thread=null;MB.rpics=[];redrawMsg(oldThread);return}
   if(d.threadSend){var parentId=d.threadSend,field=pBody.querySelector('[data-mid="'+parentId+'"] [data-thread-text]'),value=field?field.value.trim():'',rpics=MB.rpics.slice();if(value.length<2&&!rpics.length){toast('回覆至少要 2 個字，或附一張圖');if(field)field.focus();return}MB.thread=null;MB.rpics=[];redrawMsg(parentId);var rw=COINS.get(),art=pBody.querySelector('.mb[data-mid="'+parentId+'"]'),rp=document.createElement('div');
     rp.className='qa-a mb-r mb-pend';rp.innerHTML='<span class="mb-av">'+COINS.av(rw)+'</span><div><small>'+esc(rw.nick)+'・⏳ 送出中…</small>'+(value?'<p>'+COINS.linkify(value)+'</p>':'')+mbPendImgs(rpics)+'</div>';
-    if(art){var kk=art.querySelectorAll('.mb-k');if(kk.length)art.insertBefore(rp,kk[0]);else art.appendChild(rp)}toast('💬 回覆已送出');
+    /* v189 只找留言最外層的按鈕列（回覆裡面也有編輯／刪除列，插在那裡會出錯，回覆就沒送出）；就算畫不出來也照樣送 */
+    try{if(art){var kk=[].filter.call(art.children,function(c){return c.classList.contains('mb-k')});if(kk.length)art.insertBefore(rp,kk[0]);else art.appendChild(rp)}}catch(e){if(window.console)console.error(e)}toast('💬 回覆已送出');
     function rback(msg){MB.rre={k:rk,cid:rq.cid};rp.remove();MB.thread=parentId;MB.rpics=rpics;redrawMsg(parentId);var f2=pBody.querySelector('[data-mid="'+parentId+'"] [data-thread-text]');if(f2)f2.value=value;mbRpvPaint();toast(msg)}
     var rk=parentId+'|'+value+'|'+rpics.length,rq={a:'msgreply',id:parentId,text:value,cid:mbCid(MB.rre,rk)};MB.rre=null;if(rpics.length)rq.imgs=mbB64(rpics);
     COINS.api(rq,true).then(function(j){if(!j.ok){rback('⚠️ 回覆沒有送出：'+COINS.errText(j));return}rp.classList.remove('mb-pend');var sm=rp.querySelector('small');if(sm)sm.textContent=rw.nick+'・'+msgNow();loadMsgs(MB.page,1)}).catch(function(){rback('⚠️ 暫時連不上，回覆沒有送出，文字已放回去')});return}
