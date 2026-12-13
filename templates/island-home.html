@@ -1586,15 +1586,15 @@ button.mi-pc{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;
 .tfx-m{position:relative;display:inline-block;font-size:44px;line-height:1;animation:tfxBob .4s ease-in-out 3 alternate}
 @keyframes tfxBob{to{transform:translateY(-6px) rotate(-6deg)}}
 .tfx-say{position:absolute;left:100%;top:-4px;margin-left:6px;padding:4px 10px;border-radius:12px;background:#fff;color:#4a2a10;font-size:14px;font-weight:900;font-style:normal;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.2)}
-.tfx-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;margin-top:10px}
-.tfx-side small{display:block;font-size:12px;font-weight:800;opacity:.7}
-.tfx-it{display:inline-block;margin-top:4px;font-size:26px;font-weight:900;white-space:nowrap}
+.tfx-row{display:grid;grid-template-columns:1fr;align-items:center;gap:2px;margin-top:8px}   /* v204 你付出在上、你得到在下（手機上物資多也不會超出畫面） */
+.tfx-side small{display:block;font-size:12px;font-weight:800;opacity:.7;white-space:nowrap}
+.tfx-it{display:inline-block;margin-top:4px;font-size:26px;font-weight:900}.tfx-it i{display:inline-block;white-space:nowrap;font-style:normal;margin:0 6px}
 .tfx-it b{font-size:18px}
 .tfx .give .tfx-it{animation:tfxGive .55s ease-in .35s forwards}
-@keyframes tfxGive{60%{transform:translateX(40px) scale(.9);opacity:1}100%{transform:translateX(60px) scale(.3);opacity:0}}
+@keyframes tfxGive{60%{transform:translateY(24px) scale(.9);opacity:1}100%{transform:translateY(40px) scale(.3);opacity:0}}
 .tfx .get .tfx-it{opacity:0;animation:tfxGet .5s cubic-bezier(.3,1.8,.5,1) var(--tfx-get,.8s) forwards}
-@keyframes tfxGet{from{opacity:0;transform:translateX(-50px) scale(.3)}to{opacity:1;transform:none}}
-.tfx-mid{font-size:34px;animation:tfxTilt .3s ease-in-out .5s 3 alternate}
+@keyframes tfxGet{from{opacity:0;transform:translateY(-36px) scale(.3)}to{opacity:1;transform:none}}
+.tfx-mid{font-size:26px;line-height:1;animation:tfxTilt .3s ease-in-out .5s 3 alternate}
 @keyframes tfxTilt{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 .tfx-lens{position:absolute;font-size:30px;left:8%;top:52%;opacity:0;animation:tfxLens 1s ease-in-out}
 @keyframes tfxLens{0%{transform:translate(-20px,10px) rotate(-20deg);opacity:0}25%{opacity:1}50%{transform:translate(10px,-6px) rotate(10deg);opacity:1}75%{transform:translate(0,4px);opacity:1}100%{opacity:0}}
@@ -3735,7 +3735,7 @@ function tradeFx(give,get,big){
     if(TFX){TFX.forEach(function(e){e.remove()});TFX=null}
     var rd=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches),out=big?2.5:1.55,els=[];
     var say=big?['好貨！亮晶晶！','鑑定完成，成交！','發財啦！'][Math.floor(Math.random()*3)]:['成交！','客官好眼光！','划算吧？','謝謝惠顧～','下次再來喔！'][Math.floor(Math.random()*5)];
-    var it=function(a){return a.map(function(x){return x[0]+'<b>×'+x[1]+'</b>'}).join(' ')};
+    var it=function(a){return a.map(function(x){return '<i>'+x[0]+'<b>×'+x[1]+'</b></i>'}).join(' ')};
     var c=document.createElement('div');c.className='tfx'+(big?' big':'');c.setAttribute('aria-hidden','true');
     c.style.setProperty('--tfx-out',out+'s');c.style.setProperty('--tfx-get',(big?1.15:.8)+'s');
     c.innerHTML='<div class="tfx-m">🦜<i class="tfx-say">'+say+'</i></div><div class="tfx-row"><div class="tfx-side give"><small>你付出</small><span class="tfx-it">'+it(give)+'</span></div><div class="tfx-mid">'+(big?'💎':'⚖️')+'</div><div class="tfx-side get"><small>你得到</small><span class="tfx-it">'+it(get)+'</span></div></div>'+(big?'<span class="tfx-lens">🔍</span>':'');
