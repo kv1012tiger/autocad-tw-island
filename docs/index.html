@@ -3915,10 +3915,10 @@ function renderGacha(){
   if(code)gaLoad();
 }
 /* v172 暗棋島：頁面在 assets/bet/banqi.html（iframe），規則與電腦照 AutoCAD 暗棋 v2.3.1；開局發牌、扣押注、結算都由後台決定 */
-var BANQI_V='2026121401',BQS={left:null,owner:null,next:null};
+var BANQI_V='2026121501',BQS={left:null,owner:null,next:null};
 function bqSyncF(){var f=$('bqF');try{if(f&&f.contentWindow&&f.contentWindow.bqSync)f.contentWindow.bqSync()}catch(e){}}
-function bqErr(j){var e=j&&j.err;return e==='bqmax'?'今天 3 局押金幣（高手、大師、宗師各 1 局）都下完了，選「練習」還可以繼續玩':e==='bqorder'?'押金幣要依序下：今天下一局是'+(['','','','高手','大師','宗師'][j.need]||''):e==='nocoin'?'金幣不夠押這個難度':e==='bqgone'?'這局已經被新開的局取代':COINS.errText(j)}
-function bqLoad(){var code=COINS.get().code;if(!code)return;COINS.api({a:'bq',op:'st'}).then(function(j){if(COINS.get().code!==code)return;if(j&&j.ok&&j.bq){BQS.left=j.bq.left;BQS.next=j.bq.next}bqSyncF()}).catch(function(){})}
+function bqErr(j){var e=j&&j.err;return e==='bqdone'?'今天「'+(['','','','高手','大師','宗師'][j.lv]||'')+'」已經押金幣下過了，選其他等級，或選「練習」':e==='bqmax'?'今天 3 局押金幣（高手、大師、宗師各 1 局）都下完了，選「練習」還可以繼續玩':e==='bqorder'?'押金幣要依序下：今天下一局是'+(['','','','高手','大師','宗師'][j.need]||''):e==='nocoin'?'金幣不夠押這個難度':e==='bqgone'?'這局已經被新開的局取代':COINS.errText(j)}
+function bqLoad(){var code=COINS.get().code;if(!code)return;COINS.api({a:'bq',op:'st'}).then(function(j){if(COINS.get().code!==code)return;if(j&&j.ok&&j.bq){BQS.left=j.bq.left;BQS.next=j.bq.next;BQS.done=j.bq.done||null}bqSyncF()}).catch(function(){})}
 /* v173 暗棋島贏了抽的扭蛋獎品：e 是圖示、t 是文字（棋盤上只畫文字） */
 function bqPrize(g){var N={fruit:['🍎','水果'],wood:['🪵','木材'],stone:['🪨','石頭'],iron:['🔩','鐵礦'],coin:['🪙','金幣'],dia:['💎','鑽石'],bfruit:['🍑','神獸果']};
   var o=g.k==='beast'?{e:'🐲',t:'神獸 '+(g.name||'')+(g.dup?'（放進收藏）':'')}:g.k==='shard'?{e:'🧩',t:(g.name||'神獸')+'碎片（'+(GPK_PT[g.part]||'')+'）'}:N[g.k]?{e:N[g.k][0],t:N[g.k][1]+' ×'+g.n}:{e:'🎁',t:String(g.k)};
@@ -3927,9 +3927,10 @@ function bqFull(on){var f=$('bqF');document.body.classList.toggle('bq-full',!!on
   if(on){try{var q=f.requestFullscreen?f.requestFullscreen({navigationUI:'hide'}):f.webkitRequestFullscreen?f.webkitRequestFullscreen():null;if(q&&q.then)q.then(function(){try{screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){})}catch(e){}}
   else{try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){})}catch(e){}}}
 window.AIKB_BANQI={
-  state:function(){var w=COINS.get();if(BQS.owner!==(w.code||'')){BQS.owner=w.code||'';BQS.left=null;BQS.next=null}return {login:!!w.code,code:w.code||'',nick:w.nick||'',coins:w.bal||0,left:BQS.left,next:BQS.next}},
-  start:function(o){return COINS.api({a:'bq',op:'start',lv:o.lv,id:o.id}).then(function(j){if(j&&j.bq&&j.bq.left!=null){BQS.left=j.bq.left;BQS.next=j.bq.next}if(!j||!j.ok)return {ok:false,msg:bqErr(j)};return {ok:true,gid:j.bq.gid,deck:j.bq.deck,lv:j.bq.lv}}).catch(function(){return {ok:false,net:true,msg:'網路不穩，再按一次開始（不會重複扣）'}})},
-  end:function(o){return COINS.api({a:'bq',op:'end',gid:o.gid,mv:o.mv,why:o.why}).then(function(j){if(j&&j.bq&&j.bq.left!=null){BQS.left=j.bq.left;BQS.next=j.bq.next}if(j&&!j.ok&&j.err==='bqgone')return {ok:true,bq:{win:0,gone:1}};if(!j||!j.ok)return {ok:false,msg:bqErr(j)};var r=j.bq||{};
+  state:function(){var w=COINS.get();if(BQS.owner!==(w.code||'')){BQS.owner=w.code||'';BQS.left=null;BQS.next=null;BQS.done=null}return {login:!!w.code,code:w.code||'',nick:w.nick||'',coins:w.bal||0,left:BQS.left,next:BQS.next,done:BQS.done}},
+  start:function(o){return COINS.api({a:'bq',op:'start',lv:o.lv,id:o.id}).then(function(j){if(j&&j.bq&&j.bq.left!=null){BQS.left=j.bq.left;BQS.next=j.bq.next;BQS.done=j.bq.done||null}if(!j||!j.ok)return {ok:false,msg:bqErr(j)};return {ok:true,gid:j.bq.gid,deck:j.bq.deck,lv:j.bq.lv}}).catch(function(){return {ok:false,net:true,msg:'網路不穩，再按一次開始（不會重複扣）'}})},
+  end:function(o){return COINS.api({a:'bq',op:'end',gid:o.gid,mv:o.mv,why:o.why}).then(function(j){if(j&&j.bq&&j.bq.left!=null){BQS.left=j.bq.left;BQS.next=j.bq.next;BQS.done=j.bq.done||null}if(j&&!j.ok&&j.err==='bqgone')return {ok:true,bq:{win:0,gone:1}};if(!j||!j.ok)return {ok:false,msg:bqErr(j)};var r=j.bq||{};
+    if(r.redo)toast('🤝 和局：押注退回、不算次數，可以再下一次'+(['','','','高手','大師','宗師'][r.lv]||''));   /* v220 */
     if(r.win===1&&!r.bad&&r.draws){toast('♟️ 暗棋贏了！扭蛋島抽獎次數 +'+r.draws+' 次（存著的共 '+(r.gb||r.draws)+' 次）');if(GA.left!=null)gaLeftSet(GA.left+r.draws);GA.bonus=r.gb||((GA.bonus||0)+r.draws)}   /* v179 贏了改成加扭蛋島次數 */
     if(r.xshard)xshToast(r.xshard,r.win===1&&r.draws?2600:600);   /* v219 */
     return {ok:true,bq:r}}).catch(function(){return {ok:false,msg:'網路不穩，按「重新結算」再送一次'}})},

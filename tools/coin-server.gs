@@ -1729,7 +1729,8 @@ function handle_(q) {
     } else if (a === 'bq') {   // v172 暗棋島：st 查今天剩幾局、start 發牌並先扣押注、end 重下一遍再結算
       var bqx = isleOf_(r), bqd = day_(), bq = bqx.bq && typeof bqx.bq === 'object' ? bqx.bq : {}, bop = String(q.op || '');
       if (bq.d !== bqd) { bq.d = bqd; bq.n = 0; }
-      if (bq.d3 !== bqd) { bq.d3 = bqd; bq.u = 0; }
+      if (bq.d3 !== bqd) { bq.d3 = bqd; bq.u = 0; bq.dl = {}; }
+      if (!bq.dl || typeof bq.dl !== 'object') { bq.dl = {}; for (var bdi = 0; bdi < num_(bq.u); bdi++) bq.dl[3 + bdi] = 1; }   // v220 今天下過哪些等級（舊資料依序換算）
       if (bop === 'start') {
         var blv = Math.floor(num_(q.lv)), bid = String(q.id || '');
         if (!(blv >= 3 && blv <= 5) || !/^[A-Za-z0-9_-]{12,80}$/.test(bid)) return { ok: false, err: 'bad', p: me };
@@ -1738,10 +1739,10 @@ function handle_(q) {
           var bqt = parseInt(bid.split('-').pop(), 36);
           if (!isFinite(bqt) || Math.abs(Date.now() - bqt) > 86400000) return { ok: false, err: 'expired', p: me };
           if (num_(bq.u) >= BQ_DAY) return { ok: false, err: 'bqmax', p: me };
-          if (blv !== 3 + num_(bq.u)) return { ok: false, err: 'bqorder', need: 3 + num_(bq.u), p: me };   // v192 要依序：高手→大師→宗師
+          if (bq.dl[blv]) return { ok: false, err: 'bqdone', lv: blv, p: me };   // v220 順序自由，每個等級每天押 1 局
           if (num_(r[C.bal]) < BQ_STAKE[blv]) return { ok: false, err: 'nocoin', p: me };
           r[C.bal] = num_(r[C.bal]) - BQ_STAKE[blv];
-          bq.g = { id: bid, lv: blv, deck: bqDeck_(), t: Date.now() }; bq.n = num_(bq.n) + 1; bq.u = num_(bq.u) + 1;   // 上一局沒結算就開新局：上一局算輸
+          bq.g = { id: bid, lv: blv, deck: bqDeck_(), t: Date.now() }; bq.n = num_(bq.n) + 1; bq.u = num_(bq.u) + 1; bq.dl[blv] = 1;   // 上一局沒結算就開新局：上一局算輸
           res.bq = { gid: bid, deck: bq.g.deck, lv: blv };
         }
       } else if (bop === 'end') {
@@ -1755,12 +1756,13 @@ function handle_(q) {
           res.bq = { win: brp.win, back: bback, lv: bg.lv };
           if (brp.win === 1) { bqx.gb = num_(bqx.gb) + BQ_DRAW[bg.lv]; res.bq.draws = BQ_DRAW[bg.lv]; res.bq.gb = bqx.gb; }   // v179 贏了：扭蛋島抽獎次數 +1／+2／+3
           if (brp.bad) res.bq.bad = 1;
+          else if (brp.win === 2) { bq.u = Math.max(0, num_(bq.u) - 1); delete bq.dl[bg.lv]; res.bq.redo = 1; }   // v220 和局不算次數、可以再下同一等級，也不掉碎片
           else { var bxs = xShard_(bqx, brp.win === 1 ? XSH_BQ_WIN : XSH_BQ_LOSE); if (bxs) res.bq.xshard = bxs; }   // v219
           bq.w = num_(bq.w) + (brp.win === 1 ? 1 : 0);
           bq.last = { id: bgid, res: res.bq }; bq.g = null;
         }
       } else if (bop !== 'st') return { ok: false, err: 'bad', p: me };
-      res.bq = res.bq || {}; res.bq.left = Math.max(0, BQ_DAY - num_(bq.u)); res.bq.day = BQ_DAY; res.bq.next = num_(bq.u) < BQ_DAY ? 3 + num_(bq.u) : 0;
+      res.bq = res.bq || {}; res.bq.left = Math.max(0, BQ_DAY - num_(bq.u)); res.bq.day = BQ_DAY; res.bq.done = [3, 4, 5].filter(function (x) { return bq.dl[x]; }); res.bq.next = num_(bq.u) < BQ_DAY ? ([3, 4, 5].filter(function (x) { return !bq.dl[x]; })[0] || 0) : 0;
       if (bq.g) res.bq.open = bq.g.id;
       bqx.bq = bq; r[C.isle] = JSON.stringify(bqx);
     } else if (a === 'dl' || a === 'memberdl') {
