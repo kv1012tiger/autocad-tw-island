@@ -1933,7 +1933,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 
 <script src="assets/js/beasts.js?v=dbeb7dbc"></script>
 <script src="assets/js/pets.js?v=76f5fb78"></script>
-<script src="assets/js/coins.js?v=0381bfa8"></script>
+<script src="assets/js/coins.js?v=0361d7c8"></script>
 <script src="assets/bet/bgm.js?v=2026121601"></script>
 <script>
 (function(){
@@ -4512,7 +4512,7 @@ function twcSVG(c,nick){
 }
 function twcUrl(c,nick){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(twcSVG(c,nick))}
 function twcDownload(c,nick){var img=new Image();img.onload=function(){try{var cv=document.createElement('canvas');cv.width=1200;cv.height=848;cv.getContext('2d').drawImage(img,0,0,1200,848);
-  var fn='五行塔技能認證_'+c.fl+'層.png',go=function(u,rev){var a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();if(rev)setTimeout(function(){URL.revokeObjectURL(u)},4000)};
+  var fn='五行塔技能認證_'+c.fl+'層.png',go=function(u,rev){var a=document.createElement('a');a.href=u;a.download=fn;a.setAttribute('data-cw-free','');document.body.appendChild(a);a.click();a.remove();if(rev)setTimeout(function(){URL.revokeObjectURL(u)},4000)};
   if(cv.toBlob)cv.toBlob(function(b){if(b)go(URL.createObjectURL(b),1);else go(cv.toDataURL('image/png'))},'image/png');else go(cv.toDataURL('image/png'));toast('⬇️ 認證圖下載中（'+fn+'）')}catch(e){toast('⚠️ 這個瀏覽器不能直接下載，請長按圖片儲存')}};
   img.onerror=function(){toast('⚠️ 認證圖畫不出來，請換個瀏覽器試試')};img.src=twcUrl(c,nick)}
 function twcMine(){var d=TW.d||MI.data||{};return (d.mine!==false&&d.twcs)||[]}
@@ -6809,7 +6809,7 @@ function openChest(){$('chest').hidden=false;$('chest').firstElementChild.scroll
 $('chestClose').addEventListener('click',function(){$('chest').hidden=true});
 $('giftBtn').addEventListener('click',giftAsk);
 $('giftCopy').addEventListener('click',function(){copyText($('giftPre').textContent,'已複製提示詞，去貼給 AI 吧！')});
-$('giftDl').addEventListener('click',function(){try{var b=new Blob(['\ufeff'+$('giftPre').textContent],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='論壇資源島提示詞.txt';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);toast('⬇️ 已下載提示詞')}catch(e){copyText($('giftPre').textContent,'無法下載，已改成複製提示詞')}});
+$('giftDl').addEventListener('click',function(){try{var b=new Blob(['\ufeff'+$('giftPre').textContent],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='論壇資源島提示詞.txt';a.setAttribute('data-cw-free','');document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);toast('⬇️ 已下載提示詞')}catch(e){copyText($('giftPre').textContent,'無法下載，已改成複製提示詞')}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('mission').hidden)closeMission();else if(!$('chest').hidden)$('chest').hidden=true;else if(panel.classList.contains('open'))closePanel()}});
 
 /* ---------- 特效 ---------- */

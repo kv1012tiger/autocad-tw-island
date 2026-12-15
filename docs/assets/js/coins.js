@@ -443,6 +443,7 @@
   var EXT = /\.(zip|rar|7z|dwg|dxf|dwt|pdf|lsp|vlx|fas|arx|dvb|exe|msi|ctb|stb|pat|shx|ttf)(\?|#|$)/i;
   function isDownload(a) {
     if (!a || !a.getAttribute('href')) return false;
+    if (a.hasAttribute('data-cw-free')) return false;   // v226 網站自己產生的檔案（證書、提示詞）免費、不攔
     if (a.classList.contains('dl-item') || a.classList.contains('dl-btn') || a.hasAttribute('download') || a.hasAttribute('data-download')) return true;
     if (!a.closest('.content')) return false;
     return HOST.test(a.href) || EXT.test(a.href.split('?')[0]);
