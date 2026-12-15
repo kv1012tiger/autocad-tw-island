@@ -1167,7 +1167,7 @@ button.lk{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 /* 我的小島 */
 /* 我的小島：跟資源島同一種畫法——方形羊皮紙陸地（草地＋咖啡土＋米色沙邊），底部木棧橋，旁邊停著自己的船 */
 .mi-sea{position:relative;margin:12px 0 6px;padding-bottom:112px;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#1f8fbf,#0b4f78 75%)}
-.mi-scene{position:relative;height:540px;margin:0}
+.mi-scene{position:relative;height:540px;margin:0;isolation:isolate}   /* v224 地圖自成一層：神獸再高也不會蓋過下方按鈕、上方標題 */
 @media (max-width:560px){.mi-scene{height:680px}}   /* 手機版島加長：直向空間多，東西不擠 */
 /* v82 擴地：島越擴越高（手機、電腦都一樣往下長），原本的東西相對位置不變 */
 .mi-scene.xl2{height:700px}.mi-scene.xl3{height:860px}.mi-scene.xl4{height:1060px}
@@ -4236,7 +4236,8 @@ function miInfo(t,kind){
     h='<p>完成越多成就，紀念碑就越高、越華麗，別人參觀也看得到。不能花錢買。</p><div class="mi-chk">'+M.map(function(m){return '<span class="'+(m[2]?'ok':'')+'">'+(m[2]?'✅':'⬜')+' '+m[0]+' '+m[1]+'</span>'}).join('')+'</div>'}
   fxAt(t,em);if(kind!=='ship')playSfx('chest');
   var ov=document.createElement('div');ov.className='gq-ov';ov.innerHTML='<div class="gq-box"><h3>'+ttl+'</h3>'+h+'<button class="btn btn-primary btn-sm" type="button">知道了</button></div>';
-  setTimeout(function(){document.body.appendChild(ov)},kind==='ship'?1100:0);ov.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.dataset.shipname!=null){ov.remove();shipRename(+b.dataset.shipname);return}if(e.target===ov||b)ov.remove()});   /* 船先搖一下再出說明 */
+  setTimeout(function(){document.body.appendChild(ov)},kind==='ship'?1100:0);ov.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.dataset.vpet!=null)return;   /* v224 神殿清單點神獸：清單留著，資料卡疊上去，關掉資料卡回到清單 */
+    if(b&&b.dataset.shipname!=null){ov.remove();shipRename(+b.dataset.shipname);return}if(e.target===ov||b)ov.remove()});   /* 船先搖一下再出說明 */
 }
 /* 船改名：只在我的小島（點碼頭邊或港口的船）；空白就改回船型原名 */
 function shipRename(k){
