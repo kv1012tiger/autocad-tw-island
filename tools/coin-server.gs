@@ -399,7 +399,7 @@ var TW_BOSS = { 5: { n: '青藤樹精', el: 'wood' }, 10: { n: '赤焰獅王', e
   75: { n: '天罡劍聖', el: 'metal', e: '⚔️' }, 80: { n: '崑崙山神', el: 'earth', e: '⛰️' }, 85: { n: '滄海龍王', el: 'water', e: '🌊' }, 90: { n: '南明火神', el: 'fire', e: '☀️' },
   95: { n: '混沌巨獸', el: '*', e: '🌀' }, 100: { n: '五行天尊', el: '*', e: '🏯' } };
 /* v191 31 層起的階段：守衛血量、每題秒數、不能選簡單題、91 層起只有困難題；魔王另外補血、少 2 秒 */
-var TW_TIER = [{ to: 30, hp: 10, sec: 20 }, { to: 50, hp: 12, sec: 12, noEasy: 1 }, { to: 60, hp: 14, sec: 10, noEasy: 1, heal: 2 }, { to: 70, hp: 14, sec: 8, noEasy: 1, heal: 2 }, { to: 80, hp: 14, sec: 6, noEasy: 1, heal: 2 }, { to: 90, hp: 16, sec: 5, noEasy: 1, heal: 3 }, { to: 100, hp: 18, sec: 4, noEasy: 1, onlyHard: 1, heal: 3 }];   // v228 站長指定秒數：31～50 12、51～60 10、61～70 8、71～80 6、81～90 5、91～100 4
+var TW_TIER = [{ to: 30, hp: 10, sec: 20 }, { to: 40, hp: 12, sec: 12, noEasy: 1 }, { to: 50, hp: 12, sec: 11, noEasy: 1 }, { to: 60, hp: 14, sec: 10, noEasy: 1, heal: 2 }, { to: 70, hp: 14, sec: 9, noEasy: 1, heal: 2 }, { to: 80, hp: 14, sec: 8, noEasy: 1, heal: 2 }, { to: 90, hp: 16, sec: 7, noEasy: 1, heal: 3 }, { to: 100, hp: 18, sec: 6, noEasy: 1, onlyHard: 1, heal: 3 }];   // v228 站長指定秒數：31～40 12、41～50 11、51～60 10、61～70 9、71～80 8、81～90 7、91～100 6
 function twTier_(fl) { for (var i = 0; i < TW_TIER.length; i++) if (fl <= TW_TIER[i].to) return TW_TIER[i]; return TW_TIER[TW_TIER.length - 1]; }
 /* v191 這些島的題目不出在五行塔（只在原本的島用） */
 var TW_NOQ = { quiz: 1, f44: 1, realtime: 1, memberb: 1, plugins: 1, career: 1 };
