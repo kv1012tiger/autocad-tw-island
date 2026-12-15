@@ -399,7 +399,7 @@ var TW_BOSS = { 5: { n: '青藤樹精', el: 'wood' }, 10: { n: '赤焰獅王', e
   75: { n: '天罡劍聖', el: 'metal', e: '⚔️' }, 80: { n: '崑崙山神', el: 'earth', e: '⛰️' }, 85: { n: '滄海龍王', el: 'water', e: '🌊' }, 90: { n: '南明火神', el: 'fire', e: '☀️' },
   95: { n: '混沌巨獸', el: '*', e: '🌀' }, 100: { n: '五行天尊', el: '*', e: '🏯' } };
 /* v191 31 層起的階段：守衛血量、每題秒數、不能選簡單題、91 層起只有困難題；魔王另外補血、少 2 秒 */
-var TW_TIER = [{ to: 30, hp: 10, sec: 20 }, { to: 50, hp: 12, sec: 18, noEasy: 1 }, { to: 80, hp: 14, sec: 15, noEasy: 1, heal: 2 }, { to: 90, hp: 16, sec: 12, noEasy: 1, heal: 3 }, { to: 100, hp: 18, sec: 10, noEasy: 1, onlyHard: 1, heal: 3 }];
+var TW_TIER = [{ to: 30, hp: 10, sec: 20 }, { to: 50, hp: 12, sec: 12, noEasy: 1 }, { to: 60, hp: 14, sec: 10, noEasy: 1, heal: 2 }, { to: 70, hp: 14, sec: 8, noEasy: 1, heal: 2 }, { to: 80, hp: 14, sec: 6, noEasy: 1, heal: 2 }, { to: 90, hp: 16, sec: 5, noEasy: 1, heal: 3 }, { to: 100, hp: 18, sec: 4, noEasy: 1, onlyHard: 1, heal: 3 }];   // v228 站長指定秒數：31～50 12、51～60 10、61～70 8、71～80 6、81～90 5、91～100 4
 function twTier_(fl) { for (var i = 0; i < TW_TIER.length; i++) if (fl <= TW_TIER[i].to) return TW_TIER[i]; return TW_TIER[TW_TIER.length - 1]; }
 /* v191 這些島的題目不出在五行塔（只在原本的島用） */
 var TW_NOQ = { quiz: 1, f44: 1, realtime: 1, memberb: 1, plugins: 1, career: 1 };
@@ -471,7 +471,7 @@ function twGuard_(wk, fl) {
   var B = TW_BOSS[fl];
   var tr = twTier_(fl);
   if (B && fl <= 30) return { fl: fl, boss: 1, n: B.n, el: B.el, hp: TW_HP, noEasy: B.noEasy || 0, sec: B.sec || TW_SEC, heal: B.heal || 0 };
-  if (B) return { fl: fl, boss: 1, n: B.n, el: B.el, e: B.e || '', hp: tr.hp, noEasy: tr.noEasy || 0, onlyHard: tr.onlyHard || 0, sec: Math.max(8, tr.sec - 2), heal: (tr.heal || 1) };
+  if (B) return { fl: fl, boss: 1, n: B.n, el: B.el, e: B.e || '', hp: tr.hp, noEasy: tr.noEasy || 0, onlyHard: tr.onlyHard || 0, sec: tr.sec, heal: (tr.heal || 1) };   // v228 魔王和同一段一般守衛同秒數
   var rr = rng_(hash_('tw|' + wk + '|' + fl)), el = EL_KEYS[Math.floor(rr() * 5)];
   return { fl: fl, boss: 0, n: TW_GNAME[el], el: el, hp: tr.hp, noEasy: tr.noEasy || 0, onlyHard: tr.onlyHard || 0, sec: tr.sec, heal: 0 };
 }
