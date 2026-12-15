@@ -25,6 +25,8 @@ h1{font-size:1.35rem;margin:0;font-weight:900;letter-spacing:.02em;text-wrap:bal
 h2{font-size:1.05rem;margin:0 0 8px;font-weight:900}
 .beta{display:inline-block;font-size:.72rem;font-weight:700;color:var(--sea);background:var(--gold);border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:3px}
 .sub{color:var(--muted);font-size:.86rem;margin:2px 0 0}
+/* v216 說明收合：💡 重點＋📖 看詳細說明 */
+.mi-sum{margin:8px 0 2px;font-size:.9rem}.more{margin:4px 0 6px}.more>summary{display:inline-flex;align-items:center;gap:4px;cursor:pointer;list-style:none;font-size:.82rem;font-weight:800;padding:5px 12px;border-radius:999px;border:1px solid rgba(148,163,184,.55);background:rgba(148,163,184,.14);touch-action:manipulation}.more>summary::-webkit-details-marker{display:none}.more .m-c{display:none}.more[open] .m-o{display:none}.more[open] .m-c{display:inline}.more-b{margin-top:6px;padding:6px 10px;border-radius:12px;border:1px dashed rgba(148,163,184,.4)}
 .box{background:linear-gradient(180deg,var(--panel),var(--sea2));border:1px solid var(--line);border-radius:16px;padding:14px}
 .num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
 .btn,.tab,.opt{touch-action:manipulation}
@@ -274,6 +276,8 @@ function sh4(a){return a.slice().sort(function(){return Math.random()-.5})}
 function stars(iv){return iv>=28?5:iv>=22?4:iv>=15?3:iv>=8?2:1}
 function starHTML(n){return '★'.repeat(n)+'<span style="opacity:.3">'+'★'.repeat(5-n)+'</span>'}
 function hp(b,iv,lv){return Math.round(b.base*(1+iv/31*0.5)*(1+(lv-1)*0.15))}
+var MORE_OPEN={};function moreBox(id,sum,det){return (sum?'<p class="mi-sum">'+sum+'</p>':'')+'<details class="more" data-more="'+id+'"'+(MORE_OPEN[id]?' open':'')+'><summary><span class="m-o">📖 看詳細說明</span><span class="m-c">🔼 收起說明</span></summary><div class="more-b">'+det+'</div></details>'}
+document.addEventListener('toggle',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('more')&&t.dataset.more){MORE_OPEN[t.dataset.more]=t.open;try{report()}catch(x){}}},true);
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function art(k,st,pet){return beastSVG(k,st==null?2:st,pet)}
 function partEl(b,p,none){return '<div class="part '+p+(none?' none':'')+'" aria-hidden="true"><div class="ghost">'+art(b.k,0)+'</div><div class="lit">'+art(b.k,0)+'</div></div>'}
@@ -376,11 +380,10 @@ function vPlay(){
   var d=diff(),Dd=DIFF[d],b=bt(),m=b.max||{},full=isFull();
   $('view').innerHTML='<section class="box"><h2>⚔️ 指令快問快答</h2>'+
    '<div class="diffbar"><span class="stars">'+starHTML(d)+'</span><b>難度 '+d+'・'+Dd.n+'</b><span class="sub">每題 '+Dd.sec+' 秒・'+Dd.t+'</span></div>'+
-   '<p class="sub">看題目選出正確答案，共 8 題。答對 5 題起有機會掉神獸碎片（5 題 30%、7 題 60%、全對 100%），也送 🍑 神獸果（5 題 1 顆、全對 2 顆）。自己在試煉島召喚成功的神獸種類愈多，難度愈高（扭蛋抽到、好友送的不算）；難度愈高，召喚出的神獸 IV 保底也愈高（難度 1 起 15，每升一級 +3，難度 5 起 27）。</p>'+
-   (function(){   /* v211 有結果時，按鈕列移到結果卡正上方 */
-     var done=game&&game.done,row='<div class="row" style="'+(done?'margin:12px 0':'margin-top:12px')+'">'+(D.fresh&&full?'<b>✅ 今天的碎片和神獸果都拿滿了，明天再來試煉！</b>':'<button class="btn" id="go" type="button"'+(D.busy?' disabled':'')+'>'+(game?'再挑戰一次':'開始挑戰')+'</button>')+
+   (function(){   /* v211 有結果時，按鈕列移到結果卡正上方；v216 按鈕一律放難度列下面，說明收到最下面 */
+     var done=game&&game.done,row='<div class="row" style="margin:12px 0">'+(D.fresh&&full?'<b>✅ 今天的碎片和神獸果都拿滿了，明天再來試煉！</b>':'<button class="btn" id="go" type="button"'+(D.busy?' disabled':'')+'>'+(game?'再挑戰一次':'開始挑戰')+'</button>')+
        '<span class="sub">今天碎片 '+(b.st||0)+' / '+(m.shard||5)+'・神獸果 '+(b.ft||0)+' / '+(m.fruit||5)+'</span></div>';
-     return done?row+resultHtml():row})()+'</section>';
+     return (done?row+resultHtml():row)+moreBox('play','💡 答 8 題，答對 5 題起掉碎片和 🍑・神獸種類愈多愈難','<p class="sub" style="margin:0">看題目選出正確答案，共 8 題。答對 5 題起有機會掉神獸碎片（5 題 30%、7 題 60%、全對 100%），也送 🍑 神獸果（5 題 1 顆、全對 2 顆）。自己在試煉島召喚成功的神獸種類愈多，難度愈高（扭蛋抽到、好友送的不算）；難度愈高，召喚出的神獸 IV 保底也愈高（難度 1 起 15，每升一級 +3，難度 5 起 27）。</p>')})()+'</section>';
   if($('go'))$('go').onclick=startGame;
 }
 function resultHtml(){

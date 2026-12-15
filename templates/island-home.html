@@ -3288,7 +3288,7 @@ function renderRes(n){
       (SFX_ON?'':'<button class="rs-snd" type="button" id="rsSnd">🔇 打開音效更好玩</button>')+
     '</div>'+
     '<div id="rsVis"></div>'+   /* 物資島：造訪紀錄放在採集區下面，背包移到最上面 */
-    '<div class="p-sec"><h4>物資島規則</h4><ul class="notes"><li>'+rsTip(R)+'太慢會失敗，不扣次數。</li>'+(RS_G[R.rk]?'<li>✨ <b>完美</b>：'+(R.rk==='iron'?'每一下都敲在金色正中間':'3 秒內完成')+'，'+(R.rk==='gold'?'多挖 1 枚金幣':'這次物資 ×1.5（至少多 2 個），還有機會撿到 💎')+'。</li>':'')+''+(R.rk==='gold'?'<li>🪙 金礦島：每座全島有 23 枚金幣，大家一起搶；<b>每 6 小時補滿一次</b>（台北時間 0、6、12、18 點）。</li><li>每人每座金礦<b>一回合挖 3 次</b>（每次 '+R.lo+'～'+R.hi+' 枚，★★★ 時最多 3 枚、★ 時只有 1 枚），挖完<b>休息 60 分鐘</b>就能再挖下一回合；4 座金礦分散在地圖各處。</li><li>金礦裡沒有鑽石，挖到的金幣直接加進你的錢包。</li><li>⭐ 每 1～3 分鐘隨機換一批資源多寡：★★★ 拿得多、★★ 照平常、★ 拿得少。島上的星星和這頁上方都看得到，挑 ★★★ 的島去採最划算。</li>':'<li>每座物資島的總量隨機（90～240 份），大家一起採；<b>每 3 小時補滿一次</b>（台北時間 0、3、6…21 點）。</li><li>每人每座島<b>一回合採 8 次</b>，採完<b>休息 30 分鐘</b>就能再採下一回合；這座島每次 '+R.lo+'～'+R.hi+' 個，採完要等 '+R.gap+' 秒才能再採（每座島的秒數和數量都不一樣，30～120 秒）。</li><li>💎 每座島平均每天藏 1 顆鑽石（補貨時隨機放進去），採集時有機會撿到，被撿走就沒了。</li><li>⭐ 每 1～3 分鐘隨機換一批資源多寡：★★★ 拿得多、★★ 照平常、★ 拿得少。島上的星星和這頁上方都看得到，挑 ★★★ 的島去採最划算。</li>')+'<li>🏪 兌換所：10 個同種物資換 1 枚金幣（每天 3 次）、1 顆鑽石換 10 枚金幣（另外每天 3 次）。</li><li>🏆 物資排行榜看累計採集量，兌換和送禮不會掉名次。</li></ul></div>';
+    '<div class="p-sec"><h4>物資島規則</h4>'+moreBox('res',R.rk==='gold'?'💡 挖到直接得 🪙・一回合挖 3 次，休息 60 分鐘再挖・挑 ★★★ 的島最划算':'💡 一回合採 8 次，休息 30 分鐘再採・挑 ★★★ 的島最划算・有機會撿到 💎','<ul class="notes"><li>'+rsTip(R)+'太慢會失敗，不扣次數。</li>'+(RS_G[R.rk]?'<li>✨ <b>完美</b>：'+(R.rk==='iron'?'每一下都敲在金色正中間':'3 秒內完成')+'，'+(R.rk==='gold'?'多挖 1 枚金幣':'這次物資 ×1.5（至少多 2 個），還有機會撿到 💎')+'。</li>':'')+''+(R.rk==='gold'?'<li>🪙 金礦島：每座全島有 23 枚金幣，大家一起搶；<b>每 6 小時補滿一次</b>（台北時間 0、6、12、18 點）。</li><li>每人每座金礦<b>一回合挖 3 次</b>（每次 '+R.lo+'～'+R.hi+' 枚，★★★ 時最多 3 枚、★ 時只有 1 枚），挖完<b>休息 60 分鐘</b>就能再挖下一回合；4 座金礦分散在地圖各處。</li><li>金礦裡沒有鑽石，挖到的金幣直接加進你的錢包。</li><li>⭐ 每 1～3 分鐘隨機換一批資源多寡：★★★ 拿得多、★★ 照平常、★ 拿得少。島上的星星和這頁上方都看得到，挑 ★★★ 的島去採最划算。</li>':'<li>每座物資島的總量隨機（90～240 份），大家一起採；<b>每 3 小時補滿一次</b>（台北時間 0、3、6…21 點）。</li><li>每人每座島<b>一回合採 8 次</b>，採完<b>休息 30 分鐘</b>就能再採下一回合；這座島每次 '+R.lo+'～'+R.hi+' 個，採完要等 '+R.gap+' 秒才能再採（每座島的秒數和數量都不一樣，30～120 秒）。</li><li>💎 每座島平均每天藏 1 顆鑽石（補貨時隨機放進去），採集時有機會撿到，被撿走就沒了。</li><li>⭐ 每 1～3 分鐘隨機換一批資源多寡：★★★ 拿得多、★★ 照平常、★ 拿得少。島上的星星和這頁上方都看得到，挑 ★★★ 的島去採最划算。</li>')+'<li>🏪 兌換所：10 個同種物資換 1 枚金幣（每天 3 次）、1 顆鑽石換 10 枚金幣（另外每天 3 次）。</li><li>🏆 物資排行榜看累計採集量，兌換和送禮不會掉名次。</li></ul>')+'</div>';
   $('pStep').textContent=R.e+' 物資島';
   footSimple('← 回大海','');
   resBag();resStock();rsGameInit(R);
@@ -3867,7 +3867,7 @@ function betStore(k,p){try{if(p)localStorage.setItem(betKey(k),JSON.stringify(p)
 function betId(){var a=new Uint32Array(4);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(var i=0;i<4;i++)a[i]=Math.floor(Math.random()*4294967296);return Array.from(a).map(function(x){return x.toString(36)}).join('-')+'-'+Date.now().toString(36)}
 function betStatus(k){var owner=COINS.get().code;COINS.api({a:'betstatus'}).then(function(j){if(COINS.get().code===owner&&j&&j.ok&&j.betstats){BET.slot.left=j.betstats.slot;BET.rps.left=j.betstats.rps;BET.rps.rs=j.betstats.rs||0;if(V.t===k)betDraw(k)}}).catch(function(){if(V.t===k)toast('⚠️ 暫時無法讀取今日次數')})}
 /* 畫面在 iframe（assets/bet/slot.html、rps.html）裡：拉霸機台、海盜船長猜拳。輸贏與派彩仍由伺服器決定，iframe 透過 window.AIKB_BET 呼叫這裡 */
-var BET_V='2026121402',GACHA_V='2026121401',TRIAL_V='2026121501';
+var BET_V='2026121402',GACHA_V='2026121401',TRIAL_V='2026121601';
 /* 扭蛋島：頁面在 assets/bet/gacha.html（iframe），結果由後台 gacha 決定；網路斷掉時同一個 id 重送，不會重複扣 */
 var GA={owner:null,left:null,bonus:0,log:[],pend:null,err:false};
 function gaKey(){return 'aikb-gacha-pend-'+(COINS.get().code||'')}
@@ -3910,7 +3910,7 @@ function renderGacha(){
   pBody.innerHTML='<div class="ph" style="--c:#c084fc"><span class="ph-e">🎁</span><div><div class="p-kicker">GACHA ISLAND・扭蛋島</div><h3 id="pTitle">扭蛋島</h3><p>每抽 5 枚金幣、每天 3 次，有機會抽到五行神獸</p></div></div>'+
     '<iframe class="bet-f" id="gaF" src="assets/bet/gacha.html?v='+GACHA_V+'" title="扭蛋島" scrolling="no"></iframe>'+
     '<div class="p-sec"><h4>🎉 最近喜報</h4><div class="bn-list" id="bnList">'+bnListHTML()+'</div></div>'+
-    '<div class="p-sec"><h4>📖 規則</h4><p>每抽 🪙 5 枚，每天 3 次。獎品：🍎 水果 ×10、🪵 木材 ×20、🪨 石頭 ×20、🔩 鐵礦 ×20、🪙 金幣 ×15、💎 鑽石 ×1 或 ×3，🧩 神獸碎片（10%，到神獸試煉島湊齊頭身腳召喚）、🍑 神獸果 ×2（5%，餵神獸親密度 +5），還有 6% 機率抽到神獸（水、火、木、金、土五選一，個體值 IV 隨機）。神獸住進你的小島、不佔寵物名額；重複抽到的會收進「神獸收藏」，可以送給好友，或到商店島換成 🪵66 🪨66 🔩66 💎6。抽到神獸會上「🎉 喜報」跑馬燈，讓全島船長都知道！結果由伺服器決定。</p></div>';
+    '<div class="p-sec"><h4>📖 規則</h4>'+moreBox('gacha','💡 每抽 🪙 5，每天 3 次・抽物資、💎、碎片、神獸果，6% 抽到神獸','<p>每抽 🪙 5 枚，每天 3 次。獎品：🍎 水果 ×10、🪵 木材 ×20、🪨 石頭 ×20、🔩 鐵礦 ×20、🪙 金幣 ×15、💎 鑽石 ×1 或 ×3，🧩 神獸碎片（10%，到神獸試煉島湊齊頭身腳召喚）、🍑 神獸果 ×2（5%，餵神獸親密度 +5），還有 6% 機率抽到神獸（水、火、木、金、土五選一，個體值 IV 隨機）。神獸住進你的小島、不佔寵物名額；重複抽到的會收進「神獸收藏」，可以送給好友，或到商店島換成 🪵66 🪨66 🔩66 💎6。抽到神獸會上「🎉 喜報」跑馬燈，讓全島船長都知道！結果由伺服器決定。</p>')+'</div>';
   $('pStep').textContent='🎁 扭蛋島';footSimple('← 回地圖','');pNext.hidden=true;
   if(code)gaLoad();
 }
@@ -3939,11 +3939,11 @@ window.AIKB_BANQI={
 function renderBanqi(){
   pBody.innerHTML='<div class="ph" style="--c:#f59e0b"><span class="ph-e">♟️</span><div><div class="p-kicker">BANQI ISLAND・暗棋島</div><h3 id="pTitle">暗棋島</h3><p>押金幣和電腦對下，贏了增加扭蛋島抽獎次數（高手 +1、大師 +2、宗師 +3）</p></div></div>'+
     '<iframe class="bet-f" id="bqF" src="assets/bet/banqi.html?v='+BANQI_V+'" title="暗棋島" scrolling="no" allow="fullscreen"></iframe>'+
-    '<div class="p-sec"><h4>🎁 押注與獎勵</h4><p class="mi-note">開局時先扣押注，輸、贏都不退，和局會退回押注。贏了增加扭蛋島抽獎次數（存起來可累積、不過期；扭蛋島每天 3 次用完後才用，每抽一次一樣付 5 枚金幣）。</p>'+
+    '<div class="p-sec"><h4>🎁 押注與獎勵</h4>'+moreBox('bq-bet','💡 每天 3 局押金幣（高手→大師→宗師），贏了扭蛋次數 +1／+2／+3，之後可以一直練習','<p class="mi-note">開局時先扣押注，輸、贏都不退，和局會退回押注。贏了增加扭蛋島抽獎次數（存起來可累積、不過期；扭蛋島每天 3 次用完後才用，每抽一次一樣付 5 枚金幣）。</p>'+
     '<table class="cad-t"><tr><th>電腦難度</th><th>押注</th><th>贏了</th><th>你每步限時</th></tr><tr><td>高手</td><td>🪙 3</td><td>扭蛋 +1 次</td><td>30 秒</td></tr><tr><td>大師</td><td>🪙 5</td><td>扭蛋 +2 次</td><td>20 秒</td></tr><tr><td>宗師</td><td>🪙 10</td><td>扭蛋 +3 次</td><td>25 秒</td></tr></table>'+
-    '<p class="mi-note">每天 3 局押金幣：高手→大師→宗師 依序各 1 局（贏了扭蛋 +1／+2／+3，最多 +6 次），之後選「練習」還能一直玩（沒有獎勵）。超時、投降都算輸；輪到你時可以按「🤝 提和」，電腦沒有贏面就會同意（算和局，退回押注），每局最多提 3 次；電腦看到自己沒救也會直接投降。押金幣的局不能悔棋。按「開始」後會變成橫式全螢幕，按「✕ 離開」回到這裡，下次打開也會接著下（每一步重新倒數）。</p></div>'+
-    '<div class="p-sec"><h4>📖 規則</h4><p>8×4 半盤 32 子，你先翻第一顆，翻到的顏色就是你的陣營。大小：帥將 > 仕士 > 相象 > 俥車 > 傌馬 > 炮包 > 兵卒，同階可以互吃；兵卒可以吃帥將，帥將不能吃兵卒。每次上下左右走一格；炮包吃子要在同一直線上隔正好一顆棋（明暗皆可），距離不限。吃光對方或對方沒棋可走就贏；雙方合計連續 50 步沒有翻棋也沒有吃子算和局（剩 10 步時畫面上方會顯示倒數）。同一顆棋在兩格之間來回走滿 4 步後，第 5 步不能再走同一個來回，要換一步；同一顆棋也不能一直追同一顆棋，連續追 5 步後，第 6 步要換別的走法（只剩這一步能走時例外），電腦也一樣。</p>'+
-    '<p>每局可以延長一次。電腦只知道還有哪些棋沒翻開，不會偷看暗棋。</p><p class="mi-note">音樂和音效預設靜音，點「🔇 靜音」切換。也能選「👥 雙人」兩人輪流下（不押金幣）。</p></div>';
+    '<p class="mi-note">每天 3 局押金幣：高手→大師→宗師 依序各 1 局（贏了扭蛋 +1／+2／+3，最多 +6 次），之後選「練習」還能一直玩（沒有獎勵）。超時、投降都算輸；輪到你時可以按「🤝 提和」，電腦沒有贏面就會同意（算和局，退回押注），每局最多提 3 次；電腦看到自己沒救也會直接投降。押金幣的局不能悔棋。按「開始」後會變成橫式全螢幕，按「✕ 離開」回到這裡，下次打開也會接著下（每一步重新倒數）。</p>')+'</div>'+
+    '<div class="p-sec"><h4>📖 規則</h4>'+moreBox('bq-rule','💡 翻棋決定陣營，大吃小（兵卒能吃帥將、炮隔一顆吃），吃光或對方沒棋可走就贏','<p>8×4 半盤 32 子，你先翻第一顆，翻到的顏色就是你的陣營。大小：帥將 > 仕士 > 相象 > 俥車 > 傌馬 > 炮包 > 兵卒，同階可以互吃；兵卒可以吃帥將，帥將不能吃兵卒。每次上下左右走一格；炮包吃子要在同一直線上隔正好一顆棋（明暗皆可），距離不限。吃光對方或對方沒棋可走就贏；雙方合計連續 50 步沒有翻棋也沒有吃子算和局（剩 10 步時畫面上方會顯示倒數）。同一顆棋在兩格之間來回走滿 4 步後，第 5 步不能再走同一個來回，要換一步；同一顆棋也不能一直追同一顆棋，連續追 5 步後，第 6 步要換別的走法（只剩這一步能走時例外），電腦也一樣。</p>'+
+    '<p>每局可以延長一次。電腦只知道還有哪些棋沒翻開，不會偷看暗棋。</p>')+'<p class="mi-note">音樂和音效預設靜音，點「🔇 靜音」切換。也能選「👥 雙人」兩人輪流下（不押金幣）。</p></div>';
   $('pStep').textContent='♟️ 暗棋島';footSimple('← 回地圖','');pNext.hidden=true;
   bqLoad();
 }
@@ -3972,7 +3972,7 @@ function cwPaint(j0){var b=$('cwRank');if(!b)return;if(j0)CW.data=j0;var J=CW.da
   var row=function(o){var t=cwTitle(o.b);return '<div class="cw-r'+(o.me?' me':'')+'"><span class="cw-n">'+(o.rk<=3?M[o.rk-1]:o.rk)+'</span><span class="cw-a">'+COINS.av(o)+'</span><span class="cw-nm"><b>'+esc(o.nick)+(o.me?'（你）':'')+'</b><small>'+t[1]+' '+t[2]+'・考過 '+o.n+' 次</small></span><span class="cw-s">'+o.b+' / 20<small>'+cwSec(o.ms)+'</small></span></div>'};
   var pod=function(o,c){if(!o)return '<div class="'+c+'" style="opacity:.35"><span class="md">'+(c==='p1'?'🥇':c==='p2'?'🥈':'🥉')+'</span><small>等你來拿</small></div>';var t=cwTitle(o.b);return '<div class="'+c+'">'+(c==='p1'?'<span class="cr">👑</span>':'')+'<span class="md">'+M[o.rk-1]+'</span>'+COINS.av(o)+'<b>'+esc(o.nick)+(o.me?'（你）':'')+'</b><small>'+t[1]+' '+t[2]+'</small><small>'+o.b+' / 20・'+cwSec(o.ms)+'</small></div>'};
   var T=j.top||[],o='<div class="cw-tabs"><button type="button" data-cwtab="all" class="'+(wk?'':'on')+'">🏆 總榜</button><button type="button" data-cwtab="wk" class="'+(wk?'on':'')+'">📅 本週榜</button></div>';
-  if(wk)o+='<p class="mi-note" style="margin:0">每週一 0 點重新開始，這週大家同一個起跑點！<br>🎁 前 10 名每週一發獎（最佳成績要通過）：🥇 💎5 🪙30 🍑3・🥈 💎3 🪙20 🍑2・🥉 💎2 🪙15 🍑1・第 4～10 名 🪙10＋🪵🪨🔩 各 20</p>';
+  if(wk)o+=moreBox('cw-wk','💡 每週一 0 點重新開始，前 10 名發 💎 🪙 🍑','<p class="mi-note" style="margin:0">每週一 0 點重新開始，這週大家同一個起跑點！<br>🎁 前 10 名每週一發獎（最佳成績要通過）：🥇 💎5 🪙30 🍑3・🥈 💎3 🪙20 🍑2・🥉 💎2 🪙15 🍑1・第 4～10 名 🪙10＋🪵🪨🔩 各 20</p>');
   o+=T.length?'<div class="cw-pod">'+pod(T[1],'p2')+pod(T[0],'p1')+pod(T[2],'p3')+'</div>'+(T.length>3?'<div class="cw-list">'+T.slice(3).map(row).join('')+'</div>':''):'<p class="mi-note">'+(wk?'這週還沒有人挑戰，搶第一個！':'還沒有人上榜，快來當第一個！')+'</p>';
   var me=j.me;
   if(me){var a=me.ahead,tip=me.rk===1?'👑 你是第 1 名！守住寶座吧':a?(a.b>me.b?'再多答對 '+(a.b-me.b)+' 題，就能超過第 '+a.rk+' 名':'再快 '+cwSec(Math.max(100,me.ms-a.ms+100))+'，就能超過第 '+a.rk+' 名'):'';
@@ -4169,9 +4169,9 @@ function renderCmdwiki(){
     '<div id="cwGuard"></div>'+
     '<div class="p-sec" id="cwRank"><h4>🏆 能力試煉排行榜</h4><p class="mi-note" style="margin:0">最高分在前，同分比用時。能力等級（20 題）：🏆 大師 20・💎 高手 18～19・🥇 熟練 15～17・🥈 進階 10～14・🥉 新手。</p><div class="cw-body"><p class="mi-note">載入中…</p></div></div>'+
     '<div class="p-sec" id="cwArt"><h4>📰 AutoCAD 各版本新功能</h4>'+cwArtHTML()+'</div>'+
-    '<div class="p-sec"><h4>📖 這座島考什麼</h4><p>題目依 AutoCAD 原廠 F1 說明的觀念出題，共 200 題（2D 120 題、3D 80 題），每份考卷隨機 20 題：簡單 7、中等 7、困難 6，限時 10 分鐘。</p>'+
+    '<div class="p-sec"><h4>📖 這座島考什麼</h4>'+moreBox('cw-what','💡 隨機 20 題、限時 10 分鐘，每天 1 次・考 2D／3D 觀念，不考程式','<p>題目依 AutoCAD 原廠 F1 說明的觀念出題，共 200 題（2D 120 題、3D 80 題），每份考卷隨機 20 題：簡單 7、中等 7、困難 6，限時 10 分鐘。</p>'+
     '<p>📐 2D：繪圖、修改、圖層、標註、文字表格、圖塊屬性、外部參考、配置出圖、參數式約束、動態圖塊。<br>🧊 3D：實體、曲面、網格、UCS、視覺型式、布林運算、斷面、由 3D 產生工程圖、彩現。<br>📅 少部分題目會考「哪一版開始有這個功能」。不考 AutoLISP、VBA 等程式。</p>'+
-    '<p class="mi-note">所有船長都能挑戰，每天 1 次；旅人也能試考（每天 1 次，成績不上榜）。擠進前 10 名或拿下第 1 名，會上「🎉 喜報」讓全島看到！</p></div>';
+    '<p class="mi-note">所有船長都能挑戰，每天 1 次；旅人也能試考（每天 1 次，成績不上榜）。擠進前 10 名或拿下第 1 名，會上「🎉 喜報」讓全島看到！</p>')+'</div>';
   $('pStep').textContent='📚 指令百科島';footSimple('← 回地圖','');pNext.hidden=true;
   var s=SP[spotIdx('cmdwiki')];GDS=s;gdPaint(s);gdLoad().then(function(){gdPaint(s)});cwLoad();
 }
@@ -4179,7 +4179,7 @@ function renderTrial(){
   pBody.innerHTML='<div class="ph" style="--c:#34d399"><span class="ph-e">🐲</span><div><div class="p-kicker">BEAST TRIAL・神獸試煉島</div><h3 id="pTitle">神獸試煉島</h3><p>過關拿神獸碎片，湊齊頭、身、腳召喚五行神獸</p></div></div>'+
     '<iframe class="bet-f" id="trF" src="assets/bet/trial.html?v='+TRIAL_V+'" title="神獸試煉島" scrolling="no"></iframe>'+
     '<div class="p-sec"><h4>🏯 五行塔搬家了</h4><p class="mi-note">五行塔現在在旁邊的 <b>⛩️ 五行神殿島</b>，答題闖關、每週排行榜都在那裡。</p><button class="btn btn-primary btn-sm" type="button" data-gotemple>⛩️ 前往五行神殿島</button></div>'+
-    '<div class="p-sec"><h4>📖 規則</h4><p>⚔️ 指令快問快答 8 題：答對 5 題起有機會掉神獸碎片（5 題 30%、7 題 60%、全對 100%，每天最多 5 片），還送 🍑 神獸果（5 題 1 顆、全對 2 顆，每天最多 5 顆）。擁有的神獸種類愈多，題目愈難（5 種難度，同一種重複不算）。<br>🔮 同一隻神獸的頭、身、腳各一片就能召喚，成功率 40%，失敗一次 +20%，最多失敗 3 次必成功。<br>⭐ 每隻神獸有個體值 IV（0～31），IV 和等級決定 HP；同一種只有戰力（HP，IV＋等級一起算）最高的住小島，同種之間可以「💗 傳承」親密度（傳 80%），其他放收藏，可以換上小島、送好友或換資源（IV 愈高換愈多）。<br>🍑 神獸果只有神獸能吃，親密度 +5，每隻每天 2 顆；也可以從扭蛋島（5%）、拉霸（每轉 8%，每天最多 3 顆）拿到。</p></div>';
+    '<div class="p-sec"><h4>📖 規則</h4>'+moreBox('trial','💡 答 8 題，答對 5 題起掉碎片和 🍑・頭身腳湊齊就能召喚神獸','<p>⚔️ 指令快問快答 8 題：答對 5 題起有機會掉神獸碎片（5 題 30%、7 題 60%、全對 100%，每天最多 5 片），還送 🍑 神獸果（5 題 1 顆、全對 2 顆，每天最多 5 顆）。擁有的神獸種類愈多，題目愈難（5 種難度，同一種重複不算）。<br>🔮 同一隻神獸的頭、身、腳各一片就能召喚，成功率 40%，失敗一次 +20%，最多失敗 3 次必成功。<br>⭐ 每隻神獸有個體值 IV（0～31），IV 和等級決定 HP；同一種只有戰力（HP，IV＋等級一起算）最高的住小島，同種之間可以「💗 傳承」親密度（傳 80%），其他放收藏，可以換上小島、送好友或換資源（IV 愈高換愈多）。<br>🍑 神獸果只有神獸能吃，親密度 +5，每隻每天 2 顆；也可以從扭蛋島（5%）、拉霸（每轉 8%，每天最多 3 顆）拿到。</p>')+'</div>';
   $('pStep').textContent='🐲 神獸試煉島';footSimple('← 回地圖','');pNext.hidden=true;
 }
 /* v150 五行神殿島：五行塔（答題戰鬥＋週榜）、CAD 總積分、神殿等級與覺醒說明 */
@@ -4188,7 +4188,7 @@ function renderTemple(){
     '<div class="p-sec" id="twBox"><h4>🏯 五行塔</h4><p class="mi-note">載入中…</p></div>'+
     '<div class="p-sec twc-sec" id="twcBox"></div>'+
     '<div class="p-sec" id="cadBox"><h4>🎓 CAD 總積分</h4>'+moreBox('cad','💡 答題就累積積分，每週一前 3 名發 💎','<p class="mi-note">守護試煉、能力試煉、五行塔都會累積積分，每週一結算，前 3 名發 💎5／💎3／💎2。</p><table class="cad-t"><tr><th>挑戰</th><th>在哪裡</th><th>積分</th></tr><tr><td>🛡️ 守護試煉</td><td>論壇教學島</td><td>答對 1 題 +1，通過 +5</td></tr><tr><td>📚 能力試煉</td><td>指令百科島</td><td>答對 1 題 +1，通過 +10</td></tr><tr><td>🏯 五行塔</td><td>五行神殿島</td><td>每過 1 層 +3，魔王 +10，困難題答對 +1</td></tr></table>')+'<p class="tw-st" id="cadMe"></p><button class="btn btn-primary btn-sm" type="button" data-cadboard>🏆 看 CAD 總積分排行榜</button></div>'+
-    '<div class="p-sec"><h4>⛩️ 五行神殿</h4>'+moreBox('temple','💡 神殿蓋在 🏝️ 我的小島，升級後解鎖圖鑑、技能、五行塔、覺醒','<p>五行神殿蓋在 🏝️ 我的小島，在「🏗️ 建造」升級：</p><ul class="notes"><li>Lv1：📖 神獸圖鑑</li><li>Lv2（要 1 種神獸）：🧬 神獸技能、🏯 五行塔、✨ 結界砂</li><li>Lv3（要 5 種神獸＋⛵ 皇家旗艦）：🔥 神獸覺醒——Lv10 神獸花 🍑 ×10、同種碎片 ×3（不分頭、身、腳）、💎 ×5，戴上王冠、技能效果加倍，五行塔多 2 顆心；用寶石萃煉成異色，再加五行塔 1 顆心、攻擊 +1、技能再強 0.5 倍</li></ul><p class="mi-note">五行塔的題目來自全部論壇教學島＋📚 指令百科島的題庫，同一輪不重複，答錯的題目新一輪會先出。</p>')+'</div>';
+    '<div class="p-sec"><h4>⛩️ 五行神殿</h4>'+moreBox('temple','💡 神殿蓋在 🏝️ 我的小島，升級後解鎖圖鑑、技能、五行塔、覺醒','<p>五行神殿蓋在 🏝️ 我的小島，在「🏗️ 建造」升級：</p><ul class="notes"><li>Lv1：📖 神獸圖鑑</li><li>Lv2（要 1 種神獸）：🧬 神獸技能、🏯 五行塔、🔮 萃取五行寶石（✨ 結界砂 ×3＋💎 ×3）</li><li>Lv3（要 5 種神獸＋⛵ 皇家旗艦）：🔥 神獸覺醒——Lv10 神獸花 🍑 ×10、同種碎片 ×3（不分頭、身、腳）、💎 ×5，戴上王冠、技能效果加倍，五行塔多 2 顆心；用寶石萃煉成異色，再加五行塔 1 顆心、攻擊 +1、技能再強 0.5 倍</li></ul><p class="mi-note">五行塔的題目來自全部論壇教學島＋📚 指令百科島的題庫，同一輪不重複，答錯的題目新一輪會先出。</p>')+'</div>';
   $('pStep').textContent='⛩️ 五行神殿島';footSimple('← 回地圖','');pNext.hidden=true;
   twLoad();
 }
@@ -4212,14 +4212,14 @@ function miInfo(t,kind){
   if(kind==='house'){var HC=((R.houseCap||[0,10])[d.xl||1])||10;ttl=HOUSEI[d.h]+' 小屋 Lv'+d.h;em=['🏠','✨','🔨'];
     h='<p>小屋越高級，能養的寵物越多（現在最多 '+Math.min(d.h,8)+' 隻，Lv8 以上養 8 隻），島主分也越高（每級 +10）。</p><p>這塊地小屋最高 Lv'+HC+'；擴地到 Lv2／Lv3／Lv4 後，最高可以升到 Lv12／Lv14／Lv16（Lv11 以上要 💎）。</p>'+(d.hb?'<p>🔨 正在升 Lv'+d.hb.t+'，可以在施工中按「💎 立即完成」。</p>':'')}
   else if(kind==='temple'){var have={};(d.pets||[]).forEach(function(p){var e=PV_BEAST[p.k];if(e)have[e]=1});var tl=d.tl||1;ttl='⛩️ 五行神殿 Lv'+tl;em=['💧','🔥','🌿','⚙️','⛰️'];
-    h='<p>島上有哪一種神獸，就點亮那一顆光球（'+TEMPLE_EL.map(function(e){return (have[e[0]]?'●':'○')+e[2]}).join(' ')+'），五種到齊整座發金光。</p><div class="mi-chk">'+[1,2,3].map(function(l){return '<span class="'+(tl>=l?'ok':'')+'">'+(tl>=l?'✅':'🔒')+' Lv'+l+'：'+TEMPLE_ABOUT[l]+'</span>'}).join('')+'</div><p>升級條件：Lv2 要 1 種神獸、Lv3 要 5 種＋⛵ 皇家旗艦。到下方「🏗️ 建造」升級。</p><p>🔥 <b>覺醒</b>：神獸練到 Lv10 後，花 🍑 神獸果 ×10、同種碎片 ×3（不分頭、身、腳）、💎 ×5 就能覺醒——戴上王冠、技能效果加倍，帶去五行塔多 2 顆心、每次攻擊 +1。</p><p>✨ <b>異色</b>：覺醒神獸用同屬性寶石萃煉成異色（召喚時也有 1% 機率直接出異色），再加五行塔 1 顆心、答對攻擊 +1、島上技能再強 0.5 倍。</p>'}
+    h='<p>島上有哪一種神獸，就點亮那一顆光球（'+TEMPLE_EL.map(function(e){return (have[e[0]]?'●':'○')+e[2]}).join(' ')+'），五種到齊整座發金光。</p><div class="mi-chk">'+[1,2,3].map(function(l){return '<span class="'+(tl>=l?'ok':'')+'">'+(tl>=l?'✅':'🔒')+' Lv'+l+'：'+TEMPLE_ABOUT[l]+'</span>'}).join('')+'</div>'+moreBox('mi-temple','💡 Lv2 要 1 種神獸、Lv3 要 5 種＋⛵ 皇家旗艦；Lv3 能覺醒、萃煉異色','<p>升級條件：Lv2 要 1 種神獸、Lv3 要 5 種＋⛵ 皇家旗艦。到下方「🏗️ 建造」升級。</p><p>🔥 <b>覺醒</b>：神獸練到 Lv10 後，花 🍑 神獸果 ×10、同種碎片 ×3（不分頭、身、腳）、💎 ×5 就能覺醒——戴上王冠、技能效果加倍，帶去五行塔多 2 顆心、每次攻擊 +1。</p><p>✨ <b>異色</b>：覺醒神獸用同屬性寶石萃煉成異色（召喚時也有 1% 機率直接出異色），再加五行塔 1 顆心、答對攻擊 +1、島上技能再強 0.5 倍。</p>')}
   else if(kind==='ship'){var sk=+(t.dataset.sk||0),SN=R.shipNames||['小木帆船','彩旗帆船','海盜大帆船','商賈雙桅船','皇家旗艦','鑽石龍船'],own=(d.ships||[]),me=own.filter(function(x){return x.k===sk})[0];
     ttl='⛵ '+esc(me?me.n:SN[sk]||'小船');em=['⛵','🌊','💦','✨'];
     var needs=[];(R.landShip||[]).forEach(function(v,l){if(v===sk&&v)needs.push('擴地 Lv'+l)});(R.templeShip||[]).forEach(function(v,l){if(v===sk&&v)needs.push('五行神殿 Lv'+l)});
     h='<p>'+(me&&me.n!==me.d?'船型：'+esc(me.d)+'。':'')+(sk===d.shipCur?'這是你現在出航用的船，停在小島的碼頭邊。':'這艘船停在港口。')+'</p>'+
       (needs.length?'<p>擁有這艘船，才能升級：<b>'+needs.join('、')+'</b>。</p>':'')+
       (me&&d.mine&&!MI.fid?'<p><button class="btn btn-ghost btn-sm" type="button" data-shipname="'+sk+'">✏️ 幫這艘船改名</button></p>':'')+
-      '<p>船在 🏪 商店島用金幣購買，買的時候取名字，之後在我的小島點船就能改名；航向別人的小島時就會開這艘船。擁有的船也是小島升級的門檻：擴地 Lv2／Lv3／Lv4 要彩旗帆船／海盜大帆船／商賈雙桅船，五行神殿 Lv3 要皇家旗艦。</p>'+
+      moreBox('mi-ship','💡 船在 🏪 商店島買，也是小島升級的門檻','<p>船在 🏪 商店島用金幣購買，買的時候取名字，之後在我的小島點船就能改名；航向別人的小島時就會開這艘船。擁有的船也是小島升級的門檻：擴地 Lv2／Lv3／Lv4 要彩旗帆船／海盜大帆船／商賈雙桅船，五行神殿 Lv3 要皇家旗艦。</p>')+
       '<b>船隊（'+own.length+' / '+SN.length+'）</b><div class="gq-ships">'+SN.map(function(n,i){var o=own.filter(function(x){return x.k===i})[0];return '<span class="'+(o?'':'off')+'">'+(o?'⛵ '+esc(o.n):'🔒 '+n)+'</span>'}).join('')+'</div>';
     t.classList.remove('rock');void t.offsetWidth;t.classList.add('rock');setTimeout(function(){t.classList.remove('rock')},1800);playSfx('row')}
   else{var M=d.mon||[],n=M.filter(function(m){return m[2]}).length;ttl='🏆 榮譽紀念碑 '+n+' / '+M.length;em=['🏆','👑','✨','🎉'];
@@ -4704,7 +4704,7 @@ function renderBet(k){
   BET[k].pending=betLoad(k);
   pBody.innerHTML='<div class="ph" style="--c:#fbbf24"><span class="ph-e">'+(slot?'🎰':'✊')+'</span><div><div class="p-kicker">GAME ISLAND・遊戲島</div><h3 id="pTitle">'+name+'</h3><p>每局下注 1 枚金幣，每天最多 10 局</p></div></div>'+
     '<iframe class="bet-f" id="betF" src="assets/bet/'+k+'.html?v='+BET_V+'" title="'+name+'" scrolling="no"></iframe>'+
-    '<div class="p-sec"><h4>📖 遊戲規則</h4><p>'+(slot?'三個一樣回得 🪙 10 枚，兩個一樣回得 🪙 3 枚；💎 三個一樣得 10 顆鑽石、兩個一樣得 3 顆鑽石；🍑 三個一樣送 2 顆神獸果、🧩 三個一樣送 1 片神獸碎片（兩個一樣都是回得 🪙 3 枚）；全不同沒有回報。三輪各自抽出：🥥🦜🏴‍☠️💰💎 各 12%、🍑 15%、🧩 25%。':'贏了回得 3 枚，連勝加倍：3 → 6 → 12，第 4 連勝起每局 24 枚；平手回得 1 枚、連勝保留；輸了沒有回報、連勝歸 0（每天換日也歸 0）。船長從三種手勢等機率選擇。')+'回得的金幣包含下注本金。結果由伺服器決定。</p></div>';
+    '<div class="p-sec"><h4>📖 遊戲規則</h4>'+moreBox('bet-'+k,slot?'💡 三個一樣大獎、兩個一樣回 🪙 3，還能中 💎、🍑、🧩':'💡 贏了回 🪙 3，連勝加倍，最多每局 24 枚','<p>'+(slot?'三個一樣回得 🪙 10 枚，兩個一樣回得 🪙 3 枚；💎 三個一樣得 10 顆鑽石、兩個一樣得 3 顆鑽石；🍑 三個一樣送 2 顆神獸果、🧩 三個一樣送 1 片神獸碎片（兩個一樣都是回得 🪙 3 枚）；全不同沒有回報。三輪各自抽出：🥥🦜🏴‍☠️💰💎 各 12%、🍑 15%、🧩 25%。':'贏了回得 3 枚，連勝加倍：3 → 6 → 12，第 4 連勝起每局 24 枚；平手回得 1 枚、連勝保留；輸了沒有回報、連勝歸 0（每天換日也歸 0）。船長從三種手勢等機率選擇。')+'回得的金幣包含下注本金。結果由伺服器決定。</p>')+'</div>';
   $('pStep').textContent=name;footSimple('← 回地圖','');pNext.hidden=true;
   if(COINS.get().code)betStatus(k);
 }
@@ -5516,14 +5516,14 @@ function paintMineRaw(){
       '<small>'+(PV_BEAST[p.k]?'✨ 神獸（不佔名額）・':'')+(p.patted?'✋ 今天摸過了':'✋ 今天還沒摸')+'・外觀：'+PV_STN[petStageP(p)]+(p.lv<5?'（Lv'+[2,3,5].filter(function(l){return l>p.lv&&petStage(l)>petStageP(p)})[0]+' 變身）':'')+'</small>'+
       '<button class="mb-b mi-home" type="button" data-phome="'+esc(p.id)+'" data-v="'+(p.home?0:1)+'">'+(p.home?'🏝️ 放出來':'🏠 帶回家')+'</button>'+(d.mine&&!MI.fid?' <button class="mb-b mi-home" type="button" data-petname="'+esc(p.id)+'">✏️ 改名</button>':'')+'</div></div>';
   }).join('')+'</div>';
-  if(d.pets.length)o+='<p class="mi-note">👆 點小島上的寵物就能摸摸（每天親密度 +1，飽足度 50 以上會送禮物），再從跳出的泡泡餵食（每天最多再 +2 親密度）。飽足度每天掉 25；🥕 +20、🥬 +35、🎃 +60、🍎 +10。親密度每 10 點升一級：Lv2 長大、Lv3 打扮、Lv5 傳說形態。</p>';
+  if(d.pets.length)o+=moreBox('mi-pet','💡 點寵物摸摸、從泡泡餵食，親密度每 10 點升一級','<p class="mi-note">👆 點小島上的寵物就能摸摸（每天親密度 +1，飽足度 50 以上會送禮物），再從跳出的泡泡餵食（每天最多再 +2 親密度）。飽足度每天掉 25；🥕 +20、🥬 +35、🎃 +60、🍎 +10。親密度每 10 點升一級：Lv2 長大、Lv3 打扮、Lv5 傳說形態。</p>');
   o+='</div>';
   if(nT){
     var tv=d.trees.map(function(t){return treeView(t,d)}),tot=tv.reduce(function(a,v){return a+v.ripe},0);
     o+='<div class="p-sec"><h4>🌳 我的果樹園（'+nT+' / '+TM+'）</h4><div class="mi-orch">'+tv.map(function(v,i){
       var st=v.st,msg=st<2?'還要 '+leftText(v.nx)+' 長成'+TREEN[st+1]:v.ripe>=(R.treeCap||3)?'果子滿了，快來摘':v.ripe>0?'有 '+v.ripe+' 顆果子可以摘・下一顆約 '+leftText(v.nx):'下一顆果子約 '+leftText(v.nx);
       return '<div class="mi-tr"><span>'+(st===0?'🌱':'🌳')+(v.ripe>0?'🍎':'')+'</span><div><b>第 '+(i+1)+' 棵・'+TREEN[st]+(v.ripe?'・🍎×'+v.ripe:'')+'</b><small>'+msg+'</small></div></div>';
-    }).join('')+'</div><p class="mi-note">點島上的每棵果樹個別摘果。 果樹會自己長大：幼苗 → 小樹 → 結果樹；結果樹每約 '+Math.round((R.treeEvery||1200000)/60000)+' 分鐘長 1 顆水果，每棵最多存 '+(R.treeCap||3)+' 顆，摘下來變成背包裡的 🍎 水果（可換種子、餵寵物）。</p></div>';
+    }).join('')+'</div>'+moreBox('mi-tree','💡 點每棵果樹摘果，水果會自己長出來','<p class="mi-note">點島上的每棵果樹個別摘果。 果樹會自己長大：幼苗 → 小樹 → 結果樹；結果樹每約 '+Math.round((R.treeEvery||1200000)/60000)+' 分鐘長 1 顆水果，每棵最多存 '+(R.treeCap||3)+' 顆，摘下來變成背包裡的 🍎 水果（可換種子、餵寵物）。</p>')+'</div>';
   }
   o+='<div class="p-sec"><h4>👣 最近訪客</h4>'+(d.vis&&d.vis.length?'<div class="mi-vis">'+d.vis.map(function(v){return '<span class="mi-v"><i>'+esc(v.a||'🙂')+'</i>'+esc(v.n)+'<small>'+ago(v.t)+'</small></span>'}).join('')+'</div>':'<p class="mi-note">還沒有人來拜訪。開放參觀後，別人就能航向你的島。</p>')+'</div>';
   box.innerHTML=o;miCatApply(box);fitIslandItems();pwStart();
@@ -5598,7 +5598,7 @@ function gemRefBtns(p,d){if(p.sh)return '<small>✨ 覺醒＋異色・已萃煉�
 function gemPanel(d,tl){var GR=gemRule(),GU=d.gu||{},G=(d.gem||{}).g||{},n=(d.gem||{}).n||0,R=MI.data&&MI.data.rules||{};
   var o='<h4>🔮 五行寶石萃煉</h4>';
   if(tl<2)return o+'<p class="mi-note">🔒 五行神殿升到 Lv2 就能萃取五行寶石。</p>';
-  o+='<p class="mi-note">神獸一般最多練到 🔥 覺醒，再來要用寶石萃煉成 <b>覺醒＋異色</b>。<br>① 萃取：✨ 結界砂 ×'+GR.sand+'＋💎 ×'+GR.dia+'，隨機得到金木水火土其中一種寶石（Lv1 '+GR.roll[0]+'%、Lv2 '+GR.roll[1]+'%、Lv3 '+GR.roll[2]+'%），每天 '+GR.day+' 次。<br>② 合成：3 顆同屬性同等級 → 1 顆高一級，最高 Lv'+GR.max+'。<br>③ 萃煉：覺醒神獸＋同屬性寶石，成功變異色（Lv1 '+GR.ref[1]+'%～Lv'+GR.max+' '+GR.ref[GR.max]+'%）；失敗寶石會消失，神獸不變。萃煉要神殿 Lv3。<br>結界砂從守護獎勵、五行塔魔王、扭蛋、釣魚、圖鑑、技能認證取得。</p>';
+  o+=moreBox('gem','💡 ✨×'+GR.sand+'＋💎×'+GR.dia+' 萃取寶石 → 3 顆合成高一級 → 覺醒神獸＋同屬性寶石萃煉成異色','<p class="mi-note">神獸一般最多練到 🔥 覺醒，再來要用寶石萃煉成 <b>覺醒＋異色</b>。<br>① 萃取：✨ 結界砂 ×'+GR.sand+'＋💎 ×'+GR.dia+'，隨機得到金木水火土其中一種寶石（Lv1 '+GR.roll[0]+'%、Lv2 '+GR.roll[1]+'%、Lv3 '+GR.roll[2]+'%），每天 '+GR.day+' 次。<br>② 合成：3 顆同屬性同等級 → 1 顆高一級，最高 Lv'+GR.max+'。<br>③ 萃煉：覺醒神獸＋同屬性寶石，成功變異色（Lv1 '+GR.ref[1]+'%～Lv'+GR.max+' '+GR.ref[GR.max]+'%）；失敗寶石會消失，神獸不變。萃煉要神殿 Lv3。<br>結界砂從守護獎勵、五行塔魔王、扭蛋、釣魚、圖鑑、技能認證取得。</p>');
   o+='<p class="mi-note">✨ 結界砂 ×'+(GU.sand||0)+'・今天萃取 '+n+' / '+GR.day+'</p><div class="tw-b"><button class="btn btn-primary btn-sm" type="button" data-gemx'+(n>=GR.day||(GU.sand||0)<GR.sand?' disabled':'')+'>🔮 萃取寶石（✨×'+GR.sand+' 💎×'+GR.dia+'）</button> <button class="btn btn-ghost btn-sm" type="button" data-gbuysand>💎'+((R.sandDia)||3)+' 換 1 把結界砂</button></div>';
   var rows=GEM_ORD.map(function(el){var it=[];for(var lv=1;lv<=GR.max;lv++){var c=G[el+'.'+lv]||0;if(c)it.push('Lv'+lv+' ×'+c+(c>=3&&lv<GR.max?' <button class="btn btn-ghost btn-sm" type="button" data-gemup="'+el+'.'+lv+'">3 合 1 → Lv'+(lv+1)+'</button>':''))}return it.length?'<span class="ok">'+GEM_EL[el][0]+' '+GEM_EL[el][1]+'寶石：'+it.join('、')+'</span>':''}).join('');
   return o+'<div class="mi-chk">'+(rows||'<span>還沒有寶石，先萃取看看。</span>')+'</div>'}
@@ -5950,7 +5950,7 @@ function renderPets(){
   pBody.innerHTML='<div class="ph" style="--c:#fb7185"><span class="ph-e">🐾</span><div><div class="p-kicker">PET ISLAND・寵物島</div><h3 id="pTitle">寵物島</h3><p>花金幣領養一隻寵物，帶回你的小島一起生活</p></div></div>'+
     '<div class="pt-cap" id="ptCap">'+(w.code?'看看你的小屋還有沒有空位…':'取個暱稱、蓋好小屋，就能領養寵物。')+'</div>'+
     '<div class="pt-grid" id="ptGrid"></div>'+
-    '<div class="p-sec"><h4>領養須知</h4><ul class="notes"><li>要先在 🏝️ 我的小島蓋小屋：小屋 Lv1 可以養 1 隻，Lv2 養 2 隻，Lv3 養 3 隻，Lv8 養 8 隻；小屋可升到 Lv10，最多養 8 隻。</li><li>每種動物只能領養一隻；領養要付金幣，還可以幫牠取名字（8 個字以內）。</li><li>寵物飽足度每天掉 25，用菜園種的菜或水果餵牠；每天摸摸親密度 +1，親密度每 10 點升一級。</li><li>飽足度 50 以上時摸摸，寵物會送你 1 個物資，偶爾送 1 枚金幣。餓了不會跑掉，只是不開心、不送禮。</li></ul></div>';
+    '<div class="p-sec"><h4>領養須知</h4>'+moreBox('pets','💡 先蓋小屋才能養・每天餵食、摸摸，親密度每 10 點升一級','<ul class="notes"><li>要先在 🏝️ 我的小島蓋小屋：小屋 Lv1 可以養 1 隻，Lv2 養 2 隻，Lv3 養 3 隻，Lv8 養 8 隻；小屋可升到 Lv10，最多養 8 隻。</li><li>每種動物只能領養一隻；領養要付金幣，還可以幫牠取名字（8 個字以內）。</li><li>寵物飽足度每天掉 25，用菜園種的菜或水果餵牠；每天摸摸親密度 +1，親密度每 10 點升一級。</li><li>飽足度 50 以上時摸摸，寵物會送你 1 個物資，偶爾送 1 枚金幣。餓了不會跑掉，只是不開心、不送禮。</li></ul>')+'</div>';
   $('pStep').textContent='🐾 寵物島';
   footSimple('← 回地圖','🏝️ 我的小島 →');
   if(w.code&&!(MI.data&&MI.data.mine&&!MI.fid)){var pc=miCacheGet();if(pc){MI.fid=null;MI.data=pc.d;MI.at=pc.t}}   /* 先用這台裝置存的小島資料，按領養不用等 */
