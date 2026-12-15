@@ -267,6 +267,12 @@
     '.cw-bag{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}' +
     '.cw-bag div{padding:8px 2px;border-radius:12px;background:rgba(0,0,0,.2)}.cw-bag i{display:block;font-style:normal;font-size:24px}.cw-bag b{display:block;font-size:17px;color:#ffd166}.cw-bag small{margin:0;font-size:11.5px;color:#b9d8e4}' +
     '.cw-trade{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}' +
+    /* v218 背包分頁 */
+    '.cw-tabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:-22px;z-index:7;margin:6px -20px 0;padding:8px 14px;background:#0b4660;border-bottom:1px solid rgba(255,209,102,.25);scrollbar-width:none}.cw-tabs::-webkit-scrollbar{display:none}' +
+    '.cw-tabs button{flex:0 0 auto;padding:7px 12px;border-radius:999px;border:1.5px solid rgba(255,209,102,.4);background:rgba(255,255,255,.06);color:#fff8e7;font:700 14px "Noto Sans TC",sans-serif;cursor:pointer;white-space:nowrap}.cw-tabs button.on{background:#ffd166;color:#3b2500;border-color:#ffd166}' +
+    '.cw-pl{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1)}.cw-pl:first-of-type{border-top:0}.cw-pl>i{flex:0 0 46px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:30px}.cw-pl>i svg{width:46px;height:46px}.cw-pl b{color:#ffd166}.cw-pl small{display:block;margin:0;font-size:12.5px;color:#b9d8e4}' +
+    '.cw-tag{display:inline-block;margin-left:4px;padding:0 7px;border-radius:999px;font:700 11.5px/19px sans-serif;background:rgba(255,209,102,.18);color:#ffd166}.cw-tag.sh{background:rgba(240,171,252,.2);color:#f5d0fe}' +
+    '.cw-gem{display:grid;grid-template-columns:64px repeat(5,1fr);gap:4px;text-align:center;font-size:14px}.cw-gem>*{padding:6px 2px;border-radius:9px;background:rgba(0,0,0,.2)}.cw-gem .h{background:none;color:#b9d8e4;font-size:12px}.cw-gem .z{opacity:.35}.cw-gem b{color:#ffd166}' +
     '.cw-trade button{padding:8px 6px;border-radius:12px;border:1.5px solid rgba(255,209,102,.45);background:rgba(255,209,102,.08);color:#fff8e7;font:700 13.5px "Noto Sans TC",sans-serif;cursor:pointer}' +
     '.cw-trade button[disabled]{opacity:.45;cursor:default}' +
     '.cw-fid{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cw-fid b{font:900 20px Consolas,monospace;letter-spacing:.12em;color:#ffd166}' +
@@ -669,6 +675,7 @@
     modal('<div class="cw-ic">🎒</div><h3>' + av(P) + ' ' + esc(P.nick) + ' 的背包</h3><div data-box></div>' +
       '<div class="cw-row cw-fl"><button class="cw-b p" type="button" data-x>✕ 關閉</button></div>',
       function (ov, close) {
+        var TAB = focus === 'friends' ? 'fr' : focus === 'inbox' ? 'msg' : 'res', ISLE = null, ISLE_NET = 0;   /* v218 背包分頁；ISLE＝我的小島資料（神獸、寶石、結界砂） */
         var box = ov.querySelector('[data-box]'), FR = frLoad(), INBOX = INBOX_MEM, inboxFail = false, open = {}, inPg = 0, rOpen = -1, PIMG = {}, NED = null;   /* v81 PIMG={key,arr} 多張圖；NED＝正在編輯的悄悄話 */
         ov.querySelector('[data-x]').addEventListener('click', close);
         function questHTML() {
@@ -683,7 +690,9 @@
         }
         function paint() {
           var b = P.bag || {}, left = Math.max(0, (P.tradeMax || 3) - (P.trades || 0)), dleft = Math.max(0, (P.diaSellMax || 3) - (P.diaSells || 0));
-          var h = questHTML() + '' + '<div class="cw-sec"><h4>🧺 我的物資</h4><div class="cw-bag">' +
+          var h = '';
+          if (TAB === 'res') {
+          h = questHTML() + '' + '<div class="cw-sec"><h4>🧺 我的物資</h4><div class="cw-bag">' +
             RES_KEYS.map(function (k) { return '<div><i>' + RES[k][0] + '</i><b>' + (b[k] || 0) + '</b><small>' + RES[k][1] + '</small></div>'; }).join('') +
             '<div><i>💎</i><b>' + (P.dia || 0) + '</b><small>鑽石</small></div></div>' +
             '<small style="margin-top:6px">🥕 ' + ((P.veg || {}).carrot || 0) + '　🥬 ' + ((P.veg || {}).cabbage || 0) + '　🎃 ' + ((P.veg || {}).pumpkin || 0) + '（菜園收成，用來餵寵物）</small>' +
@@ -692,17 +701,81 @@
             RES_KEYS.map(function (k) { return '<button type="button" data-trade="' + k + '"' + (left && (b[k] || 0) >= 10 ? '' : ' disabled') + '>10 ' + RES[k][0] + ' → 1 🪙</button>'; }).join('') +
             '<button type="button" data-trade="dia"' + (dleft && (P.dia || 0) >= 1 ? '' : ' disabled') + '>1 💎 → 10 🪙</button>' +
             '<button type="button" data-trade="pumpkin"' + (left && ((P.veg || {}).pumpkin || 0) >= 5 ? '' : ' disabled') + '>5 🎃 → 1 🪙</button></div></div>';
+          }
+          if (TAB === 'pet') { if (P.bin && P.bin.length) h += '<div class="cw-sec"><h4>🐲 待接收的神獸<span class="cw-dot">' + P.bin.length + '</span></h4>' + binHTML() + '</div>'; h += petsHTML(); }
+          if (TAB === 'gem') h += gemsHTML();
+          if (TAB === 'fr') {
           h += '<div class="cw-sec"><h4>🪪 我的海島編號</h4><div class="cw-fid"><b>#' + esc(P.fid || '……') + '</b>' + (P.fid ? '<button class="cw-mini" type="button" data-copyfid>複製</button>' : '') + '</div>' +
             '<small>把海島編號給朋友，對方在這裡輸入就能互加好友。登島碼是你的鑰匙，不要給別人。</small>' +
             '<div class="cw-add"><input class="cw-in" maxlength="6" placeholder="輸入好友的海島編號" autocapitalize="characters" data-fidin><button class="cw-mini p" type="button" data-fadd>加好友</button></div><div class="cw-err" data-ferr></div></div>';
-          if (P.bin && P.bin.length) h += '<div class="cw-sec"><h4>🐲 待接收的神獸<span class="cw-dot">' + P.bin.length + '</span></h4>' + binHTML() + '</div>';   /* v78 */
           h += '<div class="cw-sec"><h4>👥 好友' + (FR ? '（' + FR.length + '）' : '') + '</h4>' + friendsHTML() + '</div>';
-          h += '<div class="cw-sec"><h4>✉️ 悄悄話' + (P.unread ? '<span class="cw-dot">' + P.unread + '</span>' : '') + '</h4>' + inboxHTML() + '</div>';
+          }
+          if (TAB === 'msg') h += '<div class="cw-sec"><h4>✉️ 悄悄話' + (P.unread ? '<span class="cw-dot">' + P.unread + '</span>' : '') + '</h4>' + inboxHTML() + '</div>';
+          h = tabsHTML() + h;
           nedKeep(); var keep = ov.querySelector('[data-fidin]'), kv = keep ? keep.value : '', rk = ov.querySelector('[data-rt]'), rv = rk ? rk.value : '', nk = ov.querySelector('[data-nt]'), nkf = nk ? nk.dataset.nt : '', nv = nk ? nk.value : '';
           box.innerHTML = h;
           if (kv) ov.querySelector('[data-fidin]').value = kv;
           var rk2 = ov.querySelector('[data-rt]'); if (rk2 && rv) rk2.value = rv;   // 重畫時保留正在打的回覆
           var nk2 = nkf && ov.querySelector('[data-nt="' + nkf + '"]'); if (nk2 && nv) nk2.value = nv;   // v80 也保留正在打的悄悄話（加圖片時會重畫）
+        }
+        /* v218 背包分頁、神獸寵物、寶石材料 */
+        function tabsHTML() {
+          var bn = (P.bin || []).length;
+          return '<div class="cw-tabs">' + [['res', '🧺 物資'], ['pet', '🐲 神獸寵物' + (bn ? '<span class="cw-dot">' + bn + '</span>' : '')], ['gem', '🔮 寶石材料'], ['fr', '👥 好友'], ['msg', '✉️ 悄悄話' + (P.unread ? '<span class="cw-dot">' + P.unread + '</span>' : '')]].map(function (x) {
+            return '<button type="button" data-tab="' + x[0] + '"' + (TAB === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>';
+          }).join('') + '</div>';
+        }
+        function isleGet() {
+          if (window.ISLE_DATA) { try { var d = window.ISLE_DATA(); if (d) return d; } catch (e) {} }
+          if (ISLE) return ISLE;
+          try { var o = JSON.parse(localStorage.getItem('aikb-isle') || 'null'); if (o && o.c === P.code && o.d && o.d.mine) return o.d; } catch (e) {}
+          return null;
+        }
+        function isleLoad() {   /* 首頁有現成的小島資料就直接用；文章頁或還沒資料才問後台（每次打開背包最多一次） */
+          if ((window.ISLE_DATA && window.ISLE_DATA()) || ISLE_NET) return;
+          ISLE_NET = 1;
+          api({ a: 'island' }).then(function (j) { if (j && j.ok && j.island && j.island.mine) { ISLE = j.island; if (ov.parentNode && (TAB === 'pet' || TAB === 'gem')) paint(); } }).catch(function () {});
+        }
+        var PNAME = { hamster: ['🐹', '倉鼠'], rabbit: ['🐰', '兔兔'], turtle: ['🐢', '烏龜'], dog: ['🐶', '狗狗'], cat: ['🐱', '貓貓'], parrot: ['🦜', '鸚鵡'], fox: ['🦊', '狐狸'], panda: ['🐼', '熊貓'] };
+        function pIco(k, p) { return BNAME[k] ? (window.IslandBeasts ? beastIcon(k, p) : BNAME[k][0]) : (PNAME[k] || ['🐾'])[0]; }
+        function petsHTML() {
+          var d = isleGet(), o = '';
+          if (!d) return '<div class="cw-sec"><h4>🐲 我的神獸與寵物</h4><small>載入中…</small></div>';
+          var ps = (d.pets || []).slice(), bs = ps.filter(function (p) { return BNAME[p.k]; }), ns = ps.filter(function (p) { return !BNAME[p.k]; });
+          o += '<div class="cw-sec"><h4>🐲 島上的神獸（' + bs.length + '）</h4>' + (bs.length ? bs.map(function (p) {
+            var bn = BNAME[p.k], tags = (p.aw ? '<span class="cw-tag">👑 覺醒</span>' : '') + (p.sh ? '<span class="cw-tag sh">✨ 異色</span>' : '');
+            return '<div class="cw-pl"><i>' + pIco(p.k, p) + '</i><div><b>' + bn[1] + ' Lv' + (p.lv || 1) + '</b>' + tags + '<small>親密度 ' + (p.aff || 0) + (p.iv != null ? '・IV ' + p.iv : '') + (p.n && p.n !== bn[1] ? '・名字「' + esc(p.n) + '」' : '') + '</small></div></div>';
+          }).join('') : '<small>還沒有神獸。到 🐲 神獸試煉島召喚，或在扭蛋島抽。</small>') + '</div>';
+          var col = P.bcol || {}, cl = [];
+          Object.keys(col).forEach(function (k) { (col[k] || []).forEach(function (x) { cl.push({ k: k, x: x }); }); });
+          if (cl.length) o += '<div class="cw-sec"><h4>📦 神獸收藏（' + cl.length + '）</h4>' + cl.map(function (c) {
+            var bn = BNAME[c.k] || ['🐲', c.k], x = c.x, lv = 1 + Math.min(9, Math.floor((x.aff || 0) / 10));
+            return '<div class="cw-pl"><i>' + pIco(c.k, x) + '</i><div><b>' + bn[1] + ' Lv' + lv + '</b>' + (x.aw ? '<span class="cw-tag">👑 覺醒</span>' : '') + (x.sh ? '<span class="cw-tag sh">✨ 異色</span>' : '') + '<small>IV ' + (x.iv || 0) + '・重複抽到的，可以送好友或到商店島換資源</small></div></div>';
+          }).join('') + '</div>';
+          o += '<div class="cw-sec"><h4>🐾 寵物（' + ns.length + '）</h4>' + (ns.length ? ns.map(function (p) {
+            var a = PNAME[p.k] || ['🐾', p.k];
+            return '<div class="cw-pl"><i>' + a[0] + '</i><div><b>' + esc(p.n || a[1]) + ' Lv' + (p.lv || 1) + '</b><small>' + a[1] + (p.full != null ? '・飽足 ' + p.full + '%' : '') + '</small></div></div>';
+          }).join('') : '<small>還沒有寵物。到 🏝️ 我的小島領養。</small>') + '</div>';
+          return o;
+        }
+        function gemsHTML() {
+          var d = isleGet(), bt = P.bt || {}, sh = bt.sh || (d && d.bsh) || {}, o = '';
+          var EL = [['metal', '⚙️', '金'], ['wood', '🌿', '木'], ['water', '💧', '水'], ['fire', '🔥', '火'], ['earth', '⛰️', '土']];
+          if (!d) o += '<div class="cw-sec"><h4>🔮 五行寶石</h4><small>載入中…</small></div>';
+          else {
+            var G = (d.gem || {}).g || {}, tot = 0, g = '<div class="cw-gem"><span class="h"></span>' + [1, 2, 3, 4, 5].map(function (l) { return '<span class="h">Lv' + l + '</span>'; }).join('');
+            EL.forEach(function (e) { g += '<span>' + e[1] + ' ' + e[2] + '</span>'; for (var l = 1; l <= 5; l++) { var c = G[e[0] + '.' + l] || 0; tot += c; g += c ? '<b>' + c + '</b>' : '<span class="z">0</span>'; } });
+            o += '<div class="cw-sec"><h4>🔮 五行寶石（共 ' + tot + ' 顆）</h4>' + g + '</div><small style="margin-top:6px">到 🏝️ 我的小島 →「🔮 五行寶石萃煉」萃取、合成，或幫覺醒神獸萃煉異色。</small></div>';
+          }
+          o += '<div class="cw-sec"><h4>🧪 材料</h4><div class="cw-bag">' +
+            '<div><i>✨</i><b>' + (d ? ((d.gu || {}).sand || 0) : '…') + '</b><small>結界砂</small></div>' +
+            '<div><i>🍑</i><b>' + (bt.fr || 0) + '</b><small>神獸果</small></div>' +
+            '<div><i>💎</i><b>' + (P.dia || 0) + '</b><small>鑽石</small></div></div></div>';
+          o += '<div class="cw-sec"><h4>🧩 神獸碎片</h4>' + Object.keys(BNAME).map(function (k) {
+            var hd = sh[k + '.head'] || 0, bd = sh[k + '.body'] || 0, ft = sh[k + '.foot'] || 0, n = hd + bd + ft;
+            return '<div class="cw-pl"><i>' + pIco(k) + '</i><div><b>' + BNAME[k][1] + ' ×' + n + '</b><small>頭 ' + hd + '・身 ' + bd + '・腳 ' + ft + '（覺醒要同種 3 片，不分部位）</small></div></div>';
+          }).join('') + '</div>';
+          return o;
         }
         /* v92 好友依最近上島排序（新的在上面）；舊後台只有 M/d 時用日期推算 */
         function frSeenT(f) {
@@ -796,6 +869,7 @@
         ov.addEventListener('click', function (e) {
           var t = e.target.closest('button'); if (!t || !box.contains(t)) return;
           var d = t.dataset;
+          if (d.tab) { TAB = d.tab; if (TAB === 'pet' || TAB === 'gem') isleLoad(); paint(); var tb = ov.querySelector('.cw-box'); if (tb) tb.scrollTop = 0; return; }
           if (d.inpg != null) { inPg += +d.inpg; paint(); var pg = ov.querySelector('.cw-pager'), nt = pg && pg.parentNode.querySelector('.cw-note'); if (nt) nt.scrollIntoView({ block: 'nearest' }); return; }
           if (d.ggo != null) { close(); if (window.COINS && COINS.goGuard) COINS.goGuard(); return; }   // v134；v177 到我的小島直接打開禮物包、顯示領到什麼
           if (d.gdlog != null) { close(); return; }   // v177 已經領過：關掉信箱，守護獎勵紀錄由首頁接手打開

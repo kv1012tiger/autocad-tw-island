@@ -1928,8 +1928,8 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 
 <script src="assets/js/beasts.js?v=dbeb7dbc"></script>
 <script src="assets/js/pets.js?v=76f5fb78"></script>
-<script src="assets/js/coins.js?v=f74a3443"></script>
-<script src="assets/bet/bgm.js?v=2026121501"></script>
+<script src="assets/js/coins.js?v=0381bfa8"></script>
+<script src="assets/bet/bgm.js?v=2026121601"></script>
 <script>
 (function(){
 'use strict';
@@ -5595,6 +5595,74 @@ function gemName(el,lv){var e=GEM_EL[el]||['🔮',''];return e[0]+' '+e[1]+'寶�
 function gemRefBtns(p,d){if(p.sh)return '<small>✨ 覺醒＋異色・已萃煉完成</small>';var G=(d.gem||{}).g||{},el=gemElOf(p.k),GR=gemRule(),o='';
   if(!el)return '';for(var lv=1;lv<=GR.max;lv++){if((G[el+'.'+lv]||0)>0)o+='<button class="btn btn-primary btn-sm" type="button" data-gemref="'+esc(p.id)+'|'+lv+'">💠 用 '+gemName(el,lv)+' 萃煉（'+GR.ref[lv]+'%）</button> '}
   return o||'<small>💠 要 '+(GEM_EL[el]||['',''])[0]+' '+(GEM_EL[el]||['',''])[1]+'屬性寶石才能萃煉成異色</small>'}
+/* v218 寶石萃取／合成／萃煉演出：按下立刻開演（水晶球蓄力＋專屬音樂），後台回來才揭曉；最少演 1.8 秒，後台慢就繼續轉；沒成功就自動收掉（錯誤提示照舊） */
+window.ISLE_DATA=function(){return MI.data&&!MI.fid&&MI.data.mine?MI.data:null};   /* v218 背包的神獸、寶石分頁直接用首頁現有的小島資料 */
+var GEMFX=null,GEM_COL={water:'#38bdf8',fire:'#f97316',wood:'#4ade80',metal:'#facc15',earth:'#d6a06b'};
+function gemMusic(on){var w=window.GBGM;
+  if(on){if(GEM_BGM)return;GEM_BGM=true;bgmStop();if(w&&SFX_ON&&!document.hidden){w.tempo(1);w.heart(false);w.start('gem')}return}
+  if(!GEM_BGM)return;GEM_BGM=false;if(w)w.stop();setTimeout(function(){if(SFX_ON&&!GEM_BGM&&!document.hidden)bgmStart()},500)}
+function gemFxCss(){if(document.getElementById('gfx-css'))return;var st=document.createElement('style');st.id='gfx-css';st.textContent=
+  '.gfx-ov{position:fixed;inset:0;z-index:19500;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 42%,rgba(76,29,149,.92),rgba(2,10,24,.98) 70%);animation:gfxFade .25s ease;-webkit-tap-highlight-color:transparent}'+
+  '.gfx-ov.out{opacity:0;transition:opacity .25s}.gfx-box{text-align:center;color:#fff;width:100%;max-width:340px}'+
+  '.gfx-stage{position:relative;width:230px;height:230px;margin:0 auto}'+
+  '.gfx-ring{position:absolute;inset:8px;border-radius:50%;background:conic-gradient(#38bdf8,#f97316,#4ade80,#facc15,#d6a06b,#38bdf8);-webkit-mask:radial-gradient(circle,transparent 60%,#000 62%,#000 69%,transparent 71%);mask:radial-gradient(circle,transparent 60%,#000 62%,#000 69%,transparent 71%);animation:gfxSpin 1.1s linear infinite;filter:drop-shadow(0 0 10px rgba(255,255,255,.55))}'+
+  '.gfx-ring.r2{inset:38px;animation-duration:.75s;animation-direction:reverse;opacity:.75}'+
+  '.gfx-ov.done .gfx-ring{animation-duration:4s}.gfx-ov.done .gfx-ring.r2{animation-duration:3s}'+
+  '.gfx-orb{position:absolute;left:50%;top:50%;font-size:84px;line-height:1;transform:translate(-50%,-50%);animation:gfxPulse .6s ease-in-out infinite alternate;filter:drop-shadow(0 0 18px #c084fc)}'+
+  '.gfx-in{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;font-size:38px;line-height:44px;font-style:normal;animation:gfxMerge 1.5s ease-in forwards}'+
+  '.gfx-in.a{--x:-92px;--y:-62px}.gfx-in.b{--x:92px;--y:-62px}.gfx-in.c{--x:0px;--y:98px}'+
+  '.gfx-gem{position:absolute;left:50%;top:50%;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:66px;background:radial-gradient(circle at 35% 30%,#fff 0,var(--c) 38%,rgba(0,0,0,.4) 100%);box-shadow:0 0 40px var(--c),0 0 90px var(--c);animation:gfxPop .6s cubic-bezier(.2,1.6,.4,1)}'+
+  '.gfx-gem.rb{background:conic-gradient(#f472b6,#facc15,#4ade80,#38bdf8,#a78bfa,#f472b6);box-shadow:0 0 50px #f0abfc,0 0 100px #a78bfa}'+
+  '.gfx-gem.bad{background:radial-gradient(circle,#64748b,#1e293b);box-shadow:0 0 20px #334155;animation:gfxShake .5s}'+
+  '.gfx-flash{position:absolute;inset:-50px;border-radius:50%;background:radial-gradient(circle,#fff,rgba(255,255,255,0) 62%);animation:gfxFlash .7s ease-out forwards;pointer-events:none}'+
+  '.gfx-sp{position:absolute;left:50%;top:50%;font-style:normal;font-size:22px;animation:gfxSp 1.1s ease-out forwards;pointer-events:none}'+
+  '.gfx-t{font:900 24px/1.35 sans-serif;margin:16px 0 4px;text-shadow:0 2px 10px rgba(0,0,0,.6)}'+
+  '.gfx-st{font-size:28px;color:#fde047;letter-spacing:4px;text-shadow:0 0 12px #f59e0b;min-height:0;margin:2px 0 0}'+
+  '.gfx-s{font-size:15px;line-height:1.5;opacity:.88;min-height:1.4em;margin:4px 0 0}'+
+  '.gfx-ok{margin-top:18px;min-width:150px;padding:13px 30px;border-radius:999px;border:0;font:800 18px sans-serif;color:#fff;background:linear-gradient(90deg,#f59e0b,#ef4444);box-shadow:0 8px 22px rgba(239,68,68,.4);cursor:pointer}.gfx-ok[hidden]{display:none}'+
+  '@keyframes gfxFade{from{opacity:0}to{opacity:1}}@keyframes gfxSpin{to{transform:rotate(360deg)}}'+
+  '@keyframes gfxPulse{from{transform:translate(-50%,-50%) scale(.9) rotate(-6deg)}to{transform:translate(-50%,-50%) scale(1.1) rotate(6deg)}}'+
+  '@keyframes gfxMerge{from{transform:translate(var(--x),var(--y)) scale(1);opacity:1}to{transform:translate(0,0) scale(.3);opacity:0}}'+
+  '@keyframes gfxPop{from{transform:scale(0) rotate(-120deg)}to{transform:scale(1) rotate(0)}}'+
+  '@keyframes gfxFlash{from{transform:scale(.2);opacity:1}to{transform:scale(1.6);opacity:0}}'+
+  '@keyframes gfxShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}'+
+  '@keyframes gfxSp{from{transform:translate(-50%,-50%) scale(.5);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2);opacity:0}}'+
+  '@media (prefers-reduced-motion:reduce){.gfx-ring,.gfx-orb,.gfx-in{animation:none}}';
+  document.head.appendChild(st)}
+function gemShow(mode,key){   /* mode：x＝萃取、up＝合成、ref＝萃煉；key＝這個動作在 mineAct 佇列裡的 key */
+  var noop={done:function(){},close:function(){}};
+  if(MI_FAST.queue.some(function(x){return x.key===key}))return noop;
+  if(GEMFX)GEMFX.close();gemFxCss();
+  var ov=document.createElement('div');ov.className='gfx-ov';ov.setAttribute('role','dialog');
+  ov.innerHTML='<div class="gfx-box"><div class="gfx-stage"><div class="gfx-ring"></div><div class="gfx-ring r2"></div><div class="gfx-orb">'+(mode==='ref'?'💠':'🔮')+'</div>'+
+    (mode==='up'?'<i class="gfx-in a">🔮</i><i class="gfx-in b">🔮</i><i class="gfx-in c">🔮</i>':'')+'</div>'+
+    '<p class="gfx-t">'+(mode==='x'?'萃取中…':mode==='up'?'合成中…':'萃煉中…')+'</p><p class="gfx-st"></p><p class="gfx-s">'+(mode==='ref'?'五行之力正在流進神獸…':'五行之力正在凝聚…')+'</p><button class="gfx-ok" type="button" hidden>好</button></div>';
+  document.body.appendChild(ov);
+  var t0=Date.now(),res=null,shown=false,closed=false,gone=0,MIN=1800;
+  gemMusic(true);playSfx('gemcharge');
+  function close(){if(closed)return;closed=true;clearInterval(watch);clearInterval(waitT);ov.classList.add('out');setTimeout(function(){ov.remove()},260);gemMusic(false);if(GEMFX===api)GEMFX=null}
+  function sparks(c){var st=ov.querySelector('.gfx-stage'),h='';for(var i=0;i<14;i++){var a=i/14*Math.PI*2,r=90+Math.random()*40;h+='<i class="gfx-sp" style="--dx:'+Math.round(Math.cos(a)*r)+'px;--dy:'+Math.round(Math.sin(a)*r)+'px;color:'+c+'">'+(i%3?'✦':'✨')+'</i>'}st.insertAdjacentHTML('beforeend','<div class="gfx-flash"></div>'+h)}
+  function show(){if(shown||closed)return;shown=true;clearInterval(waitT);
+    var r=res,st=ov.querySelector('.gfx-stage'),orb=ov.querySelector('.gfx-orb'),T=ov.querySelector('.gfx-t'),S=ov.querySelector('.gfx-s'),ST=ov.querySelector('.gfx-st'),big=false;
+    if(orb)orb.remove();[].forEach.call(ov.querySelectorAll('.gfx-in'),function(x){x.remove()});ov.classList.add('done');
+    if(mode==='ref'){
+      if(r.ok){st.insertAdjacentHTML('beforeend','<div class="gfx-gem rb">🌈</div>');sparks('#f0abfc');T.textContent='🌈 萃煉成功！';S.textContent='變成 👑✨ 覺醒＋異色神獸，五行塔多 1 顆心、攻擊 +1';big=true}
+      else{st.insertAdjacentHTML('beforeend','<div class="gfx-gem bad">💨</div>');T.textContent='💨 萃煉失敗';S.textContent='寶石碎掉了，神獸沒事。用更高等的寶石更容易成功';ov.classList.add('fail')}
+    }else{
+      var e=GEM_EL[r.el]||['🔮',''],c=GEM_COL[r.el]||'#c084fc';big=r.lv>=3;
+      st.insertAdjacentHTML('beforeend','<div class="gfx-gem" style="--c:'+c+'">'+e[0]+'</div>');sparks(c);
+      T.textContent=(mode==='up'?'合成出 ':'萃取到 ')+gemName(r.el,r.lv)+'！';ST.textContent='★★★★★'.slice(0,Math.max(1,Math.min(5,r.lv||1)));
+      S.textContent=big?'🎉 大成功！高等寶石萃煉異色的成功率更高':(mode==='up'?'等級提升了':'3 顆同屬性同等級可以合成高一級')}
+    playSfx(mode==='ref'&&!r.ok?'gemfail':big?'gembig':'gemwin');
+    var ok=ov.querySelector('.gfx-ok');ok.hidden=false;setTimeout(function(){try{ok.focus()}catch(e){}},50)}
+  var watch=setInterval(function(){
+    if(res){if(Date.now()-t0>=MIN)show();return}
+    if(!MI_FAST.running&&!MI_FAST.queue.some(function(x){return x.key===key})){if(!gone)gone=Date.now();else if(Date.now()-gone>500)close()}else gone=0;
+    if(Date.now()-t0>30000)close()},150);
+  var waitT=setInterval(function(){if(!res&&Date.now()-t0>=MIN)playSfx('gemwait')},1500);
+  ov.addEventListener('click',function(e){if(shown&&(e.target===ov||e.target.closest('.gfx-ok')))close()});
+  var api={close:close,done:function(r,msg){if(closed){if(msg)toast(msg);return}res=r||{};if(Date.now()-t0>=MIN)show()}};
+  GEMFX=api;return api}
 function gemPanel(d,tl){var GR=gemRule(),GU=d.gu||{},G=(d.gem||{}).g||{},n=(d.gem||{}).n||0,R=MI.data&&MI.data.rules||{};
   var o='<h4>🔮 五行寶石萃煉</h4>';
   if(tl<2)return o+'<p class="mi-note">🔒 五行神殿升到 Lv2 就能萃取五行寶石。</p>';
@@ -5824,11 +5892,11 @@ pBody.addEventListener('click',function(e){
     if(t.dataset.arm!=='1'){armSet('rush:'+rk);t.dataset.arm='1';t.innerHTML='確定花 💎'+rushCost(MI.data,rk)+'？';t.classList.add('btn-primary');t.classList.remove('btn-ghost');return}
     ARM.k='';t.dataset.arm='';rushFast(rk,t);return}
   if(t.dataset.gemx!=null){var GR=gemRule();if(miNo((COINS.get().dia||0)<GR.dia&&'⚠️ 💎 鑽石不夠，還缺 ×'+(GR.dia-(COINS.get().dia||0)),t))return;if(!gAsk(t,'用 ✨ 結界砂 ×'+GR.sand+'＋💎 ×'+GR.dia+' 萃取 1 顆五行寶石？',{icon:'🔮',yes:'萃取'}))return;
-     mineAct({a:'gemx'},t,function(j){var g=j&&j.got;if(g&&g.k==='gem'){fxAt(t,['🔮','✨']);playSfx('chest');toast('🔮 萃取到 '+gemName(g.el,g.lv)+'！')}});return}
+     var gx=gemShow('x','gemx:');mineAct({a:'gemx'},t,function(j){var g=j&&j.got;if(g&&g.k==='gem')gx.done({el:g.el,lv:g.lv},'🔮 萃取到 '+gemName(g.el,g.lv)+'！');else gx.close()});return}
    if(t.dataset.gemup){var gp=t.dataset.gemup.split('.');if(!gAsk(t,'用 3 顆 '+gemName(gp[0],+gp[1])+' 合成 1 顆 '+gemName(gp[0],+gp[1]+1)+'？',{icon:'🔮',yes:'合成'}))return;
-     mineAct({a:'gemup',el:gp[0],lv:+gp[1]},t,function(j){var g=j&&j.got;if(g)toast('✨ 合成出 '+gemName(g.el,g.lv)+'！')});return}
+     var gu2=gemShow('up','gemup:');mineAct({a:'gemup',el:gp[0],lv:+gp[1]},t,function(j){var g=j&&j.got;if(g)gu2.done({el:g.el,lv:g.lv},'✨ 合成出 '+gemName(g.el,g.lv)+'！');else gu2.close()});return}
    if(t.dataset.gemref){var rp=t.dataset.gemref.split('|'),GR2=gemRule();if(!gAsk(t,'用這顆寶石萃煉？',{icon:'✨',sub:'成功率 '+GR2.ref[+rp[1]]+'%，失敗寶石會消失、神獸不變。',yes:'萃煉'}))return;
-     mineAct({a:'gemref',id:rp[0],lv:+rp[1]},t,function(j){var g=j&&j.got;if(!g)return;if(g.ok){fxAt(t,['✨','🌈','✨']);playSfx('chest');toast('🌈 萃煉成功！變成覺醒＋異色神獸')}else toast('💨 萃煉失敗，寶石碎掉了，神獸沒事')});return}
+     var gr2=gemShow('ref','gemref:'+rp[0]);mineAct({a:'gemref',id:rp[0],lv:+rp[1]},t,function(j){var g=j&&j.got;if(!g){gr2.close();return}gr2.done({ok:!!g.ok},g.ok?'🌈 萃煉成功！變成覺醒＋異色神獸':'💨 萃煉失敗，寶石碎掉了，神獸沒事')});return}
    if(t.dataset.gbuysand!=null){var sdc=(MI.data&&MI.data.rules&&MI.data.rules.sandDia)||3;if(miNo((COINS.get().dia||0)<sdc&&'⚠️ 💎 鑽石不夠，還缺 ×'+(sdc-(COINS.get().dia||0)),t))return;if(!gAsk(t,'花 💎 '+sdc+' 換 1 把五行結界砂？',{icon:'✨',yes:'換'}))return;
     fastAct({a:'buysand'},t,function(dd,w){w.dia=Math.max(0,(w.dia||0)-sdc);if(dd.gu)dd.gu.sand=(dd.gu.sand||0)+1},function(){fxAt(t,['✨','🔮']);playSfx('chest');toast('✨ 換到 1 把五行結界砂')});return}
   var d=t.dataset,patId=null;
@@ -6776,7 +6844,13 @@ var SFX={
     for(var i=0;i<8;i++)tone(1568+i*196,0,.16,'sine',.04,1.3+i*.09)},
   sumfail:function(){
     [[493.88,0],[440,.2],[392,.4]].forEach(function(n){tone(n[0],0,.3,'triangle',.1,n[1])});tone(196,165,.5,'sine',.08,.4);
-    [[392,.95,.16],[493.88,1.11,.16],[587.33,1.27,.16],[783.99,1.43,.5]].forEach(function(n){tone(n[0],0,n[2],'triangle',.1,n[1])});tone(1174.66,0,.4,'sine',.03,1.5)}
+    [[392,.95,.16],[493.88,1.11,.16],[587.33,1.27,.16],[783.99,1.43,.5]].forEach(function(n){tone(n[0],0,n[2],'triangle',.1,n[1])});tone(1174.66,0,.4,'sine',.03,1.5)},
+  /* v218 寶石：gemcharge＝蓄力（越轉越亮）；gemwait＝後台還沒回覆的叮咚；gemwin＝揭曉；gembig＝Lv3 以上或萃煉成功；gemfail＝碎掉 */
+  gemcharge:function(){tone(110,220,1.7,'sine',.12);tone(330,1320,1.6,'triangle',.035);noise(1.5,2500,.035);[880,1046.5,1318.51,1568,1760,2093].forEach(function(f,i){tone(f,0,.18,'sine',.045,.2+i*.23)})},
+  gemwait:function(){tone(82.41,98,.5,'sine',.1);tone(1318.51,0,.25,'sine',.04);tone(1760,0,.25,'sine',.03,.12)},
+  gemwin:function(){noise(.4,5000,.06);[1046.5,1318.51,1568,2093].forEach(function(f,i){tone(f,0,.4,'triangle',.09,i*.08)});tone(2637,0,.8,'sine',.04,.35)},
+  gembig:function(){SFX.sumwin();[2093,2349.32,2637,3135.96].forEach(function(f,i){tone(f,0,.3,'sine',.03,.2+i*.1)})},
+  gemfail:function(){noise(.35,1200,.12);tone(392,196,.5,'triangle',.09);tone(220,110,.6,'sine',.08,.25)}
 };
 function playSfx(t){if(!SFX_ON)return;try{SFX[t]()}catch(e){}}
 /* 每款遊戲各自有動作及結果音效；遵循海島喇叭設定。 */
@@ -6818,7 +6892,7 @@ function bgmTick(a,t){
 }
 
 function bgmStart(){
-  if(!SFX_ON||BGM.on||RES_BGM||CW_BGM||(!reader.hidden&&reader.classList.contains('game'))||(panel.classList.contains('open')&&(V.t==='slot'||V.t==='rps'||V.t==='gacha'||V.t==='banqi')))return;var a=ac();if(!a)return;BGM.on=true;
+  if(!SFX_ON||BGM.on||RES_BGM||CW_BGM||GEM_BGM||(!reader.hidden&&reader.classList.contains('game'))||(panel.classList.contains('open')&&(V.t==='slot'||V.t==='rps'||V.t==='gacha'||V.t==='banqi')))return;var a=ac();if(!a)return;BGM.on=true;
   BGM.master=a.createGain();BGM.master.gain.setValueAtTime(0,a.currentTime);BGM.master.gain.linearRampToValueAtTime(BGM_VOL,a.currentTime+2.5);BGM.master.connect(a.destination);
   try{bgmInit(a)}catch(e){}
   // 用音訊時鐘預排，長時間中斷後從下一拍續播，避免補播一串音符。
@@ -6843,7 +6917,7 @@ function bgmStop(){
 var intro=$('intro');
 function firstGesture(){if(!intro.hidden)return;musicSync();if(SFX_ON)bgmStart()}
 /* 物資島專屬背景音樂（bgm.js 的 res 曲目，敲擊聲依島的物資種類）：進物資島時大海音樂淡出，離開再切回來 */
-var RES_BGM=false,CW_BGM=false;
+var RES_BGM=false,CW_BGM=false,GEM_BGM=false;
 /* v127 指令百科島考場曲：作答時接手大海音樂；最後 2 分鐘加速＋心跳、最後 30 秒再快；交卷播結果音效再切回大海 */
 function cwMusic(on,ok){var w=window.GBGM;if(on){if(CW_BGM)return;CW_BGM=true;bgmStop();if(w){w.tempo(1);w.heart(false);if(SFX_ON&&!document.hidden)w.start('cw')}return}
   if(!CW_BGM)return;CW_BGM=false;if(w){w.stop();w.tempo(1);w.heart(false);if(ok!=null&&SFX_ON)w.jingle(ok)}setTimeout(function(){if(SFX_ON&&!document.hidden&&!CW_BGM){musicSync();bgmStart()}},ok!=null?2200:600)}   /* v142 考完回到島上音樂 */
@@ -6965,7 +7039,7 @@ window.addEventListener('pagehide',function(){clearTimeout(leaveTimer)});
 window.addEventListener('pageshow',function(e){if(e.persisted){leaving=false;clearTimeout(leaveTimer)}});
 /* 關掉最上面一層。1＝彈出視窗或選單（底下的畫面留著），2＝島、小屋、面板（一律回大海），0＝已經在大海 */
 function closeTopLayer(){
-  if(window.gameConfirmClose&&window.gameConfirmClose())return 1;   /* v217 遊戲內確認視窗開著：返回鍵先關掉它 */
+  if(window.gameConfirmClose&&window.gameConfirmClose())return 1;if(GEMFX){GEMFX.close();return 1}   /* v217 遊戲內確認視窗開著：返回鍵先關掉它 */
   var ovs=document.querySelectorAll('.cw-ov'),ov=ovs[ovs.length-1];
   if(ov&&ov.id!=='twxOv'){var x=ov.querySelector('[data-x]');if(x)x.click();else ov.remove();return 1}
   if(TWX.open){twxClose();return 1}

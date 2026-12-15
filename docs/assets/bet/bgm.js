@@ -1,5 +1,5 @@
 /* 拉霸島、猜拳島的背景音樂：全部用 Web Audio 即時合成（原創旋律，不用任何音檔）
-   GBGM.start('slot'|'rps'|'res'|'trial'|'cw'|'lib'|'gacha') 開始（res＝物資島工作歌，GBGM.res(物資種類) 換敲擊聲）、stop() 停；tempo(x) 改速度；heart(true) 加心跳；riser／roll／boom 是緊張感音效 */
+   GBGM.start('slot'|'rps'|'res'|'trial'|'cw'|'lib'|'gacha'|'gem') 開始（res＝物資島工作歌，GBGM.res(物資種類) 換敲擊聲）、stop() 停；tempo(x) 改速度；heart(true) 加心跳；riser／roll／boom 是緊張感音效 */
 (function () {
   'use strict';
   var A = null, M = null, N = null, on = false, kind = '', step = 0, next = 0, timer = 0, tempo = 1, heart = false, rk = 'wood';
@@ -8,7 +8,7 @@
     if (A.state === 'suspended') { try { A.resume(); } catch (e) {} }
     return A;
   }
-  function out() { if (!M) { M = A.createGain(); M.connect(A.destination); } M.gain.value = kind === 'res' ? 1.1 : kind === 'trial' || kind === 'cw' || kind === 'lib' ? 1.0 : kind === 'gacha' ? 0.8 : 0.55; return M; }   /* 物資島工作歌大聲一倍，跟大海音樂差不多 */
+  function out() { if (!M) { M = A.createGain(); M.connect(A.destination); } M.gain.value = kind === 'res' ? 1.1 : kind === 'trial' || kind === 'cw' || kind === 'lib' ? 1.0 : kind === 'gacha' ? 0.8 : kind === 'gem' ? 0.9 : 0.55; return M; }   /* 物資島工作歌大聲一倍，跟大海音樂差不多 */
   function osc(f, f2, t, d, type, vol) {
     var o = A.createOscillator(), g = A.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
@@ -105,12 +105,24 @@
     var m = GMEL[s % 32]; if (m) { osc(mtof(m), 0, t, 0.12, 'square', 0.022); osc(mtof(m + 12), 0, t, 0.08, 'triangle', 0.016); }
     if (i === 0) { osc(mtof(96 + (bar % 2 ? 4 : 0)), 0, t, 0.7, 'sine', 0.025); osc(mtof(96) * 2.76, 0, t, 0.3, 'sine', 0.008); }   /* 鐘琴 */
   }
+  /* v218 五行寶石萃取：神秘的豎琴琶音＋長音鋪底＋音樂盒旋律，A 小調 Am–F–C–E，92 BPM */
+  var JB = [57, 53, 48, 52], JCH = [[0, 3, 7, 12], [0, 4, 7, 12], [0, 4, 7, 12], [0, 4, 7, 10]],
+    JMEL = [76, 0, 0, 79, 81, 0, 0, 0, 84, 0, 83, 0, 81, 0, 79, 0, 77, 0, 0, 81, 84, 0, 0, 0, 81, 0, 79, 0, 77, 0, 0, 0,
+      76, 0, 0, 79, 84, 0, 0, 0, 88, 0, 86, 0, 84, 0, 79, 0, 80, 0, 0, 83, 86, 0, 0, 0, 83, 0, 80, 0, 76, 0, 0, 0];
+  function gemStep(s, t) {
+    var i = s % 16, bar = Math.floor(s / 16) % 4, r = JB[bar], ch = JCH[bar];
+    if (i === 0) { osc(mtof(r - 12), 0, t, 2.4, 'sine', 0.12); ch.forEach(function (d) { osc(mtof(r + 12 + d), 0, t, 2.2, 'triangle', 0.012); }); }   /* 長音鋪底 */
+    if (i % 2 === 0) { var d = ch[(i / 2) % 4]; osc(mtof(r + 12 + d + (i >= 8 ? 12 : 0)), 0, t, 0.5, 'triangle', 0.035); osc(mtof(r + 24 + d), 0, t, 0.25, 'sine', 0.012); }   /* 豎琴琶音 */
+    if (i % 4 === 2) noise(t, 0.03, 0.01, 9000);
+    var m = JMEL[s % 64]; if (m) mbox(m, t, 0.045);
+    if (i === 8 && bar % 2 === 1) osc(mtof(r + 36), mtof(r + 31), t, 0.8, 'sine', 0.02);   /* 亮晶晶滑音 */
+  }
   function tick() {
     if (!on || !A) return;
     if (next < A.currentTime - 0.1) next = A.currentTime + 0.05;   /* v195 音訊剛被叫醒：不要把錯過的音符一次全部補播 */
-    var spb = 60 / ((kind === 'slot' ? 128 : kind === 'res' ? 96 : kind === 'trial' ? 72 : kind === 'cw' ? 110 : kind === 'lib' ? 76 : kind === 'gacha' ? 140 : 100) * tempo) / 4;
+    var spb = 60 / ((kind === 'slot' ? 128 : kind === 'res' ? 96 : kind === 'trial' ? 72 : kind === 'cw' ? 110 : kind === 'lib' ? 76 : kind === 'gacha' ? 140 : kind === 'gem' ? 92 : 100) * tempo) / 4;
     while (next < A.currentTime + 0.2) {
-      (kind === 'slot' ? slotStep : kind === 'res' ? resStep : kind === 'trial' ? trialStep : kind === 'cw' ? cwStep : kind === 'lib' ? libStep : kind === 'gacha' ? gachaStep : rpsStep)(step, next);
+      (kind === 'slot' ? slotStep : kind === 'res' ? resStep : kind === 'trial' ? trialStep : kind === 'cw' ? cwStep : kind === 'lib' ? libStep : kind === 'gacha' ? gachaStep : kind === 'gem' ? gemStep : rpsStep)(step, next);
       if (heart && step % 8 === 0) { osc(70, 45, next, 0.12, 'sine', 0.26); osc(60, 40, next + 0.18, 0.12, 'sine', 0.18); }
       next += spb; step++;
     }
