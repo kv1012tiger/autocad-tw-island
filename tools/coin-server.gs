@@ -105,6 +105,7 @@ function gachaGive_(r, gIsle, src, cost) {
   else if (pick[0]==='bfruit'){var gfb=btOf_(gIsle);gfb.fr+=pick[1];}
   else r[BAG_COL[pick[0]]]=num_(r[BAG_COL[pick[0]]])+pick[1];
   if (Math.random() < SAND_GACHA_P) { guOf_(gIsle).sand++; gr.sand = 1; }   // v84 扭蛋額外掉五行結界砂
+  if (src === 'gacha') { var gxs = xShard_(gIsle, XSH_GACHA); if (gxs) gr.xshard = gxs; }   // v212 扭蛋島碎片機會加倍（暗棋贏的不算）
   return gr;
 }
 function bqDeck_() {
@@ -826,6 +827,15 @@ var BT_FRUIT_AFF = 5, BT_FEED_DAY = 2, BEAST_LV_MAX = 10, SLOT_FRUIT_P = 0.08, S
 /* v107 拉霸七種圖案的機率（%）：🥥🦜🏴‍☠️💰💎 各 12、🍑 神獸果 15、🧩 碎片 25；舊網頁（沒送 sv:2）照舊五種等機率 */
 var SLOT_W = [12, 12, 12, 12, 12, 15, 25], SLOT_LUCK = 0.25, SLOT_RES_P = 0.5;   // v194 幸運補上機率；沒中獎時拿隨機資源的機率（中獎一定拿）
 function slotSym_() { var x = Math.random() * 100; for (var i = 0; i < SLOT_W.length; i++) { if (x < SLOT_W[i]) return i; x -= SLOT_W[i]; } return SLOT_W.length - 1; }
+/* v212 碎片額外掉落：拉霸中獎 20%／沒中 5%、物資島每次採集 3%、扭蛋每次 10%（原本的碎片獎品照舊），三處合計每天最多 3 片；記在小島資料 xsh {d,n} */
+var XSH_DAY = 3, XSH_SLOT_WIN = 0.2, XSH_SLOT_LOSE = 0.05, XSH_GATHER = 0.03, XSH_GACHA = 0.1;
+function xShard_(o, p) {
+  var d = day_(); if (!o.xsh || o.xsh.d !== d) o.xsh = { d: d, n: 0 };
+  if (o.xsh.n >= XSH_DAY || Math.random() >= p) return null;
+  var bt = btOf_(o), k = BEASTS[Math.floor(Math.random() * BEASTS.length)], pp = partRoll_();
+  o.xsh.n++; bt.sh[k + '.' + pp] = num_(bt.sh[k + '.' + pp]) + 1;
+  return { b: k, part: pp, name: ANIMALS[k].name, el: ANIMALS[k].beast };
+}
 function partRoll_() { var x = Math.random() * 100; return x < 20 ? 'head' : x < 60 ? 'body' : 'foot'; }   // 頭 20%、身 40%、腳 40%
 function ivRoll_() { return Math.floor(Math.random() * 32); }
 /* v78 試煉島召喚靠自己答題，IV 保底：難度 1 起 15、每升一級 +3（難度 5 起 27）；扭蛋維持 0～31 隨機 */
@@ -1511,7 +1521,9 @@ function handle_(q) {
           }
           r[C.bal]=num_(r[C.bal])-1+paid;r[C.earned]=num_(r[C.earned])+Math.max(0,paid-1);bets[bt]=num_(bets[bt])+1;
           if(bdia)r[C.dia]=num_(r[C.dia])+bdia;
-          res.bet={kind:bt,roll:roll,paid:paid,result:result};if(bdia)res.bet.dia=bdia;if(bt==='slot'&&(uniq<3||Math.random()<SLOT_RES_P)){var srk=['wood','stone','iron'][Math.floor(Math.random()*3)],srn=uniq<3?3+Math.floor(Math.random()*6):2+Math.floor(Math.random()*4);r[BAG_COL[srk]]=num_(r[BAG_COL[srk]])+srn;res.bet.res={k:srk,n:srn};}   // v194 隨機資源：中獎 3～8、沒中 50% 拿 2～5if(streak!==null)res.bet.streak=streak;if(bt==='slot'){var sfb=btOf_(betIsland);if(s3===5){sfb.fr+=2;res.bet.bf3=2;}if(s3===6){var tsk=BEASTS[Math.floor(Math.random()*BEASTS.length)],tsp=partRoll_();sfb.sh[tsk+'.'+tsp]=num_(sfb.sh[tsk+'.'+tsp])+1;res.bet.sh3={b:tsk,part:tsp,name:ANIMALS[tsk].name,el:ANIMALS[tsk].beast};}if(sfb.sf<SLOT_FRUIT_DAY&&Math.random()<SLOT_FRUIT_P){sfb.sf++;sfb.fr++;res.bet.bfruit=1;}if(sfb.ss<SLOT_SHARD_DAY&&Math.random()<SLOT_SHARD_P){var ssk=BEASTS[Math.floor(Math.random()*BEASTS.length)],ssp=partRoll_();sfb.ss++;sfb.sh[ssk+'.'+ssp]=num_(sfb.sh[ssk+'.'+ssp])+1;res.bet.bshard={b:ssk,part:ssp,name:ANIMALS[ssk].name,el:ANIMALS[ssk].beast};}}bets.receipts.push({id:bid,kind:bt,result:res.bet});if(bets.receipts.length>100)bets.receipts=bets.receipts.slice(-100);
+          res.bet={kind:bt,roll:roll,paid:paid,result:result};if(bdia)res.bet.dia=bdia;if(bt==='slot'&&(uniq<3||Math.random()<SLOT_RES_P)){var srk=['wood','stone','iron'][Math.floor(Math.random()*3)],srn=uniq<3?3+Math.floor(Math.random()*6):2+Math.floor(Math.random()*4);r[BAG_COL[srk]]=num_(r[BAG_COL[srk]])+srn;res.bet.res={k:srk,n:srn};}   // v194 隨機資源：中獎 3～8、沒中 50% 拿 2～5
+          /* v212 修正：v194 起上一行的註解把下面整段吃掉（三個 🍑／🧩、額外神獸果／碎片、連勝、收據都沒執行），改到新的一行 */
+          if(streak!==null)res.bet.streak=streak;if(bt==='slot'){var sfb=btOf_(betIsland);if(s3===5){sfb.fr+=2;res.bet.bf3=2;}if(s3===6){var tsk=BEASTS[Math.floor(Math.random()*BEASTS.length)],tsp=partRoll_();sfb.sh[tsk+'.'+tsp]=num_(sfb.sh[tsk+'.'+tsp])+1;res.bet.sh3={b:tsk,part:tsp,name:ANIMALS[tsk].name,el:ANIMALS[tsk].beast};}if(sfb.sf<SLOT_FRUIT_DAY&&Math.random()<SLOT_FRUIT_P){sfb.sf++;sfb.fr++;res.bet.bfruit=1;}if(sfb.ss<SLOT_SHARD_DAY&&Math.random()<SLOT_SHARD_P){var ssk=BEASTS[Math.floor(Math.random()*BEASTS.length)],ssp=partRoll_();sfb.ss++;sfb.sh[ssk+'.'+ssp]=num_(sfb.sh[ssk+'.'+ssp])+1;res.bet.bshard={b:ssk,part:ssp,name:ANIMALS[ssk].name,el:ANIMALS[ssk].beast};}var xsl=xShard_(betIsland,uniq<3?XSH_SLOT_WIN:XSH_SLOT_LOSE);if(xsl)res.bet.xshard=xsl;}bets.receipts.push({id:bid,kind:bt,result:res.bet});if(bets.receipts.length>100)bets.receipts=bets.receipts.slice(-100);
         }
       }
       betIsland.bets=bets;r[C.isle]=JSON.stringify(betIsland);res.betstats={slot:10-num_(bets.slot),rps:10-num_(bets.rps),rs:num_(bets.rs)};
@@ -1864,6 +1876,7 @@ function handle_(q) {
       r[C.gLast] = now;
       gio.cd[rk] = now + il.gap * 1000;
       gio.nx[rk] = rollN_(il); // 下一次的數量先抽好
+      var gxsh = xShard_(gio, XSH_GATHER); if (gxsh) res.xshard = gxsh;   // v212 採集隨機撿到碎片
       r[C.isle] = JSON.stringify(gio);
       if (il.t === 'gold') res.add = got; // 金礦：直接拿金幣（尾端會一起加進累計金幣）
       else {
