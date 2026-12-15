@@ -1502,6 +1502,10 @@ button.mi-pc{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;
 .twc-tx{flex:1;min-width:150px;display:flex;flex-direction:column}.twc-tx small{font-size:12px;opacity:.85}.twc-bs{display:flex;gap:6px}
 .twc-bd{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:800;font-size:13px;white-space:nowrap;color:#1f1300;background:linear-gradient(135deg,#e8b98a,#a8582c)}.twc-bd.t50{background:linear-gradient(135deg,#eef2f7,#8a9bb0)}.twc-bd.t80{background:linear-gradient(135deg,#ffe08a,#d39a1c)}.twc-bd.t90{background:linear-gradient(135deg,#f5fbff,#9ad7e8)}.twc-bd.t100{color:#fff;background:linear-gradient(135deg,#7c3aed,#06b6d4,#f472b6)}
 .twc-bdb{border:0;background:none;padding:0;cursor:pointer;font:inherit}.twc-vf{margin-top:10px;padding-top:8px;border-top:1px dashed rgba(148,163,184,.5)}.twc-vr{display:flex;gap:6px}.twc-vr input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid #94a3b8;font:inherit;text-transform:uppercase}
+/* v215 說明改「重點＋📖 看詳細說明」：details.more 點開才顯示完整說明 */
+.mi-sum{margin:6px 0 2px;font-size:14px;line-height:1.6}
+.more{margin:4px 0 8px}.more>summary{display:inline-flex;align-items:center;gap:4px;cursor:pointer;list-style:none;font-size:13px;font-weight:800;padding:5px 12px;border-radius:999px;border:1px solid rgba(148,163,184,.55);background:rgba(148,163,184,.14);color:inherit;touch-action:manipulation}.more>summary::-webkit-details-marker{display:none}
+.more .m-c{display:none}.more[open] .m-o{display:none}.more[open] .m-c{display:inline}.more-b{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(148,163,184,.1);border:1px dashed rgba(148,163,184,.4)}.more-b>p:first-child{margin-top:0}.more-b>:last-child{margin-bottom:0}
 .twc-ov{position:fixed;inset:0;z-index:9600;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(2,6,23,.82)}.twc-box{max-width:min(96vw,900px);max-height:96vh;overflow:auto;text-align:center;color:#f8fafc}.twc-box img{width:100%;height:auto;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6)}.twc-act{display:flex;gap:8px;justify-content:center;margin:10px 0}.twc-box .mi-note{color:#e2e8f0}
 .twc-flag{position:absolute;left:4%;top:6%;z-index:6;display:flex;flex-direction:column;align-items:center;border:0;background:none;cursor:pointer;padding:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}.twc-flag i{font-style:normal;font-size:26px;line-height:1}.twc-flag b{font-size:16px;margin-top:-6px}
 .tw-pick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.tw-pk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:12px;border:2px solid rgba(148,163,184,.35);background:rgba(148,163,184,.12);color:inherit;font:inherit;cursor:pointer}.tw-pk.on{border-color:#22c55e;background:rgba(34,197,94,.16)}.tw-pk b{font-size:13px}.tw-pk small{font-size:11px;opacity:.85}.twx-hl{display:block}
@@ -4183,8 +4187,8 @@ function renderTemple(){
   pBody.innerHTML='<div class="ph" style="--c:#f472b6"><span class="ph-e">⛩️</span><div><div class="p-kicker">FIVE ELEMENTS TEMPLE・五行神殿島</div><h3 id="pTitle">五行神殿島</h3><p>帶神獸爬五行塔，答 CAD 題目打倒守衛與大魔王</p></div></div>'+
     '<div class="p-sec" id="twBox"><h4>🏯 五行塔</h4><p class="mi-note">載入中…</p></div>'+
     '<div class="p-sec twc-sec" id="twcBox"></div>'+
-    '<div class="p-sec" id="cadBox"><h4>🎓 CAD 總積分</h4><p class="mi-note">守護試煉、能力試煉、五行塔都會累積積分，每週一結算，前 3 名發 💎5／💎3／💎2。</p><table class="cad-t"><tr><th>挑戰</th><th>在哪裡</th><th>積分</th></tr><tr><td>🛡️ 守護試煉</td><td>論壇教學島</td><td>答對 1 題 +1，通過 +5</td></tr><tr><td>📚 能力試煉</td><td>指令百科島</td><td>答對 1 題 +1，通過 +10</td></tr><tr><td>🏯 五行塔</td><td>五行神殿島</td><td>每過 1 層 +3，魔王 +10，困難題答對 +1</td></tr></table><p class="tw-st" id="cadMe"></p><button class="btn btn-primary btn-sm" type="button" data-cadboard>🏆 看 CAD 總積分排行榜</button></div>'+
-    '<div class="p-sec"><h4>⛩️ 五行神殿</h4><p>五行神殿蓋在 🏝️ 我的小島，在「🏗️ 建造」升級：</p><ul class="notes"><li>Lv1：📖 神獸圖鑑</li><li>Lv2（要 1 種神獸）：🧬 神獸技能、🏯 五行塔、✨ 結界砂</li><li>Lv3（要 5 種神獸＋⛵ 皇家旗艦）：🔥 神獸覺醒——Lv10 神獸花 🍑 ×10、同種碎片 ×3（不分頭、身、腳）、💎 ×5，戴上王冠、技能效果加倍，五行塔多 2 顆心；用寶石萃煉成異色，再加五行塔 1 顆心、攻擊 +1、技能再強 0.5 倍</li></ul><p class="mi-note">五行塔的題目來自全部論壇教學島＋📚 指令百科島的題庫，同一輪不重複，答錯的題目新一輪會先出。</p></div>';
+    '<div class="p-sec" id="cadBox"><h4>🎓 CAD 總積分</h4>'+moreBox('cad','💡 答題就累積積分，每週一前 3 名發 💎','<p class="mi-note">守護試煉、能力試煉、五行塔都會累積積分，每週一結算，前 3 名發 💎5／💎3／💎2。</p><table class="cad-t"><tr><th>挑戰</th><th>在哪裡</th><th>積分</th></tr><tr><td>🛡️ 守護試煉</td><td>論壇教學島</td><td>答對 1 題 +1，通過 +5</td></tr><tr><td>📚 能力試煉</td><td>指令百科島</td><td>答對 1 題 +1，通過 +10</td></tr><tr><td>🏯 五行塔</td><td>五行神殿島</td><td>每過 1 層 +3，魔王 +10，困難題答對 +1</td></tr></table>')+'<p class="tw-st" id="cadMe"></p><button class="btn btn-primary btn-sm" type="button" data-cadboard>🏆 看 CAD 總積分排行榜</button></div>'+
+    '<div class="p-sec"><h4>⛩️ 五行神殿</h4>'+moreBox('temple','💡 神殿蓋在 🏝️ 我的小島，升級後解鎖圖鑑、技能、五行塔、覺醒','<p>五行神殿蓋在 🏝️ 我的小島，在「🏗️ 建造」升級：</p><ul class="notes"><li>Lv1：📖 神獸圖鑑</li><li>Lv2（要 1 種神獸）：🧬 神獸技能、🏯 五行塔、✨ 結界砂</li><li>Lv3（要 5 種神獸＋⛵ 皇家旗艦）：🔥 神獸覺醒——Lv10 神獸花 🍑 ×10、同種碎片 ×3（不分頭、身、腳）、💎 ×5，戴上王冠、技能效果加倍，五行塔多 2 顆心；用寶石萃煉成異色，再加五行塔 1 顆心、攻擊 +1、技能再強 0.5 倍</li></ul><p class="mi-note">五行塔的題目來自全部論壇教學島＋📚 指令百科島的題庫，同一輪不重複，答錯的題目新一輪會先出。</p>')+'</div>';
   $('pStep').textContent='⛩️ 五行神殿島';footSimple('← 回地圖','');pNext.hidden=true;
   twLoad();
 }
@@ -4503,7 +4507,7 @@ function twcView(fl){var c=twcMine().filter(function(x){return x.fl===+fl})[0];i
   o.innerHTML='<div class="twc-box"><img alt="五行塔'+TWC_T[c.fl][2]+'技能認證" src="'+twcUrl(c,nk)+'"><div class="twc-act"><button class="btn btn-primary btn-sm" type="button" data-twcdl="'+c.fl+'">⬇️ 下載 PNG</button><button class="btn btn-ghost btn-sm" type="button" data-twcx>關閉</button></div><p class="mi-note">認證編號 <b>'+esc(c.id)+'</b>：別人可以在 ⛩️ 五行神殿島「🔍 查驗認證」輸入編號確認真假。手機若下載不了，長按圖片也能儲存。</p></div>';
   o.addEventListener('click',function(e){if(e.target===o||e.target.closest('[data-twcx]')){o.remove();return}var b=e.target.closest('[data-twcdl]');if(b)twcDownload(c,nk)});document.body.appendChild(o)}
 function twcBadge(fl){var T=TWC_T[fl];return T?'<span class="twc-bd t'+fl+'">'+T[0]+' 五行塔'+T[2]+'認證・'+fl+'F</span>':''}
-function twcPaint(){var bx=$('twcBox');if(!bx||V.t!=='temple')return;var w=COINS.get(),d=TW.d,o='<h4>🏅 我的技能認證</h4><p class="mi-note">五行塔歷史最高紀錄爬到第 30／50／80／90／100 層，就永久擁有那一級的認證（每週重置不影響），可以隨時查看、下載。小島上也會掛出最高等級的徽章，來參觀的船長都看得到。</p>';
+function twcPaint(){var bx=$('twcBox');if(!bx||V.t!=='temple')return;var w=COINS.get(),d=TW.d,o='<h4>🏅 我的技能認證</h4>'+moreBox('twc','💡 爬到第 30／50／80／90／100 層，永久拿到認證','<p class="mi-note">五行塔歷史最高紀錄爬到第 30／50／80／90／100 層，就永久擁有那一級的認證（每週重置不影響），可以隨時查看、下載。小島上也會掛出最高等級的徽章，來參觀的船長都看得到。</p>');
   if(!w.code)o+='<p class="mi-note">⚓ 登島後就能開始爬塔拿認證。</p>';else if(!d)o+='<p class="mi-note">載入中…</p>';else{var L=d.twcs||[],top=((d.tw||{}).top)||0;
     o+='<div class="twc-l">'+TWC_FL.map(function(fl){var c=L.filter(function(x){return x.fl===fl})[0],T=TWC_T[fl];return c?'<div class="twc-it t'+fl+'"><span class="twc-bd t'+fl+'">'+T[0]+' '+T[2]+'</span><span class="twc-tx"><b>第 '+fl+' 層・'+T[3]+'</b><small>'+twcDate(c.t)+' 取得・'+esc(c.id)+'</small></span><span class="twc-bs"><button class="btn btn-ghost btn-sm" type="button" data-twcview="'+fl+'">👁️ 查看</button><button class="btn btn-primary btn-sm" type="button" data-twcdl2="'+fl+'">⬇️ 下載</button></span></div>':
       '<div class="twc-it off"><span class="twc-bd t'+fl+'">'+T[0]+' '+T[2]+'</span><span class="twc-tx"><b>第 '+fl+' 層・'+T[3]+'</b><small>最高紀錄爬到第 '+fl+' 層解鎖（目前 '+top+' 層）</small></span></div>'}).join('')+'</div>'}
@@ -4540,27 +4544,29 @@ function twSelSave(){clearTimeout(TW.selT);TW.selT=0;var ks=TW.selK;if(!ks)retur
 function twSelFlush(cb){var p=TW.selT?twSelSave():TW.selP;(p||Promise.resolve(true)).then(function(ok){cb(ok!==false)})}
 function twPaint(){
   var bx=$('twBox');if(!bx||V.t!=='temple')return;var d=TW.d,w=COINS.get();if(!TWX.open)clearInterval(TW.tm);
-  var head='<h4>🏯 五行塔</h4><p class="mi-note">有 <b>3 種神獸</b>就能挑戰，共 <b>100 層</b>、越高越難。每天出戰前<b>選 3 隻神獸</b>組隊<b>輪流上陣</b>（今天出戰後就不能換，明天 0 點可以重選）：每回合選題目難度 🟢 簡單 1、🟡 普通 2、🔴 困難 3——答對打對手幾滴，答錯上陣的神獸扣幾顆 ❤️ 心（血量）（剋對手少扣 1、被剋多扣 1），心用完自動換下一隻。神獸等級越高心（血量）越多（Lv1 3 顆～Lv10 8 顆，覺醒再 +2），所以培養越多強神獸越能爬高。五行相剋：💧水剋🔥火、🔥火剋⚙️金、⚙️金剋🌿木、🌿木剋⛰️土、⛰️土剋💧水。<b>不能回心</b>：還活著的神獸帶著剩下的心（血量）繼續打下一層；3 隻都倒下，今天就不能再挑戰，<b>每天台灣時間 0 點</b>全隊的心（血量）回滿，從原本的層數繼續爬。每 5 層一隻大魔王。<b>層數不會歸零</b>：今天、明天、下週都從目前的層數接著往上爬，一路爬到第 100 層登頂。每週排行榜比的是<b>本週往上爬了幾層</b>。</p>';
-  if(!w.code){bx.innerHTML=head+'<button class="btn btn-primary btn-sm" type="button" data-twlogin>⚓ 登島後挑戰</button>';twcPaint();return}
-  if(!d){bx.innerHTML=head+'<div id="twRk">'+twRankHtml()+'</div><p class="mi-note">載入中…</p>';twcPaint();return}   /* v195 小島資料還沒回來也先顯示排行榜 */
+  var head='<h4>🏯 五行塔</h4>',TWRULE='<p class="mi-note">有 <b>3 種神獸</b>就能挑戰，共 <b>100 層</b>、越高越難。每天出戰前<b>選 3 隻神獸</b>組隊<b>輪流上陣</b>（今天出戰後就不能換，明天 0 點可以重選）：每回合選題目難度 🟢 簡單 1、🟡 普通 2、🔴 困難 3——答對打對手幾滴，答錯上陣的神獸扣幾顆 ❤️ 心（血量）（剋對手少扣 1、被剋多扣 1），心用完自動換下一隻。神獸等級越高心（血量）越多（Lv1 3 顆～Lv10 8 顆，覺醒再 +2），所以培養越多強神獸越能爬高。五行相剋：💧水剋🔥火、🔥火剋⚙️金、⚙️金剋🌿木、🌿木剋⛰️土、⛰️土剋💧水。<b>不能回心</b>：還活著的神獸帶著剩下的心（血量）繼續打下一層；3 隻都倒下，今天就不能再挑戰，<b>每天台灣時間 0 點</b>全隊的心（血量）回滿，從原本的層數繼續爬。每 5 層一隻大魔王。<b>層數不會歸零</b>：今天、明天、下週都從目前的層數接著往上爬，一路爬到第 100 層登頂。每週排行榜比的是<b>本週往上爬了幾層</b>。</p>';
+  /* v215 挑戰按鈕、選神獸放上面；規則與獎勵收在最下面的「📖 看詳細說明」 */
+  var TWPRIZE='<p class="mi-note">🎁 每層 🪙 2＋（層數÷5），31 層起每層 🪙 8；整層都選 🔴 困難過關 🪙 加倍；魔王送 🍑 ×2、15% ✨ 結界砂；第 10 層 🧩 碎片、第 20 層 💎2、第 100 層 🎁 守護寶箱（💎 +1）＋🍑 ×3；第 30／50／80／90／100 層拿 🏅 技能認證，每張另送一份隨機資源（金幣、物資、神獸果、碎片、結界砂、💎、🔮 五行寶石，等級越高越多；之前已經爬過的，下次挑戰時補發）。</p>';
+  var info=moreBox('tw-rule','💡 3 種神獸就能挑戰・每天選 3 隻輪流上陣・答對打對手、答錯扣心・層數不歸零，一路爬到 100 層',TWRULE+TWPRIZE);
+  if(!w.code){bx.innerHTML=head+'<button class="btn btn-primary btn-sm" type="button" data-twlogin>⚓ 登島後挑戰</button>'+info;twcPaint();return}
+  if(!d){bx.innerHTML=head+'<p class="mi-note">載入中…</p><div id="twRk">'+twRankHtml()+'</div>'+info;twcPaint();return}   /* v195 小島資料還沒回來也先顯示排行榜 */
   var rk='<div id="twRk">'+twRankHtml()+'</div>',T=d.tw||{},B=T.b,R=(d.rules&&d.rules.tw)||{},tm=T.team||{ord:[],n:0},FL=(d.rules&&d.rules.twFloors)||100,o='';
   var CAP=tm.cap||3;
   if((tm.n||0)<CAP){var have={};(tm.pool||tm.ord||[]).forEach(function(m){have[m.k]=1});var miss=Object.keys(PV_BEAST).filter(function(k){return !have[k]});
-    bx.innerHTML=head+rk+'<p class="tw-st">🔒 要有 '+CAP+' 種神獸才能挑戰五行塔（目前 '+(tm.n||0)+' / '+CAP+'），還沒有：'+miss.map(function(k){return beastIcon(k)+' '+esc((ANI[k]||[])[1]||k)}).join('、')+'</p><p class="mi-note">到 🐲 神獸試煉島試煉，或到 🎁 扭蛋島抽神獸。</p>';twcPaint();return}
+    bx.innerHTML=head+'<p class="tw-st">🔒 要有 '+CAP+' 種神獸才能挑戰五行塔（目前 '+(tm.n||0)+' / '+CAP+'），還沒有：'+miss.map(function(k){return beastIcon(k)+' '+esc((ANI[k]||[])[1]||k)}).join('、')+'</p><p class="mi-note">到 🐲 神獸試煉島試煉，或到 🎁 扭蛋島抽神獸。</p>'+rk+info;twcPaint();return}
   var g=T.next,full=tm.ord.every(function(m){return m.h>=m.mx}),canPick=!B&&!tm.lk&&(tm.pool||[]).length>CAP;
   if(!canPick)TW.pk=null;else if(!TW.pk)TW.pk=(tm.sel||[]).slice();
   o+='<p class="tw-st">目前在第 <b>'+(T.fl||0)+'</b> / '+FL+' 層・本週往上爬 <b>'+(T.up||0)+'</b> 層・本週困難答對 '+(T.hq||0)+' 題・最高紀錄 '+(T.top||0)+' 層</p>';
-  if(canPick)o+='<p class="tw-st">🐾 選 '+CAP+' 隻神獸出戰（點一下選／取消，已選 '+TW.pk.length+' / '+CAP+'）：</p><div class="tw-pick">'+tm.pool.map(function(m){var on=TW.pk.indexOf(m.k)>=0;return '<button type="button" class="tw-pk'+(on?' on':'')+'" data-twpick="'+esc(m.k)+'">'+beastIcon(m.k,m)+'<b>'+(on?'✅ ':'')+(m.aw?'👑':'')+esc(m.n)+'</b><small>Lv'+m.lv+'・'+ELN[PV_BEAST[m.k]][0]+'・❤️ 心（血量） '+m.mx+'</small></button>'}).join('')+'</div><p class="mi-note">⚠️ 今天第一次出戰後，這 '+CAP+' 隻就鎖定到明天 0 點，不能換。</p>';
-  o+='<p class="tw-st">🐾 出戰隊伍（'+CAP+' 隻，由上往下輪流上陣'+(B?'':'，按「⬆️ 先上」換順序')+(tm.lk?'・🔒 今天已鎖定':'')+'）：</p>'+twTeamHtml(tm,!B);
-  if(tm.wait)o+='<p class="mi-note" style="color:#b91c1c">💥 '+CAP+' 隻神獸都倒下了，今天不能再挑戰。明天 0 點（還有 <b>'+twMs(tm.wait)+'</b>）全隊的心（血量）回滿，再接著爬。</p>';
-  else if(!full)o+='<p class="mi-note">💗 今天不會回心（血量），明天 0 點全隊回滿。</p>';
   if(B){var bg=B.g||{};o+='<p class="tw-st">⏸️ 第 '+B.fl+' 層的戰鬥休息中：VS '+twGuardEm(bg)+' '+esc(bg.n||'守衛')+'（剩 '+B.ghp+' / '+B.gmx+' 血）</p><div class="tw-b"><button class="btn btn-primary" type="button" data-twopen>⚔️ 繼續戰鬥</button></div>'}
   else if(g){var rt=twRuleTxt(g);o+='<p class="tw-st">下一層：第 '+g.fl+' 層 '+twGuardEm(g)+' <b>'+(g.boss?'👹 魔王 ':'')+esc(g.n)+'</b>・'+ELN[g.el==='*'?'water':g.el][0]+(g.el==='*'?' 五行變幻':' '+ELN[g.el][1]+'屬性')+'・血量 '+g.hp+(rt?'・'+rt:'')+'</p>';
     if(tm.act&&!tm.wait)o+=canPick&&TW.pk.length!==CAP?'<p class="mi-note">👆 再選 '+(CAP-TW.pk.length)+' 隻神獸就能出戰</p>':'<div class="tw-b"><button class="btn btn-primary" type="button" data-twgo>⚔️ 挑戰第 '+g.fl+' 層</button></div>';
     else if(!tm.wait)o+='<p class="mi-note">神獸們的心（血量）都用完了，明天 0 點回滿再挑戰。</p>'}
   else o+='<p class="tw-st">🎉 你已經登頂第 '+FL+' 層了！</p>';
-  o+='<p class="mi-note">🎁 每層 🪙 2＋（層數÷5），31 層起每層 🪙 8；整層都選 🔴 困難過關 🪙 加倍；魔王送 🍑 ×2、15% ✨ 結界砂；第 10 層 🧩 碎片、第 20 層 💎2、第 100 層 🎁 守護寶箱（💎 +1）＋🍑 ×3；第 30／50／80／90／100 層拿 🏅 技能認證，每張另送一份隨機資源（金幣、物資、神獸果、碎片、結界砂、💎、🔮 五行寶石，等級越高越多；之前已經爬過的，下次挑戰時補發）。</p>';
-  bx.innerHTML=head+rk+o;twcPaint();
+  if(canPick)o+='<p class="tw-st">🐾 選 '+CAP+' 隻神獸出戰（點一下選／取消，已選 '+TW.pk.length+' / '+CAP+'）：</p><div class="tw-pick">'+tm.pool.map(function(m){var on=TW.pk.indexOf(m.k)>=0;return '<button type="button" class="tw-pk'+(on?' on':'')+'" data-twpick="'+esc(m.k)+'">'+beastIcon(m.k,m)+'<b>'+(on?'✅ ':'')+(m.aw?'👑':'')+esc(m.n)+'</b><small>Lv'+m.lv+'・'+ELN[PV_BEAST[m.k]][0]+'・❤️ 心（血量） '+m.mx+'</small></button>'}).join('')+'</div><p class="mi-note">⚠️ 今天第一次出戰後，這 '+CAP+' 隻就鎖定到明天 0 點，不能換。</p>';
+  o+='<p class="tw-st">🐾 出戰隊伍（'+CAP+' 隻，由上往下輪流上陣'+(B?'':'，按「⬆️ 先上」換順序')+(tm.lk?'・🔒 今天已鎖定':'')+'）：</p>'+twTeamHtml(tm,!B);
+  if(tm.wait)o+='<p class="mi-note" style="color:#b91c1c">💥 '+CAP+' 隻神獸都倒下了，今天不能再挑戰。明天 0 點（還有 <b>'+twMs(tm.wait)+'</b>）全隊的心（血量）回滿，再接著爬。</p>';
+  else if(!full)o+='<p class="mi-note">💗 今天不會回心（血量），明天 0 點全隊回滿。</p>';
+  bx.innerHTML=head+o+rk+info;twcPaint();
 }
 var TWB={water:'fire',fire:'metal',metal:'wood',wood:'earth',earth:'water'};
 /* v151 五行塔先用手機存的小島資料畫出來，背景再跟後台更新（不用等「載入中」） */
@@ -4965,6 +4971,10 @@ var DISHI={pie:'🥧',salad:'🥗',soup:'🍲',grill:'🍤',feast:'🍱'},NEEDI=
 var ELN={water:['💧','水'],fire:['🔥','火'],wood:['🌿','木'],metal:['⚙️','金'],earth:['⛰️','土']},BEAST_OF={water:'dragon',fire:'phoenix',wood:'qilin',metal:'tiger',earth:'tortoise'};
 var TEMPLE_ABOUT=[null,'📖 神獸圖鑑','🧬 神獸技能＋🏯 五行塔（在 🐲 神獸試煉島）＋🔮 萃取五行寶石','🔥 神獸覺醒（Lv10 神獸變成覺醒型態：戴上王冠、技能效果加倍，五行塔多 2 顆心）＋💠 寶石萃煉異色（異色再加五行塔 1 顆心、攻擊 +1、技能再強 0.5 倍）'];   /* v149 神殿改 3 級 */
 /* v211 覺醒碎片同種不分部位：總數、扣法（每次扣最多的部位，同數依頭、身、腳），與後台 awShardN_／awShardUse_ 相同 */
+/* v215 說明收合：sum＝一兩句重點（可空），det＝完整說明；重畫後保留打開狀態 */
+var MORE_OPEN={};
+function moreBox(id,sum,det){return (sum?'<p class="mi-sum">'+sum+'</p>':'')+'<details class="more" data-more="'+id+'"'+(MORE_OPEN[id]?' open':'')+'><summary><span class="m-o">📖 看詳細說明</span><span class="m-c">🔼 收起說明</span></summary><div class="more-b">'+det+'</div></details>'}
+document.addEventListener('toggle',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('more')&&t.dataset.more)MORE_OPEN[t.dataset.more]=t.open},true);
 /* v212 拉霸、物資島採集、扭蛋額外撿到碎片的提示 */
 function xshToast(s,ms){if(!s)return;setTimeout(function(){toast('🧩 撿到一片神獸碎片：'+(s.name||'神獸')+'的'+({head:'頭',body:'身',foot:'腳'}[s.part]||'')+'！到神獸試煉島看看湊齊了沒')},ms||0)}
 function awShN(b,k){var n=0;b=b||{};['head','body','foot'].forEach(function(x){n+=Math.max(0,b[k+'.'+x]||0)});return n}
