@@ -352,7 +352,7 @@ var SKILL = { water: { name: '水靈潤田', d: '種菜時間縮短' }, fire: { 
 function skillPct_(o, el) {
   if (num_(o.tl) < 2) return 0;
   var best = 0;
-  (o.pets || []).forEach(function (p) { if (!isBeast_(p.k) || ANIMALS[p.k].beast !== el) return; var v = (8 + ivOf_(p) / 31 * 8 + Math.min(BEAST_LV_MAX, petLv_(p)) * 0.4) * (p.aw ? 2 : 1); if (v > best) best = v; });
+  (o.pets || []).forEach(function (p) { if (!isBeast_(p.k) || ANIMALS[p.k].beast !== el) return; var v = (8 + ivOf_(p) / 31 * 8 + Math.min(BEAST_LV_MAX, petLv_(p)) * 0.4) * ((p.aw ? 2 : 1) + (p.sh ? SH_SKILL : 0)); if (v > best) best = v; });   // v211 異色技能再 +0.5 倍
   return Math.round(best) / 100;
 }
 /* v83 釣魚碼頭：每天釣的次數看等級；拉竿時機對了才有收穫 */
@@ -472,10 +472,12 @@ function twOf_(o) {
   if (t.b && num_(t.b.fl) <= 30 && num_(t.b.gmx) !== TW_HP) { t.b.ghp = Math.max(1, Math.ceil(num_(t.b.ghp) / Math.max(1, num_(t.b.gmx)) * TW_HP)); t.b.gmx = TW_HP; }   // v153 改版前打到一半的戰鬥：血量照比例換成 10 滴
   o.tw = t; twcGrant_(o, Date.now()); twSync_(o, t, Date.now()); return t;
 }
-function twHearts_(p) { return TW_HEART[Math.max(1, Math.min(BEAST_LV_MAX, petLv_(p)))] + (p.aw ? TW_AW_HEART : 0); }
+/* v211 異色加能力（覺醒與否都算）：五行塔心 +1、答對攻擊 +1、島上技能倍率 +0.5、戰力倍率 +0.2 */
+var SH_HEART = 1, SH_ATK = 1, SH_SKILL = 0.5, SH_POW = 0.2;
+function twHearts_(p) { return TW_HEART[Math.max(1, Math.min(BEAST_LV_MAX, petLv_(p)))] + (p.aw ? TW_AW_HEART : 0) + (p.sh ? SH_HEART : 0); }
 /* v192 隊伍：小島上每種神獸一隻（同種取戰力最高），心存在 tw.h[種類]，跨層保留；v200 當天不回心，每天 0 點全隊回滿 */
 function twTeam_(o) { var m = {}; o.pets.forEach(function (p) { if (!isBeast_(p.k)) return; if (!m[p.k] || beastPow_(p) > beastPow_(m[p.k])) m[p.k] = p; }); return m; }
-function twMax_(p) { return Math.min(10, twHearts_(p)); }
+function twMax_(p) { return Math.min(p.sh ? 11 : 10, twHearts_(p)); }   // v211 覺醒＋異色 Lv10 可到 11 顆
 /* v207 只帶 3 隻：t.sel 是玩家選的 3 種（不足就補最強的），當天出戰後 t.lk = 當天，鎖定到隔天 0 點 */
 var TW_TEAM = 3;
 function twPool_(o) { var tm = twTeam_(o); return Object.keys(tm).sort(function (a, b) { return beastPow_(tm[b]) - beastPow_(tm[a]) || EL_KEYS.indexOf(ANIMALS[a].beast) - EL_KEYS.indexOf(ANIMALS[b].beast); }); }
@@ -496,7 +498,7 @@ function twTeamPub_(o, t, now) {
   return { pool: twPool_(o).map(function (k) { var p = all[k]; return { k: k, id: p.id, n: p.n, lv: petLv_(p), aw: p.aw ? 1 : 0, sh: p.sh ? 1 : 0, mx: twMax_(p) }; }), sel: t.sel.slice(), lk: num_(t.lk) === day_() ? 1 : 0, cap: TW_TEAM, ord: t.ord.map(function (k) { var p = tm[k]; return { k: k, id: p.id, n: p.n, lv: petLv_(p), aw: p.aw ? 1 : 0, sh: p.sh ? 1 : 0, h: num_(t.h[k]), mx: twMax_(p) }; }), act: twAct_(t), n: num_(t.tmk), wait: wait, regen: 0 };
 }
 function twStart_(p, g) { var el = ANIMALS[p.k].beast, d = !g || g.el === '*' ? 0 : EL_BEAT[el] === g.el ? 1 : EL_BEAT[g.el] === el ? -1 : 0; return Math.max(1, Math.min(10, Math.min(10, twHearts_(p)) + d)); }   // v153 開場的心：剋對手 +1、被剋 -1，最多 10
-function beastPow_(p) { return Math.round(beastHp_(p.k, ivOf_(p), Math.min(BEAST_LV_MAX, petLv_(p))) * (p.aw ? 1.3 : 1)); }
+function beastPow_(p) { return Math.round(beastHp_(p.k, ivOf_(p), Math.min(BEAST_LV_MAX, petLv_(p))) * ((p.aw ? 1.3 : 1) + (p.sh ? SH_POW : 0))); }
 function twPub_(t, o) {
   var b = t.b, out = { fl: num_(t.fl), up: num_(t.fl) - num_(t.w0), top: num_(t.top), hq: num_(t.hq), next: num_(t.fl) < TW_FLOORS ? twGuard_(t.wk, num_(t.fl) + 1) : null };
   if (o) out.team = twTeamPub_(o, t, Date.now());   // v192 5 隻神獸隊伍：每隻的心、目前上陣、修復等待
@@ -554,7 +556,10 @@ function cadSettle_(r, rows, res) {
   r[C.isle] = JSON.stringify(o);
 }
 /* v83 覺醒（神殿 Lv4）：神獸 Lv10 才能覺醒，花神獸果、同種碎片頭身腳各 2、鑽石 */
-var AW_COST = { bfruit: 10, shard: 2, dia: 5 };
+var AW_COST = { bfruit: 10, shard: 3, dia: 5, any: 1 };   // v211 碎片改成同種不分部位共 3 片（any:1 讓前台知道不分部位）
+function awShardN_(sh, k) { var n = 0; BT_PARTS.forEach(function (pp) { n += Math.max(0, num_(sh[k + '.' + pp])); }); return n; }
+/* 每次從最多的部位扣 1 片（同數依頭、身、腳），前台 awShardUse 用同一套規則 */
+function awShardUse_(sh, k, n) { for (var i = 0; i < n; i++) { var best = null; BT_PARTS.forEach(function (pp) { var c = num_(sh[k + '.' + pp]); if (c > 0 && (!best || c > num_(sh[k + '.' + best]))) best = pp; }); if (!best) return; sh[k + '.' + best] = num_(sh[k + '.' + best]) - 1; if (!sh[k + '.' + best]) delete sh[k + '.' + best]; } }
 /* v83 榮譽紀念碑：完成成就就自動變高，不能花錢買 */
 function monList_(o) {
   var three = ['lumber', 'quarry', 'forge'].every(function (k) { return num_((o.fac[k] || {}).lv) >= 8; });
@@ -3081,7 +3086,7 @@ function isleAct_(a, q, r, me) {
     var late = now - num_(z.t) > z.sec * 1000 + TW_GRACE, right = !late && q.k != null && z.pm[k] === num_(qq.a);
     var r1 = { ok: right, late: late ? 1 : 0, ans: z.pm.indexOf(num_(qq.a)), w: qq.w || '', lv: z.lv, who: act };
     if (right) {
-      r1.dmg = TW_ATK[z.lv]; b.ghp = Math.max(0, b.ghp - r1.dmg);
+      r1.dmg = TW_ATK[z.lv] + (tm[act] && tm[act].sh ? SH_ATK : 0); b.ghp = Math.max(0, b.ghp - r1.dmg);   // v211 異色攻擊 +1
       if (z.lv === 3) { b.hard = num_(b.hard) + 1; tw.hq = num_(tw.hq) + 1; r1.cad = cadAdd_(o, CAD_TW_HARD, now); } else b.allH = 0;
       qsWrong_(o, z.b, z.i, false);
     } else {
@@ -3141,9 +3146,9 @@ function isleAct_(a, q, r, me) {
     if (petLv_(ap) < BEAST_LV_MAX) return { err: 'awlv' };
     var ab = btOf_(o);
     if (ab.fr < AW_COST.bfruit) return { err: 'nobfruit' };
-    if (!BT_PARTS.every(function (pp) { return num_(ab.sh[ap.k + '.' + pp]) >= AW_COST.shard; })) return { err: 'noshard' };
+    if (awShardN_(ab.sh, ap.k) < AW_COST.shard) return { err: 'noshard' };   // v211 同種碎片不分部位，共 AW_COST.shard 片
     if (num_(r[C.dia]) < AW_COST.dia) return { err: 'few', miss: { dia: AW_COST.dia - num_(r[C.dia]) } };
-    ab.fr -= AW_COST.bfruit; BT_PARTS.forEach(function (pp) { ab.sh[ap.k + '.' + pp] -= AW_COST.shard; if (!ab.sh[ap.k + '.' + pp]) delete ab.sh[ap.k + '.' + pp]; });
+    ab.fr -= AW_COST.bfruit; awShardUse_(ab.sh, ap.k, AW_COST.shard);
     r[C.dia] = num_(r[C.dia]) - AW_COST.dia; ap.aw = 1; o.cx[ap.k + '.aw'] = 1;
     out.log = ['覺醒', ANIMALS[ap.k].name];
   } else if (a === 'twpay') {   // v202 打開五行塔就補發技能認證資源（不必按挑戰，一定存檔）
