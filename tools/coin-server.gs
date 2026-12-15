@@ -390,7 +390,7 @@ function cxDone_(o, c) {
 var TW_FLOORS = 100, EL_BEAT = { water: 'fire', fire: 'metal', metal: 'wood', wood: 'earth', earth: 'water' }, EL_KEYS = ['water', 'fire', 'wood', 'metal', 'earth'];
 var TW_REGEN = 0, TW_WAIT = 0, TW_HEAL_DIA = 0;   // v200 不再自動回心、不能修復；每天台灣時間 0 點全隊回滿（5 隻都倒下就等明天）
 function twToMid_() { var n = Date.now() + 8 * 3600000; return 86400000 - n % 86400000; }   // 距離台灣時間下一個 0 點的毫秒數
-var TW_TRIES = 3, TW_HEART = [0, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8], TW_AW_HEART = 2, TW_HP = 10, TW_ATK = [0, 1, 2, 3], TW_HURT = [0, 1, 2, 3], TW_SEC = 20, TW_GRACE = 5000, TW_PRE = 800, TW_PRE_DOWN = 1400;   // v223 作答時先出好的下一題：計時從前台動畫播完才開始
+var TW_TRIES = 3, TW_HEART = [0, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8], TW_AW_HEART = 2, TW_HP = 10, TW_ATK = [0, 1, 2, 3], TW_HURT = [0, 1, 2, 3], TW_SEC = 20, TW_GRACE = 5000, TW_PRE = 800, TW_PF_GRACE = 5000, TW_PRE_DOWN = 1400;   // v223 作答時先出好的下一題：計時從前台動畫播完才開始
 var TW_BOSS = { 5: { n: '青藤樹精', el: 'wood' }, 10: { n: '赤焰獅王', el: 'fire' }, 15: { n: '岩甲巨像', el: 'earth', noEasy: 1 },
   20: { n: '深海蛟王', el: 'water', sec: 12 }, 25: { n: '白金戰神', el: 'metal', heal: 2 }, 30: { n: '五行魔王', el: '*', noEasy: 1, sec: 12, heal: 2 },
   /* v191 加高到 100 層：31 層起依階段變難（twTier_），魔王再多一點補血、少一點秒數 */
@@ -438,7 +438,7 @@ var TW_GNAME = { water: '水靈守衛', fire: '火焰守衛', wood: '森林守�
 var TW_PRIZE = [5, 3, 2];   // 每週前 3 名 💎
 function twWeek_() { return Math.floor((Date.now() + 8 * 3600000 - 4 * 86400000) / (7 * 86400000)); }
 // v151 五行塔出一題（twq 與 twgo 帶 lv 共用）；成功回 null，失敗回 {err}
-function twQ_(o, tw, lvIn, now) {
+function twMk_(o, tw, lvIn) {   // v227 只做出一題（不放上場）：b.q 現在這題、b.nq 預先出好的下一題共用
   var b = tw.b, lv = Math.floor(num_(lvIn));
   if (!(lv >= 1 && lv <= 3)) return { err: 'bad' };
   var g = twGuard_(tw.wk, b.fl);
@@ -448,11 +448,24 @@ function twQ_(o, tw, lvIn, now) {
   Object.keys(QB).forEach(function (bk) { (QB[bk] || []).forEach(function (qq, ix) { if (qq && qq.o && (qq.n || bk === 'practice') && !TW_NOQ[bk] && Math.max(1, Math.min(3, num_(qq.d) || 2)) === lv) pool.push({ b: bk, i: ix, q: qq }); }); });
   if (!pool.length) return { err: 'noq' };
   qsTier_(o, pool, 1); var lo = 9; pool.forEach(function (pq) { if (pq.r < lo) lo = pq.r; });
-  var cs = pool.filter(function (pq) { return pq.r === lo; }), pk = cs[Math.floor(Math.random() * cs.length)]; pk = genMix_([pk], GEN_TW)[0]; qsMark_(o, [pk]);   // v196 40% 隨機題
+  var cs = pool.filter(function (pq) { return pq.r === lo && !(b.q && b.q.b === pq.b && b.q.i === pq.i); }); if (!cs.length) cs = pool.filter(function (pq) { return pq.r === lo; });   // v227 預先出的下一題不和現在這題重複
+  var pk = cs[Math.floor(Math.random() * cs.length)]; pk = genMix_([pk], GEN_TW)[0]; qsMark_(o, [pk]);   // v196 40% 隨機題
   var pm = pk.q.o.map(function (x, j) { return j; }); for (var z = pm.length - 1; z > 0; z--) { var w = Math.floor(Math.random() * (z + 1)), tt = pm[z]; pm[z] = pm[w]; pm[w] = tt; }
-  if (g.el === '*') b.gel = EL_KEYS[Math.floor(Math.random() * 5)];   // 五行魔王每題換屬性
-  b.q = { b: pk.b, i: pk.i, pm: pm, lv: lv, t: now, sec: g.sec }; b.qn = num_(b.qn) + 1;
-  return null;
+  var zq = { b: pk.b, i: pk.i, pm: pm, lv: lv, sec: g.sec, id: 'T' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36) + pk.i };
+  if (g.el === '*') zq.gel = EL_KEYS[Math.floor(Math.random() * 5)];   // 五行魔王每題換屬性（預先決定，前台才能先顯示）
+  return { q: zq };
+}
+function twSet_(tw, zq, now) { var b = tw.b; if (zq.gel) b.gel = zq.gel; delete zq.gel; zq.t = now; b.q = zq; b.qn = num_(b.qn) + 1; }   // v227 這題上場
+function twQ_(o, tw, lvIn, now) {
+  var b = tw.b, lv = Math.floor(num_(lvIn));
+  if (b.nq && b.nq.lv === lv) { var zn = b.nq; b.nq = null; twSet_(tw, zn, now); return null; }   // v227 有預先出好的同難度題目：直接上場
+  var m = twMk_(o, tw, lv); if (m.err) return m;
+  twSet_(tw, m.q, now); return null;
+}
+function twNq_(o, tw, lvIn) {   // v227 預先出好下一題（前台答完不用等後台就能出題）
+  var b = tw.b, lv = Math.floor(num_(lvIn)); if (!b || !b.q || !(lv >= 1 && lv <= 3)) return;
+  if (b.nq && b.nq.lv === lv) return;
+  var m = twMk_(o, tw, lv); b.nq = m.err ? null : m.q;
 }
 function twGuard_(wk, fl) {
   var B = TW_BOSS[fl];
@@ -503,10 +516,10 @@ function beastPow_(p) { return Math.round(beastHp_(p.k, ivOf_(p), Math.min(BEAST
 function twPub_(t, o) {
   var b = t.b, out = { fl: num_(t.fl), up: num_(t.fl) - num_(t.w0), top: num_(t.top), hq: num_(t.hq), next: num_(t.fl) < TW_FLOORS ? twGuard_(t.wk, num_(t.fl) + 1) : null };
   if (o) out.team = twTeamPub_(o, t, Date.now());   // v192 5 隻神獸隊伍：每隻的心、目前上陣、修復等待
-  if (b) out.b = { g: twGuard_(t.wk, b.fl), fl: b.fl, ghp: b.ghp, gmx: b.gmx, gel: b.gel, hard: b.hard, allH: b.allH, qn: b.qn, q: b.q ? twQPub_(b.q) : null };
+  if (b) out.b = { g: twGuard_(t.wk, b.fl), fl: b.fl, ghp: b.ghp, gmx: b.gmx, gel: b.gel, hard: b.hard, allH: b.allH, qn: b.qn, q: b.q ? twQPub_(b.q) : null, nq: b.q && b.nq ? twQPub_(b.nq) : null };   // v227 nq：預先出好的下一題
   return out;
 }
-function twQPub_(z) { var qq = qAt_(z.b, z.i); if (!qq) return null; var id = 'T' + num_(z.t).toString(36) + z.i; return { id: id, q: qq.q, o: z.pm.map(function (j) { return qq.o[j]; }), lv: z.lv, sec: z.sec, left: Math.min(z.sec * 1000, Math.max(0, z.sec * 1000 - (Date.now() - num_(z.t)))), pre: z.pre ? 1 : 0, h: gqzH_(id, z.pm.indexOf(num_(qq.a))), w: qq.w || '' }; }   // v151 帶答案記號 h（同加碼小考）：手機立即顯示對錯，傷害與獎勵仍由後台驗證
+function twQPub_(z) { var qq = qAt_(z.b, z.i); if (!qq) return null; var id = z.id || 'T' + num_(z.t).toString(36) + z.i; return { id: id, q: qq.q, o: z.pm.map(function (j) { return qq.o[j]; }), lv: z.lv, sec: z.sec, left: z.t == null ? z.sec * 1000 : Math.min(z.sec * 1000, Math.max(0, z.sec * 1000 - (Date.now() - num_(z.t)))), gel: z.gel || '', pre: z.pre ? 1 : 0, h: gqzH_(id, z.pm.indexOf(num_(qq.a))), w: qq.w || '' }; }   // v151 帶答案記號 h（同加碼小考）：手機立即顯示對錯，傷害與獎勵仍由後台驗證
 function twRec_(o, w) { var t = o.tw || {}; return num_(t.wk) === w ? { wk: t.wk, fl: num_(t.fl), up: t.v ? num_(t.fl) - num_(t.w0) : num_(t.wk) === twWeek_() ? 0 : num_(t.fl), hq: num_(t.hq), t: num_(t.t), bk: t.bk || '' } : t.last && num_(t.last.wk) === w ? t.last : null; }
 function twUp_(x) { return x ? (x.up != null ? num_(x.up) : num_(x.fl)) : 0; }   // v210 本週往上爬幾層（舊紀錄沒有 up 就用層數）
 function twBetter_(a, b) { return twUp_(a) - twUp_(b) || num_(a.hq) - num_(b.hq) || num_(b.t) - num_(a.t); }   // >0 表示 a 比 b 前面
@@ -3112,13 +3125,14 @@ function isleAct_(a, q, r, me) {
     tw.wp = 0; tw.lk = day_();   // v207 今天出戰後這 3 隻鎖定到明天 0 點
     var g = twGuard_(tw.wk, num_(tw.fl) + 1);
     tw.b = { fl: g.fl, ghp: g.hp, gmx: g.hp, gel: g.el === '*' ? EL_KEYS[Math.floor(Math.random() * 5)] : g.el, hard: 0, allH: 1, qn: 0, q: null };
-    if (q.lv != null) { var ge = twQ_(o, tw, q.lv, now); if (ge) { tw.b = null; return ge; } }   // v151 出戰時一起選難度：一次呼叫就出題（少等一趟）
+    if (q.lv != null) { var ge = twQ_(o, tw, q.lv, now); if (ge) { tw.b = null; return ge; } twNq_(o, tw, q.lv); }   // v151 出戰時一起選難度：一次呼叫就出題（少等一趟）
     out.tw = { b: 1 }; if (bf.length) out.tw.bf = bf;
   } else if (a === 'twq') {   // v149 選難度出一題（1 簡單／2 普通／3 困難；答案不給前台）
     var tw = twOf_(o);
     if (!tw.b) return { err: 'twnob' };
     if (tw.b.q) { if (tw.b.q.pre) { tw.b.q.t = now; delete tw.b.q.pre; r[C.isle] = JSON.stringify(o); } out.tw = { b: 1 }; return out; }   // 這題還沒答：不能換難度重抽（v223 先出好的題目：休息後回來重新計時一次）
     var qe = twQ_(o, tw, q.lv, now); if (qe) return qe;
+    twNq_(o, tw, q.lv);
     out.tw = { b: 1 };
   } else if (a === 'twa') {   // v149 作答：答對打守衛；答錯扣目前上陣那隻的心（v192 剋對手少扣 1、被剋多扣 1；心用完換下一隻，5 隻都倒下才算輸）
     var tw = twOf_(o), b = tw.b, tm = twSync_(o, tw, now);
@@ -3126,7 +3140,7 @@ function isleAct_(a, q, r, me) {
     var z = b.q, qq = qAt_(z.b, z.i), g = twGuard_(tw.wk, b.fl), k = Math.floor(num_(q.k)), act = twAct_(tw);
     if (!qq) { b.q = null; return { err: 'noq' }; }
     if (!act) { b.q = null; tw.b = null; return { err: 'twwait', left: twToMid_() }; }
-    var late = now - num_(z.t) > z.sec * 1000 + TW_GRACE, right = !late && q.k != null && z.pm[k] === num_(qq.a);
+    var late = now - num_(z.t) > z.sec * 1000 + TW_GRACE + num_(z.g), right = !late && q.k != null && z.pm[k] === num_(qq.a);
     var r1 = { ok: right, late: late ? 1 : 0, ans: z.pm.indexOf(num_(qq.a)), w: qq.w || '', lv: z.lv, who: act };
     if (right) {
       r1.dmg = TW_ATK[z.lv] + (tm[act] && tm[act].aw ? TW_AW_ATK : 0) + (tm[act] && tm[act].sh ? SH_ATK : 0); b.ghp = Math.max(0, b.ghp - r1.dmg);   // v211 異色攻擊 +1；v213 覺醒攻擊 +1（說明一直寫有，後台補上）
@@ -3165,7 +3179,13 @@ function isleAct_(a, q, r, me) {
     } else if (!twAct_(tw)) {   // v207 3 隻都倒下：等明天 0 點全隊回滿
       tw.b = null; r1.lose = 1; out.log = ['五行塔', '第 ' + b.fl + ' 層全隊倒下'];
     }
-    if (!r1.win && !r1.lose && tw.b && !tw.b.q && q.nl) { if (!twQ_(o, tw, q.nl, now)) { tw.b.q.t = now + (r1.down ? TW_PRE_DOWN : TW_PRE); tw.b.q.pre = 1; r1.nq = 1; } }   // v223 順便出下一題（少等一趟後台）
+    if (!r1.win && !r1.lose && tw.b && !tw.b.q && q.nl) {   // v223 順便出下一題（少等一趟後台）
+      if (!twQ_(o, tw, q.nl, now)) {
+        if (q.pf && !r1.down) tw.b.q.g = TW_PF_GRACE;   // v227 前台已經先顯示這題：從現在開始計時，另給 5 秒寬限（作答排隊送出）
+        else { tw.b.q.t = now + (r1.down ? TW_PRE_DOWN : TW_PRE); tw.b.q.pre = 1; }
+        r1.nq = 1; twNq_(o, tw, q.nl);
+      }
+    }
     r1.team = twTeamPub_(o, tw, now);
     out.tw = r1;
   } else if (a === 'twquit') {   // v192 休息一下：戰鬥與剩下的心都保留（舊版「放棄這層」不再扣次數）
