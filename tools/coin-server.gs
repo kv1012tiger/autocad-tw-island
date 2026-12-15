@@ -474,7 +474,7 @@ function twOf_(o) {
   o.tw = t; twcGrant_(o, Date.now()); twSync_(o, t, Date.now()); return t;
 }
 /* v211 異色加能力（覺醒與否都算）：五行塔心 +1、答對攻擊 +1、島上技能倍率 +0.5、戰力倍率 +0.2 */
-var SH_HEART = 1, SH_ATK = 1, SH_SKILL = 0.5, SH_POW = 0.2;
+var SH_HEART = 1, SH_ATK = 1, SH_SKILL = 0.5, SH_POW = 0.2, TW_AW_ATK = 1;   // v213 覺醒答對攻擊 +1
 function twHearts_(p) { return TW_HEART[Math.max(1, Math.min(BEAST_LV_MAX, petLv_(p)))] + (p.aw ? TW_AW_HEART : 0) + (p.sh ? SH_HEART : 0); }
 /* v192 隊伍：小島上每種神獸一隻（同種取戰力最高），心存在 tw.h[種類]，跨層保留；v200 當天不回心，每天 0 點全隊回滿 */
 function twTeam_(o) { var m = {}; o.pets.forEach(function (p) { if (!isBeast_(p.k)) return; if (!m[p.k] || beastPow_(p) > beastPow_(m[p.k])) m[p.k] = p; }); return m; }
@@ -3099,7 +3099,7 @@ function isleAct_(a, q, r, me) {
     var late = now - num_(z.t) > z.sec * 1000 + TW_GRACE, right = !late && q.k != null && z.pm[k] === num_(qq.a);
     var r1 = { ok: right, late: late ? 1 : 0, ans: z.pm.indexOf(num_(qq.a)), w: qq.w || '', lv: z.lv, who: act };
     if (right) {
-      r1.dmg = TW_ATK[z.lv] + (tm[act] && tm[act].sh ? SH_ATK : 0); b.ghp = Math.max(0, b.ghp - r1.dmg);   // v211 異色攻擊 +1
+      r1.dmg = TW_ATK[z.lv] + (tm[act] && tm[act].aw ? TW_AW_ATK : 0) + (tm[act] && tm[act].sh ? SH_ATK : 0); b.ghp = Math.max(0, b.ghp - r1.dmg);   // v211 異色攻擊 +1；v213 覺醒攻擊 +1（說明一直寫有，後台補上）
       if (z.lv === 3) { b.hard = num_(b.hard) + 1; tw.hq = num_(tw.hq) + 1; r1.cad = cadAdd_(o, CAD_TW_HARD, now); } else b.allH = 0;
       qsWrong_(o, z.b, z.i, false);
     } else {
