@@ -3239,9 +3239,9 @@ pBody.addEventListener('click',function(e){
   if(d.mcancel!=null){var id=MB.edit;MB.edit=null;redrawMsg(id);return}
   var act=d.msave?'reply':d.mhide?'hide':d.mdel?'mdel':'';if(!act)return;
   var mid=d.msave||d.mhide||d.mdel,q={a:act,id:mid};
-  if(act==='reply'){q.text=(pBody.querySelector('[data-rta]')||{}).value||'';if(!q.text.trim()&&!confirm('回覆是空的，要刪除這則回覆嗎？'))return}
+  if(act==='reply'){q.text=(pBody.querySelector('[data-rta]')||{}).value||'';if(!q.text.trim()&&!gAsk(t,'回覆是空的，要刪除這則回覆嗎？',{icon:'🗑️'}))return}
   if(act==='hide')q.h=+d.h;
-  if(act==='mdel'&&!confirm(mid.indexOf('_')>0?'要刪除這則回覆嗎？':'要刪除這則留言嗎？'))return;
+  if(act==='mdel'&&!gAsk(t,mid.indexOf('_')>0?'要刪除這則回覆嗎？':'要刪除這則留言嗎？',{icon:'🗑️'}))return;
   if(act==='reply'&&q.text.trim()){
     var om=MB.list.filter(function(x){return x.id===mid})[0];
     if(om){var bak={reply:om.reply,rt:om.rt,re:om.re},hadReply=!!om.reply,txt=q.text;
@@ -4347,8 +4347,8 @@ function gdExam(isle,bk,guest){
     var tm=setInterval(function(){var e=$('gqT');if(!e||!ov.isConnected){clearInterval(tm);return}var l=P.ttl-(Date.now()-t0);if(cw)cwMusicLeft(l);e.textContent='⏱️ '+Math.floor(l/60000)+':'+('0'+Math.floor(l%60000/1000)).slice(-2);e.classList.toggle('hot',l<60000);if(l<=0){clearInterval(tm);e.textContent='⏱️ 0:00';var sb=ov.querySelector('[data-gsub]');if(sb&&!sb.disabled&&!guest){gAuto=1;sb.click()}}},500);   /* v149 時間到自動交卷 */
     ov.addEventListener('click',function(e){var lb=e.target.closest('[data-gk]');if(lb){sel[+lb.dataset.gk]=+lb.dataset.gi;lb.parentNode.querySelectorAll('label').forEach(function(x){x.classList.toggle('sel',x===lb)});lb.parentNode.classList.add('done');playSfx('tap');prog();return}
       var b=e.target.closest('button');if(!b)return;
-      if(b.dataset.gx!=null){if(confirm('確定放棄這份考卷嗎？已經用掉 1 次挑戰機會。')){ov.remove();clearInterval(tm)}return}
-      if(b.dataset.gsub!=null){if(!gAuto&&sel.some(function(x){return x==null})&&!confirm('還有題目沒作答，確定交卷？'))return;b.disabled=true;var gEnd=gqGrading(ov,P.qs.length,gAuto);var ge=ov.querySelector('.gq-err');if(ge)ge.remove();
+      if(b.dataset.gx!=null){if(gAsk(b,'確定放棄這份考卷嗎？已經用掉 1 次挑戰機會。',{icon:'📝'})){ov.remove();clearInterval(tm)}return}
+      if(b.dataset.gsub!=null){if(!gAuto&&sel.some(function(x){return x==null})&&!gAsk(b,'還有題目沒作答，確定交卷？',{icon:'📝',yes:'交卷'}))return;b.disabled=true;var gEnd=gqGrading(ov,P.qs.length,gAuto);var ge=ov.querySelector('.gq-err');if(ge)ge.remove();
         (guest?COINS.call({a:'cwgs',id:P.id,ans:sel.map(function(x){return x==null?'':x})}):COINS.api({a:'gsubmit',ans:sel.map(function(x){return x==null?'':x})})).then(function(r){clearInterval(tm);
           if(!r||!r.ok){ov.remove();toast('⚠️ '+COINS.errText(r));return}
           if(r.gres&&r.gres.cad&&r.gres.cad.n)setTimeout(function(){toast('🎓 CAD 總積分 +'+r.gres.cad.n+'（本週 '+r.gres.cad.p+' 分）')},1800);   /* v150 */
@@ -5823,13 +5823,13 @@ pBody.addEventListener('click',function(e){
   if(t.dataset.rush){var rk=t.dataset.rush;if(!MI.data)return;
     if(t.dataset.arm!=='1'){armSet('rush:'+rk);t.dataset.arm='1';t.innerHTML='確定花 💎'+rushCost(MI.data,rk)+'？';t.classList.add('btn-primary');t.classList.remove('btn-ghost');return}
     ARM.k='';t.dataset.arm='';rushFast(rk,t);return}
-  if(t.dataset.gemx!=null){var GR=gemRule();if(miNo((COINS.get().dia||0)<GR.dia&&'⚠️ 💎 鑽石不夠，還缺 ×'+(GR.dia-(COINS.get().dia||0)),t))return;if(!confirm('用 ✨ 結界砂 ×'+GR.sand+'＋💎 ×'+GR.dia+' 萃取 1 顆五行寶石？'))return;
+  if(t.dataset.gemx!=null){var GR=gemRule();if(miNo((COINS.get().dia||0)<GR.dia&&'⚠️ 💎 鑽石不夠，還缺 ×'+(GR.dia-(COINS.get().dia||0)),t))return;if(!gAsk(t,'用 ✨ 結界砂 ×'+GR.sand+'＋💎 ×'+GR.dia+' 萃取 1 顆五行寶石？',{icon:'🔮',yes:'萃取'}))return;
      mineAct({a:'gemx'},t,function(j){var g=j&&j.got;if(g&&g.k==='gem'){fxAt(t,['🔮','✨']);playSfx('chest');toast('🔮 萃取到 '+gemName(g.el,g.lv)+'！')}});return}
-   if(t.dataset.gemup){var gp=t.dataset.gemup.split('.');if(!confirm('用 3 顆 '+gemName(gp[0],+gp[1])+' 合成 1 顆 '+gemName(gp[0],+gp[1]+1)+'？'))return;
+   if(t.dataset.gemup){var gp=t.dataset.gemup.split('.');if(!gAsk(t,'用 3 顆 '+gemName(gp[0],+gp[1])+' 合成 1 顆 '+gemName(gp[0],+gp[1]+1)+'？',{icon:'🔮',yes:'合成'}))return;
      mineAct({a:'gemup',el:gp[0],lv:+gp[1]},t,function(j){var g=j&&j.got;if(g)toast('✨ 合成出 '+gemName(g.el,g.lv)+'！')});return}
-   if(t.dataset.gemref){var rp=t.dataset.gemref.split('|'),GR2=gemRule();if(!confirm('用這顆寶石萃煉？成功率 '+GR2.ref[+rp[1]]+'%，失敗寶石會消失、神獸不變。'))return;
+   if(t.dataset.gemref){var rp=t.dataset.gemref.split('|'),GR2=gemRule();if(!gAsk(t,'用這顆寶石萃煉？',{icon:'✨',sub:'成功率 '+GR2.ref[+rp[1]]+'%，失敗寶石會消失、神獸不變。',yes:'萃煉'}))return;
      mineAct({a:'gemref',id:rp[0],lv:+rp[1]},t,function(j){var g=j&&j.got;if(!g)return;if(g.ok){fxAt(t,['✨','🌈','✨']);playSfx('chest');toast('🌈 萃煉成功！變成覺醒＋異色神獸')}else toast('💨 萃煉失敗，寶石碎掉了，神獸沒事')});return}
-   if(t.dataset.gbuysand!=null){var sdc=(MI.data&&MI.data.rules&&MI.data.rules.sandDia)||3;if(miNo((COINS.get().dia||0)<sdc&&'⚠️ 💎 鑽石不夠，還缺 ×'+(sdc-(COINS.get().dia||0)),t))return;if(!confirm('花 💎 '+sdc+' 換 1 把五行結界砂？'))return;
+   if(t.dataset.gbuysand!=null){var sdc=(MI.data&&MI.data.rules&&MI.data.rules.sandDia)||3;if(miNo((COINS.get().dia||0)<sdc&&'⚠️ 💎 鑽石不夠，還缺 ×'+(sdc-(COINS.get().dia||0)),t))return;if(!gAsk(t,'花 💎 '+sdc+' 換 1 把五行結界砂？',{icon:'✨',yes:'換'}))return;
     fastAct({a:'buysand'},t,function(dd,w){w.dia=Math.max(0,(w.dia||0)-sdc);if(dd.gu)dd.gu.sand=(dd.gu.sand||0)+1},function(){fxAt(t,['✨','🔮']);playSfx('chest');toast('✨ 換到 1 把五行結界砂')});return}
   var d=t.dataset,patId=null;
   if(d.dfx){decoFx(t,d.dfx,+d.lv||1);return}
@@ -5880,7 +5880,7 @@ pBody.addEventListener('click',function(e){
     fastAct({a:'cxclaim',c:xc},t,function(dd,w){(dd.cxc=dd.cxc||{})[xc]=1;if(xd)w.dia=(w.dia||0)+xd;else{if(w.bt)w.bt.fr=(w.bt.fr||0)+xf;if(dd.bfr!=null)dd.bfr+=xf}},function(){fxAt(t,[xd?'💎':'🍑','🎉','✨']);playSfx('chest');toast('📖 圖鑑獎勵：'+(xd?'💎 鑽石 ×'+xd:'🍑 神獸果 ×'+xf))});return}
   if(d.awaken){var wi=d.awaken,wd=MI.data||{},wc=(wd.rules||{}).awCost||{bfruit:10,shard:3,dia:5,any:1},wp=(wd.pets||[]).filter(function(p){return p.id===wi})[0],WP=['head','body','foot'];if(!wp||wp.aw)return;
     var wn=(wd.bfr||0)<wc.bfruit?'🍑 神獸果 ×'+(wc.bfruit-(wd.bfr||0)):(wc.any?awShN(wd.bsh,wp.k)<wc.shard:WP.some(function(x){return ((wd.bsh||{})[wp.k+'.'+x]||0)<wc.shard}))?(wc.any?'同種碎片 ×'+(wc.shard-awShN(wd.bsh,wp.k))+'（不分頭、身、腳）':'同種碎片（頭、身、腳各 ×'+wc.shard+'）'):(COINS.get().dia||0)<wc.dia?'💎 鑽石 ×'+(wc.dia-(COINS.get().dia||0)):'';
-    if(miNo(wn&&'⚠️ 材料不夠，還缺 '+wn,t))return;if(!confirm('確定要讓這隻神獸覺醒嗎？會用掉神獸果、碎片和鑽石。'))return;
+    if(miNo(wn&&'⚠️ 材料不夠，還缺 '+wn,t))return;if(!gAsk(t,'確定要讓這隻神獸覺醒嗎？',{icon:'🔥',sub:'會用掉神獸果、碎片和鑽石。覺醒一定成功。',yes:'覺醒'}))return;
     fastAct({a:'awaken',id:wi},t,function(dd,w){(dd.pets||[]).forEach(function(p){if(p.id===wi)p.aw=1});(dd.cx=dd.cx||{})[wp.k+'.aw']=1;needUse(dd,w,'bfruit',wc.bfruit);w.dia=Math.max(0,(w.dia||0)-wc.dia);
       [dd.bsh,w.bt&&w.bt.sh].forEach(function(b,i,A){if(b&&(!i||b!==A[0])){if(wc.any)awShUse(b,wp.k,wc.shard);else WP.forEach(function(x){b[wp.k+'.'+x]=Math.max(0,(b[wp.k+'.'+x]||0)-wc.shard)})}})},function(){fxAt(t,['🔥','✨','👑','🎉']);playSfx('chest');toast('🔥 覺醒成功！技能加倍，五行塔多 2 顆心')});return}
   if(d.collect){var ck=d.collect,cv=MI.data&&facView(MI.data,ck),ci=FACI[ck];if(!cv||!cv.n||!ci){toast('⏳ 還沒有產出，再等一下');return}
@@ -6488,7 +6488,7 @@ function renderFav(){
   var fc=pBody.querySelector('[data-fclr]');if(fc)fc.addEventListener('click',function(){FSEL={};boxes('all').forEach(function(c){c.checked=false});barPaint()});
   var fd=pBody.querySelector('[data-fdo]');if(fd)fd.addEventListener('click',function(){
     var keys=Object.keys(FSEL),n=keys.length;if(!n)return;
-    if(n>1&&!confirm('要取消收藏這 '+n+' 項嗎？'))return;
+    if(n>1&&!gAsk(fd,'要取消收藏這 '+n+' 項嗎？',{icon:'☆'}))return;
     var isl=keys.filter(function(k){return k.charAt(0)==='i'}).map(function(k){return k.slice(2)}),art=keys.filter(function(k){return k.charAt(0)==='a'}).map(function(k){return k.slice(2)});
     if(isl.length){isl.forEach(function(h){delete FAV[h]});try{localStorage.setItem('aikb-fav',JSON.stringify(Object.keys(FAV)))}catch(e){}favPaint()}
     if(art.length)saveFavA(loadFavA().filter(function(x){return art.indexOf(x.h)<0}));
@@ -6530,7 +6530,7 @@ function renderHist(){
     pagedList('hRes','hist',r,function(x){return histCard(x,v)})}
   if(inp){inp.addEventListener('input',list);list()}
   $('syncMake').addEventListener('click',function(){var o=$('syncOut');o.value=makeSync();o.hidden=false;o.select();copyText(o.value,'📤 已複製同步碼，到另一台裝置貼上')});
-  var hc=$('histClear');if(hc)hc.addEventListener('click',function(){if(!confirm('要清除這台裝置的瀏覽紀錄嗎？'))return;HIST=[];saveHist();render();toast('已清除瀏覽紀錄')});
+  var hc=$('histClear');if(hc)hc.addEventListener('click',function(){if(!gAsk(hc,'要清除這台裝置的瀏覽紀錄嗎？',{icon:'🗑️'}))return;HIST=[];saveHist();render();toast('已清除瀏覽紀錄')});
   $('syncApply').addEventListener('click',function(){applySync($('syncIn').value)});
 }
 /* 同步碼：AIKB1.<base64 資料>.<檢查碼>；匯入時驗證檢查碼，只接受網站上存在的島、文章、問答 */
@@ -6696,7 +6696,7 @@ function socialPaint(w){
 COINS.on(function(ev,w){socialPaint(w);resPre();gpPaint(w)});
 socialPaint(COINS.get());
 COINS.on(function(ev,w){(w.qa||[]).forEach(function(k){var i=+String(k).slice(1);if(ISLES[i]&&!ST.c[i]){ST.c[i]=1;save()}});refresh();if(ev.t==='add'){var cb=$('candyBtn');cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump');if(w.earned>=5&&!ST.chest){ST.chest=1;save();setTimeout(function(){toast('🎁 累積拿滿 5 枚了！到背包花 5 枚金幣，就能領「提示詞禮物包」')},1400)}}});
-$('resetBtn').addEventListener('click',function(){if(!confirm('要清除這台裝置上的探險進度嗎？'))return;ST={f:{},c:{},chest:0};save();refresh();toast('已清除進度，重新出發！')});
+$('resetBtn').addEventListener('click',function(){if(!gAsk(this,'要清除這台裝置上的探險進度嗎？',{icon:'🗑️'}))return;ST={f:{},c:{},chest:0};save();refresh();toast('已清除進度，重新出發！')});
 /* 領提示詞禮物包要花 5 枚金幣：先問清楚再扣，領過一次之後可以免費重複看 */
 function giftAsk(onCancel){
   var w=COINS.get();
@@ -6704,7 +6704,7 @@ function giftAsk(onCancel){
   toast('🎁 提示詞禮物包已經不再開放');return;   /* v136 提示詞禮物包整個拿掉（站長：不用留重看） */
   if((w.earned||0)<5){toast('🎁 累積拿滿 5 枚金幣，才能領提示詞禮物包');return}
   if((w.bal||0)<5){toast('🎁 領提示詞禮物包要花 5 枚金幣，你現在有 '+(w.bal||0)+' 枚，再賺 '+(5-(w.bal||0))+' 枚就能領');return}
-  if(!confirm('🎁 領取「提示詞禮物包」要花 5 枚金幣'+'\n'+'（你現在有 '+w.bal+' 枚，領完剩 '+(w.bal-5)+' 枚）。'+'\n'+'領一次之後，可以免費重複查看。'+'\n\n'+'要領取嗎？')){if(typeof onCancel==='function')onCancel();return;}
+  if(!window.confirm('🎁 領取「提示詞禮物包」要花 5 枚金幣'+'\n'+'（你現在有 '+w.bal+' 枚，領完剩 '+(w.bal-5)+' 枚）。'+'\n'+'領一次之後，可以免費重複查看。'+'\n\n'+'要領取嗎？')){if(typeof onCancel==='function')onCancel();return;}
   COINS.api({a:'pgclaim'}).then(function(j){
     if(!j.ok){toast('⚠️ '+COINS.errText(j));return}
     toast('🎁 已花 5 枚金幣，禮物包打開囉！');openChest();
@@ -6965,6 +6965,7 @@ window.addEventListener('pagehide',function(){clearTimeout(leaveTimer)});
 window.addEventListener('pageshow',function(e){if(e.persisted){leaving=false;clearTimeout(leaveTimer)}});
 /* 關掉最上面一層。1＝彈出視窗或選單（底下的畫面留著），2＝島、小屋、面板（一律回大海），0＝已經在大海 */
 function closeTopLayer(){
+  if(window.gameConfirmClose&&window.gameConfirmClose())return 1;   /* v217 遊戲內確認視窗開著：返回鍵先關掉它 */
   var ovs=document.querySelectorAll('.cw-ov'),ov=ovs[ovs.length-1];
   if(ov&&ov.id!=='twxOv'){var x=ov.querySelector('[data-x]');if(x)x.click();else ov.remove();return 1}
   if(TWX.open){twxClose();return 1}
@@ -6993,7 +6994,7 @@ window.addEventListener('popstate',function(e){
   if(c===2){NAV.sea=now;if(!st.n)navPush();else NAV.url=location.href;return}
   /* 已經在大海：剛回來 1 秒內（手機有時一次返回會送出兩次）不問 */
   if(now-NAV.sea<1000){navPush();return}
-  if(confirm('要離開論壇資源島嗎？'))leaveSite();else{NAV.mute=Date.now()+300;navPush()}
+  gameConfirm('要離開論壇資源島嗎？',function(){leaveSite()},{icon:'⛵',yes:'離開',no:'留下來',onNo:function(){NAV.mute=Date.now()+300;navPush()}})
 });
 window.addEventListener('beforeunload',function(e){
   if(leaving||location.hostname!=='kv1012tiger.github.io')return;

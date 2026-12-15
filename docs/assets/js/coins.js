@@ -291,6 +291,44 @@
     '.ann-t{font-size:15px;line-height:1.7;word-break:break-word;overflow-wrap:anywhere}.ann-t a{color:#7fd8ff}' +
     '.ann-k{display:flex;gap:8px;margin-top:8px}.ann-list{max-height:48vh;overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:left;margin-top:8px}';
   function injectCSS() { var st = document.createElement('style'); st.textContent = CSS; (document.head || document.documentElement).appendChild(st); }
+  /* v217 遊戲內確認視窗：取代瀏覽器 confirm()（站長：不要跳「kv1012tiger.github.io 顯示」）。
+     gameConfirm(訊息, 確定後做什麼, {icon, sub, yes, no, onNo})；gAsk(按鈕, 訊息, 選項)：第一次跳視窗回 false，按確定後重按一次同一顆按鈕，這次回 true */
+  var gcCur = null;
+  function gcStyle() {
+    if (document.getElementById('gc-css')) return;
+    var s = document.createElement('style'); s.id = 'gc-css';
+    s.textContent = '.gc-ov{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(2,6,23,.62)}' +
+      '.gc-box{width:min(92vw,380px);border-radius:22px;padding:20px 18px 16px;background:linear-gradient(160deg,#0f3b5a,#0b2740);border:2px solid #f59e0b;box-shadow:0 18px 50px rgba(0,0,0,.55);color:#f8fafc;text-align:center;animation:gcIn .18s ease-out}' +
+      '.gc-ic{font-size:42px;line-height:1;margin-bottom:8px}.gc-msg{font-size:17px;line-height:1.65;font-weight:800;white-space:pre-line;margin:0 0 4px}.gc-sub{font-size:14px;line-height:1.6;color:#fde68a;margin:4px 0 0;white-space:pre-line}' +
+      '.gc-bs{display:flex;gap:10px;margin-top:16px}.gc-bs button{flex:1;min-height:50px;border-radius:999px;font-size:17px;font-weight:800;cursor:pointer;border:0;font-family:inherit;touch-action:manipulation}' +
+      '.gc-no{background:rgba(148,163,184,.22);color:#e2e8f0;box-shadow:inset 0 0 0 1px rgba(148,163,184,.5)}.gc-yes{background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;box-shadow:0 6px 18px rgba(239,68,68,.35)}' +
+      '@keyframes gcIn{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){.gc-box{animation:none}}';
+    document.head.appendChild(s);
+  }
+  function gameConfirm(msg, onYes, o) {
+    o = o || {}; gcStyle(); if (gcCur) gcCur.drop();
+    var ov = document.createElement('div'); ov.className = 'gc-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML = '<div class="gc-box"><div class="gc-ic">' + (o.icon || '❓') + '</div><p class="gc-msg"></p>' + (o.sub ? '<p class="gc-sub"></p>' : '') +
+      '<div class="gc-bs"><button type="button" class="gc-no">' + esc(o.no || '取消') + '</button><button type="button" class="gc-yes">' + esc(o.yes || '確定') + '</button></div></div>';
+    ov.querySelector('.gc-msg').textContent = msg; if (o.sub) ov.querySelector('.gc-sub').textContent = o.sub;
+    var me = { drop: function () { end(); } };
+    function end() { if (gcCur !== me) return false; gcCur = null; ov.remove(); document.removeEventListener('keydown', kd, true); return true; }
+    function done(ok) { if (!end()) return; var f = ok ? onYes : o.onNo; if (typeof f === 'function') f(); }
+    function kd(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); } }
+    ov.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === ov || e.target.closest('.gc-no')) done(false); else if (e.target.closest('.gc-yes')) done(true);
+    });
+    gcCur = me; document.addEventListener('keydown', kd, true); document.body.appendChild(ov);
+    setTimeout(function () { var y = ov.querySelector('.gc-yes'); if (y && gcCur === me) y.focus(); }, 30);
+  }
+  function gAsk(el, msg, o) {
+    if (el && el.__gcOk) { el.__gcOk = 0; return true; }
+    gameConfirm(msg, function () { if (el && el.isConnected && !el.disabled) { el.__gcOk = 1; try { el.click(); } finally { el.__gcOk = 0; } } }, o);
+    return false;
+  }
+  window.gameConfirm = gameConfirm; window.gAsk = gAsk;
+  window.gameConfirmClose = function () { return !!(gcCur && gcCur.drop() !== false && true); };
   var toastEl, toastT;
   function toast(msg) {
     if (!TOP) { try { window.top.postMessage({ cw: 'toast', msg: msg }, location.origin); return; } catch (e) {} }
@@ -791,13 +829,13 @@
               toast('👥 和 ' + j.added.nick + ' 成為好友了！');
             }).catch(function () { netFail(); paint(); });
           } else if (d.fdel) {
-            if (!confirm('要把「' + d.n + '」從好友移除嗎？')) return;
+            if (!gAsk(t, '要把「' + d.n + '」從好友移除嗎？', { icon: '👥' })) return;
             busy(t);
             api({ a: 'fdel', fid: d.fdel }).then(function (j) { if (j.ok) { FR = j.friends; frSave(FR); } paint(); }).catch(function () { netFail(); paint(); });
           } else if (d.op) { open[d.f] = open[d.f] === d.op ? '' : d.op; paint(); var ta = ov.querySelector('[data-nt="' + d.f + '"]'); if (ta) ta.focus(); }
           else if (d.bin) {
             var bdo = d.do;
-            if (bdo === 'no' && !confirm('要婉拒這隻神獸嗎？牠會退回給送的人。')) return;
+            if (bdo === 'no' && !gAsk(t, '要婉拒這隻神獸嗎？牠會退回給送的人。', { icon: '🐲' })) return;
             busy(t);
             api({ a: 'bin', id: d.bin, do: bdo }).then(function (j) {
               if (!j.ok) return fail(j);
@@ -856,7 +894,7 @@
             }).catch(function () { netFail(); paint(); });
           } else if (d.ndel != null) {
             var dn = INBOX && INBOX[+d.ndel]; if (!dn) return;
-            if (!confirm(dn.mine ? '要收回這則悄悄話嗎？收回後你和對方都看不到。' : '要刪除這則悄悄話嗎？只會從你的收件匣拿掉，對方那邊還在。')) return;
+            if (!gAsk(t, dn.mine ? '要收回這則悄悄話嗎？收回後你和對方都看不到。' : '要刪除這則悄悄話嗎？只會從你的收件匣拿掉，對方那邊還在。', { icon: '🗑️' })) return;
             busy(t);
             api({ a: 'ndel', id: dn.id }, true).then(function (j) {
               if (!j.ok) return fail(j);
@@ -996,7 +1034,7 @@
           if (t.dataset.anew != null) { close(); annEdit(null); }
           else if (t.dataset.aedit) { close(); annEdit(+t.dataset.aedit); }
           else if (t.dataset.adel) {
-            if (!confirm('要刪除這則公告嗎？')) return;
+            if (!gAsk(t, '要刪除這則公告嗎？', { icon: '🗑️' })) return;
             t.disabled = true;
             api({ a: 'anndel', id: +t.dataset.adel }).then(function (j) {
               if (!j.ok) { toast('⚠️ ' + errText(j)); t.disabled = false; return; }
