@@ -1184,7 +1184,7 @@ button.lk{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .fz-bar .fz-m{position:absolute;top:2px;left:0;width:22px;height:22px;margin-left:-11px;font-size:18px;line-height:22px;text-align:center;animation:fzMove 1.5s ease-in-out infinite alternate}
 @keyframes fzMove{from{left:4%}to{left:96%}}
 .fz-r{min-height:26px;margin:8px 0 0;font-weight:800;font-size:15px}.fz-r:empty{display:none}.fz-r.wait span{display:inline-block;animation:fzPull .35s ease-in-out infinite alternate}@keyframes fzPull{from{transform:rotate(-14deg)}to{transform:rotate(12deg) translateY(-3px)}}
-[data-fish],[data-cook],[data-cx],[data-job],[data-jobdone],[data-awaken],[data-gshd],[data-gbuysand],[data-setopen]{touch-action:manipulation}.mi-bd .btn:disabled{background:rgba(148,163,184,.22);color:#cbd5e1;box-shadow:none;text-shadow:none;border-color:transparent;cursor:default;transform:none}
+[data-fish],[data-cook],[data-cx],[data-job],[data-jobdone],[data-awaken],[data-gshd],[data-gbuysand],[data-setopen]{touch-action:manipulation}#miBox .btn:disabled,.mi-bd .btn:disabled{background:rgba(148,163,184,.22);color:#cbd5e1;box-shadow:none;text-shadow:none;border-color:transparent;cursor:default;transform:none}
 .ck-bar{height:9px;margin:0 0 12px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden}.ck-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#ffd166,#ff8a2a)}
 @media (prefers-reduced-motion:reduce){.fz-r.wait span{animation:none}}
 .cx-g{display:grid;grid-template-columns:auto repeat(5,1fr);gap:4px;align-items:center;font-size:12px;text-align:center}
@@ -3931,6 +3931,7 @@ window.AIKB_BANQI={
   start:function(o){return COINS.api({a:'bq',op:'start',lv:o.lv,id:o.id}).then(function(j){if(j&&j.bq&&j.bq.left!=null){BQS.left=j.bq.left;BQS.next=j.bq.next}if(!j||!j.ok)return {ok:false,msg:bqErr(j)};return {ok:true,gid:j.bq.gid,deck:j.bq.deck,lv:j.bq.lv}}).catch(function(){return {ok:false,net:true,msg:'網路不穩，再按一次開始（不會重複扣）'}})},
   end:function(o){return COINS.api({a:'bq',op:'end',gid:o.gid,mv:o.mv,why:o.why}).then(function(j){if(j&&j.bq&&j.bq.left!=null){BQS.left=j.bq.left;BQS.next=j.bq.next}if(j&&!j.ok&&j.err==='bqgone')return {ok:true,bq:{win:0,gone:1}};if(!j||!j.ok)return {ok:false,msg:bqErr(j)};var r=j.bq||{};
     if(r.win===1&&!r.bad&&r.draws){toast('♟️ 暗棋贏了！扭蛋島抽獎次數 +'+r.draws+' 次（存著的共 '+(r.gb||r.draws)+' 次）');if(GA.left!=null)gaLeftSet(GA.left+r.draws);GA.bonus=r.gb||((GA.bonus||0)+r.draws)}   /* v179 贏了改成加扭蛋島次數 */
+    if(r.xshard)xshToast(r.xshard,r.win===1&&r.draws?2600:600);   /* v219 */
     return {ok:true,bq:r}}).catch(function(){return {ok:false,msg:'網路不穩，按「重新結算」再送一次'}})},
   login:function(){COINS.need(function(){renderBanqi()})},
   full:bqFull,
@@ -5593,8 +5594,10 @@ function gemRule(){var R=MI.data&&MI.data.rules||{};return R.gem||{sand:3,dia:3,
 function gemElOf(k){for(var e in BEAST_OF)if(BEAST_OF[e]===k)return e;return ''}
 function gemName(el,lv){var e=GEM_EL[el]||['🔮',''];return e[0]+' '+e[1]+'寶石 Lv'+lv}
 function gemRefBtns(p,d){if(p.sh)return '<small>✨ 覺醒＋異色・已萃煉完成</small>';var G=(d.gem||{}).g||{},el=gemElOf(p.k),GR=gemRule(),o='';
-  if(!el)return '';for(var lv=1;lv<=GR.max;lv++){if((G[el+'.'+lv]||0)>0)o+='<button class="btn btn-primary btn-sm" type="button" data-gemref="'+esc(p.id)+'|'+lv+'">💠 用 '+gemName(el,lv)+' 萃煉（'+GR.ref[lv]+'%）</button> '}
+  if(!el)return '';for(var lv=1;lv<=GR.max;lv++){if((G[el+'.'+lv]||0)>0)o+='<button class="btn btn-primary btn-sm gem-rf" type="button" data-gemref="'+esc(p.id)+'|'+lv+'">💠 萃煉・'+(GEM_EL[el]||['',''])[0]+' '+(GEM_EL[el]||['',''])[1]+' Lv'+lv+'（'+GR.ref[lv]+'%）</button> '}
   return o||'<small>💠 要 '+(GEM_EL[el]||['',''])[0]+' '+(GEM_EL[el]||['',''])[1]+'屬性寶石才能萃煉成異色</small>'}
+/* v219 萃煉按鈕：小一號、太長可換行，不撐出卡片 */
+(function(){var st=document.createElement('style');st.textContent='#miBox .btn.gem-rf{white-space:normal;max-width:100%;padding:7px 14px;font-size:13px;line-height:1.35;margin:3px 0}';document.head.appendChild(st)})();
 /* v218 寶石萃取／合成／萃煉演出：按下立刻開演（水晶球蓄力＋專屬音樂），後台回來才揭曉；最少演 1.8 秒，後台慢就繼續轉；沒成功就自動收掉（錯誤提示照舊） */
 window.ISLE_DATA=function(){return MI.data&&!MI.fid&&MI.data.mine?MI.data:null};   /* v218 背包的神獸、寶石分頁直接用首頁現有的小島資料 */
 var GEMFX=null,GEM_COL={water:'#38bdf8',fire:'#f97316',wood:'#4ade80',metal:'#facc15',earth:'#d6a06b'};
@@ -5667,7 +5670,7 @@ function gemPanel(d,tl){var GR=gemRule(),GU=d.gu||{},G=(d.gem||{}).g||{},n=(d.ge
   var o='<h4>🔮 五行寶石萃煉</h4>';
   if(tl<2)return o+'<p class="mi-note">🔒 五行神殿升到 Lv2 就能萃取五行寶石。</p>';
   o+=moreBox('gem','💡 ✨×'+GR.sand+'＋💎×'+GR.dia+' 萃取寶石 → 3 顆合成高一級 → 覺醒神獸＋同屬性寶石萃煉成異色','<p class="mi-note">神獸一般最多練到 🔥 覺醒，再來要用寶石萃煉成 <b>覺醒＋異色</b>。<br>① 萃取：✨ 結界砂 ×'+GR.sand+'＋💎 ×'+GR.dia+'，隨機得到金木水火土其中一種寶石（Lv1 '+GR.roll[0]+'%、Lv2 '+GR.roll[1]+'%、Lv3 '+GR.roll[2]+'%），每天 '+GR.day+' 次。<br>② 合成：3 顆同屬性同等級 → 1 顆高一級，最高 Lv'+GR.max+'。<br>③ 萃煉：覺醒神獸＋同屬性寶石，成功變異色（Lv1 '+GR.ref[1]+'%～Lv'+GR.max+' '+GR.ref[GR.max]+'%）；失敗寶石會消失，神獸不變。萃煉要神殿 Lv3。<br>結界砂從守護獎勵、五行塔魔王、扭蛋、釣魚、圖鑑、技能認證取得。</p>');
-  o+='<p class="mi-note">✨ 結界砂 ×'+(GU.sand||0)+'・今天萃取 '+n+' / '+GR.day+'</p><div class="tw-b"><button class="btn btn-primary btn-sm" type="button" data-gemx'+(n>=GR.day||(GU.sand||0)<GR.sand?' disabled':'')+'>🔮 萃取寶石（✨×'+GR.sand+' 💎×'+GR.dia+'）</button> <button class="btn btn-ghost btn-sm" type="button" data-gbuysand>💎'+((R.sandDia)||3)+' 換 1 把結界砂</button></div>';
+  o+='<p class="mi-note">✨ 結界砂 ×'+(GU.sand||0)+'・今天萃取 '+n+' / '+GR.day+'</p><div class="tw-b"><button class="btn btn-primary btn-sm" type="button" data-gemx'+(n>=GR.day||(GU.sand||0)<GR.sand?' disabled':'')+'>'+(n>=GR.day?'🔮 今天萃取完了，明天再來':(GU.sand||0)<GR.sand?'🔮 結界砂不夠（還缺 ×'+(GR.sand-(GU.sand||0))+'）':'🔮 萃取寶石（✨×'+GR.sand+' 💎×'+GR.dia+'）')+'</button> <button class="btn btn-ghost btn-sm" type="button" data-gbuysand>💎'+((R.sandDia)||3)+' 換 1 把結界砂</button></div>';
   var rows=GEM_ORD.map(function(el){var it=[];for(var lv=1;lv<=GR.max;lv++){var c=G[el+'.'+lv]||0;if(c)it.push('Lv'+lv+' ×'+c+(c>=3&&lv<GR.max?' <button class="btn btn-ghost btn-sm" type="button" data-gemup="'+el+'.'+lv+'">3 合 1 → Lv'+(lv+1)+'</button>':''))}return it.length?'<span class="ok">'+GEM_EL[el][0]+' '+GEM_EL[el][1]+'寶石：'+it.join('、')+'</span>':''}).join('');
   return o+'<div class="mi-chk">'+(rows||'<span>還沒有寶石，先萃取看看。</span>')+'</div>'}
 function fastAct(q,btn,local,fx,post,fail){
@@ -5928,7 +5931,7 @@ pBody.addEventListener('click',function(e){
   if(d.fish!=null){var fm=$('fzM'),bar=fm&&fm.parentNode;if(!fm)return;var fb=bar.getBoundingClientRect(),fr=fm.getBoundingClientRect(),pos=(fr.left+fr.width/2-fb.left)/fb.width,hit=pos>=.38&&pos<=.62?1:0;
     MI.fz={c:COINS.get().code,t:hit?'':'💨 太早或太晚了，魚跑掉了…'};   /* v165 次數、上鉤／跑掉馬上顯示；釣到什麼由後台決定，到了再揭曉 */
     fastAct({a:'fish',hit:hit},t,function(dd){dd.fs=(dd.fs||0)+1},function(){if(hit)fxAt(fm,['💦','🎣','💧']);playSfx(hit?'flip':'tap')},function(j){
-      if(!hit)return;var g=j.got||{},gi=GPK_K[g.k]||NEEDI[g.k]||['🎁','禮物'];MI.fz={c:COINS.get().code,t:'🎉 釣到 '+gi[0]+' '+gi[1]+' ×'+g.n+'！'};fzShow();if(V.t==='mine')fxAt($('fzR'),[gi[0],gi[0],'✨','🎣']);playSfx('candy');if(V.t!=='mine'||MI.fid)toast('🎣 釣到 '+gi[0]+' '+gi[1]+' ×'+g.n+'！')},function(){MI.fz=null});return}
+      if(!hit)return;var g=j.got||{},gi=GPK_K[g.k]||NEEDI[g.k]||['🎁','禮物'];MI.fz={c:COINS.get().code,t:'🎉 釣到 '+gi[0]+' '+gi[1]+' ×'+g.n+'！'};fzShow();if(V.t==='mine')fxAt($('fzR'),[gi[0],gi[0],'✨','🎣']);playSfx('candy');if(V.t!=='mine'||MI.fid)toast('🎣 釣到 '+gi[0]+' '+gi[1]+' ×'+g.n+'！');xshToast(j.xshard,1800)},function(){MI.fz=null});return}
   if(d.gclaim!=null){if(MI_FAST.queue.some(function(x){return x.q.a==='gclaim'}))return;var GP=gpkStart(MI.data);fastAct({a:'gclaim'},t,GP.local,null,GP.ok,GP.fail);gpPaint(COINS.get());return}   /* v134 禮物包打開動畫 */
   if(d.gshd){var hi=d.gshd,hd=MI.data||{},hu=hd.gu||{},hr=(hd.rules||{}).guard||{},hm=(hu.mine||[]).filter(function(m){return m.is===hi})[0],hp=hm&&(hd.pets||[]).filter(function(p){return p.k===hm.bk})[0];if(hm&&hm.shd)return;
     var he=!hm||hm.e<=Date.now()?'notguard':(hd.tl||1)<2?'needtemple':!hp||hp.lv<(hr.sandLv||5)?'sandlv':!hu.sand?'nosand':(hu.sd||0)>=(hr.sandDay||3)?'sandmax':hu.mine.filter(function(m){return m.shd}).length>=(hr.sandIsles||2)?'sandisles':'';

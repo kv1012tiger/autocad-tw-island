@@ -828,7 +828,8 @@ var BT_FRUIT_AFF = 5, BT_FEED_DAY = 2, BEAST_LV_MAX = 10, SLOT_FRUIT_P = 0.08, S
 var SLOT_W = [12, 12, 12, 12, 12, 15, 25], SLOT_LUCK = 0.25, SLOT_RES_P = 0.5;   // v194 幸運補上機率；沒中獎時拿隨機資源的機率（中獎一定拿）
 function slotSym_() { var x = Math.random() * 100; for (var i = 0; i < SLOT_W.length; i++) { if (x < SLOT_W[i]) return i; x -= SLOT_W[i]; } return SLOT_W.length - 1; }
 /* v212 碎片額外掉落：拉霸中獎 20%／沒中 5%、物資島每次採集 3%、扭蛋每次 10%（原本的碎片獎品照舊），三處合計每天最多 3 片；記在小島資料 xsh {d,n} */
-var XSH_DAY = 3, XSH_SLOT_WIN = 0.2, XSH_SLOT_LOSE = 0.05, XSH_GATHER = 0.03, XSH_GACHA = 0.1;
+/* v219 加：剪刀石頭贏 15%／平手輸 5%、暗棋贏 20%／和輸 5%（作弊不算）、指令小遊戲有拿到金幣 10%、釣魚釣到東西 5%；全部合計每天最多 5 片 */
+var XSH_DAY = 5, XSH_SLOT_WIN = 0.2, XSH_SLOT_LOSE = 0.05, XSH_GATHER = 0.03, XSH_GACHA = 0.1, XSH_RPS_WIN = 0.15, XSH_RPS_LOSE = 0.05, XSH_BQ_WIN = 0.2, XSH_BQ_LOSE = 0.05, XSH_GAME = 0.1, XSH_FISH = 0.05;
 function xShard_(o, p) {
   var d = day_(); if (!o.xsh || o.xsh.d !== d) o.xsh = { d: d, n: 0 };
   if (o.xsh.n >= XSH_DAY || Math.random() >= p) return null;
@@ -1523,7 +1524,7 @@ function handle_(q) {
           if(bdia)r[C.dia]=num_(r[C.dia])+bdia;
           res.bet={kind:bt,roll:roll,paid:paid,result:result};if(bdia)res.bet.dia=bdia;if(bt==='slot'&&(uniq<3||Math.random()<SLOT_RES_P)){var srk=['wood','stone','iron'][Math.floor(Math.random()*3)],srn=uniq<3?3+Math.floor(Math.random()*6):2+Math.floor(Math.random()*4);r[BAG_COL[srk]]=num_(r[BAG_COL[srk]])+srn;res.bet.res={k:srk,n:srn};}   // v194 隨機資源：中獎 3～8、沒中 50% 拿 2～5
           /* v212 修正：v194 起上一行的註解把下面整段吃掉（三個 🍑／🧩、額外神獸果／碎片、連勝、收據都沒執行），改到新的一行 */
-          if(streak!==null)res.bet.streak=streak;if(bt==='slot'){var sfb=btOf_(betIsland);if(s3===5){sfb.fr+=2;res.bet.bf3=2;}if(s3===6){var tsk=BEASTS[Math.floor(Math.random()*BEASTS.length)],tsp=partRoll_();sfb.sh[tsk+'.'+tsp]=num_(sfb.sh[tsk+'.'+tsp])+1;res.bet.sh3={b:tsk,part:tsp,name:ANIMALS[tsk].name,el:ANIMALS[tsk].beast};}if(sfb.sf<SLOT_FRUIT_DAY&&Math.random()<SLOT_FRUIT_P){sfb.sf++;sfb.fr++;res.bet.bfruit=1;}if(sfb.ss<SLOT_SHARD_DAY&&Math.random()<SLOT_SHARD_P){var ssk=BEASTS[Math.floor(Math.random()*BEASTS.length)],ssp=partRoll_();sfb.ss++;sfb.sh[ssk+'.'+ssp]=num_(sfb.sh[ssk+'.'+ssp])+1;res.bet.bshard={b:ssk,part:ssp,name:ANIMALS[ssk].name,el:ANIMALS[ssk].beast};}var xsl=xShard_(betIsland,uniq<3?XSH_SLOT_WIN:XSH_SLOT_LOSE);if(xsl)res.bet.xshard=xsl;}bets.receipts.push({id:bid,kind:bt,result:res.bet});if(bets.receipts.length>100)bets.receipts=bets.receipts.slice(-100);
+          if(streak!==null)res.bet.streak=streak;if(bt==='rps'){var xrp=xShard_(betIsland,result==='獲勝'?XSH_RPS_WIN:XSH_RPS_LOSE);if(xrp)res.bet.xshard=xrp;}if(bt==='slot'){var sfb=btOf_(betIsland);if(s3===5){sfb.fr+=2;res.bet.bf3=2;}if(s3===6){var tsk=BEASTS[Math.floor(Math.random()*BEASTS.length)],tsp=partRoll_();sfb.sh[tsk+'.'+tsp]=num_(sfb.sh[tsk+'.'+tsp])+1;res.bet.sh3={b:tsk,part:tsp,name:ANIMALS[tsk].name,el:ANIMALS[tsk].beast};}if(sfb.sf<SLOT_FRUIT_DAY&&Math.random()<SLOT_FRUIT_P){sfb.sf++;sfb.fr++;res.bet.bfruit=1;}if(sfb.ss<SLOT_SHARD_DAY&&Math.random()<SLOT_SHARD_P){var ssk=BEASTS[Math.floor(Math.random()*BEASTS.length)],ssp=partRoll_();sfb.ss++;sfb.sh[ssk+'.'+ssp]=num_(sfb.sh[ssk+'.'+ssp])+1;res.bet.bshard={b:ssk,part:ssp,name:ANIMALS[ssk].name,el:ANIMALS[ssk].beast};}var xsl=xShard_(betIsland,uniq<3?XSH_SLOT_WIN:XSH_SLOT_LOSE);if(xsl)res.bet.xshard=xsl;}bets.receipts.push({id:bid,kind:bt,result:res.bet});if(bets.receipts.length>100)bets.receipts=bets.receipts.slice(-100);
         }
       }
       betIsland.bets=bets;r[C.isle]=JSON.stringify(betIsland);res.betstats={slot:10-num_(bets.slot),rps:10-num_(bets.rps),rs:num_(bets.rs)};
@@ -1721,6 +1722,7 @@ function handle_(q) {
       gcoin = Math.max(0, Math.min(gcoin, GAME_DAY - num_(gx.gm[gk])));
       gx.gm.t[gk] = gnow; gx.gm[gk] = num_(gx.gm[gk]) + gcoin;
       res.game = { got: gcoin, left: GAME_DAY - gx.gm[gk], day: GAME_DAY, t: GAME_T };
+      if (gcoin) { var gxs = xShard_(gx, XSH_GAME); if (gxs) res.game.xshard = gxs; }   // v219 指令小遊戲
       if(grid){gx.gm.receipts.push({id:grid,kind:gk,result:res.game});if(gx.gm.receipts.length>100)gx.gm.receipts=gx.gm.receipts.slice(-100)}
       r[C.isle] = JSON.stringify(gx);
       if (gcoin) res.add = gcoin;
@@ -1753,6 +1755,7 @@ function handle_(q) {
           res.bq = { win: brp.win, back: bback, lv: bg.lv };
           if (brp.win === 1) { bqx.gb = num_(bqx.gb) + BQ_DRAW[bg.lv]; res.bq.draws = BQ_DRAW[bg.lv]; res.bq.gb = bqx.gb; }   // v179 贏了：扭蛋島抽獎次數 +1／+2／+3
           if (brp.bad) res.bq.bad = 1;
+          else { var bxs = xShard_(bqx, brp.win === 1 ? XSH_BQ_WIN : XSH_BQ_LOSE); if (bxs) res.bq.xshard = bxs; }   // v219
           bq.w = num_(bq.w) + (brp.win === 1 ? 1 : 0);
           bq.last = { id: bgid, res: res.bq }; bq.g = null;
         }
@@ -2019,6 +2022,7 @@ function handle_(q) {
       if (out.add) res.add = out.add;
       if (out.gift) res.gift = out.gift;
       if (out.got) res.got = out.got;
+      if (out.xshard) res.xshard = out.xshard;   // v219 釣魚撿到碎片
       if (out.tw) res.tw = out.tw;
       if (out.dishAff) res.dishAff = out.dishAff;
       if (out.log) sheet_('小島紀錄', L_HEAD).appendRow([new Date(), r[C.nick], r[C.code], out.log[0], out.log[1]]);
@@ -3031,6 +3035,7 @@ function isleAct_(a, q, r, me) {
       else if (pick === 'sand') { guOf_(o).sand++; out.got = { k: 'sand', n: 1 }; }
       else { r[C.dia] = num_(r[C.dia]) + 1; out.got = { k: 'dia', n: 1 }; }
       out.log = ['釣魚', out.got.k + '×' + out.got.n];
+      var fxs = xShard_(o, XSH_FISH); if (fxs) out.xshard = fxs;   // v219 釣魚
     }
   } else if (a === 'cook') {   // v83 料理
     var kl = num_((o.fac.kitchen || {}).lv), dd = DISH[String(q.d || '')];
