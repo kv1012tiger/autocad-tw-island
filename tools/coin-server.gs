@@ -1226,6 +1226,8 @@ function find_(rows, code) {
   for (var i = 0; i < rows.length; i++) if (String(rows[i][C.code]).toUpperCase() === code) return i;
   return -1;
 }
+/* v221 認證按讚：讚記在島主小島資料 twl {n, by:[按讚人的海島編號]} */
+function twlMe_(row, me) { var t = isleOf_(row).twl; return !!(t && Array.isArray(t.by) && me[C.fid] && t.by.indexOf(String(me[C.fid])) >= 0); }
 function findFid_(rows, fid) {
   fid = String(fid || '').replace(/[^0-9A-Z]/gi, '').toUpperCase();
   if (!fid) return -1;
@@ -2003,7 +2005,7 @@ function handle_(q) {
           }
         }
         res.island = islePub_(rows[jv], false, isleOf_(r));
-        res.island.friend = vFriend;
+        res.island.friend = vFriend; res.island.twlMe = twlMe_(rows[jv], r);
       } else res.island = islePub_(r, true);
     } else if (a === 'isvisit') { // 參觀後補記訪客紀錄（前台先顯示小島，再送這個，不擋畫面）
       var jw = findFid_(rows, q.fid);
@@ -2365,6 +2367,20 @@ function handle_(q) {
         if (mkey) cput_(mkey, 1, 600);
         bump_('msgs');
       }
+    } else if (a === 'twlike') {   // v221 參觀小島：幫五行塔認證按讚（只是榮譽；再按收回；次數限制跟留言按讚共用）
+      var jt = findFid_(rows, q.fid);
+      if (jt < 0 || !r[C.fid]) return { ok: false, err: 'bad', p: me };
+      if (String(rows[jt][C.fid]) === String(r[C.fid])) return { ok: false, err: 'likeself', p: me };
+      var tto = isleOf_(rows[jt]);
+      if (!twcTop_(tto)) return { ok: false, err: 'bad', p: me };
+      var tlo = isleOf_(r), tld = day_(), tlq = tlo.lk && tlo.lk.d === tld ? tlo.lk : { d: tld, n: 0, t: 0 };
+      if (Date.now() - num_(tlq.t) < LIKE_GAP) return { ok: false, err: 'likefast', p: me };
+      if (num_(tlq.n) >= LIKE_DAY) return { ok: false, err: 'likemax', p: me };
+      var twl = tto.twl && typeof tto.twl === 'object' ? tto.twl : { n: 0, by: [] }; if (!Array.isArray(twl.by)) twl.by = [];
+      var tmf = String(r[C.fid]), tix = twl.by.indexOf(tmf);
+      if (tix >= 0) { twl.by.splice(tix, 1); res.twLiked = false; } else { twl.by.push(tmf); res.twLiked = true; }
+      twl.n = twl.by.length; tto.twl = twl; rows[jt][C.isle] = JSON.stringify(tto); touched[jt] = 1;
+      res.twl = twl.n; tlq.n = num_(tlq.n) + 1; tlq.t = Date.now(); tlo.lk = tlq; r[C.isle] = JSON.stringify(tlo);
     } else if (a === 'like') {
       var lt = likeTarget_(String(q.id || ''));
       if (!lt) return { ok: false, err: 'bad', p: me };
@@ -2870,7 +2886,7 @@ function islandVisit_(q) {
   var vFriend = list_(r[C.friends]).indexOf(String(rows[jv][C.fid])) >= 0;
   if (rows[jv][C.open] === '否' && !vFriend && !me.admin) return { ok: false, err: 'closed', p: me };
   var isl = islePub_(rows[jv], false, isleOf_(r));
-  isl.friend = vFriend;
+  isl.friend = vFriend; isl.twlMe = twlMe_(rows[jv], r);
   return { ok: true, add: 0, island: isl, p: me };
 }
 /* 還缺多少：{ wood: 3, stone: 2 }（只列不夠的） */
@@ -2901,6 +2917,7 @@ function islePub_(r, mine, viewer) {
     })
   };
   out.twc = twcTop_(o);   // v191 技能認證最高等級（參觀的人也看得到）
+  out.twl = num_((o.twl || {}).n);   // v221 認證被按讚的次數（累計，升級不歸零）
   if (mine) out.twcs = twcList_(o, r[C.code]);   // v191 自己的認證清單（含編號，可查看、下載）
   if (mine) { var pg = gemOf_(o); out.gem = { g: pg.g, n: pg.n }; out.twp = o.twp || {}; }   // v201 五行寶石、已發的認證資源
   if (mine) {   // v83

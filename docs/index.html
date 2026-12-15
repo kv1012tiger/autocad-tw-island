@@ -1500,6 +1500,7 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 button.mi-pc{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;background:inherit}
 .twc-sec .twc-l{display:flex;flex-direction:column;gap:8px;margin:8px 0}.twc-it{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:rgba(253,224,71,.1);border:1px solid rgba(253,224,71,.45)}.twc-it.off{opacity:.55;background:transparent;border-style:dashed}
 .twc-tx{flex:1;min-width:150px;display:flex;flex-direction:column}.twc-tx small{font-size:12px;opacity:.85}.twc-bs{display:flex;gap:6px}
+.twl-b{display:inline-block;margin-left:4px;padding:3px 11px;border-radius:999px;border:1.5px solid rgba(255,209,102,.6);background:rgba(255,209,102,.12);color:#ffe7a8;font:800 13px/1.4 sans-serif;white-space:nowrap;vertical-align:middle;cursor:pointer}.twl-b.on{background:#ffd166;color:#3b2500;border-color:#ffd166}.twl-b.me{cursor:default}.twl-b:disabled{opacity:.6}
 .twc-bd{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:800;font-size:13px;white-space:nowrap;color:#1f1300;background:linear-gradient(135deg,#e8b98a,#a8582c)}.twc-bd.t50{background:linear-gradient(135deg,#eef2f7,#8a9bb0)}.twc-bd.t80{background:linear-gradient(135deg,#ffe08a,#d39a1c)}.twc-bd.t90{background:linear-gradient(135deg,#f5fbff,#9ad7e8)}.twc-bd.t100{color:#fff;background:linear-gradient(135deg,#7c3aed,#06b6d4,#f472b6)}
 .twc-bdb{border:0;background:none;padding:0;cursor:pointer;font:inherit}.twc-vf{margin-top:10px;padding-top:8px;border-top:1px dashed rgba(148,163,184,.5)}.twc-vr{display:flex;gap:6px}.twc-vr input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid #94a3b8;font:inherit;text-transform:uppercase}
 /* v215 說明改「重點＋📖 看詳細說明」：details.more 點開才顯示完整說明 */
@@ -4858,6 +4859,12 @@ function petCard(p,owner){if(!p)return;var old=document.querySelector('.pcard-ov
   }else{var full=p.full==null?null:p.full;h='<div class="pc-art pc-emo">'+petIcon(p)+'</div><h4>'+esc(p.n)+'</h4><p class="pc-sub">'+a[1]+(owner?'・'+esc(owner)+' 的寵物':'')+'</p><div class="pc-kv"><span>等級</span><b>Lv '+(p.lv||1)+' '+petTitle(p.lv||1)+'</b>'+(full!=null?'<span>飽足度</span><b>'+full+'%</b>':'')+'</div>'+(full!=null?'<div class="pc-bar"><i style="width:'+full+'%"></i></div>':'')}
   o.innerHTML='<div class="pcard">'+h+'<button class="btn btn-ghost btn-sm" type="button" data-pcx>關閉</button></div>';
   o.addEventListener('click',function(e){if(e.target===o||e.target.closest('[data-pcx]'))o.remove()});document.body.appendChild(o)}
+/* v221 參觀小島：幫五行塔認證按讚（再按收回；畫面先變、後台回來再校正） */
+var TWL_BUSY=false;
+document.addEventListener('click',function(e){var t=e.target.closest('[data-twlike]');if(!t||!MI.data||MI.data.mine||!MI.fid)return;
+  if(!COINS.get().code){toast('要先登島才能按讚');return}if(TWL_BUSY)return;TWL_BUSY=true;
+  var d=MI.data,fid=MI.fid,was=!!d.twlMe,wn=d.twl||0;d.twlMe=!was;d.twl=Math.max(0,wn+(was?-1:1));paintMine();if(!was)fxAt(t,['👍','✨']);
+  COINS.api({a:'twlike',fid:fid}).then(function(j){TWL_BUSY=false;if(MI.fid!==fid||!MI.data)return;if(j&&j.ok){MI.data.twlMe=!!j.twLiked;MI.data.twl=j.twl||0;if(j.twLiked)toast('👍 幫 '+(MI.data.nick||'島主')+' 的五行塔認證按讚了！')}else{MI.data.twlMe=was;MI.data.twl=wn;toast('⚠️ '+COINS.errText(j||{}))}paintMine()}).catch(function(){TWL_BUSY=false;if(MI.fid===fid&&MI.data){MI.data.twlMe=was;MI.data.twl=wn;paintMine()}toast('⚠️ 暫時連不上，請稍後再試')})});
 document.addEventListener('click',function(e){var t=e.target.closest('[data-vpet]');if(!t||!MI.data)return;var p=(MI.data.pets||[]).filter(function(x){return String(x.id)===t.dataset.vpet})[0];if(p)petCard(p,MI.data.mine?'':MI.data.nick)});
 function petIcon(p){return PV_BEAST[p.k]?beastIcon(p.k,p):(ANI[p.k]||['🐾'])[0]}
 var PV_BEAST={dragon:'water',phoenix:'fire',qilin:'wood',tiger:'metal',tortoise:'earth'};
@@ -5393,7 +5400,7 @@ function miGoGuard(){if(!MI_GG||Date.now()-MI_GG>20000)return;var box=$('miBox')
 function paintMineRaw(){
   var d=MI.data,box=$('miBox');if(!d||!box||MI.drag)return;
   $('pTitle').textContent=d.nick+' 的小島';
-  $('miSub').innerHTML=COINS.av(d)+' 🏝️ 島主分 <b>'+d.score+'</b>・小屋 Lv'+d.h+'・'+d.pets.filter(function(p){return !PV_BEAST[p.k]}).length+' 隻寵物'+(d.pets.some(function(p){return PV_BEAST[p.k]})?'・✨ 神獸 '+d.pets.filter(function(p){return PV_BEAST[p.k]}).length:'')+(d.twc&&TWC_T[d.twc]?' <button type="button" class="twc-bdb" data-twcshow="'+d.twc+'">'+twcBadge(d.twc)+'</button>':'');   /* v192 五行塔認證徽章（參觀的人也看得到） */
+  $('miSub').innerHTML=COINS.av(d)+' 🏝️ 島主分 <b>'+d.score+'</b>・小屋 Lv'+d.h+'・'+d.pets.filter(function(p){return !PV_BEAST[p.k]}).length+' 隻寵物'+(d.pets.some(function(p){return PV_BEAST[p.k]})?'・✨ 神獸 '+d.pets.filter(function(p){return PV_BEAST[p.k]}).length:'')+(d.twc&&TWC_T[d.twc]?' <button type="button" class="twc-bdb" data-twcshow="'+d.twc+'">'+twcBadge(d.twc)+'</button>'+(d.mine?' <span class="twl-b me">👍 '+(d.twl||0)+' 人按讚</span>':' <button type="button" class="twl-b'+(d.twlMe?' on':'')+'" data-twlike>👍 '+(d.twlMe?'已按讚 ':'按讚 ')+(d.twl||0)+'</button>'):'');   /* v221 認證按讚 */   /* v192 五行塔認證徽章（參觀的人也看得到） */
   var o=guideHTML(d)+sceneHTML(d)+wipHTML(d)+harborHTML(d);
   if(d.mine&&d.starterTree)o+='<p class="mi-note">🌳 第一棵果樹免費，在下方「建造」點果樹即可種植。</p>';
   if(d.mine)o+='<p class="mi-note">👆 點果樹摘果、點成熟 🌲 採木材（每棵每天最多 2 次）、點寵物摸摸和餵食。</p>';
