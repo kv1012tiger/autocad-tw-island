@@ -1504,6 +1504,7 @@ button.mi-pc{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;
 .twc-sec .twc-l{display:flex;flex-direction:column;gap:8px;margin:8px 0}.twc-it{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:rgba(253,224,71,.1);border:1px solid rgba(253,224,71,.45)}.twc-it.off{opacity:.55;background:transparent;border-style:dashed}
 .twc-tx{flex:1;min-width:150px;display:flex;flex-direction:column}.twc-tx small{font-size:12px;opacity:.85}.twc-bs{display:flex;gap:6px}
 .twl-b{display:inline-block;margin-left:4px;padding:3px 11px;border-radius:999px;border:1.5px solid rgba(255,209,102,.6);background:rgba(255,209,102,.12);color:#ffe7a8;font:800 13px/1.4 sans-serif;white-space:nowrap;vertical-align:middle;cursor:pointer}.twl-b.on{background:#ffd166;color:#3b2500;border-color:#ffd166}.twl-b.me{cursor:default}.twl-b:disabled{opacity:.6}
+.tw-rkt{display:flex;gap:6px;margin-bottom:6px}.tw-rkt button{flex:1;padding:6px 8px;border-radius:999px;border:1.5px solid rgba(255,209,102,.5);background:transparent;color:inherit;font:800 14px/1.3 inherit;cursor:pointer}.tw-rkt button.on{background:#ffd166;color:#3b2500;border-color:#ffd166}.tw-rkx{display:block;width:100%;margin:6px 0 2px;padding:6px;border-radius:10px;border:1px dashed rgba(255,209,102,.6);background:transparent;color:inherit;font:700 13px/1.3 inherit;cursor:pointer}
 .twc-bd{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:800;font-size:13px;white-space:nowrap;color:#1f1300;background:linear-gradient(135deg,#e8b98a,#a8582c)}.twc-bd.t50{background:linear-gradient(135deg,#eef2f7,#8a9bb0)}.twc-bd.t80{background:linear-gradient(135deg,#ffe08a,#d39a1c)}.twc-bd.t90{background:linear-gradient(135deg,#f5fbff,#9ad7e8)}.twc-bd.t100{color:#fff;background:linear-gradient(135deg,#7c3aed,#06b6d4,#f472b6)}
 .twc-bdb{border:0;background:none;padding:0;cursor:pointer;font:inherit}.twc-vf{margin-top:10px;padding-top:8px;border-top:1px dashed rgba(148,163,184,.5)}.twc-vr{display:flex;gap:6px}.twc-vr input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid #94a3b8;font:inherit;text-transform:uppercase}
 /* v215 說明改「重點＋📖 看詳細說明」：details.more 點開才顯示完整說明 */
@@ -4449,12 +4450,15 @@ var TW_RULE={15:'不能選簡單題',20:'每題只有 12 秒',25:'答錯時魔�
 function twHearts(n,mx){var o='';for(var i=0;i<mx;i++)o+=i<n?'❤️':'🖤';return o}
 function twGotTxt(gl){var NM={coin:'🪙',bfruit:'🍑 神獸果',sand:'✨ 結界砂',dia:'💎',chest:'🎁 守護寶箱',res3:'🪵🪨🔩 各',wood:'🪵 木材',stone:'🪨 石頭',iron:'🔩 鐵礦'};return (gl||[]).map(function(g){if(g.k==='cert')return '🏅 '+((TWC_T[g.n]||[])[2]||'')+'技能認證（第 '+g.n+' 層）';if(g.k==='gem')return gemName(g.el,g.lv)+' ×'+g.n;if(g.k==='chest')return '🎁 守護寶箱（💎 +'+g.n+'）';if(g.k==='shard')return '🧩 '+((ANI[g.b]||[])[1]||'神獸')+'的'+({head:'頭',body:'身',foot:'腳'}[g.part]||'')+'碎片 ×1';return (NM[g.k]||g.k)+' ×'+g.n+(g.x2?'（全困難加倍）':'')+(g.top?'（登頂）':'')}).join('、')}
 function twRankHtml(){var j=TW.rk;if(!j)return '<div class="tw-rk"><small>🏆 本週排行榜載入中…</small></div>';
-  var row=function(x){return '<li class="'+(x.me?'me':'')+'"'+(x.fid?' data-twsail="'+esc(x.fid)+'" data-n="'+esc(x.nick)+'"':'')+'><span>'+(['🥇','🥈','🥉'][x.rk-1]||x.rk)+'</span><b>'+esc(x.nick)+'</b><small>'+(PV_BEAST[x.bk]?beastIcon(x.bk):'')+' 本週 +'+(x.up!=null?x.up:x.fl)+' 層（第 '+x.fl+' 層）・困難 '+x.hq+'</small>'+(x.fid?'<i>⛵</i>':'')+'</li>'};
-  var o='<div class="tw-rk"><b>🏆 本週排行榜</b>'+(TW.rkOld?' <small class="tw-rkup">更新中…</small>':'')+(j.top.length?'<ol>'+j.top.slice(0,3).map(row).join('')+'</ol>':'<p class="mi-note">這週還沒有人往上爬，你來搶第一！</p>');
+  var all=TW.rkTab==='all'&&j.all,L=all?j.all.top:j.top,n=TW.rkX?20:3;   /* v223 本週／總榜分頁、看全部 20 名 */
+  var row=function(x){return '<li class="'+(x.me?'me':'')+'"'+(x.fid?' data-twsail="'+esc(x.fid)+'" data-n="'+esc(x.nick)+'"':'')+'><span>'+(['🥇','🥈','🥉'][x.rk-1]||x.rk)+'</span><b>'+esc(x.nick)+'</b><small>'+(PV_BEAST[x.bk]?beastIcon(x.bk):'')+(all?' 最高第 '+x.top+' 層':' 本週 +'+(x.up!=null?x.up:x.fl)+' 層（第 '+x.fl+' 層）・困難 '+x.hq)+'</small>'+(x.fid?'<i>⛵</i>':'')+'</li>'};
+  var o='<div class="tw-rk"><div class="tw-rkt"><button type="button" data-twrkt="wk" class="'+(all?'':'on')+'">🏆 本週排行榜</button>'+(j.all?'<button type="button" data-twrkt="all" class="'+(all?'on':'')+'">🏯 總榜</button>':'')+'</div>'+(TW.rkOld?' <small class="tw-rkup">更新中…</small>':'')+(L.length?'<ol>'+L.slice(0,n).map(row).join('')+'</ol>'+(L.length>3?'<button type="button" class="tw-rkx" data-twrkx>'+(TW.rkX?'▲ 收起，只看前 3 名':'👀 看全部 '+L.length+' 名')+'</button>':''):'<p class="mi-note">'+(all?'還沒有人爬上五行塔，你來當第一！':'這週還沒有人往上爬，你來搶第一！')+'</p>');
+  if(all)return o+'<p class="mi-note" style="margin:4px 0">'+(j.all.me?'📍 我的名次：第 <b>'+j.all.me.rk+'</b> 名（最高第 '+j.all.me.top+' 層）':'📍 我還沒爬過五行塔')+'・共 '+j.all.total+' 人・比歷來最高層（只是榮譽）</p></div>';
   o+='<p class="mi-note" style="margin:4px 0">'+(j.me?'📍 我的名次：第 <b>'+j.me.rk+'</b> 名（本週 +'+(j.me.up!=null?j.me.up:j.me.fl)+' 層）':'📍 我還沒上榜，這週再過 1 層就上榜')+'・共 '+j.total+' 人・比本週往上爬幾層，每週一結算：🥇 💎5＋👑 冠軍、🥈 💎3、🥉 💎2</p>';
   if(j.prev&&j.prev.length)o+='<p class="mi-note" style="margin:0">🏛️ 上週名人堂：'+j.prev.map(function(x){return (['👑','🥈','🥉'][x.rk-1])+' '+esc(x.nick)+'（'+(x.up!=null?'+'+x.up:x.fl)+' 層）'}).join('、')+'</p>';
   return o+'</div>'}
 /* v195 排行榜先顯示手機上記住的上一份（標「更新中」），後台回來再換新 */
+document.addEventListener('click',function(e){var t=e.target.closest('[data-twrkt],[data-twrkx]');if(!t||!TW.rk)return;if(t.dataset.twrkt!=null){TW.rkTab=t.dataset.twrkt;TW.rkX=false}else TW.rkX=!TW.rkX;playSfx('tap');var r=$('twRk');if(r)r.innerHTML=twRankHtml()});
 function twRkKey(){return 'aikb-twrk-'+(COINS.get().code||'')}
 function twRankLoad(){if(!TW.rk){try{var c=JSON.parse(localStorage.getItem(twRkKey())||'null');if(c&&c.top){TW.rk=c;TW.rkOld=1;var r0=$('twRk');if(r0)r0.innerHTML=twRankHtml()}}catch(e){}}else{TW.rkOld=1;var r1=$('twRk');if(r1)r1.innerHTML=twRankHtml()}
   COINS.api({a:'twtop'}).then(function(j){if(j&&j.ok){TW.rk=j;TW.rkOld=0;try{localStorage.setItem(twRkKey(),JSON.stringify(j))}catch(e){}var r=$('twRk');if(r)r.innerHTML=twRankHtml()}}).catch(function(){TW.rkOld=0;var r=$('twRk');if(r)r.innerHTML=twRankHtml()})}
@@ -4599,7 +4603,8 @@ var TWS={
 };
 function twSfx(k){if(!SFX_ON)return;try{TWS[k]()}catch(e){}}
 function twxEl(){var o=$('twxOv');if(!o){o=document.createElement('div');o.id='twxOv';o.className='twx-ov';o.setAttribute('role','dialog');o.setAttribute('aria-label','五行塔對戰');document.body.appendChild(o);o.addEventListener('click',twxClick)}return o}
-function twxOpen(){TWX.open=true;TWX.res=null;document.documentElement.classList.add('twx-on');twxPaint(true)}
+function twxOpen(){TWX.open=true;TWX.res=null;document.documentElement.classList.add('twx-on');twxPaint(true);
+  var B=twxBattle();if(B&&B.q&&B.q.pre&&!TWX.pend&&!TW.busy){TWX.ld=1;twxPaint();twAct({a:'twq',lv:B.q.lv},function(){TWX.ld=0;twxPaint()},function(){TWX.ld=0;twxPaint()})}}   /* v223 休息時先出好的題目：回來重新計時 */
 function twxClose(){TWX.open=false;TWX.pend=null;TWX.res=null;TWX.stop=0;TWX.ld=0;clearTimeout(TWX.at);TWX.at=0;clearInterval(TW.tm);var o=$('twxOv');if(o)o.remove();document.documentElement.classList.remove('twx-on');twPaint()}
 /* v154 對戰時顯示自己神獸的外觀（跟小島上一樣：依等級的樣子、異色、覺醒）；圖本來就朝右，正好面向守衛 */
 function twxArt(p,B){var k=B.k,em=(ANI[k]||['🐲'])[0];try{var q={k:k,lv:p.lv||1},st=petStageP(q);return '<span class="twx-e twx-art el-'+PV_BEAST[k]+(st===3?' lgd':'')+(p.sh?' shn':'')+(B.aw?' aw':'')+'"><i class="twx-fl">'+petArt(k,st,{sh:p.sh,aw:B.aw})+'</i>'+'</span>'}catch(e){return '<span class="twx-e">'+em+'</span>'}}
@@ -4662,7 +4667,7 @@ function twxAnswer(k,btn){clearInterval(TW.tm);if(TW.busy)return;var ov=$('twxOv
   var dmg=atk[q.lv]||1,hurt=Math.max(1,(hu[q.lv]||1)+twAdj(m0.k,B0.gel));
   if(known){twxFx(ok,ca,btn,B0.ghp-dmg,B0.gmx,m0.h-hurt,m0.mx);twxSay(ok?'⚔️ 答對！造成 '+dmg+' 點傷害':(k<0?'⏰ 時間到！':'❌ 答錯了！')+'扣 '+hurt+' 顆心（血量）'+(!ok&&q.w?'（'+q.w+'）':''),ok?'good':'bad')}
   else{var me=$('twMe');if(me)me.classList.add('twx-charge');twxSay(k<0?'⏰ 時間到！判定中…':'⚔️ 判定中…');twSfx('pick')}
-  twAct({a:'twa',k:k},function(j){var r=j.tw||{},nb=((TW.d||{}).tw||{}).b,tm=r.team||twTeamOf(),mw=(tm.ord||[]).filter(function(x){return x.k===(r.who||m0.k)})[0]||m0;
+  twAct({a:'twa',k:k,nl:TWX.stop?0:twLvFix(g,TWX.lv)},function(j){var r=j.tw||{},nb=((TW.d||{}).tw||{}).b,tm=r.team||twTeamOf(),mw=(tm.ord||[]).filter(function(x){return x.k===(r.who||m0.k)})[0]||m0;
     if(!known||!!r.ok!==ok)twxFx(!!r.ok,r.ans,btn,nb?nb.ghp:0,(nb||B0).gmx,mw.h,mw.mx);
     else twxBars(nb?nb.ghp:(r.ok?0:null),(nb||B0).gmx,r.ok?null:mw.h,mw.mx);
     var msg=r.ok?'⚔️ 答對！造成 '+r.dmg+' 點傷害'+(r.cad&&r.cad.n&&!r.win?'・🎓 +'+r.cad.n:''):(r.late||k<0?'⏰ 時間到！':'❌ 答錯了！')+'扣 '+r.hurt+' 顆心（血量）'+(r.heal?'，對手回了 '+r.heal+' 血':'');
@@ -4671,8 +4676,9 @@ function twxAnswer(k,btn){clearInterval(TW.tm);if(TW.busy)return;var ov=$('twxOv
       if(r.win){var cert=(r.got||[]).some(function(x){return x.k==='cert'}),T2=((TW.d||{}).tw)||{},t2=T2.team||{};TWX.res={win:1,fl:B0.fl,got:r.got,cad:r.cad};
         if(!cert&&!TWX.stop&&T2.next&&t2.act&&!t2.wait)TWX.at=setTimeout(twxNext,3000);TWX.stop=0;twSfx('win');twRankLoad();twxPaint();var e=document.querySelector('#twxOv .twx-big');if(e)fxAt(e,['🏯','🎉','🪙','✨'])}
       else if(r.lose){TWX.res={lose:1};TWX.stop=0;twSfx('lose');twxPaint()}
+      else if(r.nq&&!TWX.stop&&(twxBattle()||{}).q)twxPaint();   /* v223 後台已順便出好下一題：直接顯示 */
       else twxNextQ();
-      twPaint();cadPaint(TW.d)},Math.max(250,(r.win||r.lose?1600:(r.down?1900:1300))-(Date.now()-t0)))},
+      twPaint();cadPaint(TW.d)},Math.max(250,(r.win||r.lose?1600:(r.down?1400:800))-(Date.now()-t0)))},
     function(){var me=$('twMe');if(me)me.classList.remove('twx-charge')})}
 function twxClick(e){var t=e.target.closest('button');if(!t||t.disabled)return;var ov=$('twxOv'),x=t.dataset.x;
   if(x==='back'){playSfx('tap');twxClose();return}
@@ -5408,7 +5414,7 @@ function miGoGuard(){if(!MI_GG||Date.now()-MI_GG>20000)return;var box=$('miBox')
 function paintMineRaw(){
   var d=MI.data,box=$('miBox');if(!d||!box||MI.drag)return;
   $('pTitle').textContent=d.nick+' 的小島';
-  $('miSub').innerHTML=COINS.av(d)+' 🏝️ 島主分 <b>'+d.score+'</b>・小屋 Lv'+d.h+'・'+d.pets.filter(function(p){return !PV_BEAST[p.k]}).length+' 隻寵物'+(d.pets.some(function(p){return PV_BEAST[p.k]})?'・✨ 神獸 '+d.pets.filter(function(p){return PV_BEAST[p.k]}).length:'')+(d.twc&&TWC_T[d.twc]?' <button type="button" class="twc-bdb" data-twcshow="'+d.twc+'">'+twcBadge(d.twc)+'</button>'+(d.mine?' <span class="twl-b me">👍 '+(d.twl||0)+' 人按讚</span>':' <button type="button" class="twl-b'+(d.twlMe?' on':'')+'" data-twlike>👍 '+(d.twlMe?'已按讚 ':'按讚 ')+(d.twl||0)+'</button>'):'');   /* v221 認證按讚 */   /* v192 五行塔認證徽章（參觀的人也看得到） */
+  $('miSub').innerHTML=COINS.av(d)+' 🏝️ 島主分 <b>'+d.score+'</b>・小屋 Lv'+d.h+'・'+d.pets.filter(function(p){return !PV_BEAST[p.k]}).length+' 隻寵物'+(d.pets.some(function(p){return PV_BEAST[p.k]})?'・✨ 神獸 '+d.pets.filter(function(p){return PV_BEAST[p.k]}).length:'')+(d.twc&&TWC_T[d.twc]?' <button type="button" class="twc-bdb" data-twcshow="'+d.twc+'">'+twcBadge(d.twc)+'</button>'+(d.mine?' <span class="twl-b me">👍 '+(d.twl||0)+' 人按讚</span>':' <button type="button" class="twl-b'+(d.twlMe?' on':'')+'" data-twlike>👍 '+(d.twlMe?'已按讚 ':'按讚 ')+(d.twl||0)+'</button>'):'')+(!d.mine&&d.twTop?' <span class="twl-b me">🏯 五行塔最高第 '+d.twTop+' 層</span>':'');   /* v223 */   /* v221 認證按讚 */   /* v192 五行塔認證徽章（參觀的人也看得到） */
   var o=guideHTML(d)+sceneHTML(d)+wipHTML(d)+harborHTML(d);
   if(d.mine&&d.starterTree)o+='<p class="mi-note">🌳 第一棵果樹免費，在下方「建造」點果樹即可種植。</p>';
   if(d.mine)o+='<p class="mi-note">👆 點果樹摘果、點成熟 🌲 採木材（每棵每天最多 2 次）、點寵物摸摸和餵食。</p>';

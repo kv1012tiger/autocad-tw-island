@@ -390,7 +390,7 @@ function cxDone_(o, c) {
 var TW_FLOORS = 100, EL_BEAT = { water: 'fire', fire: 'metal', metal: 'wood', wood: 'earth', earth: 'water' }, EL_KEYS = ['water', 'fire', 'wood', 'metal', 'earth'];
 var TW_REGEN = 0, TW_WAIT = 0, TW_HEAL_DIA = 0;   // v200 不再自動回心、不能修復；每天台灣時間 0 點全隊回滿（5 隻都倒下就等明天）
 function twToMid_() { var n = Date.now() + 8 * 3600000; return 86400000 - n % 86400000; }   // 距離台灣時間下一個 0 點的毫秒數
-var TW_TRIES = 3, TW_HEART = [0, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8], TW_AW_HEART = 2, TW_HP = 10, TW_ATK = [0, 1, 2, 3], TW_HURT = [0, 1, 2, 3], TW_SEC = 20, TW_GRACE = 5000;
+var TW_TRIES = 3, TW_HEART = [0, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8], TW_AW_HEART = 2, TW_HP = 10, TW_ATK = [0, 1, 2, 3], TW_HURT = [0, 1, 2, 3], TW_SEC = 20, TW_GRACE = 5000, TW_PRE = 800, TW_PRE_DOWN = 1400;   // v223 作答時先出好的下一題：計時從前台動畫播完才開始
 var TW_BOSS = { 5: { n: '青藤樹精', el: 'wood' }, 10: { n: '赤焰獅王', el: 'fire' }, 15: { n: '岩甲巨像', el: 'earth', noEasy: 1 },
   20: { n: '深海蛟王', el: 'water', sec: 12 }, 25: { n: '白金戰神', el: 'metal', heal: 2 }, 30: { n: '五行魔王', el: '*', noEasy: 1, sec: 12, heal: 2 },
   /* v191 加高到 100 層：31 層起依階段變難（twTier_），魔王再多一點補血、少一點秒數 */
@@ -506,7 +506,7 @@ function twPub_(t, o) {
   if (b) out.b = { g: twGuard_(t.wk, b.fl), fl: b.fl, ghp: b.ghp, gmx: b.gmx, gel: b.gel, hard: b.hard, allH: b.allH, qn: b.qn, q: b.q ? twQPub_(b.q) : null };
   return out;
 }
-function twQPub_(z) { var qq = qAt_(z.b, z.i); if (!qq) return null; var id = 'T' + num_(z.t).toString(36) + z.i; return { id: id, q: qq.q, o: z.pm.map(function (j) { return qq.o[j]; }), lv: z.lv, sec: z.sec, left: Math.max(0, z.sec * 1000 - (Date.now() - num_(z.t))), h: gqzH_(id, z.pm.indexOf(num_(qq.a))), w: qq.w || '' }; }   // v151 帶答案記號 h（同加碼小考）：手機立即顯示對錯，傷害與獎勵仍由後台驗證
+function twQPub_(z) { var qq = qAt_(z.b, z.i); if (!qq) return null; var id = 'T' + num_(z.t).toString(36) + z.i; return { id: id, q: qq.q, o: z.pm.map(function (j) { return qq.o[j]; }), lv: z.lv, sec: z.sec, left: Math.min(z.sec * 1000, Math.max(0, z.sec * 1000 - (Date.now() - num_(z.t)))), pre: z.pre ? 1 : 0, h: gqzH_(id, z.pm.indexOf(num_(qq.a))), w: qq.w || '' }; }   // v151 帶答案記號 h（同加碼小考）：手機立即顯示對錯，傷害與獎勵仍由後台驗證
 function twRec_(o, w) { var t = o.tw || {}; return num_(t.wk) === w ? { wk: t.wk, fl: num_(t.fl), up: t.v ? num_(t.fl) - num_(t.w0) : num_(t.wk) === twWeek_() ? 0 : num_(t.fl), hq: num_(t.hq), t: num_(t.t), bk: t.bk || '' } : t.last && num_(t.last.wk) === w ? t.last : null; }
 function twUp_(x) { return x ? (x.up != null ? num_(x.up) : num_(x.fl)) : 0; }   // v210 本週往上爬幾層（舊紀錄沒有 up 就用層數）
 function twBetter_(a, b) { return twUp_(a) - twUp_(b) || num_(a.hq) - num_(b.hq) || num_(b.t) - num_(a.t); }   // >0 表示 a 比 b 前面
@@ -2561,6 +2561,9 @@ function topLists_() {
     .sort(function (p, q) { return twBetter_(q.t, p.t); }).slice(0, n)
     .map(function (o) { return { c: String(o.r[C.code]).toUpperCase(), nick: plain_(o.r[C.nick]), av: plain_(o.r[C.av]), fid: String(o.r[C.fid] || ''), fl: num_(o.t.fl), up: twUp_(o.t), hq: num_(o.t.hq), t: num_(o.t.t), bk: String(o.t.bk || '') }; }); };
   out.tw = twList(twk, 500); out.twp = twList(twk - 1, 3);
+  /* v223 五行塔總榜：歷來最高層→先到的在前（只是榮譽） */
+  out.twa = rows.map(function (r0, x) { var t = isl[x].tw || {}; return num_(t.top) > 0 && r0[C.nick] && r0[C.admin] !== '是' ? { c: String(r0[C.code]).toUpperCase(), nick: plain_(r0[C.nick]), av: plain_(r0[C.av]), fid: String(r0[C.fid] || ''), top: num_(t.top), t: num_(t.t), bk: String(t.bk || '') } : null; })
+    .filter(function (o) { return o; }).sort(function (p, q) { return q.top - p.top || p.t - q.t; }).slice(0, 500);
   /* v150 CAD 總積分：本週榜（同分比誰先到）、累計榜、上週前 3 名 */
   var cadRow = function (r0, x, c) { return { c: String(r0[C.code]).toUpperCase(), nick: plain_(r0[C.nick]), av: plain_(r0[C.av]), fid: String(r0[C.fid] || ''), v: num_(c.p), at: num_(c.at) }; };
   var cadOk = function (r0) { return r0[C.nick] && r0[C.admin] !== '是'; };
@@ -2590,7 +2593,9 @@ function twTop_(q) {   // v149 五行塔週榜：前 20 名＋自己的名次＋
   var T = topLists_(), code = String(q.code || '').toUpperCase(), L = T.tw || [], me = null;
   var pub = function (o, i) { return { rk: i + 1, nick: o.nick, av: o.av, fid: o.fid, fl: o.fl, up: o.up, hq: o.hq, bk: o.bk, me: !!code && o.c === code }; };
   if (code) L.forEach(function (o, i) { if (o.c === code) me = pub(o, i); });
-  return { ok: true, total: L.length, top: L.slice(0, 20).map(pub), me: me, prev: (T.twp || []).map(pub).map(function (x) { x.me = false; return x; }), wk: twWeek_() };
+  var A = T.twa || [], am = null, pa = function (o, i) { return { rk: i + 1, nick: o.nick, av: o.av, fid: o.fid, top: o.top, bk: o.bk, me: !!code && o.c === code }; };   // v223 總榜
+  if (code) A.forEach(function (o, i) { if (o.c === code) am = pa(o, i); });
+  return { ok: true, total: L.length, top: L.slice(0, 20).map(pub), me: me, prev: (T.twp || []).map(pub).map(function (x) { x.me = false; return x; }), wk: twWeek_(), all: { total: A.length, top: A.slice(0, 20).map(pa), me: am } };
 }
 function cwTop_(q) {   // v97：前 20 名＋自己的名次（不回傳任何人的登島碼）；v116 多本週榜、前一名的成績（算「再快幾秒就超過」）
   var T = topLists_(), code = String(q.code || '').toUpperCase();
@@ -2917,6 +2922,7 @@ function islePub_(r, mine, viewer) {
     })
   };
   out.twc = twcTop_(o);   // v191 技能認證最高等級（參觀的人也看得到）
+  out.twTop = num_((o.tw || {}).top);   // v223 五行塔歷來最高層（參觀的人也看得到）
   out.twl = num_((o.twl || {}).n);   // v221 認證被按讚的次數（累計，升級不歸零）
   if (mine) out.twcs = twcList_(o, r[C.code]);   // v191 自己的認證清單（含編號，可查看、下載）
   if (mine) { var pg = gemOf_(o); out.gem = { g: pg.g, n: pg.n }; out.twp = o.twp || {}; }   // v201 五行寶石、已發的認證資源
@@ -3111,7 +3117,7 @@ function isleAct_(a, q, r, me) {
   } else if (a === 'twq') {   // v149 選難度出一題（1 簡單／2 普通／3 困難；答案不給前台）
     var tw = twOf_(o);
     if (!tw.b) return { err: 'twnob' };
-    if (tw.b.q) { out.tw = { b: 1 }; return out; }   // 這題還沒答：不能換難度重抽
+    if (tw.b.q) { if (tw.b.q.pre) { tw.b.q.t = now; delete tw.b.q.pre; r[C.isle] = JSON.stringify(o); } out.tw = { b: 1 }; return out; }   // 這題還沒答：不能換難度重抽（v223 先出好的題目：休息後回來重新計時一次）
     var qe = twQ_(o, tw, q.lv, now); if (qe) return qe;
     out.tw = { b: 1 };
   } else if (a === 'twa') {   // v149 作答：答對打守衛；答錯扣目前上陣那隻的心（v192 剋對手少扣 1、被剋多扣 1；心用完換下一隻，5 隻都倒下才算輸）
@@ -3159,6 +3165,7 @@ function isleAct_(a, q, r, me) {
     } else if (!twAct_(tw)) {   // v207 3 隻都倒下：等明天 0 點全隊回滿
       tw.b = null; r1.lose = 1; out.log = ['五行塔', '第 ' + b.fl + ' 層全隊倒下'];
     }
+    if (!r1.win && !r1.lose && tw.b && !tw.b.q && q.nl) { if (!twQ_(o, tw, q.nl, now)) { tw.b.q.t = now + (r1.down ? TW_PRE_DOWN : TW_PRE); tw.b.q.pre = 1; r1.nq = 1; } }   // v223 順便出下一題（少等一趟後台）
     r1.team = twTeamPub_(o, tw, now);
     out.tw = r1;
   } else if (a === 'twquit') {   // v192 休息一下：戰鬥與剩下的心都保留（舊版「放棄這層」不再扣次數）
