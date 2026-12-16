@@ -838,7 +838,7 @@ function gqPick_(pool, nE, nM, nH) {
   return out;
 }
 function beastKinds_(o) { var m = {}; (o.pets || []).forEach(function (p) { if (isBeast_(p.k)) m[p.k] = 1; }); var col = o.bcol && typeof o.bcol === 'object' ? o.bcol : {}; Object.keys(col).forEach(function (k) { if (ANIMALS[k] && Array.isArray(col[k]) && col[k].length) m[k] = 1; }); return Object.keys(m).length; }
-var INHERIT_RATE = 0.8;   // v114 親密度傳承：傳過去 80%
+/* v237 v114 的親密度傳承（INHERIT_RATE）已取消 */
 /* v114 摸寵物送的禮物：一般寵物 3～6 個物資（10% 改送 2 枚金幣）、神獸 6～12 個（15% 改送 3 枚）；親密度每 10 點多 1 個（最多 +5）；10% 大豐收 ×3；另外一般 3% 送 🍑、神獸 5% 送 💎 */
 var PAT_GIFT = { pet: { lo: 3, hi: 6, cp: 0.10, cn: 2, xp: 0.03 }, beast: { lo: 6, hi: 12, cp: 0.15, cn: 3, xp: 0.05 } }, PAT_BIG_P = 0.10, PAT_BIG_X = 3;
 var FEED_AFF_DAY = 2; // 餵食也會加親密度：每隻寵物每天最多 +2
@@ -881,6 +881,48 @@ var BT_PARTS = ['head', 'body', 'foot'], BT_SHARD_DAY = 5, BT_FRUIT_DAY = 5, BT_
 var BT_FRUIT_AFF = 5, BT_FEED_DAY = 2, BEAST_LV_MAX = 10, SLOT_FRUIT_P = 0.08, SLOT_FRUIT_DAY = 3, SLOT_SHARD_P = 0.10, SLOT_SHARD_DAY = 2, BT_GAP = 6 * 1000;   // v69：試煉兩場結算間隔 15→6 秒（8 題不可能 6 秒內答完）
 /* v107 拉霸七種圖案的機率（%）：🥥🦜🏴‍☠️💰💎 各 12、🍑 神獸果 15、🧩 碎片 25；舊網頁（沒送 sv:2）照舊五種等機率 */
 var SLOT_W = [12, 12, 12, 12, 12, 15, 25], SLOT_LUCK = 0.25, SLOT_RES_P = 0.5;   // v194 幸運補上機率；沒中獎時拿隨機資源的機率（中獎一定拿）
+/* v237 拉霸先抽好：o.bets.nx＝接下來幾局的結果 {q 編號, r 三個圖案, x 資源, s 三個🧩的碎片}，固定順序、跨日保留，一定要從第一個開始用。
+   網頁先拿到就能按了馬上停；帳一律在 slotPlay_ 裡算 */
+function slotDraw_() {
+  var roll = [slotSym_(), slotSym_(), slotSym_()];
+  if (roll[0] !== roll[1] && roll[0] !== roll[2] && roll[1] !== roll[2] && Math.random() < SLOT_LUCK) roll[2] = roll[Math.floor(Math.random() * 2)];   // v194 沒中時 25% 第三格幸運補上（中獎率約 42%→56%）
+  var u = roll.filter(function (x, i) { return roll.indexOf(x) === i; }).length, n = { q: Math.floor(Math.random() * 2176782336).toString(36), r: roll };
+  if (u < 3 || Math.random() < SLOT_RES_P) n.x = [['wood', 'stone', 'iron'][Math.floor(Math.random() * 3)], u < 3 ? 3 + Math.floor(Math.random() * 6) : 2 + Math.floor(Math.random() * 4)];   // v194 隨機資源：中獎 3～8、沒中 50% 拿 2～5
+  if (u === 1 && roll[0] === 6) n.s = [BEASTS[Math.floor(Math.random() * BEASTS.length)], partRoll_()];
+  return n;
+}
+function slotFill_(bets) { bets.nx = Array.isArray(bets.nx) ? bets.nx : []; var left = Math.max(0, 10 - num_(bets.slot)); while (bets.nx.length < left) bets.nx.push(slotDraw_()); return left; }
+/* 預抽的一局 → 給網頁看的結果（v58 兩個一樣 3 枚、三個一樣 10 枚；💎 兩個 3 顆、三個 10 顆；v107 三個 🍑 送神獸果 ×2、三個 🧩 送碎片 ×1） */
+function slotBet_(n) {
+  var roll = n.r, u = roll.filter(function (x, i) { return roll.indexOf(x) === i; }).length, same = u === 3 ? -1 : roll[0] === roll[1] || roll[0] === roll[2] ? roll[0] : roll[1], b = { kind: 'slot', roll: roll.slice(), paid: 0, result: u === 1 ? '三個相同' : u === 2 ? '兩個相同' : '沒有相同' };
+  if (u === 1 && same === 5) b.bf3 = 2;
+  else if (u === 1 && same === 6) { var sp = n.s || [BEASTS[0], 'body']; b.sh3 = { b: sp[0], part: sp[1], name: ANIMALS[sp[0]].name, el: ANIMALS[sp[0]].beast }; }
+  else if (u < 3) { if (same === 4) b.dia = u === 1 ? 10 : 3; else b.paid = u === 1 ? 10 : 3; }
+  if (n.x) b.res = { k: n.x[0], n: n.x[1] };
+  return b;
+}
+/* 玩一局（同一個 id 重送只回原結果）。key＝網頁用的是哪一個預抽結果，要和第一個相同；沒帶（舊網頁）就直接用第一個 */
+function slotPlay_(r, o, bets, id, key) {
+  if (!/^[A-Za-z0-9_-]{12,80}$/.test(id)) return { err: 'bad' };
+  var old = bets.receipts.filter(function (x) { return x.id === id; })[0];
+  if (old) return old.kind === 'slot' ? { bet: old.result } : { err: 'bad' };
+  var tm = parseInt(id.split('-').pop(), 36); if (!isFinite(tm) || Math.abs(Date.now() - tm) > 86400000) return { err: 'expired' };
+  if (num_(bets.slot) >= 10) return { err: 'betmax' };
+  if (num_(r[C.bal]) < 1) return { err: 'nocoin' };
+  slotFill_(bets);
+  if (key != null && key !== bets.nx[0].q) return { err: 'slotsync' };
+  var b = slotBet_(bets.nx.shift()), f = btOf_(o), win = b.paid || b.dia || b.bf3 || b.sh3;
+  r[C.bal] = num_(r[C.bal]) - 1 + b.paid; r[C.earned] = num_(r[C.earned]) + Math.max(0, b.paid - 1); bets.slot = num_(bets.slot) + 1;
+  if (b.dia) r[C.dia] = num_(r[C.dia]) + b.dia;
+  if (b.res) r[BAG_COL[b.res.k]] = num_(r[BAG_COL[b.res.k]]) + b.res.n;
+  if (b.bf3) f.fr += b.bf3;
+  if (b.sh3) f.sh[b.sh3.b + '.' + b.sh3.part] = num_(f.sh[b.sh3.b + '.' + b.sh3.part]) + 1;
+  if (f.sf < SLOT_FRUIT_DAY && Math.random() < SLOT_FRUIT_P) { f.sf++; f.fr++; b.bfruit = 1; }
+  if (f.ss < SLOT_SHARD_DAY && Math.random() < SLOT_SHARD_P) { var sk = BEASTS[Math.floor(Math.random() * BEASTS.length)], pt = partRoll_(); f.ss++; f.sh[sk + '.' + pt] = num_(f.sh[sk + '.' + pt]) + 1; b.bshard = { b: sk, part: pt, name: ANIMALS[sk].name, el: ANIMALS[sk].beast }; }
+  var xs = xShard_(o, win ? XSH_SLOT_WIN : XSH_SLOT_LOSE); if (xs) b.xshard = xs;
+  bets.receipts.push({ id: id, kind: 'slot', result: b }); if (bets.receipts.length > 100) bets.receipts = bets.receipts.slice(-100);
+  return { bet: b };
+}
 function slotSym_() { var x = Math.random() * 100; for (var i = 0; i < SLOT_W.length; i++) { if (x < SLOT_W[i]) return i; x -= SLOT_W[i]; } return SLOT_W.length - 1; }
 /* v212 碎片額外掉落：拉霸中獎 20%／沒中 5%、物資島每次採集 3%、扭蛋每次 10%（原本的碎片獎品照舊），三處合計每天最多 3 片；記在小島資料 xsh {d,n} */
 /* v219 加：剪刀石頭贏 15%／平手輸 5%、暗棋贏 20%／和輸 5%（作弊不算）、指令小遊戲有拿到金幣 10%、釣魚釣到東西 5%；全部合計每天最多 5 片 */
@@ -928,7 +970,21 @@ function bcolOf_(o) {
 function bcolSet_(o, col) { o.bcol = {}; o.bbag = {}; BEASTS.forEach(function (k) { if (col[k] && col[k].length) { o.bcol[k] = col[k]; o.bbag[k] = col[k].length; } }); }
 var BEAST_BASE = { dragon: 105, phoenix: 85, qilin: 100, tiger: 90, tortoise: 120 };   // 與前端 BEAST_BASE 一致
 function beastHp_(k, iv, lv) { return Math.round((BEAST_BASE[k] || 100) * (1 + iv / 31 * 0.5) * (1 + (lv - 1) * 0.15)); }
-function lowIdx_(arr) { var b = 0; arr.forEach(function (x, i) { if (x.iv < arr[b].iv) b = i; }); return b; }
+function lowIdx_(arr) { var v = function (x) { return (x.aw ? 2000 : 0) + (x.sh ? 1000 : 0) + num_(x.iv); }, b = 0; arr.forEach(function (x, i) { if (v(x) < v(arr[b])) b = i; }); return b; }   // v237 先挑沒覺醒、不是異色的
+/* v237 換神獸時五行塔的心：照「今天少了幾顆」帶過去，換回來不會變少，也不能靠換神獸補心。t.hc[k]＝目前這隻的心裝不下、先記著的扣心數（換日歸零） */
+function twLost_(o, k) {
+  var t = twOf_(o), c = t.hc && t.hc.d === day_() ? num_(t.hc[k]) : 0, p = twTeam_(o)[k];
+  if (!p) return c;
+  return (t.h[k] == null ? 0 : Math.max(0, twMax_(p) - num_(t.h[k]))) + c;
+}
+function twKeep_(o, k, lost) {
+  var t = twOf_(o), p = twTeam_(o)[k], d = day_();
+  if (!t.hc || t.hc.d !== d) t.hc = { d: d };
+  if (!p) { t.hc[k] = lost; delete t.h[k]; return; }
+  var mx = twMax_(p), h = Math.max(0, mx - lost);
+  if (lost || t.h[k] != null) t.h[k] = h;
+  t.hc[k] = lost - (mx - h);
+}
 /* 喜報跑馬燈：船長得到神獸就記一筆（工作表「喜報」），地圖與扭蛋島顯示最近 24 小時、最多 10 則；v70 多記「來源」：gacha＝扭蛋島、trial＝試煉島召喚 */
 var BN_HEAD = ['時間', '暱稱', '神獸', '收藏', '來源'], BN_KEEP = 10, BN_HOURS = 24;
 function bnews_() {
@@ -966,7 +1022,7 @@ function beastGive_(o, k, iv, aff) {
   if (cur) {   /* v62：已經有同一種 → 比較強的住小島，另一隻（連同親密度）放進收藏；v83 覺醒過的不換下來；v114 比 HP（IV＋等級一起算），不只比 IV */
     var col = bcolOf_(o), civ = ivOf_(cur);
     col[k] = col[k] || [];
-    var hpNew = beastHp_(k, iv, Math.min(BEAST_LV_MAX, 1 + Math.floor(aff / 10))), hpCur = beastHp_(k, civ, Math.min(BEAST_LV_MAX, petLv_(cur)));
+    var hpNew = beastPow_({ k: k, iv: iv, aff: aff, sh: shn }), hpCur = beastPow_(cur);   // v237 HP 含覺醒、異色
     if (hpNew > hpCur && !cur.aw) { var old = { iv: civ, aff: num_(cur.aff) }; if (cur.sh) old.sh = 1; col[k].push(old); cur.iv = iv; cur.aff = aff; if (shn) cur.sh = 1; else delete cur.sh; bcolSet_(o, col); return 'swap'; }
     var nw = { iv: iv, aff: aff }; if (shn) nw.sh = 1; col[k].push(nw); bcolSet_(o, col); return 'bag';
   }
@@ -990,7 +1046,7 @@ function beastPlace_(o, k, iv, aff, ex) {
   var t = Date.now(); o.pets.push(bflags_({ id: 'P' + t.toString(36).toUpperCase() + 'B' + Math.floor(Math.random() * 1296).toString(36).toUpperCase(), k: k, n: ANIMALS[k].name, full: 80, ft: t, aff: num_(aff), pd: 0, iv: iv }, ex));
   return 'pet';
 }
-function binPub_(o) { var now = Date.now(); return binOf_(o).map(function (g) { return { id: g.id, k: g.k, iv: num_(g.iv), nick: plain_(g.nick), left: Math.max(0, BGIFT_DAYS * 86400000 - (now - num_(g.t))) }; }); }
+function binPub_(o) { var now = Date.now(); return binOf_(o).map(function (g) { return { id: g.id, k: g.k, iv: num_(g.iv), aff: num_(g.aff), aw: g.aw ? 1 : 0, sh: g.sh ? 1 : 0, nick: plain_(g.nick), left: Math.max(0, BGIFT_DAYS * 86400000 - (now - num_(g.t))) }; }); }
 function giftNote_(fromRow, toRow, text) { sheet_('悄悄話', N_HEAD).appendRow([new Date(), fromRow[C.fid], fromRow[C.nick], toRow[C.fid], toRow[C.nick], text]); }
 /* 過期的贈禮退回送的人（收禮人或送的人有寫入動作時順便檢查） */
 function giftSweep_(rows, i, touched) {
@@ -1001,7 +1057,7 @@ function giftSweep_(rows, i, touched) {
     var g = bin[x]; if (now - num_(g.t) < lim) continue;
     bin.splice(x, 1); ch = true;
     var js = findFid_(rows, g.from); if (js < 0 || js === i) continue;
-    var so = isleOf_(rows[js]); colPut_(so, g.k, num_(g.iv), 0); so.bout = boutOf_(so).filter(function (b) { return b.id !== g.id; });
+    var so = isleOf_(rows[js]); colPut_(so, g.k, num_(g.iv), g.aff, g); so.bout = boutOf_(so).filter(function (b) { return b.id !== g.id; });
     rows[js][C.isle] = JSON.stringify(so); rows[js][C.unread] = num_(rows[js][C.unread]) + 1; touched[js] = 1;
     giftNote_(r, rows[js], '↩️ 你送的神獸「' + ANIMALS[g.k].name + '」' + BGIFT_DAYS + ' 天沒被領取，已退回你的神獸收藏。');
   }
@@ -1011,7 +1067,7 @@ function giftSweep_(rows, i, touched) {
     var jr = findFid_(rows, b.to); if (jr < 0 || jr === i) continue;
     var ro = isleOf_(rows[jr]), rb = binOf_(ro), hit = -1; rb.forEach(function (gg, z) { if (gg.id === b.id) hit = z; });
     if (hit < 0) continue;
-    var back = rb.splice(hit, 1)[0]; colPut_(o, back.k, num_(back.iv), 0); rows[jr][C.isle] = JSON.stringify(ro); touched[jr] = 1;
+    var back = rb.splice(hit, 1)[0]; colPut_(o, back.k, num_(back.iv), back.aff, back); rows[jr][C.isle] = JSON.stringify(ro); touched[jr] = 1;
     r[C.unread] = num_(r[C.unread]) + 1;
     giftNote_(rows[jr], r, '↩️ 你送的神獸「' + ANIMALS[back.k].name + '」' + BGIFT_DAYS + ' 天沒被領取，已退回你的神獸收藏。');
   }
@@ -1547,29 +1603,25 @@ function handle_(q) {
       r[C.isle]=JSON.stringify(guideIsland);
     } else if (a === 'betstatus' || a === 'betplay') {
       var betIsland=isleOf_(r), betDay=day_(), bets=betIsland.bets||{};
-      if (bets.d!==betDay) bets={d:betDay,slot:0,rps:0,rs:0,rt:PLAY_RESET,receipts:Array.isArray(bets.receipts)?bets.receipts.slice(-100):[]};
+      if (bets.d!==betDay) bets={d:betDay,slot:0,rps:0,rs:0,rt:PLAY_RESET,nx:Array.isArray(bets.nx)?bets.nx:[],receipts:Array.isArray(bets.receipts)?bets.receipts.slice(-100):[]};
       if (bets.rt!==PLAY_RESET) { bets.slot=0; bets.rt=PLAY_RESET; }   // 只重置拉霸，猜拳次數與連勝不動
       if (!Array.isArray(bets.receipts)) bets.receipts=[];
-      if (a==='betplay') {
+      if (a==='betplay'&&q.kind==='slot') {   // v237 拉霸：sv 3 以上用 pl=[[id, 預抽編號]…] 一次送好幾局；舊網頁一次一局
+        if (Array.isArray(q.pl)) {
+          if (!q.pl.length||q.pl.length>10) return {ok:false,err:'bad',p:me};
+          res.rs=q.pl.map(function(x){x=Array.isArray(x)?x:[];var one=slotPlay_(r,betIsland,bets,String(x[0]||''),String(x[1]||''));one.id=x[0];return one;});
+        } else { var s1=slotPlay_(r,betIsland,bets,String(q.id||'')); if(s1.err) return {ok:false,err:s1.err,p:me}; res.bet=s1.bet; }
+      } else if (a==='betplay') {
         var bt=String(q.kind||''),bid=String(q.id||''),choice=String(q.choice||'');
-        if ((bt!=='slot'&&bt!=='rps')||! /^[A-Za-z0-9_-]{12,80}$/.test(bid)||(bt==='rps'&&['rock','paper','scissors'].indexOf(choice)<0)) return {ok:false,err:'bad',p:me};
+        if (bt!=='rps'||! /^[A-Za-z0-9_-]{12,80}$/.test(bid)||['rock','paper','scissors'].indexOf(choice)<0) return {ok:false,err:'bad',p:me};
         var existing=bets.receipts.find(function(x){return x.id===bid});
         if (existing) { if(existing.kind!==bt) return {ok:false,err:'bad',p:me}; res.bet=existing.result; }
         else {
           var betTime=parseInt(bid.split('-').pop(),36);if(!isFinite(betTime)||Math.abs(Date.now()-betTime)>86400000) return {ok:false,err:'expired',p:me};
           if (num_(bets[bt])>=10) return {ok:false,err:'betmax',p:me};
           if (num_(r[C.bal])<1) return {ok:false,err:'nocoin',p:me};
-          var roll=[],paid=0,result='',bdia=0,streak=null;
-          if (bt==='slot') {
-            /* v58：五種圖案（4 = 💎）；兩個一樣 3 枚、三個一樣 10 枚；💎 兩個一樣 3 顆鑽石、三個一樣 10 顆鑽石 */
-            var sv2=num_(q.sv)>=2;   // v107 新網頁才有 🍑(5)、🧩(6)
-            for(var br=0;br<3;br++)roll.push(sv2?slotSym_():Math.floor(Math.random()*5));
-            if(roll[0]!==roll[1]&&roll[0]!==roll[2]&&roll[1]!==roll[2]&&Math.random()<SLOT_LUCK)roll[2]=roll[Math.floor(Math.random()*2)];   // v194 沒中時 25% 第三格幸運補上（中獎率約 42%→56%）
-            var uniq=roll.filter(function(x,i){return roll.indexOf(x)===i}).length,same=uniq===3?-1:roll[0]===roll[1]||roll[0]===roll[2]?roll[0]:roll[1],s3=0;
-            if(uniq===1&&same>=5)s3=same;   // v107 三個 🍑 送神獸果 ×2、三個 🧩 送碎片 ×1（不算每天上限）
-            else if(uniq<3){var big=uniq===1?10:3;if(same===4)bdia=big;else paid=big;}
-            result=uniq===1?'三個相同':uniq===2?'兩個相同':'沒有相同';
-          } else {
+          var roll=[],paid=0,result='',streak=null;
+          {
             /* v58：贏 3 枚，連勝加倍（3、6、12，最多 24）；平手回 1 枚、連勝保留；輸了連勝歸 0 */
             var hands=['rock','paper','scissors'],cpu=hands[Math.floor(Math.random()*3)],player=hands.indexOf(choice),op=hands.indexOf(cpu),rs=num_(bets.rs);
             if(player===op){paid=1;result='平手';}
@@ -1578,12 +1630,12 @@ function handle_(q) {
             bets.rs=rs;streak=rs;roll=[choice,cpu];
           }
           r[C.bal]=num_(r[C.bal])-1+paid;r[C.earned]=num_(r[C.earned])+Math.max(0,paid-1);bets[bt]=num_(bets[bt])+1;
-          if(bdia)r[C.dia]=num_(r[C.dia])+bdia;
-          res.bet={kind:bt,roll:roll,paid:paid,result:result};if(bdia)res.bet.dia=bdia;if(bt==='slot'&&(uniq<3||Math.random()<SLOT_RES_P)){var srk=['wood','stone','iron'][Math.floor(Math.random()*3)],srn=uniq<3?3+Math.floor(Math.random()*6):2+Math.floor(Math.random()*4);r[BAG_COL[srk]]=num_(r[BAG_COL[srk]])+srn;res.bet.res={k:srk,n:srn};}   // v194 隨機資源：中獎 3～8、沒中 50% 拿 2～5
-          /* v212 修正：v194 起上一行的註解把下面整段吃掉（三個 🍑／🧩、額外神獸果／碎片、連勝、收據都沒執行），改到新的一行 */
-          if(streak!==null)res.bet.streak=streak;if(bt==='rps'){var xrp=xShard_(betIsland,result==='獲勝'?XSH_RPS_WIN:XSH_RPS_LOSE);if(xrp)res.bet.xshard=xrp;}if(bt==='slot'){var sfb=btOf_(betIsland);if(s3===5){sfb.fr+=2;res.bet.bf3=2;}if(s3===6){var tsk=BEASTS[Math.floor(Math.random()*BEASTS.length)],tsp=partRoll_();sfb.sh[tsk+'.'+tsp]=num_(sfb.sh[tsk+'.'+tsp])+1;res.bet.sh3={b:tsk,part:tsp,name:ANIMALS[tsk].name,el:ANIMALS[tsk].beast};}if(sfb.sf<SLOT_FRUIT_DAY&&Math.random()<SLOT_FRUIT_P){sfb.sf++;sfb.fr++;res.bet.bfruit=1;}if(sfb.ss<SLOT_SHARD_DAY&&Math.random()<SLOT_SHARD_P){var ssk=BEASTS[Math.floor(Math.random()*BEASTS.length)],ssp=partRoll_();sfb.ss++;sfb.sh[ssk+'.'+ssp]=num_(sfb.sh[ssk+'.'+ssp])+1;res.bet.bshard={b:ssk,part:ssp,name:ANIMALS[ssk].name,el:ANIMALS[ssk].beast};}var xsl=xShard_(betIsland,uniq<3?XSH_SLOT_WIN:XSH_SLOT_LOSE);if(xsl)res.bet.xshard=xsl;}bets.receipts.push({id:bid,kind:bt,result:res.bet});if(bets.receipts.length>100)bets.receipts=bets.receipts.slice(-100);
+          res.bet={kind:bt,roll:roll,paid:paid,result:result,streak:streak};
+          var xrp=xShard_(betIsland,result==='獲勝'?XSH_RPS_WIN:XSH_RPS_LOSE);if(xrp)res.bet.xshard=xrp;
+          bets.receipts.push({id:bid,kind:bt,result:res.bet});if(bets.receipts.length>100)bets.receipts=bets.receipts.slice(-100);
         }
       }
+      if(num_(q.sv)>=3){var nxn=slotFill_(bets);res.nx=bets.nx.slice(0,nxn).map(function(n){return {q:n.q,bet:slotBet_(n)}});}   // v237 今天剩下幾局的預抽結果
       betIsland.bets=bets;r[C.isle]=JSON.stringify(betIsland);res.betstats={slot:10-num_(bets.slot),rps:10-num_(bets.rps),rs:num_(bets.rs)};
     } else if (a === 'gacha') {
       /* 扭蛋島：q.id 有值就抽一次（同一個 id 重送只回原結果），沒有 id 只回今天剩幾次 */
@@ -1620,7 +1672,8 @@ function handle_(q) {
       if (!sarr.length) return {ok:false,err:'nobeast',p:me};
       var sidx=q.i!=null&&q.i!==''?Math.floor(num_(q.i)):lowIdx_(sarr);
       if (sidx<0||sidx>=sarr.length) return {ok:false,err:'bad',p:me};
-      if (q.iv!=null&&(num_(q.iv)!==sarr[sidx].iv||num_(q.aff)!==sarr[sidx].aff)) return {ok:false,err:'nobeast',p:me};
+      if (q.iv==null) return {ok:false,err:'shoponly',p:me};   // v237 只有商店島能換資源（舊的試煉島網頁不帶 iv）
+      if (num_(q.iv)!==sarr[sidx].iv||num_(q.aff)!==sarr[sidx].aff) return {ok:false,err:'nobeast',p:me};
       var sold=sarr.splice(sidx,1)[0], sgot={}; bcolSet_(sIsle,scol);
       for (var bs in BEAST_SELL) { sgot[bs]=BEAST_SELL[bs]+(bs==='dia'?0:sold.iv*BEAST_SELL_IV); r[BAG_COL[bs]]=num_(r[BAG_COL[bs]])+sgot[bs]; }
       r[C.isle]=JSON.stringify(sIsle); res.sold={k:sk,iv:sold.iv,got:sgot};
@@ -1638,9 +1691,10 @@ function handle_(q) {
       if (fbin.length>=BIN_MAX) return {ok:false,err:'binfull',p:me};
       var midx=q.i!=null&&q.i!==''?Math.floor(num_(q.i)):lowIdx_(marr);
       if (midx<0||midx>=marr.length) return {ok:false,err:'bad',p:me};
+      if (q.iv!=null&&(num_(q.iv)!==marr[midx].iv||num_(q.aff)!==marr[midx].aff)) return {ok:false,err:'nobeast',p:me};
       var mgive=marr.splice(midx,1)[0], gid='G'+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*46656).toString(36).toUpperCase(), gnow=Date.now();
       bcolSet_(myIsle,mcol); boutOf_(myIsle).push({id:gid,to:bfid,k:bk2,t:gnow}); r[C.isle]=JSON.stringify(myIsle);
-      fbin.push({id:gid,k:bk2,iv:mgive.iv,from:String(r[C.fid]),nick:plain_(r[C.nick]),t:gnow}); rows[jb][C.isle]=JSON.stringify(fIsle);
+      fbin.push({id:gid,k:bk2,iv:mgive.iv,aff:num_(mgive.aff),aw:mgive.aw?1:0,sh:mgive.sh?1:0,from:String(r[C.fid]),nick:plain_(r[C.nick]),t:gnow}); rows[jb][C.isle]=JSON.stringify(fIsle);
       rows[jb][C.unread]=num_(rows[jb][C.unread])+1; touched[jb]=1;
       giftNote_(r, rows[jb], '🐲 想送你一隻神獸「'+ANIMALS[bk2].name+'」（IV '+mgive.iv+'）！打開背包的「🐲 待接收的神獸」，選擇住進小島或收藏起來（'+BGIFT_DAYS+' 天內沒回應會退回）。');
       res.friends=friendsOf_(rows, r); res.bgift={k:bk2,to:'wait'};
@@ -1651,10 +1705,10 @@ function handle_(q) {
       nb.forEach(function(g,z){if(g.id===nid)nx=z});
       if (nx<0) return {ok:false,err:'nogift',p:me};
       var ng=nb.splice(nx,1)[0], njs=findFid_(rows,ng.from), nwhere=ndo, nname=ANIMALS[ng.k].name;
-      if (ndo==='pet') nwhere=beastPlace_(nI,ng.k,num_(ng.iv),0); else if (ndo==='bag') colPut_(nI,ng.k,num_(ng.iv),0);
+      if (ndo==='pet') { var nl0=twLost_(nI,ng.k); nwhere=beastPlace_(nI,ng.k,num_(ng.iv),ng.aff,ng); twKeep_(nI,ng.k,nl0); } else if (ndo==='bag') colPut_(nI,ng.k,num_(ng.iv),ng.aff,ng);
       if (njs>=0 && njs!==i) {
         var nso=isleOf_(rows[njs]); nso.bout=boutOf_(nso).filter(function(b){return b.id!==ng.id});
-        if (ndo==='no') colPut_(nso,ng.k,num_(ng.iv),0);
+        if (ndo==='no') colPut_(nso,ng.k,num_(ng.iv),ng.aff,ng);
         rows[njs][C.isle]=JSON.stringify(nso); rows[njs][C.unread]=num_(rows[njs][C.unread])+1; touched[njs]=1;
         giftNote_(r, rows[njs], ndo==='no'?'↩️ 婉拒了你送的神獸「'+nname+'」，已退回你的神獸收藏。':'🙏 收下了你送的神獸「'+nname+'」'+(ndo==='pet'?'，讓牠住進小島了！':'，放進神獸收藏了。'));
       }
@@ -1711,30 +1765,20 @@ function handle_(q) {
       var wI=isleOf_(r), wk=String(q.k||''), wcol=bcolOf_(wI), warr=wcol[wk]||[], wi=Math.floor(num_(q.i)), wp=null;
       (wI.pets||[]).forEach(function(pp){if(pp.k===wk)wp=pp});
       if (wi<0||wi>=warr.length) return {ok:false,err:'bad',p:me};
-      if (!wp) { var wput=warr.splice(wi,1)[0]; bcolSet_(wI,wcol); beastPlace_(wI,wk,ivOf_(wput),wput.aff,wput); r[C.isle]=JSON.stringify(wI); res.island=islePub_(r,true); }   // v79：小島上沒有這種 → 直接住上去
+      if (q.iv!=null&&(num_(q.iv)!==warr[wi].iv||num_(q.aff)!==warr[wi].aff)) return {ok:false,err:'nobeast',p:me};   // v237 位置上不是玩家選的那一隻就不換
+      var wl=twLost_(wI,wk);
+      if (!wp) { var wput=warr.splice(wi,1)[0]; bcolSet_(wI,wcol); beastPlace_(wI,wk,ivOf_(wput),wput.aff,wput); twKeep_(wI,wk,wl); r[C.isle]=JSON.stringify(wI); res.island=islePub_(r,true); }   // v79：小島上沒有這種 → 直接住上去
       else {
-      var wit=warr[wi]; warr[wi]=bflags_({iv:ivOf_(wp),aff:num_(wp.aff)},wp); wp.iv=wit.iv; wp.aff=num_(wit.aff); bflags_(wp,wit); bcolSet_(wI,wcol);   // v115 覺醒、異色跟著各自的神獸走
+      var wit=warr[wi]; warr[wi]=bflags_({iv:ivOf_(wp),aff:num_(wp.aff)},wp); wp.iv=wit.iv; wp.aff=num_(wit.aff); bflags_(wp,wit); bcolSet_(wI,wcol); twKeep_(wI,wk,wl);   // v115 覺醒、異色跟著各自的神獸走
       r[C.isle]=JSON.stringify(wI); res.island=islePub_(r,true); }
     } else if (a === 'binherit') {
-      /* v114 親密度傳承：同一種神獸，一隻把親密度的 80% 傳給另一隻，傳出去的那隻消失。dir=in：收藏第 i 隻 → 小島那隻；dir=out：小島那隻 → 收藏第 i 隻（傳完牠住進小島）。覺醒的不能傳出去 */
-      var hI=isleOf_(r), hk=String(q.k||''), hcol=bcolOf_(hI), harr=hcol[hk]||[], hi=Math.floor(num_(q.i)), hdir=String(q.dir||''), hp0=null;
-      (hI.pets||[]).forEach(function(pp){if(pp.k===hk)hp0=pp});
-      if (!isBeast_(hk)||!hp0||hi<0||hi>=harr.length||(hdir!=='in'&&hdir!=='out')) return {ok:false,err:'bad',p:me};
-      var hc=harr[hi], hgot;
-      if (hdir==='in' && hc.aw) return {ok:false,err:'awsrc',p:me};   // v115 覺醒的不能傳出去（收藏裡的也一樣）
-      if (hdir==='in') { hgot=Math.floor(num_(hc.aff)*INHERIT_RATE); hp0.aff=num_(hp0.aff)+hgot; harr.splice(hi,1); }
-      else {
-        if (hp0.aw) return {ok:false,err:'awsrc',p:me};
-        hgot=Math.floor(num_(hp0.aff)*INHERIT_RATE); hp0.iv=ivOf_(hc); hp0.aff=num_(hc.aff)+hgot; bflags_(hp0,hc); harr.splice(hi,1);
-      }
-      hcol[hk]=harr; bcolSet_(hI,hcol); r[C.isle]=JSON.stringify(hI);
-      res.inherit={k:hk,name:ANIMALS[hk].name,got:hgot,lv:Math.min(BEAST_LV_MAX,petLv_(hp0)),iv:ivOf_(hp0)}; res.island=islePub_(r,true);
+      return {ok:false,err:'noinherit',p:me};   // v237 取消親密度傳承（v114）：神獸只有在商店島交易才會消失
     } else if (a === 'bstash') {
       /* v79 小島上的神獸收進收藏（IV、親密度跟著走），之後可以送好友、換資源，或再換上小島 */
       var kI=isleOf_(r), kp=null, kx=-1;
       (kI.pets||[]).forEach(function(pp,z){if(pp.id===String(q.id||'')){kp=pp;kx=z}});
       if (!kp||!isBeast_(kp.k)) return {ok:false,err:'bad',p:me};
-      kI.pets.splice(kx,1); colPut_(kI,kp.k,ivOf_(kp),kp.aff,kp);
+      var kl=twLost_(kI,kp.k); kI.pets.splice(kx,1); colPut_(kI,kp.k,ivOf_(kp),kp.aff,kp); twKeep_(kI,kp.k,kl);
       r[C.isle]=JSON.stringify(kI); res.bstash={k:kp.k,name:ANIMALS[kp.k].name}; res.island=islePub_(r,true);
     } else if (a === 'login' || a === 'me') {
       // 只回傳資料
@@ -2572,7 +2616,7 @@ function topLists_() {
   rows.forEach(function (r, x) { scoreOf[x] = isleScore_(isl[x]); });
   /* v65 神獸榜：小島上每隻神獸的 HP 加總（神獸戰力）；bs 是擁有的神獸與 IV、等級 */
   var powOf = {}, bsOf = {};
-  rows.forEach(function (r, x) { var p = 0, bs = []; (isl[x].pets || []).forEach(function (pt) { if (!isBeast_(pt.k)) return; var iv = ivOf_(pt), lv = petLv_(pt); var hp = beastHp_(pt.k, iv, lv); p += hp; bs.push({ k: pt.k, iv: iv, lv: lv, hp: hp }); }); powOf[x] = p; bsOf[x] = bs; });   // v77 排行榜每隻多帶 HP
+  rows.forEach(function (r, x) { var p = 0, bs = []; (isl[x].pets || []).forEach(function (pt) { if (!isBeast_(pt.k)) return; var iv = ivOf_(pt), lv = petLv_(pt); var hp = beastPow_(pt); p += hp; bs.push({ k: pt.k, iv: iv, lv: lv, hp: hp, aw: pt.aw ? 1 : 0, sh: pt.sh ? 1 : 0 }); }); powOf[x] = p; bsOf[x] = bs; });   // v77 排行榜每隻多帶 HP
   [['coin', C.bal], ['res', C.tres], ['dia', C.dia], ['isle', -1], ['beast', -2]].forEach(function (kc) {   // v61：鑽石榜改看手上現有的鑽石
     var k = kc[0], col = kc[1];
     var val = function (r) { return col === -2 ? powOf[rows.indexOf(r)] : col < 0 ? scoreOf[rows.indexOf(r)] : num_(r[col]); };

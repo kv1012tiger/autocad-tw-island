@@ -75,7 +75,7 @@
     noinv: '封測期間要有邀請碼才能登島，請向蘋果爸索取一組', badinv: '邀請碼不正確，請再確認一次（英文字母和數字）', invfull: '這組邀請碼名額已滿（每組限 2 位），請向蘋果爸索取新的一組', bad: '資料有誤，請重新整理後再試',
     nofid: '找不到這個海島編號，請再確認一次', self: '這是你自己的海島編號喔', fmax: '好友最多 50 位',
     notfriend: '要先互加好友才行', gifted: '今天已經送過這位好友了，明天再送', few: '數量不夠喔',
-    trademax: '今天的兌換次數用完了，明天再來', nobeast: '神獸收藏裡沒有這隻了', awsrc: '覺醒過的神獸不能把親密度傳出去', nogift: '這份神獸禮物已經處理過或退回了', binfull: '對方還有 10 份神獸禮物沒處理，等他處理完再送', noshard: '碎片不夠，要同一隻神獸的頭、身、腳各一片', nobfruit: '沒有神獸果了：神獸試煉島、扭蛋島、拉霸都拿得到', bfedmax: '這隻神獸今天已經吃了 2 顆神獸果，明天再餵', gamecool: '太快了，休息幾秒再試', gachamax: '今天 3 次扭蛋抽完了，明天再來', swapmax: '今天的物資互換次數用完了（每天 5 次），明天再來', diamax: '今天的鑽石換金幣次數用完了（每天 3 次），明天再來', buymax: '今天買這樣東西的次數用完了，明天再來', notemax: '今天的悄悄話已經用完了，明天再聊',
+    trademax: '今天的兌換次數用完了，明天再來', nobeast: '神獸收藏裡沒有這隻了', noinherit: '親密度傳承已經取消了，隨時都能換神獸來練，請重新整理網頁', shoponly: '換資源改到 🏪 商店島了，請重新整理網頁', nogift: '這份神獸禮物已經處理過或退回了', binfull: '對方還有 10 份神獸禮物沒處理，等他處理完再送', noshard: '碎片不夠，要同一隻神獸的頭、身、腳各一片', nobfruit: '沒有神獸果了：神獸試煉島、扭蛋島、拉霸都拿得到', bfedmax: '這隻神獸今天已經吃了 2 顆神獸果，明天再餵', gamecool: '太快了，休息幾秒再試', gachamax: '今天 3 次扭蛋抽完了，明天再來', swapmax: '今天的物資互換次數用完了（每天 5 次），明天再來', diamax: '今天的鑽石換金幣次數用完了（每天 3 次），明天再來', buymax: '今天買這樣東西的次數用完了，明天再來', notemax: '今天的悄悄話已經用完了，明天再聊',
     busy: '伺服器忙線中，請稍等一下再試', likeself: '不能幫自己按讚喔', likefast: '按太快了，等一下再按', likemax: '今天按讚次數用完了，明天再來', msgshort: '留言至少要 2 個字', imgbad: '圖片格式不對或太大，換一張試試', imgfail: '圖片存檔失敗，請稍後再試', msgmax: '今天的留言次數用完了，明天再來', admin: '只有站長可以這樣做',
     tired: '這一回合採完了，休息一下再來', closed: '這座島的資源剛消失了，每 20 分鐘會隨機換一批，到地圖上找有徽章的島吧', empty: '這座島今天的物資被採光了，明天會再長出來',
     gemday: '今天的萃取次數用完了，明天再來', nogem: '寶石不夠', needaw: '要先讓神獸覺醒，才能萃煉', noshield: '結界砂已經改成萃取五行寶石，不能撒在守護島上了',
@@ -536,7 +536,7 @@
 
   /* ---------- 排行榜 ---------- */
   var TABS = [['coin', '🪙 金幣'], ['res', '🧺 物資'], ['dia', '💎 鑽石'], ['isle', '🏝️ 島主'], ['beast', '🐲 神獸'], ['tw', '🏯 五行塔'], ['cad', '🎓 總積分']];
-  var TAB_NOTE = { cad: 'CAD 總積分：守護試煉答對 1 題 +1、通過 +5；能力試煉答對 1 題 +1、通過 +10；五行塔每過 1 層 +3、魔王 +10、困難題答對 +1。本週榜每週一重置，前 3 名發 💎5／💎3／💎2', tw: '五行塔本週往上爬了幾層（層數不歸零、接著爬；同樣比本週困難題答對數，再比誰先到）；每週一結算，前 3 名發 💎5／💎3／💎2', beast: '神獸戰力＝小島上每隻神獸的 HP 加總（個體值 IV、等級愈高，種類愈多，戰力愈高）', coin: '依目前金幣排名', res: '依累計採集的物資排名（兌換、送禮不會掉名次）', dia: '依你現在手上有幾顆鑽石排名（拉霸、扭蛋、撿到的都算；換成金幣或送人就會少）', isle: '島主分＝小屋等級×10＋裝飾＋寵物親密度' };
+  var TAB_NOTE = { cad: 'CAD 總積分：守護試煉答對 1 題 +1、通過 +5；能力試煉答對 1 題 +1、通過 +10；五行塔每過 1 層 +3、魔王 +10、困難題答對 +1。本週榜每週一重置，前 3 名發 💎5／💎3／💎2', tw: '五行塔本週往上爬了幾層（層數不歸零、接著爬；同樣比本週困難題答對數，再比誰先到）；每週一結算，前 3 名發 💎5／💎3／💎2', beast: '神獸戰力＝小島上每隻神獸的 HP 加總（個體值 IV、等級愈高，覺醒、異色、種類愈多，戰力愈高）', coin: '依目前金幣排名', res: '依累計採集的物資排名（兌換、送禮不會掉名次）', dia: '依你現在手上有幾顆鑽石排名（拉霸、扭蛋、撿到的都算；換成金幣或送人就會少）', isle: '島主分＝小屋等級×10＋裝飾＋寵物親密度' };
   /* 排行榜快取：三頁一次拿回來，存在這台裝置；打開時先顯示，再背景更新 */
   var TKEY = 'cw-top', TOPC = null, topReq = null, CADM = 'w';
   try { TOPC = JSON.parse(localStorage.getItem(TKEY) || 'null'); } catch (e) { TOPC = null; }
@@ -605,7 +605,7 @@
             var go = r.fid && window.ISLE_VISIT, sail = go ? '<span class="go" aria-hidden="true">⛵</span>' : '';   // 整列可點：航向他的小島參觀
             var isFr = r.fid && (P.fl || []).indexOf(String(r.fid)) >= 0, tg = (isFr ? '<span class="fr">👥 好友</span>' : '') + (topMe(r) || (r.on && !old) ? '<span class="on">🟢 在線</span>' : '');   // 標記放在名字下方一行，名字不會被擠掉
             return '<li class="' + (r.nick === P.nick ? 'me' : '') + (isFr ? ' frd' : '') + '"' + (go ? ' data-sail="' + esc(r.fid) + '" data-n="' + esc(r.nick) + '" role="button" tabindex="0"' : '') + '><span class="r">' + (['🥇', '🥈', '🥉'][i] || (i + 1)) + '</span><span class="a">' + av(r) + '</span><span class="n">' + esc(r.nick) + (tg ? '<span class="lbtg">' + tg + '</span>' : '') +
-              (k === 'res' ? '<span class="s">' + bagLine(r.bag) + '</span>' : '') + (k === 'beast' && r.bs ? '<span class="bsl">' + r.bs.map(function (b) { return '<i><u>' + beastIcon(b.k, b) + ' ' + ({ dragon: '水靈龍', phoenix: '火鳳凰', qilin: '木麒麟', tiger: '金白虎', tortoise: '土靈龜' }[b.k] || '神獸') + '</u> <u>IV' + b.iv + '・Lv' + b.lv + '</u>' + (b.hp != null ? ' <b>HP ' + b.hp + '</b>' : '') + '</i>'; }).join('') + '</span>' : '') + (k === 'tw' ? '<span class="s">' + beastIcon(r.bk) + ' 帶這隻爬・困難答對 ' + (r.hq || 0) + ' 題</span>' : '') + '</span><span class="c">' + v + '</span>' + sail + '</li>';
+              (k === 'res' ? '<span class="s">' + bagLine(r.bag) + '</span>' : '') + (k === 'beast' && r.bs ? '<span class="bsl">' + r.bs.map(function (b) { return '<i><u>' + beastIcon(b.k, b) + ' ' + ({ dragon: '水靈龍', phoenix: '火鳳凰', qilin: '木麒麟', tiger: '金白虎', tortoise: '土靈龜' }[b.k] || '神獸') + '</u> <u>' + (b.aw ? '👑' : '') + (b.sh ? '✨' : '') + 'IV' + b.iv + '・Lv' + b.lv + '</u>' + (b.hp != null ? ' <b>HP ' + b.hp + '</b>' : '') + '</i>'; }).join('') + '</span>' : '') + (k === 'tw' ? '<span class="s">' + beastIcon(r.bk) + ' 帶這隻爬・困難答對 ' + (r.hq || 0) + ' 題</span>' : '') + '</span><span class="c">' + v + '</span>' + sail + '</li>';
           }).join('') + '</ol>';
         }
         function show(k) {
@@ -746,7 +746,10 @@
         function pIco(k, p) { return BNAME[k] ? (window.IslandBeasts ? beastIcon(k, p) : BNAME[k][0]) : (PNAME[k] || ['🐾'])[0]; }
         /* v235 神獸數值：星等、HP 算法和神獸試煉島（trial.html 的 stars、hp）相同，要一起改 */
         var BSTAT = { dragon: ['水', 105], phoenix: ['火', 85], qilin: ['木', 100], tiger: ['金', 90], tortoise: ['土', 120] };
-        function bHp(k, iv, lv) { return Math.round((BSTAT[k] || ['', 100])[1] * (1 + iv / 31 * 0.5) * (1 + (lv - 1) * 0.15)); }
+        function bHp(k, iv, lv, p) { return Math.round(Math.round((BSTAT[k] || ['', 100])[1] * (1 + iv / 31 * 0.5) * (1 + (lv - 1) * 0.15)) * ((p && p.aw ? 1.3 : 1) + (p && p.sh ? 0.2 : 0))); }   // v237 覺醒 ×1.3、異色再 +0.2
+        /* v237 五行塔攻擊（簡單・普通・困難）與心，和後台 TW_ATK、TW_HEART 相同 */
+        function bAtk(p) { var x = (p.aw ? 1 : 0) + (p.sh ? 1 : 0); return (1 + x) + '・' + (2 + x) + '・' + (3 + x); }
+        function bHeart(p, lv) { return [0, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8][Math.max(1, Math.min(10, lv))] + (p.aw ? 2 : 0) + (p.sh ? 1 : 0); }
         function bStar(iv) { var n = iv >= 28 ? 5 : iv >= 22 ? 4 : iv >= 15 ? 3 : iv >= 8 ? 2 : 1; return '<span class="cw-star">' + '★★★★★'.slice(0, n) + '<em>' + '★★★★★'.slice(n) + '</em></span>'; }
         /* v236 碎片小表格：神獸寵物頁、寶石材料頁（放最上面）共用 */
         function shardOf(sh, k) { var a = ['head', 'body', 'foot'].map(function (p) { return sh[k + '.' + p] || 0; }); return { a: a, n: a[0] + a[1] + a[2], ok: a[0] > 0 && a[1] > 0 && a[2] > 0 }; }
@@ -764,20 +767,21 @@
           var sh = (P.bt || {}).sh || d.bsh || {}, ps = (d.pets || []).slice(), bs = ps.filter(function (p) { return BNAME[p.k]; }), ns = ps.filter(function (p) { return !BNAME[p.k]; });
           o += '<div class="cw-sec"><h4>🐲 島上的神獸（' + bs.length + '）</h4>' + (bs.length ? bs.map(function (p) {
             var bn = BNAME[p.k], tags = (p.aw ? '<span class="cw-tag">👑 覺醒</span>' : '') + (p.sh ? '<span class="cw-tag sh">✨ 異色</span>' : '');
-            var lv = p.lv || 1, iv = p.iv || 0, aff = p.aff || 0, bs0 = BSTAT[p.k], sd = shardOf(sh, p.k), h = bHp(p.k, iv, lv), mx = bHp(p.k, 31, 10);
+            var lv = p.lv || 1, iv = p.iv || 0, aff = p.aff || 0, bs0 = BSTAT[p.k], sd = shardOf(sh, p.k), h = bHp(p.k, iv, lv, p), mx = bHp(p.k, 31, 10, { aw: 1, sh: 1 });
             return '<div class="cw-bst"><div class="cw-pl"><i>' + pIco(p.k, p) + '</i><div><b>' + bn[1] + ' Lv' + lv + '</b>' + tags + bStar(iv) + (p.n && p.n !== bn[1] ? '<small>名字「' + esc(p.n) + '」</small>' : '') + '</div></div>' +
               '<div class="cw-ln"><span>❤️ HP <b>' + h + '</b></span><span>最高 ' + mx + '</span></div><div class="cw-bar"><i style="width:' + Math.round(h / mx * 100) + '%"></i></div>' +
+              '<div class="cw-ln"><span>⚔️ 塔攻擊 <b>' + bAtk(p) + '</b></span><span>❤️ 塔的心 <b>' + bHeart(p, lv) + '</b></span></div>' +
               '<div class="cw-kv"><span>屬性 <b>' + bs0[0] + '</b></span><span>等級 <b>' + lv + ' / 10</b></span><span>個體值 IV <b>' + iv + ' / 31</b></span><span>基礎 HP <b>' + bs0[1] + '</b></span></div>' +
               '<div class="cw-ln"><span>💗 親密度 <b>' + aff + '</b></span><span>' + (lv < 10 ? '下一級還差 ' + (10 - aff % 10) : '已滿級') + '</span></div><div class="cw-bar af"><i style="width:' + (lv >= 10 ? 100 : aff % 10 * 10) + '%"></i></div>' +
               '<div class="cw-ln"><span>🧩 碎片 頭 <b>' + sd.a[0] + '</b>・身 <b>' + sd.a[1] + '</b>・腳 <b>' + sd.a[2] + '</b></span><span>共 ' + sd.n + '</span></div></div>';
-          }).join('') : '<small>還沒有神獸。到 🐲 神獸試煉島召喚，或在扭蛋島抽。</small>') + '</div>';
+          }).join('') + '<small style="margin-top:6px">❤️ HP＝排行榜戰力；⚔️ 塔攻擊＝五行塔答對一題扣對手幾滴血（簡單・普通・困難）；塔的心＝能答錯的量。要換神獸：🏝️ 我的小島點 ⛩️ 五行神殿。</small>' : '<small>還沒有神獸。到 🐲 神獸試煉島召喚，或在扭蛋島抽。</small>') + '</div>';
           o += shardHTML(sh);
           var col = P.bcol || {}, cl = [];
           Object.keys(col).forEach(function (k) { (col[k] || []).forEach(function (x) { cl.push({ k: k, x: x }); }); });
           if (cl.length) o += '<div class="cw-sec"><h4>📦 神獸收藏（' + cl.length + '）</h4>' + cl.map(function (c) {
             var bn = BNAME[c.k] || ['🐲', c.k], x = c.x, lv = 1 + Math.min(9, Math.floor((x.aff || 0) / 10));
-            return '<div class="cw-pl"><i>' + pIco(c.k, x) + '</i><div><b>' + bn[1] + ' Lv' + lv + '</b>' + (x.aw ? '<span class="cw-tag">👑 覺醒</span>' : '') + (x.sh ? '<span class="cw-tag sh">✨ 異色</span>' : '') + bStar(x.iv || 0) + '<small>❤️ HP ' + bHp(c.k, x.iv || 0, lv) + '・IV ' + (x.iv || 0) + ' / 31・親密度 ' + (x.aff || 0) + '</small></div></div>';
-          }).join('') + '<small style="margin-top:6px">收藏是重複抽到的神獸，可以送好友或到商店島換資源。</small></div>';
+            return '<div class="cw-pl"><i>' + pIco(c.k, x) + '</i><div><b>' + bn[1] + ' Lv' + lv + '</b>' + (x.aw ? '<span class="cw-tag">👑 覺醒</span>' : '') + (x.sh ? '<span class="cw-tag sh">✨ 異色</span>' : '') + bStar(x.iv || 0) + '<small>❤️ HP ' + bHp(c.k, x.iv || 0, lv, x) + '・⚔️ ' + bAtk(x) + '・塔的心 ' + bHeart(x, lv) + '・IV ' + (x.iv || 0) + ' / 31・親密度 ' + (x.aff || 0) + '</small></div></div>';
+          }).join('') + '<small style="margin-top:6px">收藏是重複抽到的神獸，隨時可以到 🏝️ 我的小島的 ⛩️ 五行神殿換上小島，也可以送好友或到商店島換資源。</small></div>';
           o += '<div class="cw-sec"><h4>🐾 寵物（' + ns.length + '）</h4>' + (ns.length ? ns.map(function (p) {
             var a = PNAME[p.k] || ['🐾', p.k];
             return '<div class="cw-pl"><i>' + a[0] + '</i><div><b>' + esc(p.n || a[1]) + ' Lv' + (p.lv || 1) + '</b><small>' + a[1] + (p.full != null ? '・飽足 ' + p.full + '%' : '') + '</small></div></div>';
@@ -829,7 +833,7 @@
         function binHTML() {
           return (P.bin || []).map(function (g) {
             var bn = BNAME[g.k] || ['🐲', g.k], days = Math.max(1, Math.ceil((g.left || 0) / 86400000));
-            return '<div style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.07);margin-bottom:8px"><div><b>' + beastIcon(g.k, g) + ' ' + bn[1] + '</b> <small style="display:inline">IV ' + g.iv + '・來自 ' + esc(g.nick || '好友') + '・' + days + ' 天內要決定</small></div>' +
+            return '<div style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.07);margin-bottom:8px"><div><b>' + beastIcon(g.k, g) + ' ' + bn[1] + '</b> <small style="display:inline">' + (g.aw ? '👑 覺醒・' : '') + (g.sh ? '✨ 異色・' : '') + 'Lv' + (1 + Math.min(9, Math.floor((g.aff || 0) / 10))) + '・IV ' + g.iv + '・來自 ' + esc(g.nick || '好友') + '・' + days + ' 天內要決定</small></div>' +
               '<div class="k" style="margin-top:6px"><button class="cw-mini p" type="button" data-bin="' + esc(g.id) + '" data-do="pet">🏝️ 住進小島</button>' +
               '<button class="cw-mini p" type="button" data-bin="' + esc(g.id) + '" data-do="bag">📦 收藏起來</button>' +
               '<button class="cw-mini" type="button" data-bin="' + esc(g.id) + '" data-do="no">↩️ 婉拒</button></div></div>';
@@ -838,7 +842,7 @@
         function beastGiftHTML(fid) {
           var bb = P.bbag || {}, ks = Object.keys(bb).filter(function (k) { return bb[k] > 0 && BNAME[k]; });
           if (!ks.length) return '';
-          return '<div class="k" style="margin-top:6px">' + ks.map(function (k) { return '<button class="cw-mini p" type="button" data-bgift="' + k + '" data-f="' + esc(fid) + '">' + beastIcon(k) + ' 送' + BNAME[k][1] + '（收藏 ' + bb[k] + '）</button>'; }).join('') + '</div><small>🐲 神獸收藏可以送給好友：對方會收到通知，自己選住進小島或收藏起來（7 天內沒回應會退回）。互送就是交換。</small>';
+          return '<div class="k" style="margin-top:6px">' + ks.map(function (k) { return '<button class="cw-mini p" type="button" data-bgift="' + k + '" data-f="' + esc(fid) + '">' + beastIcon(k) + ' 送' + BNAME[k][1] + '（收藏 ' + bb[k] + '）</button>'; }).join('') + '</div><small>🐲 神獸收藏可以送給好友（先送沒覺醒、不是異色、IV 最低的那隻，等級會跟著過去）：對方會收到通知，自己選住進小島或收藏起來（7 天內沒回應會退回）。互送就是交換。</small>';
         }
         /* v80 悄悄話附圖：選好的圖先縮到 1024px JPEG，送出時一起帶上 */
         function pimgHTML(key) {   /* v81 最多 4 張 */
