@@ -1292,7 +1292,7 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 #sceneGuard{max-width:1100px;margin:10px auto 0;padding:0 12px}
 #cwGuard{max-width:1100px;margin:10px auto 0;padding:0 12px}
 .gdb{border-radius:16px;padding:12px 14px;background:rgba(10,40,60,.82);color:#f8fafc;border:1px solid rgba(253,224,71,.35);font-size:14px;line-height:1.6}
-.gdb h4{margin:0 0 4px;font-size:16px}.gdb .gdr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.gdb small{color:#cbd5e1;font-size:14px}   /* v90 說明文字跟正文一樣大 */
+.gdb h4{margin:0 0 4px;font-size:16px}.gdb .gdr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.gdb .gd-off:disabled{background:rgba(148,163,184,.22);color:#cbd5e1;box-shadow:none;text-shadow:none;border-color:transparent;cursor:default;transform:none;animation:none;white-space:normal}.gdb small{color:#cbd5e1;font-size:14px}   /* v90 說明文字跟正文一樣大 */
 .gdb.shd{box-shadow:0 0 0 2px #a78bfa,0 0 18px rgba(167,139,250,.6)}
  /* v127 守護神龕：放大顯示守護神獸 */
  .gd-top{display:flex;gap:12px;align-items:center;margin:4px 0 2px}.gd-inf{flex:1;min-width:0}
@@ -4361,17 +4361,28 @@ var GD_MIP=null;   /* v91 同一時間只問一次小島資料 */
 function gdMyIsle(){var c=miCacheGet();if(c&&Date.now()-c.t<60000)return Promise.resolve(c.d);if(GD_MIP)return GD_MIP;GD_MIP=COINS.api({a:'island'}).then(function(j){GD_MIP=null;if(j&&j.ok&&j.island){miCachePut(j.island);return j.island}return c?c.d:null}).catch(function(){GD_MIP=null;return c?c.d:null});return GD_MIP}
 /* v91 挑戰守護試煉加速：手上有小島資料就直接用（後台出題時會再檢查），舊資料在背景更新 */
 function gdMyIsleFast(){var c=miCacheGet();if(c&&c.d){if(Date.now()-c.t>=60000)gdMyIsle();return Promise.resolve(c.d)}return gdMyIsle()}
+/* v236 自己守護中、今天考過的島，挑戰按鈕變灰不能按（後台也會擋）。今天考過：這次開網頁考的記在 GDT，其他看當天存的小島資料 */
+var GDT={d:'',m:{}},GDTM=0;
+function gdUsed(is,add){var d=wbDay(),c;if(GDT.d!==d)GDT={d:d,m:{}};if(add)GDT.m[is]=1;if(GDT.m[is])return true;c=miCacheGet();return !!(c&&new Date(c.t+288e5).toISOString().slice(0,10)===d&&((c.d.gu||{}).t||{})[is]>=1)}
+function gdMine(g,w){return !!(g&&g.e>Date.now()&&g.fid&&w.fid&&String(g.fid)===String(w.fid))}
+function gdBtn(s,g,w,cw){
+  if(gdMine(g,w))return '<button class="btn btn-sm gd-off" type="button" disabled data-gdon>🛡️ 你正在守護中（還剩 '+hms(g.e-Date.now())+'）</button>';
+  if(gdUsed(s.id))return '<button class="btn btn-sm gd-off" type="button" disabled>✅ 今天挑戰過了，明天再來</button>';
+  return '<button class="btn btn-primary btn-sm" type="button" data-gtry="'+s.id+'">'+(cw?'📚 挑戰能力試煉':'🐲 挑戰守護試煉')+'</button>'}
+/* 守護中：每 30 秒更新按鈕上的剩餘時間；時間到就重新讀守護名單、恢復按鈕 */
+function gdTick(s,g,box){clearInterval(GDTM);if(!gdMine(g,COINS.get()))return;GDTM=setInterval(function(){var b=box.querySelector('[data-gdon]');if(GDS!==s||!box.isConnected||!b){clearInterval(GDTM);return}
+  if(g.e>Date.now()){b.textContent='🛡️ 你正在守護中（還剩 '+hms(g.e-Date.now())+'）';return}clearInterval(GDTM);gdLoad(true).then(function(){gdPaint(s)})},30000)}
 function gdPaint(s){
   var cw=s.k==='cmdwiki',box=$(cw?'cwGuard':'sceneGuard');if(!box||!GDS||GDS!==s)return;   /* v182 指令百科島用自己的守護框，不會抓到論壇島畫面留下的 sceneGuard */var g=GD.g[s.id],now=Date.now(),w=COINS.get();
   var o='<div class="gdb'+(g&&g.shd>now?' shd':'')+'"><h4>🛡️ 守護神獸</h4>';
   if(g&&g.e>now){var a=ANI[g.bk]||['🐲',''],art='';try{art=petArt(g.bk,g.lv?petStageP({k:g.bk,lv:g.lv}):g.aw?3:2,g)}catch(e){art='<span style="font-size:56px">'+a[0]+'</span>'}   /* v127 守護神龕 */
     o+='<div class="gd-top"><div class="gd-shr'+(g.sh?' sh':'')+(g.shd>now?' shd':'')+'"><i class="gd-ped"></i>'+art+(g.aw?'<span class="gd-tag">🌟</span>':g.sh?'<span class="gd-tag">✨</span>':'')+'</div><div class="gd-inf">'+
-      '<div>'+beastIcon(g.bk,g)+' 船長 <b>'+esc(g.nick)+'</b> 的 '+(g.aw?'覺醒':'')+(g.sh?'✨異色':'')+a[1]+' Lv'+g.lv+'（IV '+g.iv+'）</div><small>試煉成績 '+g.sc+' / '+(cw?20:8)+'・用時 '+Math.round(g.ms/1000)+' 秒・守護還剩 '+hms(g.e-now)+(g.shd>now?'・✨ 五行結界中，'+hms(g.shd-now)+' 內不能挑戰':'')+'</small></div></div>'}
+      '<div>'+beastIcon(g.bk,g)+' 船長 <b>'+esc(g.nick)+'</b> 的 '+(g.aw?'覺醒':'')+(g.sh?'✨異色':'')+a[1]+' Lv'+g.lv+'（IV '+g.iv+'）</div><small>試煉成績 '+g.sc+' / '+(cw?20:10)+'・用時 '+Math.round(g.ms/1000)+' 秒・守護還剩 '+hms(g.e-now)+(g.shd>now?'・✨ 五行結界中，'+hms(g.shd-now)+' 內不能挑戰':'')+'</small></div></div>'}
   else o+=GD.known?'<div class="gd-top"><div class="gd-shr emp"><span class="gd-emp"><b>🛡️</b>等你來守護</span></div><div class="gd-inf">這座島還沒有守護神獸，第一個通過試煉的船長就能放上神獸！</div></div>':'<div>⏳ 讀取守護資訊…</div>';
   o+='<small style="display:block;margin-top:4px">'+(cw?'所有船長都能挑戰：回答 AutoCAD 2000～2027 原廠 2D／3D 指令題目（20 題、10 分鐘、答對 15 題通過，每天 1 次），成績都會記上能力試煉榜。帶神獸通過送 💎 2，還能放上神獸守護 3 小時，每 30 分鐘累積一次加倍的隨機獎勵（共 6 次），守滿還有 💎 2 大寶箱，守護結束後一次領；沒帶神獸的通過送 🪙 5 枚。本週榜前 10 名每週一發獎！':'回答這座島相關的 AutoCAD 題目（10 題、3 分鐘、答對 8 題通過，每天 1 次；時間到會自動交卷）。通過後放上你的神獸守護 3 小時，期間每 1 小時累積一次隨機獎勵（共 3 次）、有人來讀文章再加金幣，守滿還有寶箱，守護結束後一次領。')+'分數比現任守護者高（同分比速度）就能換下他。</small>';
   if(w.code)o+='<div class="gd-claim">'+(w.gpend?'<button class="btn btn-sm gd-cbtn" type="button" data-gdclaim>🎁 領守護獎勵（'+w.gpend+' 份）</button>':'')+'<small>🎁 守護獎勵每 '+(cw?'30 分鐘':'1 小時')+'累積一份，守滿 3 小時加送寶箱。守滿或被換下時才會變成 🎁 守護禮物包，飄在 🏝️ 我的小島天空，一次領完（這裡也能直接領）；有禮物包時「我的小島」按鈕會出現紅點，守滿也會寄信通知你。</small><button class="btn btn-ghost btn-sm" type="button" data-gdlog>📜 守護獎勵紀錄</button></div>';   /* v134；v147 紀錄 */
-  o+='<div class="gdr">'+(w.code?'<button class="btn btn-primary btn-sm" type="button" data-gtry="'+s.id+'">'+(cw?'📚 挑戰能力試煉':'🐲 挑戰守護試煉')+'</button>':cw?'<button class="btn btn-primary btn-sm" type="button" data-gguest>📚 旅人試考（成績不上榜）</button> <button class="btn btn-ghost btn-sm" type="button" data-glogin>⚓ 登島挑戰排行榜</button>':'<button class="btn btn-primary btn-sm" type="button" data-glogin>⚓ 登島後挑戰</button>')+'</div></div>';
-  box.innerHTML=o;
+  o+='<div class="gdr">'+(w.code?gdBtn(s,g,w,cw):cw?'<button class="btn btn-primary btn-sm" type="button" data-gguest>📚 旅人試考（成績不上榜）</button> <button class="btn btn-ghost btn-sm" type="button" data-glogin>⚓ 登島挑戰排行榜</button>':'<button class="btn btn-primary btn-sm" type="button" data-glogin>⚓ 登島後挑戰</button>')+'</div></div>';
+  box.innerHTML=o;gdTick(s,g,box);
 }
 function gdShow(s){GDS=s;var sv=$('sceneVis');if(!sv)return;var b=$('sceneGuard');if(GD_NO[s.id]){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='sceneGuard';sv.parentNode.insertBefore(b,sv)}b.innerHTML='';gdPaint(s);gdLoad().then(function(){gdPaint(s)})}   /* v100 先畫，資料到了再更新 */
 /* v137 選神獸：每隻神獸每天只能守護 1 次；每天最多 4 座一般守護島＋1 座指令百科島 */
@@ -4443,6 +4454,7 @@ function gdExam(isle,bk,guest){
   (guest?COINS.call({a:'cwgt',ex:cwgSeen().join('.')}):COINS.api({a:'gtest',isle:isle,bk:bk})).then(function(j){
     if(guest&&j&&j.ok){j.paper.left=1-cwgDay(true);cwgSeenAdd(j.paper.ix,j.paper.cyc)}
     if(j&&j.ok&&(j.qcyc||(guest&&j.paper.cyc)))toast('🔄 這裡的題目你都做過一輪了，開始新的一輪'+(guest?'':'（答錯過的先出）'));   /* v132 */
+    if(!guest&&j&&(j.ok||j.err==='gtmax')){gdUsed(isle,1);if(GDS)gdPaint(GDS)}   /* v236 一出題就算今天考過 */
     if(!ov.isConnected)return;
     if(!(j&&j.ok))ov.remove();
     if(!j||!j.ok){toast('⚠️ '+COINS.errText(j)+(j&&j.left?'（還要 '+hms(j.left)+'）':''));return}
