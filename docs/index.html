@@ -1256,6 +1256,8 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .twx-ult{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle,rgba(253,224,71,.75),rgba(249,115,22,.35) 45%,transparent 75%);animation:twxUlt 1s ease-out both}
 .twx-ult b{font-size:34px;font-weight:900;font-style:italic;color:#fff;text-shadow:0 0 14px #ea580c,0 3px 0 #b91c1c;animation:twxVs .5s ease-out}
 .twx-ult.sw{background:linear-gradient(0deg,rgba(3,105,161,.95),rgba(56,189,248,.6))}.twx-ult.sw b{text-shadow:0 0 14px #0369a1,0 3px 0 #075985}
+/* v232 換招橫幅 */
+.twx-ult.st{background:radial-gradient(circle,rgba(168,162,158,.9),rgba(68,64,60,.6) 60%,transparent)}.twx-ult.st b{text-shadow:0 0 14px #1c1917,0 3px 0 #44403c}.twx-ult.sh{background:radial-gradient(circle,rgba(191,219,254,.85),rgba(59,130,246,.5) 55%,transparent)}.twx-ult.sh b{text-shadow:0 0 14px #1d4ed8,0 3px 0 #1e3a8a}
 .twx-big3 .twx-hit{animation:twxQuake .25s 3}
 .twx-warn{margin:10px 0;padding:10px;border-radius:14px;border:1px solid #f87171;background:rgba(127,29,29,.45);font-size:14px;line-height:1.6}
 @keyframes twxSd{50%{transform:scale(1.07);opacity:.75}}@keyframes twxUlt{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.1)}70%{opacity:1}100%{opacity:0}}
@@ -1979,7 +1981,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 <script src="assets/js/beasts.js?v=dbeb7dbc"></script>
 <script src="assets/js/pets.js?v=76f5fb78"></script>
 <script src="assets/js/coins.js?v=0361d7c8"></script>
-<script src="assets/bet/bgm.js?v=2026121601"></script>
+<script src="assets/bet/bgm.js?v=2026121602"></script>
 <script>
 (function(){
 'use strict';
@@ -4658,9 +4660,13 @@ document.addEventListener('click',function(e){var t=e.target.closest('[data-twcv
     if(d.mine&&(d.twcs||[]).length){TW.d=d;setTimeout(function(){twcView(fl)},flag?650:0)}else if(flag)miTip(t,'cert');else toast('🏅 '+(d.nick?d.nick+' 的':'')+'五行塔'+((TWC_T[fl]||[])[2]||'')+'認證：爬到第 '+fl+' 層')}});
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='twcIn')twcVerify()});
 /* v192 五行塔：集滿 5 種神獸組隊輪流上陣；心跨層保留；v200 當天不回心、不能修復，全隊倒下等明天 0 點全隊回滿 */
-function twRuleTxt(g){if(!g)return '';if(g.fl<=30)return g.boss&&TW_RULE[g.fl]?TW_RULE[g.fl]:'';var a=[];if(g.onlyHard)a.push('只能選困難題');else if(g.noEasy)a.push('不能選簡單題');a.push(g.tide?'整場共用 '+g.tide/1000+' 秒':'每題 '+g.sec+' 秒');if(g.heal)a.push('答錯時'+(g.boss?'魔王':'守衛')+'回 '+g.heal+' 血');return a.join('、')}
+function twRuleTxt(g){if(!g)return '';if(g.fl<=30)return g.boss&&TW_RULE[g.fl]?TW_RULE[g.fl]:'';var a=[];if(g.onlyHard)a.push('只能選困難題');else if(g.noEasy)a.push('不能選簡單題');a.push(g.mv==='tide'?'整場共用 '+g.tide/1000+' 秒':'每題 '+g.sec+' 秒');if(g.heal)a.push('答錯時'+(g.boss?'魔王':'守衛')+'回 '+g.heal+' 血');return a.join('、')}
 /* v231 71 層起的魔王招式說明、連擊、錦囊 */
-function twMvTxt(g){if(!g||!g.mv)return '';var R=(((TW.d||{}).rules)||{}).tw||{};return {shield:'🛡️ 護盾：連續答對 '+(R.sd||2)+' 題（或放大招）才會破，答錯又長回來',stone:'⛰️ 石甲：剋牠的神獸才打得動（🌿 木屬性），其他神獸每次只打 1 點',tide:'🌊 漲潮：整場共用 '+(g.tide/1000)+' 秒，時間用完上陣的神獸會被海浪捲走',burn:'🔥 灼燒：答錯多扣 '+(R.burn||2)+' 顆心（血量）'}[g.mv]||''}
+function twMvTxt(g){if(!g||!g.mv)return '';var R=(((TW.d||{}).rules)||{}).tw||{};return {shield:'🛡️ 護盾：連續答對 '+(R.sd||2)+' 題（或放大招）才會破，答錯又長回來',stone:'⛰️ 石甲：剋牠的神獸才打得動（🌿 木屬性），其他神獸每次只打 1 點',tide:'🌊 漲潮：整場共用 '+(g.tide/1000)+' 秒，時間用完上陣的神獸會被海浪捲走',burn:'🔥 灼燒：答錯多扣 '+(R.burn||2)+' 顆心（血量）',
+  chaos:'🌀 混沌：每一題隨機換一種招式。🛡️ 護盾（上一題也答對才打得穿）、⛰️ 石甲（剋牠的神獸才打得動）、🌊 漲潮（共用 '+(g.tide/1000)+' 秒）、🔥 灼燒（答錯多扣 '+(R.burn||2)+' 心）',
+  five:'🏯 五行歸一：血量每少四分之一就換一招，依序是 🛡️ 護盾 → ⛰️ 石甲 → 🌊 漲潮（共用 '+(g.tide/1000)+' 秒）→ 🔥 灼燒'}[g.mv]||''}
+var TW_MVN={shield:'🛡️ 護盾！',stone:'⛰️ 石甲！',tide:'🌊 漲潮！',burn:'🔥 灼燒！'},TW_MVS=['shield','stone','tide','burn'];
+function twMv(B){return B?B.mv||(B.g||{}).mv||'':''}
 var TWC={cut:['✂️ 刪兩個錯','刪掉兩個錯的答案'],sec:['⏳ 多 5 秒','這題多 5 秒'],sh:['🛡️ 擋一次','擋掉下一次傷害']};
 function twMs(ms){var m=Math.max(1,Math.ceil(ms/60000));return m>=60?Math.floor(m/60)+' 小時'+(m%60?' '+(m%60)+' 分':''):m+' 分鐘'}
 function twLvOk(g,l){return !((l===1&&g.noEasy)||(g.onlyHard&&l!==3))}
@@ -4682,7 +4688,7 @@ function twSelSave(){clearTimeout(TW.selT);TW.selT=0;var ks=TW.selK;if(!ks)retur
 function twSelFlush(cb){var p=TW.selT?twSelSave():TW.selP;(p||Promise.resolve(true)).then(function(ok){cb(ok!==false)})}
 function twPaint(){
   var bx=$('twBox');if(!bx||V.t!=='temple')return;var d=TW.d,w=COINS.get();if(!TWX.open)clearInterval(TW.tm);
-  var head='<h4>🏯 五行塔</h4>',TWRULE='<p class="mi-note">有 <b>3 種神獸</b>就能挑戰，共 <b>100 層</b>、越高越難。每天出戰前<b>選 3 隻神獸</b>組隊<b>輪流上陣</b>（今天出戰後就不能換，明天 0 點可以重選）：每回合選題目難度 🟢 簡單 1、🟡 普通 2、🔴 困難 3——答對打對手幾滴，答錯上陣的神獸扣幾顆 ❤️ 心（血量）（剋對手少扣 1、被剋多扣 1），心用完自動換下一隻。神獸等級越高心（血量）越多（Lv1 3 顆～Lv10 8 顆，覺醒再 +2），所以培養越多強神獸越能爬高。五行相剋：💧水剋🔥火、🔥火剋⚙️金、⚙️金剋🌿木、🌿木剋⛰️土、⛰️土剋💧水。<b>不能回心</b>：還活著的神獸帶著剩下的心（血量）繼續打下一層；3 隻都倒下，今天就不能再挑戰，<b>每天台灣時間 0 點</b>全隊的心（血量）回滿，從原本的層數繼續爬。每 5 層一隻大魔王。<b>71 層起有戰鬥變化</b>：連續答對 3 題放 🔥 大招多打 2 點（答錯歸零）；每 10 層帶 3 個 🎒 錦囊各用一次（刪掉兩個錯的、多 5 秒、擋一次傷害）；第 75、80、85、90 層魔王各有專屬招式。<b>層數不會歸零</b>：今天、明天、下週都從目前的層數接著往上爬，一路爬到第 100 層登頂。每週排行榜比的是<b>本週往上爬了幾層</b>。</p>';
+  var head='<h4>🏯 五行塔</h4>',TWRULE='<p class="mi-note">有 <b>3 種神獸</b>就能挑戰，共 <b>100 層</b>、越高越難。每天出戰前<b>選 3 隻神獸</b>組隊<b>輪流上陣</b>（今天出戰後就不能換，明天 0 點可以重選）：每回合選題目難度 🟢 簡單 1、🟡 普通 2、🔴 困難 3——答對打對手幾滴，答錯上陣的神獸扣幾顆 ❤️ 心（血量）（剋對手少扣 1、被剋多扣 1），心用完自動換下一隻。神獸等級越高心（血量）越多（Lv1 3 顆～Lv10 8 顆，覺醒再 +2），所以培養越多強神獸越能爬高。五行相剋：💧水剋🔥火、🔥火剋⚙️金、⚙️金剋🌿木、🌿木剋⛰️土、⛰️土剋💧水。<b>不能回心</b>：還活著的神獸帶著剩下的心（血量）繼續打下一層；3 隻都倒下，今天就不能再挑戰，<b>每天台灣時間 0 點</b>全隊的心（血量）回滿，從原本的層數繼續爬。每 5 層一隻大魔王。<b>71 層起有戰鬥變化</b>：連續答對 3 題放 🔥 大招多打 2 點（答錯歸零）；每 10 層帶 3 個 🎒 錦囊各用一次（刪掉兩個錯的、多 5 秒、擋一次傷害）；第 75、80、85、90、95、100 層魔王各有專屬招式。<b>層數不會歸零</b>：今天、明天、下週都從目前的層數接著往上爬，一路爬到第 100 層登頂。每週排行榜比的是<b>本週往上爬了幾層</b>。</p>';
   /* v215 挑戰按鈕、選神獸放上面；規則與獎勵收在最下面的「📖 看詳細說明」 */
   var TWPRIZE='<p class="mi-note">🎁 每層 🪙 2＋（層數÷5），31 層起每層 🪙 8；整層都選 🔴 困難過關 🪙 加倍；魔王送 🍑 ×2、15% ✨ 結界砂；第 10 層 🧩 碎片、第 20 層 💎2、第 100 層 🎁 守護寶箱（💎 +1）＋🍑 ×3；第 30／50／80／90／100 層拿 🏅 技能認證，每張另送一份隨機資源（金幣、物資、神獸果、碎片、結界砂、💎、🔮 五行寶石，等級越高越多；之前已經爬過的，下次挑戰時補發）。</p>';
   var info=moreBox('tw-rule','💡 3 種神獸就能挑戰・每天選 3 隻輪流上陣・答對打對手、答錯扣心・層數不歸零，一路爬到 100 層',TWRULE+TWPRIZE);
@@ -4746,28 +4752,31 @@ function twxNm(k){var m=(twTeamOf().ord||[]).filter(function(x){return x.k===k})
 function twxUc(id){if(!TWX.uc||TWX.uc.id!==id)TWX.uc={id:id};return TWX.uc}
 function twxT(){return ((TW.d||{}).tw)||{}}
 function twxArmed(){var T=twxT(),B=twxBattle()||{},u=B.q&&TWX.uc&&TWX.uc.id===B.q.id?TWX.uc:{};return !!((T.ch&&T.ch.on)||u.sh)}
-function twxCalc(B,m,q,ok,k,u,left){var g=B.g||{},R=((TW.d||{}).rules||{}).tw||{},T=twxT(),atk=R.atk||[0,1,2,3],hu=R.hurt||[0,1,2,3],c={cb:T.cb||0,sd:B.sd||0,sc:B.sc||0,on:twxArmed()?1:0,tp:g.tide?Math.max(1000,left):0,heal:0,dmg:0,hurt:0};
-  if(ok){c.dmg=(atk[q.lv]||1)+(m.aw?1:0)+(m.sh?1:0);if(g.mv==='stone'&&twAdj(m.k,g.el)>=0){c.dmg=1;c.st=1}
+function twxCalc(B,m,q,ok,k,u,left){var g=B.g||{},mv=twMv(B),R=((TW.d||{}).rules||{}).tw||{},T=twxT(),atk=R.atk||[0,1,2,3],hu=R.hurt||[0,1,2,3],c={cb:T.cb||0,sd:B.sd||0,sc:B.sc||0,on:twxArmed()?1:0,tp:mv==='tide'?Math.max(1000,left):B.tp||0,heal:0,dmg:0,hurt:0};
+  if(ok){c.dmg=(atk[q.lv]||1)+(m.aw?1:0)+(m.sh?1:0);if(mv==='stone'&&twAdj(m.k,B.gel)>=0){c.dmg=1;c.st=1}
     if(g.bt){c.cb++;if(c.cb>=(R.cb||3)){c.cb=0;c.big=1;c.dmg+=R.big||2}}
     if(c.sd){c.sc++;if(c.big||c.sc>=(R.sd||2)){c.sd=0;c.sc=0;c.sdb=1}else{c.dmg=0;c.sdh=1}}}
-  else{c.hurt=Math.max(1,(hu[q.lv]||1)+twAdj(m.k,B.gel))+(g.mv==='burn'?(R.burn||2):0);c.cb=0;
-    if(g.mv==='shield'){if(!c.sd)c.sdr=1;c.sd=1;c.sc=0}
-    if(g.mv==='tide'&&k<0){c.swp=1;c.hurt=m.h;c.tp=g.tide}
+  else{c.hurt=Math.max(1,(hu[q.lv]||1)+twAdj(m.k,B.gel))+(mv==='burn'?(R.burn||2):0);c.cb=0;
+    if(mv==='shield'){if(!c.sd)c.sdr=1;c.sd=1;c.sc=0}
+    if(mv==='tide'&&k<0){c.swp=1;c.hurt=m.h;c.tp=g.tide}
     if(c.on){c.on=0;c.blk=1;c.hurt=0}
     c.heal=g.heal&&B.ghp>0?Math.min(g.heal,B.gmx-B.ghp):0}
   return c}
-function twxMsg(ok,r,to,w,heal){if(ok)return r.sdh?'🛡️ 護盾擋住了！再答對 1 題就破盾':(r.big?'🔥 連擊大招！':'⚔️ 答對！')+(r.sdb?'護盾破了！':'')+'造成 '+r.dmg+' 點傷害'+(r.st?'（⛰️ 石甲擋掉大半）':'');
+function twxMsg(ok,r,to,w,heal){if(ok)return r.sdh?'🛡️ 護盾擋住了！要連續答對 2 題才打得穿':(r.big?'🔥 連擊大招！':'⚔️ 答對！')+(r.sdb?'護盾破了！':'')+'造成 '+r.dmg+' 點傷害'+(r.st?'（⛰️ 石甲擋掉大半）':'');
   return (to?'⏰ 時間到！':'❌ 答錯了！')+(r.blk?'🛡️ 錦囊擋下這次傷害':r.swp?'🌊 海浪把上陣的神獸捲走了':'扣 '+r.hurt+' 顆心（血量）')+(r.sdr?'・魔王的護盾又長回來了':'')+(heal?'，對手回了 '+heal+' 血':'')+(w?'（'+w+'）':'')}
 /* 連擊數＋魔王招式狀態 */
-function twxMvHtml(B,c){var g=B.g||{},T=twxT(),R=((TW.d||{}).rules||{}).tw||{};if(!g.bt)return '';var n=R.cb||3,cb=c?(c.big?n:c.cb):T.cb||0,sd=c?c.sd:B.sd||B.pend,sc=(c?c.sc:B.sc)||0,o='<span class="cb'+(cb===n-1?' hot':'')+'">連擊 ';for(var i=0;i<n;i++)o+='<i class="'+(i<cb?'on':'')+'">🔥</i>';o+=cb===n-1?' 差 1 題':'';o+='</span>';
-  if(g.mv==='shield')o+=sd?'<span class="mv">🛡️ 護盾 '+sc+' / '+(R.sd||2)+'</span>':'<span class="mv off">🛡️ 護盾已破</span>';
-  else if(g.mv==='stone'){var m=twxAct()||{};o+=twAdj(m.k,g.el)<0?'<span class="mv off">⛰️ 石甲被你剋制</span>':'<span class="mv">⛰️ 石甲：只打得動 1 點</span>'}
-  else if(g.mv==='tide')o+='<span class="mv">🌊 整場共用時間</span>';
-  else if(g.mv==='burn')o+='<span class="mv">🔥 答錯多扣 '+(R.burn||2)+' 心</span>';
+function twxMvHtml(B,c){var g=B.g||{},T=twxT(),R=((TW.d||{}).rules||{}).tw||{};if(!g.bt)return '';var mv=twMv(B),n=R.cb||3,cb=c?(c.big?n:c.cb):T.cb||0,sd=c?c.sd:B.sd||B.pend,sc=(c?c.sc:B.sc)||0,o='<span class="cb'+(cb===n-1?' hot':'')+'">連擊 ';for(var i=0;i<n;i++)o+='<i class="'+(i<cb?'on':'')+'">🔥</i>';o+=cb===n-1?' 差 1 題':'';o+='</span>';
+  if(mv==='shield')o+=sd?'<span class="mv">🛡️ 護盾 '+sc+' / '+(R.sd||2)+'</span>':'<span class="mv off">🛡️ 護盾已破</span>';
+  else if(mv==='stone'){var m=twxAct()||{};o+=twAdj(m.k,B.gel)<0?'<span class="mv off">⛰️ 石甲被你剋制</span>':'<span class="mv">⛰️ 石甲：只打得動 1 點</span>'}
+  else if(mv==='tide')o+='<span class="mv">🌊 漲潮：共用時間</span>';
+  else if(mv==='burn')o+='<span class="mv">🔥 答錯多扣 '+(R.burn||2)+' 心</span>';
   if(c?c.on:twxArmed())o+='<span class="on">🛡️ 錦囊護身中</span>';
   return '<div class="twx-mv">'+o+'</div>'}
 function twxChHtml(B){var g=B.g||{},T=twxT(),C=T.ch||{};if(!g.bt||!B.q)return '';var u=TWX.uc&&TWX.uc.id===B.q.id?TWX.uc:{};
   return '<div class="twx-ch" role="group" aria-label="錦囊">'+['cut','sec','sh'].map(function(k){var us=C[k]||TWX.used[C.s+k];return '<button type="button" data-twch="'+k+'" title="'+TWC[k][1]+'"'+(us?' disabled':'')+(u[k]?' class="used"':'')+'>'+(u[k]?'✅ 已使用':TWC[k][0])+'</button>'}).join('')+'</div>'}
+/* v232 下一題上場時換招（跟後台 twMv_ 同一套） */
+function twxMvNext(b,J){var m=(b.g||{}).mv;if(m==='chaos'){b.lr=J.ok?1:0;b.mv=b.nq.mv||'shield';b.sd=b.mv==='shield'?1:0;b.sc=b.sd&&b.lr?1:0}
+  else if(m==='five'){var ph=Math.max(b.ph||0,Math.min(3,Math.floor((1-b.ghp/b.gmx)*4)));if(!b.mv||ph!==(b.ph||0)){b.ph=ph;b.mv=TW_MVS[ph];b.sd=b.mv==='shield'?1:0;b.sc=0;b.tp=b.g.tide}}}
 function twxCa(q){var ca=-1;if(q&&q.h&&q.id)for(var i=0;i<(q.o||[]).length;i++)if(gqzH(q.id,i)===q.h)ca=i;return ca}
 function twxCharm(k,t){var B=twxBattle(),q=B&&B.q,T=twxT(),C=T.ch||{};if(!q||C[k]||TWX.used[C.s+k])return;var u=twxUc(q.id);
   if(k==='cut'){var ca=twxCa(q);if(ca<0){toast('這題不能用這個錦囊');return}var w=[];q.o.forEach(function(x,i){if(i!==ca)w.push(i)});w.sort(function(){return Math.random()-.5});u.cutI=w.slice(0,2)}
@@ -4783,15 +4792,15 @@ function twxPaint(intro){
     h='<div class="twx-top"><button class="twx-back" type="button" data-x="back">← 返回</button><b>🏯 五行塔</b><span></span></div>';
     if(r.win){h+='<div class="twx-end win"><div class="twx-big">🏆</div><h3>第 '+r.fl+' 層過關！</h3><p>獲得 '+twGotTxt(r.got)+(r.cad&&r.cad.n?'<br>🎓 CAD 總積分 +'+r.cad.n:'')+'</p>'+
         (certs.length?'<p class="twx-cert">🏅 恭喜拿到 '+certs.map(function(c){return twcBadge(c.n)}).join(' ')+'</p>':'')+
-        '<div class="twx-team">'+twxStrip(tm)+'</div>'+(can&&nx.mv?'<div class="twx-warn">⚠️ 下一層是魔王 <b>'+esc(nx.n)+'</b><br>'+twMvTxt(nx)+(nx.mv==='stone'?'<br>想換誰先上陣，先按「休息一下」再排順序':'')+'</div>':'')+
+        '<div class="twx-team">'+twxStrip(tm)+'</div>'+(can&&nx.mv?'<div class="twx-warn">⚠️ 下一層是魔王 <b>'+esc(nx.n)+'</b><br>'+twMvTxt(nx)+(nx.mv==='stone'||nx.mv==='five'?'<br>想換誰先上陣，先按「休息一下」再排順序':'')+'</div>':'')+
         '<div class="twx-btns">'+(certs.length?'<button class="btn btn-primary'+(cpd?' twc-claim':'')+'" type="button" data-twc'+(cpd?'claim':'view')+'="'+certs[certs.length-1].n+'">🏅 '+(cpd?'領取':'查看')+(TWC_T[certs[certs.length-1].n]||[])[2]+'認證</button>':'')+
         (can?'<button class="btn '+(certs.length?'btn-ghost':'btn-primary')+'" type="button" data-x="next">⚔️ 挑戰第 '+nx.fl+' 層'+(TWX.at?'<small id="twxAt">（3 秒後自動前進）</small>':'')+'</button>':'')+
         '<button class="btn btn-ghost" type="button" data-x="back">⏸️ 休息一下（心（血量）會保留）</button></div></div>'}
     else h+='<div class="twx-end lose"><div class="twx-big">💥</div><h3>3 隻神獸都倒下了……</h3><p>今天不能再挑戰了。<b>明天 0 點</b>全隊的心（血量）回滿，已經爬到的層數不會不見。</p>'+         '<div class="twx-btns"><button class="btn btn-ghost" type="button" data-x="back">← 回五行神殿</button></div></div>';
     o.innerHTML='<div class="twx-wrap">'+h+'</div>';return}
-  var g=B.g||{},m=twxAct()||{k:'',n:'',lv:1,h:0,mx:0},gel=B.gel,adj=twAdj(m.k,gel),rt=g.bt?(g.heal?'答錯'+(g.boss?'魔王':'守衛')+'回 '+g.heal+' 血':''):twRuleTxt(g),el=PV_BEAST[m.k]||'water';
+  var g=B.g||{},m=twxAct()||{k:'',n:'',lv:1,h:0,mx:0},gel=B.gel,mvn=twMv(B),adj=twAdj(m.k,gel),rt=g.bt?(g.heal?'答錯'+(g.boss?'魔王':'守衛')+'回 '+g.heal+' 血':''):twRuleTxt(g),el=PV_BEAST[m.k]||'water';
   h='<div class="twx-top"><button class="twx-back" type="button" data-x="pause">'+(TWX.stop?'⏸️ 答完這題就休息':'⏸️ 休息一下')+'</button><b>'+(g.bt&&g.boss?'👹 第 '+B.fl+' 層':'🏯 第 '+B.fl+' 層'+(g.boss?'・👹 魔王':''))+'</b><span>第 '+(B.q?B.qn:(B.qn||0)+1)+' 回合</span></div>';
-  h+='<div class="twx-stage el-'+(gel||'all')+(intro?' twx-in':'')+(g.boss?' boss':'')+(g.mv?' mv-'+g.mv:'')+(B.sd||(B.pend&&g.mv==='shield')?' sd':'')+'">'+(g.tide?'<div class="twx-tide" id="twTide"></div>':'')+
+  h+='<div class="twx-stage el-'+(gel||'all')+(intro?' twx-in':'')+(g.boss?' boss':'')+(mvn?' mv-'+mvn:'')+(B.sd||(B.pend&&mvn==='shield')?' sd':'')+'">'+(mvn==='tide'?'<div class="twx-tide" id="twTide"></div>':'')+
     '<div class="twx-side gd" id="twGd"><div class="twx-card"><b>'+(g.boss?'👹 ':'')+esc(g.n||'守衛')+'</b><small>'+(gel?ELN[gel][0]+' '+ELN[gel][1]:'🌈 五行變幻')+'</small><div class="twx-hp"><i style="width:'+(B.ghp/B.gmx*100)+'%"></i></div><small class="twx-num">'+B.ghp+' / '+B.gmx+'</small></div><span class="twx-gw"><span class="twx-e">'+twGuardEm(g)+'</span></span></div>'+
     '<div class="twx-vs">VS</div>'+
     '<div class="twx-side me" id="twMe">'+(m.k?twxArt(m,m):'')+'<div class="twx-card"><b>'+(m.aw?'👑 ':'')+esc(m.n||'')+'</b><small>'+ELN[el][0]+' '+ELN[el][1]+'・Lv'+m.lv+'</small><small class="twx-hl">❤️ 心（血量） <b class="twx-hn">'+m.h+' / '+m.mx+'</b></small><div class="twx-h">'+twHearts(m.h,m.mx)+'</div></div></div></div>';
@@ -4806,7 +4815,8 @@ function twxPaint(intro){
       '<p class="twx-note">這層全部選 🔴 困難並過關，🪙 加倍！'+(B.qn?'（已答 '+B.qn+' 題）':'')+'</p></div>';}
   o.innerHTML='<div class="twx-wrap">'+h+'</div>';
   if(intro)twSfx(g.boss?'boss':'enter');twxCut();
-  if(B.q){var xs=TWX.uc&&TWX.uc.id===B.q.id&&TWX.uc.sec?5000:0;TW.qEnd=Date.now()+B.q.left+xs;var sec=g.tide||B.q.sec*1000,last=99,tide=$('twTide');TW.tm=setInterval(function(){var l=TW.qEnd-Date.now(),tb=$('twTb'),ts=$('twTs');if(!tb||!TWX.open){clearInterval(TW.tm);return}tb.style.width=Math.max(0,Math.min(100,l/sec*100))+'%';if(tide)tide.style.height=Math.max(0,Math.min(96,(1-l/sec)*96))+'%';tb.classList.toggle('hot',l<5000);var s=Math.max(0,Math.ceil(l/1000));ts.textContent='⏱️ '+s+' 秒';if(s<=5&&s<last&&s>0)twSfx('tick');last=s;if(l<=0){clearInterval(TW.tm);twxAnswer(-1,null)}},200)}
+  if((g.mv==='chaos'||g.mv==='five')&&B.q&&B.mv){var mk=B.fl+B.mv+(g.mv==='chaos'?B.q.id:'');if(TWX.mvk!==mk){TWX.mvk=mk;twxUlt(TW_MVN[B.mv],B.mv==='tide'?'sw':B.mv==='stone'?'st':B.mv==='shield'?'sh':'');twSfx(B.mv==='shield'?'block':B.mv==='stone'?'crack':B.mv==='tide'?'wave':'hurt')}}
+  if(B.q){var xs=TWX.uc&&TWX.uc.id===B.q.id&&TWX.uc.sec?5000:0;TW.qEnd=Date.now()+B.q.left+xs;var sec=mvn==='tide'?g.tide:B.q.sec*1000,last=99,tide=$('twTide');TW.tm=setInterval(function(){var l=TW.qEnd-Date.now(),tb=$('twTb'),ts=$('twTs');if(!tb||!TWX.open){clearInterval(TW.tm);return}tb.style.width=Math.max(0,Math.min(100,l/sec*100))+'%';if(tide)tide.style.height=Math.max(0,Math.min(96,(1-l/sec)*96))+'%';tb.classList.toggle('hot',l<5000);var s=Math.max(0,Math.ceil(l/1000));ts.textContent='⏱️ '+s+' 秒';if(s<=5&&s<last&&s>0)twSfx('tick');last=s;if(l<=0){clearInterval(TW.tm);twxAnswer(-1,null)}},200)}
 }
 function twxStrip(tm){return (tm.ord||[]).map(function(m){return '<span class="'+(m.k===tm.act?'on':'')+(m.h?'':' down')+'" title="'+esc(m.n)+'・心（血量） '+m.h+'">'+beastIcon(m.k,m)+'<small>❤️'+m.h+'</small></span>'}).join('')}
 function twxSay(t,cls){var a=document.querySelector('#twxOv .twx-tip');if(a){a.textContent=t;a.className='twx-tip '+(cls||'')}}
@@ -4833,7 +4843,7 @@ function twxAnswer(k,btn){clearInterval(TW.tm);if(TWX.qa||(TW.busy&&!TWX.pf))ret
     twxFx(ok,ca,btn,B0.ghp-dmg,B0.gmx,m0.h-hurt,m0.mx,c);twxSay(twxMsg(ok,c,k<0,q.w,0),ok?'good':'bad')}
   else{var me=$('twMe');if(me)me.classList.add('twx-charge');twxSay(k<0?'⏰ 時間到！判定中…':'⚔️ 判定中…');twSfx('pick')}
   var nl=TWX.stop?0:twLvFix(g,TWX.lv),nq=B0.nq,heal=c.heal;
-  var J={k:k,nl:nl,t0:t0,btn:btn,known:known,ok:ok,m0:m0,B0:B0,dmg:dmg,hurt:hurt,heal:heal,pf:0,c:c,ch:['cut','sec','sh'].filter(function(x){return u[x]}).join(','),ms:g.tide?Math.max(0,Math.round((B0.tp||0)+(u.sec?5000:0)-left)):null};
+  var J={k:k,nl:nl,t0:t0,btn:btn,known:known,ok:ok,m0:m0,B0:B0,dmg:dmg,hurt:hurt,heal:heal,pf:0,c:c,ch:['cut','sec','sh'].filter(function(x){return u[x]}).join(','),ms:twMv(B0)==='tide'?Math.max(0,Math.round((B0.tp||0)+(u.sec?5000:0)-left)):null};
   /* v227 後台先出好下一題（nq）：預估不會過關、不會倒下、難度也沒換，就 0.8 秒後直接出下一題，不等後台 */
   if(known&&nl&&nq&&nq.id&&nq.lv===nl&&(ok?B0.ghp-dmg>0:m0.h-hurt>0)){J.pf=1;J.nqId=nq.id;TWX.pfT=setTimeout(function(){twxPfShow(J)},c.big?1200:800)}
   if(TW.busy){TWX.qa=J;return}   /* 上一題還在送：這題排隊，等上一題回來再送 */
@@ -4842,8 +4852,8 @@ function twxSend(J){TWX.cur=J;var sq={a:'twa',k:J.k,nl:J.nl,pf:J.pf?1:0};if(J.ch
 function twxPfShow(J){TWX.pfT=0;if(!TWX.open||J.dead)return;if(J.done){twxPaint();return}
   var T=(TW.d||{}).tw||{},b=T.b,tm=T.team||{};if(!b||!b.nq||b.nq.id!==J.nqId)return;
   if(J.ok)b.ghp=Math.max(0,b.ghp-J.dmg);else{b.ghp=Math.min(b.gmx,b.ghp+J.heal);(tm.ord||[]).forEach(function(x){if(x.k===J.m0.k)x.h=Math.max(0,x.h-J.hurt)})}
-  if((b.g||{}).bt){T.cb=J.c.cb;if(T.ch)T.ch.on=J.c.on;b.sd=J.c.sd;b.sc=J.c.sc;if(b.g.tide)b.tp=J.c.tp}   /* v231 */
-  if(b.nq.gel)b.gel=b.nq.gel;b.q=b.nq;b.q.left=(b.g||{}).tide?b.tp:b.q.sec*1000;b.nq=null;b.qn=(b.qn||0)+1;TWX.pf=1;twxPaint()}
+  if((b.g||{}).bt){T.cb=J.c.cb;if(T.ch)T.ch.on=J.c.on;b.sd=J.c.sd;b.sc=J.c.sc;if(b.g.tide)b.tp=J.c.tp;twxMvNext(b,J)}   /* v231；v232 換招 */
+  if(b.nq.gel)b.gel=b.nq.gel;b.q=b.nq;b.q.left=twMv(b)==='tide'?b.tp:b.q.sec*1000;b.nq=null;b.qn=(b.qn||0)+1;TWX.pf=1;twxPaint()}
 function twxFail(J){J.dead=1;TWX.uc=null;TWX.used={};clearTimeout(TWX.pfT);TWX.pfT=0;TWX.pf=0;TWX.qa=null;var me=$('twMe');if(me)me.classList.remove('twx-charge');if(TWX.open)setTimeout(function(){if(TWX.open&&!TW.busy)twxNextQ()},1200)}
 function twxGot(J,j){var r=j.tw||{},nb=((TW.d||{}).tw||{}).b,tm=r.team||twTeamOf(),mw=(tm.ord||[]).filter(function(x){return x.k===(r.who||J.m0.k)})[0]||J.m0,btn=J.btn,B0=J.B0;J.done=1;
   if(J.dead){twPaint();cadPaint(TW.d);return}
@@ -5810,8 +5820,8 @@ function gemRefBtns(p,d){if(p.sh)return '<small>✨ 覺醒＋異色・已萃煉�
 /* v218 寶石萃取／合成／萃煉演出：按下立刻開演（水晶球蓄力＋專屬音樂），後台回來才揭曉；最少演 1.8 秒，後台慢就繼續轉；沒成功就自動收掉（錯誤提示照舊） */
 window.ISLE_DATA=function(){return MI.data&&!MI.fid&&MI.data.mine?MI.data:null};   /* v218 背包的神獸、寶石分頁直接用首頁現有的小島資料 */
 var GEMFX=null,GEM_COL={water:'#38bdf8',fire:'#f97316',wood:'#4ade80',metal:'#facc15',earth:'#d6a06b'};
-function gemMusic(on){var w=window.GBGM;
-  if(on){if(GEM_BGM)return;GEM_BGM=true;bgmStop();if(w&&SFX_ON&&!document.hidden){w.tempo(1);w.heart(false);w.start('gem')}return}
+function gemMusic(on,k){var w=window.GBGM;
+  if(on){if(GEM_BGM)return;GEM_BGM=true;bgmStop();if(w&&SFX_ON&&!document.hidden){w.tempo(1);w.heart(false);w.start(k||'gem')}return}
   if(!GEM_BGM)return;GEM_BGM=false;if(w)w.stop();setTimeout(function(){if(SFX_ON&&!GEM_BGM&&!document.hidden)bgmStart()},500)}
 function gemFxCss(){if(document.getElementById('gfx-css'))return;var st=document.createElement('style');st.id='gfx-css';st.textContent=
   '.gfx-ov{position:fixed;inset:0;z-index:19500;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 42%,rgba(76,29,149,.92),rgba(2,10,24,.98) 70%);animation:gfxFade .25s ease;-webkit-tap-highlight-color:transparent}'+
@@ -5839,42 +5849,116 @@ function gemFxCss(){if(document.getElementById('gfx-css'))return;var st=document
   '@keyframes gfxFlash{from{transform:scale(.2);opacity:1}to{transform:scale(1.6);opacity:0}}'+
   '@keyframes gfxShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}'+
   '@keyframes gfxSp{from{transform:translate(-50%,-50%) scale(.5);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2);opacity:0}}'+
-  '@media (prefers-reduced-motion:reduce){.gfx-ring,.gfx-orb,.gfx-in{animation:none}}';
+  /* v232 動手互動＋覺醒 */
+  '.gfx-ov{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}.gfx-stage{--p:0}.gfx-pet{display:block;font-style:normal;font-size:96px;line-height:1}.gfx-pet svg{display:block;width:150px;height:auto;overflow:visible}'+
+  '.gfx-glow{position:absolute;inset:-30px;border-radius:50%;background:radial-gradient(circle,var(--c),transparent 66%);opacity:calc(.15 + var(--p)*.75);transform:scale(calc(.7 + var(--p)*.6));pointer-events:none}'+
+  '.gfx-orb.hold{border:0;background:none;padding:18px;color:inherit;cursor:pointer;touch-action:none;z-index:2;font-size:calc(84px + var(--p)*26px);animation-duration:1.1s}.hold .gfx-orb.hold{animation:gfxShk .09s linear infinite;filter:drop-shadow(0 0 26px #fde047) brightness(calc(1 + var(--p)*.6))}.full .gfx-orb.hold{filter:drop-shadow(0 0 40px #fff) brightness(1.8)}.go .gfx-orb.hold{animation:gfxShk .06s linear infinite}'+
+  '.gfx-orb:focus{outline:none}.gfx-orb:focus-visible{outline:3px solid #fde047;border-radius:50%}'+
+  '.gfx-chg{position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(#fde047 calc(var(--p)*360deg),rgba(255,255,255,.14) 0);-webkit-mask:radial-gradient(circle,transparent 66%,#000 67%);mask:radial-gradient(circle,transparent 66%,#000 67%);pointer-events:none}'+
+  '.gfx-pg{position:absolute;right:4px;bottom:0;font-style:normal;font-size:44px;filter:drop-shadow(0 0 10px var(--c))}'+
+  '.gfx-core{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:3px dashed var(--c);background:radial-gradient(circle,var(--c),transparent 70%);opacity:calc(.45 + var(--p,0)*.55);transform:scale(calc(1 + var(--p,0)*.35));transition:transform .25s,opacity .25s;animation:gfxBlink 1.2s ease-in-out infinite alternate}'+
+  '.m-up .gfx-stage{margin:44px auto 72px}.m-up.done .gfx-stage{margin-bottom:24px}.gfx-tk{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;border:2px solid #fff;font-size:38px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;background:radial-gradient(circle at 35% 30%,#fff 0,var(--c) 45%,rgba(0,0,0,.45) 100%);box-shadow:0 0 22px var(--c);transform:translate(var(--x),var(--y));transition:transform .28s cubic-bezier(.3,1.4,.5,1),opacity .28s;touch-action:none;cursor:grab;z-index:3}'+
+  '.gfx-tk.a{--x:-112px;--y:-72px}.gfx-tk.b{--x:112px;--y:-72px}.gfx-tk.c{--x:0px;--y:128px}.gfx-tk.drag{transition:none;z-index:4;cursor:grabbing;box-shadow:0 0 40px var(--c)}.gfx-tk.in{opacity:0;pointer-events:none}'+
+  '.gfx-gem.pet{width:190px;height:190px;margin:-95px 0 0 -95px}'+
+  '.gfx-pil{position:absolute;left:50%;top:-60vh;bottom:12px;width:150px;margin-left:-75px;background:linear-gradient(90deg,transparent,var(--c),#fff,var(--c),transparent);opacity:0;transform:scaleX(.1);transition:opacity .5s,transform 1.6s cubic-bezier(.6,0,.4,1);pointer-events:none;border-radius:0 0 75px 75px}.rise .gfx-pil{opacity:.85;transform:scaleX(1)}.awk .gfx-pil{opacity:.28;transform:scaleX(1.5)}'+
+  '.m-aw .gfx-stage{margin-top:40px}.gfx-aw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);cursor:pointer;touch-action:manipulation;z-index:2}.gfx-aw .gfx-pet svg{width:170px}.rise .gfx-aw{animation:gfxShk .08s linear infinite;filter:brightness(calc(1 + var(--p)*7)) saturate(calc(1 - var(--p)*.9)) drop-shadow(0 0 24px #fff)}.awk .gfx-aw{animation:gfxAw .8s cubic-bezier(.2,1.6,.4,1);filter:drop-shadow(0 0 22px var(--c))}.awk .gfx-aw .gfx-pet svg{width:200px}'+
+  '.gfx-cr{position:absolute;left:50%;top:-66px;font-size:52px;line-height:1;margin-left:-26px;animation:gfxCr .9s .25s cubic-bezier(.3,1.5,.5,1) both;filter:drop-shadow(0 0 14px #fde047)}'+
+  '.gfx-mt{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;font-size:30px;line-height:34px;font-style:normal;opacity:0;animation:gfxMt .62s ease-in both;z-index:3;pointer-events:none}'+
+  '@keyframes gfxShk{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(calc(-50% + 2px),calc(-50% - 2px))}75%{transform:translate(calc(-50% - 2px),calc(-50% + 2px))}}@keyframes gfxBlink{from{filter:brightness(.8)}to{filter:brightness(1.5)}}'+
+  '@keyframes gfxMt{0%{transform:translate(var(--x),var(--y)) scale(.4);opacity:0}25%{transform:translate(var(--x),var(--y)) scale(1.15);opacity:1}100%{transform:translate(0,0) scale(.3);opacity:0}}@keyframes gfxAw{from{transform:translate(-50%,-50%) scale(.3) rotate(-12deg)}}@keyframes gfxCr{from{transform:translateY(-170px) rotate(-40deg);opacity:0}}'+
+  '@media (prefers-reduced-motion:reduce){.gfx-ring,.gfx-orb,.gfx-orb.hold,.gfx-in,.gfx-aw,.gfx-core{animation:none!important}}';
   document.head.appendChild(st)}
-function gemShow(mode,key){   /* mode：x＝萃取、up＝合成、ref＝萃煉；key＝這個動作在 mineAct 佇列裡的 key */
-  var noop={done:function(){},close:function(){}};
+/* v232 動手的感覺：震動（Android；iPhone 沒有就略過）、蓄力聲（越滿音越高） */
+function gemVib(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+function gemHum(){var a=SFX_ON?ac():null,o=null,o2=null,g=null;
+  return {on:function(){if(!a||o)return;try{o=a.createOscillator();o2=a.createOscillator();g=a.createGain();o.type='sine';o2.type='triangle';g.gain.setValueAtTime(.0001,a.currentTime);g.gain.linearRampToValueAtTime(.09,a.currentTime+.12);o.connect(g);o2.connect(g);g.connect(a.destination);o.start();o2.start()}catch(e){o=null}},
+    set:function(p){if(!o)return;var t=a.currentTime;o.frequency.setTargetAtTime(150+p*p*730,t,.05);o2.frequency.setTargetAtTime(301+p*p*1465,t,.05)},
+    off:function(){if(!o)return;try{var t=a.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(.0001,t,.06);o.stop(t+.4);o2.stop(t+.4)}catch(e){}o=o2=g=null}}}
+function gemSpin(ov,r){[].forEach.call(ov.querySelectorAll('.gfx-ring'),function(x){try{x.getAnimations().forEach(function(a){a.playbackRate=r})}catch(e){}})}
+function gemSparks(ov,c,n){var st=ov.querySelector('.gfx-stage'),h='';n=n||14;for(var i=0;i<n;i++){var a=i/n*Math.PI*2+Math.random()*.3,r=90+Math.random()*50;h+='<i class="gfx-sp" style="--dx:'+Math.round(Math.cos(a)*r)+'px;--dy:'+Math.round(Math.sin(a)*r)+'px;color:'+c+'">'+(i%3?'✦':'✨')+'</i>'}
+  var d=document.createElement('div');d.innerHTML=h;while(d.firstChild){(function(e){st.appendChild(e);setTimeout(function(){e.remove()},1150)})(d.firstChild)}}
+function gemPetArt(p,o){o=o||{};try{return '<i class="gfx-pet">'+petArt(p.k,petStageP(p),{sh:o.sh!=null?o.sh:p.sh,aw:o.aw!=null?o.aw:p.aw})+'</i>'}catch(e){return '<i class="gfx-pet">'+((ANI[p.k]||['🐲'])[0])+'</i>'}}
+function gemShow(mode,key,opt){   /* mode：x＝萃取、up＝合成、ref＝萃煉；key＝這個動作在 mineAct 佇列裡的 key；opt：up＝{el,lv}、ref＝{pet,el} */
+  var noop={done:function(){},close:function(){}};opt=opt||{};
   if(MI_FAST.queue.some(function(x){return x.key===key}))return noop;
   if(GEMFX)GEMFX.close();gemFxCss();
-  var ov=document.createElement('div');ov.className='gfx-ov';ov.setAttribute('role','dialog');
-  ov.innerHTML='<div class="gfx-box"><div class="gfx-stage"><div class="gfx-ring"></div><div class="gfx-ring r2"></div><div class="gfx-orb">'+(mode==='ref'?'💠':'🔮')+'</div>'+
-    (mode==='up'?'<i class="gfx-in a">🔮</i><i class="gfx-in b">🔮</i><i class="gfx-in c">🔮</i>':'')+'</div>'+
-    '<p class="gfx-t">'+(mode==='x'?'萃取中…':mode==='up'?'合成中…':'萃煉中…')+'</p><p class="gfx-st"></p><p class="gfx-s">'+(mode==='ref'?'五行之力正在流進神獸…':'五行之力正在凝聚…')+'</p><button class="gfx-ok" type="button" hidden>好</button></div>';
+  var ov=document.createElement('div'),E=GEM_EL[opt.el]||['🔮',''],EC=GEM_COL[opt.el]||'#c084fc',up=mode==='up';ov.className='gfx-ov m-'+mode;ov.setAttribute('role','dialog');
+  ov.innerHTML='<div class="gfx-box"><div class="gfx-stage" style="--c:'+EC+'"><div class="gfx-glow"></div><div class="gfx-ring"></div><div class="gfx-ring r2"></div>'+
+    (up?'<div class="gfx-core"></div>'+['a','b','c'].map(function(x,i){return '<button class="gfx-tk '+x+'" type="button" data-i="'+i+'" aria-label="放進法陣：'+gemName(opt.el,opt.lv)+'">'+E[0]+'</button>'}).join('')
+      :'<div class="gfx-chg"></div><button class="gfx-orb hold" type="button" aria-label="按住蓄力">'+(mode==='ref'&&opt.pet?gemPetArt(opt.pet)+'<i class="gfx-pg">'+E[0]+'</i>':mode==='ref'?'💠':'🔮')+'</button>')+'</div>'+
+    '<p class="gfx-t" aria-live="polite">'+(up?'👆 把 3 顆寶石拖進法陣':mode==='ref'?'👇 按住神獸，灌注五行之力':'👇 按住水晶球蓄力')+'</p><p class="gfx-st"></p><p class="gfx-s">'+(up?'用點的也可以':'蓄滿後放開')+'</p><button class="gfx-ok" type="button" hidden>好</button></div>';
   document.body.appendChild(ov);
-  var t0=Date.now(),res=null,shown=false,closed=false,gone=0,MIN=1800;
-  gemMusic(true);playSfx('gemcharge');
-  function close(){if(closed)return;closed=true;clearInterval(watch);clearInterval(waitT);ov.classList.add('out');setTimeout(function(){ov.remove()},260);gemMusic(false);if(GEMFX===api)GEMFX=null}
-  function sparks(c){var st=ov.querySelector('.gfx-stage'),h='';for(var i=0;i<14;i++){var a=i/14*Math.PI*2,r=90+Math.random()*40;h+='<i class="gfx-sp" style="--dx:'+Math.round(Math.cos(a)*r)+'px;--dy:'+Math.round(Math.sin(a)*r)+'px;color:'+c+'">'+(i%3?'✦':'✨')+'</i>'}st.insertAdjacentHTML('beforeend','<div class="gfx-flash"></div>'+h)}
+  var t0=Date.now(),idle=t0,t1=0,res=null,shown=false,closed=false,gone=0,acted=false,hum=gemHum(),p=0,held=false,auto=false,fullAt=0,lastVib=0,left=3,autoAt=0;
+  var $q=function(s){return ov.querySelector(s)},say=function(a,b){$q('.gfx-t').textContent=a;if(b!=null)$q('.gfx-s').textContent=b};
+  gemMusic(true);playSfx('gemwait');
+  function close(){if(closed)return;closed=true;hum.off();clearInterval(watch);clearInterval(waitT);clearInterval(loop);ov.classList.add('out');setTimeout(function(){ov.remove()},260);gemMusic(false);if(GEMFX===api)GEMFX=null}
+  function finish(){if(acted||closed)return;acted=true;t1=Date.now();clearInterval(loop);hum.off();ov.classList.add('go');gemSpin(ov,5);playSfx('gemgo');gemVib([30,30,60]);say(mode==='x'?'萃取中…':up?'合成中…':'萃煉中…',mode==='ref'?'五行之力正在流進神獸…':'五行之力正在凝聚…')}
+  /* 萃取、萃煉：按住蓄力 */
+  function press(){if(acted||up)return;held=true;idle=Date.now();hum.on();ov.classList.add('hold')}
+  function release(){if(!held)return;held=false;idle=Date.now();ov.classList.remove('hold');if(acted)return;if(p>=1)finish();else{hum.off();say('👇 再按住，還差 '+Math.ceil((1-p)*100)+'%')}}
+  var orb=$q('.gfx-orb.hold');
+  if(orb){orb.addEventListener('pointerdown',function(e){e.preventDefault();try{orb.setPointerCapture(e.pointerId)}catch(x){}auto=false;press()});
+    ['pointerup','pointercancel','lostpointercapture'].forEach(function(n){orb.addEventListener(n,release)});
+    orb.addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();press()}});orb.addEventListener('keyup',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();release()}})}
+  ov.addEventListener('contextmenu',function(e){e.preventDefault()});
+  /* 合成：拖（或點）3 顆寶石進法陣 */
+  function absorb(b){if(b.dataset.in||closed)return;b.dataset.in=1;idle=Date.now();left--;b.style.transform='translate(0,0) scale(.2)';b.classList.add('in');var n=3-left;
+    $q('.gfx-core').style.setProperty('--p',n/3);gemSpin(ov,1+n*1.3);gemSparks(ov,EC,7);gemVib(20+n*15);if(SFX_ON)[523.25,659.25,783.99].slice(0,n).forEach(function(f,i){tone(f*(n===3?2:1),0,.35,'triangle',.09,i*.05)});
+    if(left)say('👆 還要 '+left+' 顆');else setTimeout(finish,380)}
+  [].forEach.call(ov.querySelectorAll('.gfx-tk'),function(b){var sx=0,sy=0,mv=0,on=false,hx=0,hy=0;
+    b.addEventListener('pointerdown',function(e){if(b.dataset.in)return;e.preventDefault();idle=Date.now();on=true;mv=0;sx=e.clientX;sy=e.clientY;var cs=getComputedStyle(b);hx=parseFloat(cs.getPropertyValue('--x'));hy=parseFloat(cs.getPropertyValue('--y'));b.classList.add('drag');try{b.setPointerCapture(e.pointerId)}catch(x){}});
+    b.addEventListener('pointermove',function(e){if(!on||b.dataset.in)return;idle=Date.now();var dx=e.clientX-sx,dy=e.clientY-sy;mv=Math.max(mv,Math.abs(dx)+Math.abs(dy));b.style.transform='translate('+(hx+dx)+'px,'+(hy+dy)+'px) scale(1.15)';if(mv>10&&Math.hypot(hx+dx,hy+dy)<46){on=false;b.classList.remove('drag');absorb(b)}});
+    var end=function(){if(!on)return;on=false;b.classList.remove('drag');if(mv<=10)absorb(b);else if(!b.dataset.in)b.style.transform=''};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);
+    b.addEventListener('click',function(e){if(e.detail===0)absorb(b)})});
+  var loop=setInterval(function(){var now=Date.now();
+    if(!held&&!auto&&now-idle>5000)auto=true;   /* 5 秒沒動手：自動完成 */
+    if(up){if(auto&&now-autoAt>420){autoAt=now;var nb=$q('.gfx-tk:not(.in)');if(nb)absorb(nb)}return}
+    if(auto&&!held)press();
+    if(!held)return;
+    p=Math.min(1,p+.04/1.5);hum.set(p);gemSpin(ov,1+p*5);var st=$q('.gfx-stage');st.style.setProperty('--p',p);
+    if(now-lastVib>320-p*230){lastVib=now;gemVib(8+Math.round(p*22))}
+    if(p<1)say('蓄力中… '+Math.round(p*100)+'%','越滿越亮，蓄滿後放開');
+    else{if(!fullAt){fullAt=now;ov.classList.add('full');say('✨ 放開！','');gemSparks(ov,'#fde047',10)}if(auto?now-fullAt>250:now-fullAt>1600){held=false;finish()}}},40);
   function show(){if(shown||closed)return;shown=true;clearInterval(waitT);
-    var r=res,st=ov.querySelector('.gfx-stage'),orb=ov.querySelector('.gfx-orb'),T=ov.querySelector('.gfx-t'),S=ov.querySelector('.gfx-s'),ST=ov.querySelector('.gfx-st'),big=false;
-    if(orb)orb.remove();[].forEach.call(ov.querySelectorAll('.gfx-in'),function(x){x.remove()});ov.classList.add('done');
+    var r=res,st=$q('.gfx-stage'),T=$q('.gfx-t'),S=$q('.gfx-s'),ST=$q('.gfx-st'),big=false;
+    [].forEach.call(ov.querySelectorAll('.gfx-orb,.gfx-tk,.gfx-core,.gfx-chg'),function(x){x.remove()});ov.classList.add('done');gemSpin(ov,1);st.insertAdjacentHTML('beforeend','<div class="gfx-flash"></div>');
     if(mode==='ref'){
-      if(r.ok){st.insertAdjacentHTML('beforeend','<div class="gfx-gem rb">🌈</div>');sparks('#f0abfc');T.textContent='🌈 萃煉成功！';S.textContent='變成 👑✨ 覺醒＋異色神獸，五行塔多 1 顆心、攻擊 +1';big=true}
+      if(r.ok){st.insertAdjacentHTML('beforeend',opt.pet?'<div class="gfx-gem rb pet">'+gemPetArt(opt.pet,{sh:1,aw:1})+'</div>':'<div class="gfx-gem rb">🌈</div>');gemSparks(ov,'#f0abfc',22);T.textContent='🌈 萃煉成功！';S.textContent='變成 👑✨ 覺醒＋異色神獸，五行塔多 1 顆心、攻擊 +1';big=true}
       else{st.insertAdjacentHTML('beforeend','<div class="gfx-gem bad">💨</div>');T.textContent='💨 萃煉失敗';S.textContent='寶石碎掉了，神獸沒事。用更高等的寶石更容易成功';ov.classList.add('fail')}
     }else{
       var e=GEM_EL[r.el]||['🔮',''],c=GEM_COL[r.el]||'#c084fc';big=r.lv>=3;
-      st.insertAdjacentHTML('beforeend','<div class="gfx-gem" style="--c:'+c+'">'+e[0]+'</div>');sparks(c);
-      T.textContent=(mode==='up'?'合成出 ':'萃取到 ')+gemName(r.el,r.lv)+'！';ST.textContent='★★★★★'.slice(0,Math.max(1,Math.min(5,r.lv||1)));
-      S.textContent=big?'🎉 大成功！高等寶石萃煉異色的成功率更高':(mode==='up'?'等級提升了':'3 顆同屬性同等級可以合成高一級')}
-    playSfx(mode==='ref'&&!r.ok?'gemfail':big?'gembig':'gemwin');
-    var ok=ov.querySelector('.gfx-ok');ok.hidden=false;setTimeout(function(){try{ok.focus()}catch(e){}},50)}
+      st.insertAdjacentHTML('beforeend','<div class="gfx-gem" style="--c:'+c+'">'+e[0]+'</div>');gemSparks(ov,c,big?24:14);
+      T.textContent=(up?'合成出 ':'萃取到 ')+gemName(r.el,r.lv)+'！';ST.textContent='★★★★★'.slice(0,Math.max(1,Math.min(5,r.lv||1)));
+      S.textContent=big?'🎉 大成功！高等寶石萃煉異色的成功率更高':(up?'等級提升了':'3 顆同屬性同等級可以合成高一級')}
+    playSfx(mode==='ref'&&!r.ok?'gemfail':big?'gembig':'gemwin');gemVib(mode==='ref'&&!r.ok?[180]:big?[40,40,40,40,180]:[40,40,80]);
+    var ok=$q('.gfx-ok');ok.hidden=false;setTimeout(function(){try{ok.focus()}catch(e){}},50)}
   var watch=setInterval(function(){
-    if(res){if(Date.now()-t0>=MIN)show();return}
+    if(res){if(acted&&Date.now()-t1>=700)show();return}
     if(!MI_FAST.running&&!MI_FAST.queue.some(function(x){return x.key===key})){if(!gone)gone=Date.now();else if(Date.now()-gone>500)close()}else gone=0;
-    if(Date.now()-t0>30000)close()},150);
-  var waitT=setInterval(function(){if(!res&&Date.now()-t0>=MIN)playSfx('gemwait')},1500);
+    if(Date.now()-t0>30000)close()},100);
+  var waitT=setInterval(function(){if(acted&&!res)playSfx('gemwait')},1500);
   ov.addEventListener('click',function(e){if(shown&&(e.target===ov||e.target.closest('.gfx-ok')))close()});
-  var api={close:close,done:function(r,msg){if(closed){if(msg)toast(msg);return}res=r||{};if(Date.now()-t0>=MIN)show()}};
+  var api={close:close,done:function(r,msg){if(closed){if(msg)toast(msg);return}res=r||{}}};
   GEMFX=api;return api}
+/* v232 神獸覺醒演出：材料飛進光柱 → 神獸發光震動 → 變身戴皇冠 → 號角。神獸被點會冒火花 */
+function awShow(pet,cost){var noop={close:function(){}};if(GEMFX)GEMFX.close();gemFxCss();
+  var ov=document.createElement('div'),EC=GEM_COL[gemElOf(pet.k)]||'#fbbf24',closed=false,tm=[],fin=false,L=[],i;cost=cost||{};ov.className='gfx-ov m-aw';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','神獸覺醒');
+  for(i=0;i<Math.min(10,cost.bfruit||10);i++)L.push('🍑');for(i=0;i<Math.min(5,cost.shard||3);i++)L.push('🧩');for(i=0;i<Math.min(6,cost.dia||5);i++)L.push('💎');
+  ov.innerHTML='<div class="gfx-box"><div class="gfx-stage" style="--c:'+EC+'"><div class="gfx-glow"></div><div class="gfx-pil"></div><div class="gfx-ring"></div><div class="gfx-ring r2"></div>'+
+    L.map(function(x,j){var a=j/L.length*Math.PI*2*1.6,r=150+j%3*18;return '<i class="gfx-mt" style="--x:'+Math.round(Math.cos(a)*r)+'px;--y:'+Math.round(Math.sin(a)*r)+'px;animation-delay:'+(j*.085).toFixed(2)+'s">'+x+'</i>'}).join('')+
+    '<div class="gfx-aw">'+gemPetArt(pet,{aw:0})+'</div></div><p class="gfx-t" aria-live="polite">獻上材料…</p><p class="gfx-s">'+esc(pet.n||'')+' 準備覺醒</p><button class="gfx-ok" type="button" hidden>好</button></div>';
+  document.body.appendChild(ov);gemMusic(true,'awaken');
+  var $q=function(s){return ov.querySelector(s)},at=function(ms,f){tm.push(setTimeout(function(){if(!closed)f()},reduce?Math.min(ms,600):ms))},hum=gemHum(),TT=L.length*85+450,ch=null;
+  L.forEach(function(x,j){at(j*85+420,function(){if(SFX_ON)tone(523.25*Math.pow(2,j/12),0,.16,'triangle',.06);if(j%3===0)gemVib(12)})});
+  at(TT,function(){ov.classList.add('rise');$q('.gfx-t').textContent='力量正在甦醒…';playSfx('awrise');hum.on();var p=0,n=0;ch=setInterval(function(){p=Math.min(1,p+.025);hum.set(p);gemSpin(ov,1+p*6);$q('.gfx-stage').style.setProperty('--p',p);if(++n%6===0)gemVib(10+p*30)},45)});
+  at(TT+2000,function(){fin=true;clearInterval(ch);hum.off();ov.classList.remove('rise');ov.classList.add('done','awk');gemSpin(ov,1.5);var st=$q('.gfx-stage');$q('.gfx-aw').innerHTML=gemPetArt(pet,{aw:1})+'<b class="gfx-cr">👑</b>';st.insertAdjacentHTML('beforeend','<div class="gfx-flash"></div>');gemSparks(ov,EC,26);
+    $q('.gfx-t').textContent='🔥 '+(pet.n||'神獸')+' 覺醒了！';$q('.gfx-s').innerHTML='島上技能加倍<br>五行塔 ❤️ 心 +2、⚔️ 攻擊 +1';playSfx('awboom');gemVib([60,40,60,40,220])});
+  at(TT+2500,function(){gemSparks(ov,'#fde047',18)});
+  at(TT+2900,function(){var ok=$q('.gfx-ok');ok.hidden=false;try{ok.focus()}catch(e){}});
+  function close(){if(closed)return;closed=true;tm.forEach(clearTimeout);clearInterval(ch);hum.off();ov.classList.add('out');setTimeout(function(){ov.remove()},260);gemMusic(false);if(GEMFX===api)GEMFX=null}
+  ov.addEventListener('pointerdown',function(e){if(e.target.closest('.gfx-aw')){gemSparks(ov,EC,6);gemVib(15);if(SFX_ON)tone(1046.5+Math.random()*900,0,.2,'sine',.06)}});
+  ov.addEventListener('click',function(e){if(fin&&!$q('.gfx-ok').hidden&&(e.target===ov||e.target.closest('.gfx-ok')))close()});
+  var api={close:close,done:function(){}};GEMFX=api;return api}
 function gemPanel(d,tl){var GR=gemRule(),GU=d.gu||{},G=(d.gem||{}).g||{},n=(d.gem||{}).n||0,R=MI.data&&MI.data.rules||{};
   var o='<h4>🔮 五行寶石萃煉</h4>';
   if(tl<2)return o+'<p class="mi-note">🔒 五行神殿升到 Lv2 就能萃取五行寶石。</p>';
@@ -6110,9 +6194,9 @@ pBody.addEventListener('click',function(e){
   if(t.dataset.gemx!=null){var GR=gemRule();if(miNo((COINS.get().dia||0)<GR.dia&&'⚠️ 💎 鑽石不夠，還缺 ×'+(GR.dia-(COINS.get().dia||0)),t))return;if(!gAsk(t,'用 ✨ 結界砂 ×'+GR.sand+'＋💎 ×'+GR.dia+' 萃取 1 顆五行寶石？',{icon:'🔮',yes:'萃取'}))return;
      var gx=gemShow('x','gemx:');mineAct({a:'gemx'},t,function(j){var g=j&&j.got;if(g&&g.k==='gem')gx.done({el:g.el,lv:g.lv},'🔮 萃取到 '+gemName(g.el,g.lv)+'！');else gx.close()});return}
    if(t.dataset.gemup){var gp=t.dataset.gemup.split('.');if(!gAsk(t,'用 3 顆 '+gemName(gp[0],+gp[1])+' 合成 1 顆 '+gemName(gp[0],+gp[1]+1)+'？',{icon:'🔮',yes:'合成'}))return;
-     var gu2=gemShow('up','gemup:');mineAct({a:'gemup',el:gp[0],lv:+gp[1]},t,function(j){var g=j&&j.got;if(g)gu2.done({el:g.el,lv:g.lv},'✨ 合成出 '+gemName(g.el,g.lv)+'！');else gu2.close()});return}
+     var gu2=gemShow('up','gemup:',{el:gp[0],lv:+gp[1]});mineAct({a:'gemup',el:gp[0],lv:+gp[1]},t,function(j){var g=j&&j.got;if(g)gu2.done({el:g.el,lv:g.lv},'✨ 合成出 '+gemName(g.el,g.lv)+'！');else gu2.close()});return}
    if(t.dataset.gemref){var rp=t.dataset.gemref.split('|'),GR2=gemRule();if(!gAsk(t,'用這顆寶石萃煉？',{icon:'✨',sub:'成功率 '+GR2.ref[+rp[1]]+'%，失敗寶石會消失、神獸不變。',yes:'萃煉'}))return;
-     var gr2=gemShow('ref','gemref:'+rp[0]);mineAct({a:'gemref',id:rp[0],lv:+rp[1]},t,function(j){var g=j&&j.got;if(!g){gr2.close();return}gr2.done({ok:!!g.ok},g.ok?'🌈 萃煉成功！變成覺醒＋異色神獸':'💨 萃煉失敗，寶石碎掉了，神獸沒事')});return}
+     var rpt=((MI.data&&MI.data.pets)||[]).filter(function(x){return x.id===rp[0]})[0],gr2=gemShow('ref','gemref:'+rp[0],{pet:rpt?{k:rpt.k,lv:rpt.lv,n:rpt.n,aw:1,sh:0}:null,el:rpt?gemElOf(rpt.k):''});mineAct({a:'gemref',id:rp[0],lv:+rp[1]},t,function(j){var g=j&&j.got;if(!g){gr2.close();return}gr2.done({ok:!!g.ok},g.ok?'🌈 萃煉成功！變成覺醒＋異色神獸':'💨 萃煉失敗，寶石碎掉了，神獸沒事')});return}
    if(t.dataset.gbuysand!=null){var sdc=(MI.data&&MI.data.rules&&MI.data.rules.sandDia)||3;if(miNo((COINS.get().dia||0)<sdc&&'⚠️ 💎 鑽石不夠，還缺 ×'+(sdc-(COINS.get().dia||0)),t))return;if(!gAsk(t,'花 💎 '+sdc+' 換 1 把五行結界砂？',{icon:'✨',yes:'換'}))return;
     fastAct({a:'buysand'},t,function(dd,w){w.dia=Math.max(0,(w.dia||0)-sdc);if(dd.gu)dd.gu.sand=(dd.gu.sand||0)+1},function(){fxAt(t,['✨','🔮']);playSfx('chest');toast('✨ 換到 1 把五行結界砂')});return}
   var d=t.dataset,patId=null;
@@ -6165,8 +6249,9 @@ pBody.addEventListener('click',function(e){
   if(d.awaken){var wi=d.awaken,wd=MI.data||{},wc=(wd.rules||{}).awCost||{bfruit:10,shard:3,dia:5,any:1},wp=(wd.pets||[]).filter(function(p){return p.id===wi})[0],WP=['head','body','foot'];if(!wp||wp.aw)return;
     var wn=(wd.bfr||0)<wc.bfruit?'🍑 神獸果 ×'+(wc.bfruit-(wd.bfr||0)):(wc.any?awShN(wd.bsh,wp.k)<wc.shard:WP.some(function(x){return ((wd.bsh||{})[wp.k+'.'+x]||0)<wc.shard}))?(wc.any?'同種碎片 ×'+(wc.shard-awShN(wd.bsh,wp.k))+'（不分頭、身、腳）':'同種碎片（頭、身、腳各 ×'+wc.shard+'）'):(COINS.get().dia||0)<wc.dia?'💎 鑽石 ×'+(wc.dia-(COINS.get().dia||0)):'';
     if(miNo(wn&&'⚠️ 材料不夠，還缺 '+wn,t))return;if(!gAsk(t,'確定要讓這隻神獸覺醒嗎？',{icon:'🔥',sub:'會用掉神獸果、碎片和鑽石。覺醒一定成功。',yes:'覺醒'}))return;
+    var awP={k:wp.k,lv:wp.lv,n:wp.n,sh:wp.sh,aw:0},awV=null;   /* v232 覺醒全螢幕演出 */
     fastAct({a:'awaken',id:wi},t,function(dd,w){(dd.pets||[]).forEach(function(p){if(p.id===wi)p.aw=1});(dd.cx=dd.cx||{})[wp.k+'.aw']=1;needUse(dd,w,'bfruit',wc.bfruit);w.dia=Math.max(0,(w.dia||0)-wc.dia);
-      [dd.bsh,w.bt&&w.bt.sh].forEach(function(b,i,A){if(b&&(!i||b!==A[0])){if(wc.any)awShUse(b,wp.k,wc.shard);else WP.forEach(function(x){b[wp.k+'.'+x]=Math.max(0,(b[wp.k+'.'+x]||0)-wc.shard)})}})},function(){fxAt(t,['🔥','✨','👑','🎉']);playSfx('chest');toast('🔥 覺醒成功！技能加倍，五行塔多 2 顆心')});return}
+      [dd.bsh,w.bt&&w.bt.sh].forEach(function(b,i,A){if(b&&(!i||b!==A[0])){if(wc.any)awShUse(b,wp.k,wc.shard);else WP.forEach(function(x){b[wp.k+'.'+x]=Math.max(0,(b[wp.k+'.'+x]||0)-wc.shard)})}})},function(){awV=awShow(awP,wc)},null,function(){if(awV)awV.close()});return}
   if(d.collect){var ck=d.collect,cv=MI.data&&facView(MI.data,ck),ci=FACI[ck];if(!cv||!cv.n||!ci){toast('⏳ 還沒有產出，再等一下');return}
     fastAct({a:'collect',k:ck},t,function(dd,w){var f=dd.fac&&dd.fac[ck],el=Date.now()-MI.at;if(f){f.nx=(cv.n>=cv.cap?f.per:cv.nx)+el;f.n=0}if(w.bag)w.bag[ci[3]]=(w.bag[ci[3]]||0)+cv.n},function(){fxAt(t,[ci[2],ci[2],'✨','🧺']);playSfx('candy');toast('🧺 '+ci[1]+'：收到 '+ci[2]+' '+COSTN[ci[3]]+' ×'+cv.n)});return}
   if(d.chop!=null){var id=d.chop;fastAct({a:'chopwood',id:id},t,function(dd,w){(dd.wild||[]).forEach(function(x){if(String(x.id)===id){x.stage=0;x.count=(x.count||0)+1}});if(w.bag)w.bag.wood=(w.bag.wood||0)+3;w.tres=(w.tres||0)+3},function(){fxAt(t,['🪵','🪵','✨']);playSfx('candy');toast('🪓 採收木材 ×3')});return}
@@ -7066,6 +7151,10 @@ var SFX={
     [[392,.95,.16],[493.88,1.11,.16],[587.33,1.27,.16],[783.99,1.43,.5]].forEach(function(n){tone(n[0],0,n[2],'triangle',.1,n[1])});tone(1174.66,0,.4,'sine',.03,1.5)},
   /* v218 寶石：gemcharge＝蓄力（越轉越亮）；gemwait＝後台還沒回覆的叮咚；gemwin＝揭曉；gembig＝Lv3 以上或萃煉成功；gemfail＝碎掉 */
   gemcharge:function(){tone(110,220,1.7,'sine',.12);tone(330,1320,1.6,'triangle',.035);noise(1.5,2500,.035);[880,1046.5,1318.51,1568,1760,2093].forEach(function(f,i){tone(f,0,.18,'sine',.045,.2+i*.23)})},
+  /* v232 放開蓄力、覺醒蓄勢、覺醒爆發 */
+  gemgo:function(){tone(300,1800,.45,'sine',.1);noise(.45,3200,.07);tone(90,45,.4,'sine',.16,.1)},
+  awrise:function(){tone(55,110,2,'sine',.18);tone(82.4,164.8,2,'triangle',.07);noise(1.9,700,.07);[0,.5,.9,1.2,1.45,1.65,1.8].forEach(function(d){tone(95,48,.22,'sine',.22,d)})},
+  awboom:function(){tone(90,28,1.1,'sine',.34);noise(.9,300,.2);noise(1.2,6000,.06);[[523.25,0],[659.25,.12],[783.99,.24],[1046.5,.36]].forEach(function(x){tone(x[0],0,.5,'sawtooth',.06,x[1]);tone(x[0],0,.6,'triangle',.1,x[1])});[523.25,659.25,783.99,1046.5,1318.5].forEach(function(f){tone(f,0,1.6,'triangle',.07,.55);tone(f,0,1.2,'sawtooth',.022,.55)});[2093,2637,3136,4186].forEach(function(f,i){tone(f,0,.6,'sine',.035,.7+i*.09)})},
   gemwait:function(){tone(82.41,98,.5,'sine',.1);tone(1318.51,0,.25,'sine',.04);tone(1760,0,.25,'sine',.03,.12)},
   gemwin:function(){noise(.4,5000,.06);[1046.5,1318.51,1568,2093].forEach(function(f,i){tone(f,0,.4,'triangle',.09,i*.08)});tone(2637,0,.8,'sine',.04,.35)},
   gembig:function(){SFX.sumwin();[2093,2349.32,2637,3135.96].forEach(function(f,i){tone(f,0,.3,'sine',.03,.2+i*.1)})},
