@@ -271,6 +271,10 @@
     '.cw-tabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:-22px;z-index:7;margin:6px -20px 0;padding:8px 14px;background:#0b4660;border-bottom:1px solid rgba(255,209,102,.25);scrollbar-width:none}.cw-tabs::-webkit-scrollbar{display:none}' +
     '.cw-tabs button{flex:0 0 auto;padding:7px 12px;border-radius:999px;border:1.5px solid rgba(255,209,102,.4);background:rgba(255,255,255,.06);color:#fff8e7;font:700 14px "Noto Sans TC",sans-serif;cursor:pointer;white-space:nowrap}.cw-tabs button.on{background:#ffd166;color:#3b2500;border-color:#ffd166}' +
     '.cw-pl{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1)}.cw-pl:first-of-type{border-top:0}.cw-pl>i{flex:0 0 46px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:30px}.cw-pl>i svg{width:46px;height:46px}.cw-pl b{color:#ffd166}.cw-pl small{display:block;margin:0;font-size:12.5px;color:#b9d8e4}' +
+    /* v235 背包的神獸數值卡 */
+    '.cw-bst{padding:12px 0;border-top:1px solid rgba(255,255,255,.1)}.cw-bst:first-of-type{border-top:0}.cw-bst .cw-pl{padding:0;border:0}.cw-bst .cw-pl>i{flex-basis:72px;width:72px;height:60px;font-size:46px}.cw-star{display:block;color:#ffd166;font-size:14px;letter-spacing:2px;line-height:1.5}.cw-star em{font-style:normal;opacity:.3}' +
+    '.cw-bar{height:9px;margin:3px 0 7px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden}.cw-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4ade80,#b6ff8a)}.cw-bar.af i{background:linear-gradient(90deg,#ff8fb1,#ffc1d6)}' +
+    '.cw-ln{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:13px;color:#b9d8e4}.cw-ln b{color:#fff8e7;font-size:15px}.cw-kv{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:13px;color:#b9d8e4}.cw-kv span{display:flex;justify-content:space-between}.cw-kv b{color:#fff8e7}' +
     '.cw-tag{display:inline-block;margin-left:4px;padding:0 7px;border-radius:999px;font:700 11.5px/19px sans-serif;background:rgba(255,209,102,.18);color:#ffd166}.cw-tag.sh{background:rgba(240,171,252,.2);color:#f5d0fe}' +
     '.cw-gem{display:grid;grid-template-columns:64px repeat(5,1fr);gap:4px;text-align:center;font-size:14px}.cw-gem>*{padding:6px 2px;border-radius:9px;background:rgba(0,0,0,.2)}.cw-gem .h{background:none;color:#b9d8e4;font-size:12px}.cw-gem .z{opacity:.35}.cw-gem b{color:#ffd166}' +
     '.cw-trade button{padding:8px 6px;border-radius:12px;border:1.5px solid rgba(255,209,102,.45);background:rgba(255,209,102,.08);color:#fff8e7;font:700 13.5px "Noto Sans TC",sans-serif;cursor:pointer}' +
@@ -739,20 +743,35 @@
         }
         var PNAME = { hamster: ['🐹', '倉鼠'], rabbit: ['🐰', '兔兔'], turtle: ['🐢', '烏龜'], dog: ['🐶', '狗狗'], cat: ['🐱', '貓貓'], parrot: ['🦜', '鸚鵡'], fox: ['🦊', '狐狸'], panda: ['🐼', '熊貓'] };
         function pIco(k, p) { return BNAME[k] ? (window.IslandBeasts ? beastIcon(k, p) : BNAME[k][0]) : (PNAME[k] || ['🐾'])[0]; }
+        /* v235 神獸數值：星等、HP 算法和神獸試煉島（trial.html 的 stars、hp）相同，要一起改 */
+        var BSTAT = { dragon: ['水', 105], phoenix: ['火', 85], qilin: ['木', 100], tiger: ['金', 90], tortoise: ['土', 120] };
+        function bHp(k, iv, lv) { return Math.round((BSTAT[k] || ['', 100])[1] * (1 + iv / 31 * 0.5) * (1 + (lv - 1) * 0.15)); }
+        function bStar(iv) { var n = iv >= 28 ? 5 : iv >= 22 ? 4 : iv >= 15 ? 3 : iv >= 8 ? 2 : 1; return '<span class="cw-star">' + '★★★★★'.slice(0, n) + '<em>' + '★★★★★'.slice(n) + '</em></span>'; }
+        function shardHTML(sh) {
+          return '<div class="cw-sec"><h4>🧩 神獸碎片</h4>' + Object.keys(BNAME).map(function (k) {
+            var hd = sh[k + '.head'] || 0, bd = sh[k + '.body'] || 0, ft = sh[k + '.foot'] || 0, n = hd + bd + ft;
+            return '<div class="cw-pl"><i>' + pIco(k) + '</i><div><b>' + BNAME[k][1] + ' ×' + n + '</b>' + (hd && bd && ft ? '<span class="cw-tag">⛩️ 可以召喚</span>' : '') + '<small>頭 ' + hd + '・身 ' + bd + '・腳 ' + ft + '</small></div></div>';
+          }).join('') + '<small style="margin-top:6px">同一種的頭、身、腳各 1 片可以召喚；覺醒要同種 3 片，不分部位。</small></div>';
+        }
         function petsHTML() {
           var d = isleGet(), o = '';
           if (!d) return '<div class="cw-sec"><h4>🐲 我的神獸與寵物</h4><small>載入中…</small></div>';
           var ps = (d.pets || []).slice(), bs = ps.filter(function (p) { return BNAME[p.k]; }), ns = ps.filter(function (p) { return !BNAME[p.k]; });
           o += '<div class="cw-sec"><h4>🐲 島上的神獸（' + bs.length + '）</h4>' + (bs.length ? bs.map(function (p) {
             var bn = BNAME[p.k], tags = (p.aw ? '<span class="cw-tag">👑 覺醒</span>' : '') + (p.sh ? '<span class="cw-tag sh">✨ 異色</span>' : '');
-            return '<div class="cw-pl"><i>' + pIco(p.k, p) + '</i><div><b>' + bn[1] + ' Lv' + (p.lv || 1) + '</b>' + tags + '<small>親密度 ' + (p.aff || 0) + (p.iv != null ? '・IV ' + p.iv : '') + (p.n && p.n !== bn[1] ? '・名字「' + esc(p.n) + '」' : '') + '</small></div></div>';
+            var lv = p.lv || 1, iv = p.iv || 0, aff = p.aff || 0, bs0 = BSTAT[p.k], h = bHp(p.k, iv, lv), mx = bHp(p.k, 31, 10);
+            return '<div class="cw-bst"><div class="cw-pl"><i>' + pIco(p.k, p) + '</i><div><b>' + bn[1] + ' Lv' + lv + '</b>' + tags + bStar(iv) + (p.n && p.n !== bn[1] ? '<small>名字「' + esc(p.n) + '」</small>' : '') + '</div></div>' +
+              '<div class="cw-ln"><span>❤️ HP <b>' + h + '</b></span><span>最高 ' + mx + '</span></div><div class="cw-bar"><i style="width:' + Math.round(h / mx * 100) + '%"></i></div>' +
+              '<div class="cw-kv"><span>屬性 <b>' + bs0[0] + '</b></span><span>等級 <b>' + lv + ' / 10</b></span><span>個體值 IV <b>' + iv + ' / 31</b></span><span>基礎 HP <b>' + bs0[1] + '</b></span></div>' +
+              '<div class="cw-ln"><span>💗 親密度 <b>' + aff + '</b></span><span>' + (lv < 10 ? '下一級還差 ' + (10 - aff % 10) : '已滿級') + '</span></div><div class="cw-bar af"><i style="width:' + (lv >= 10 ? 100 : aff % 10 * 10) + '%"></i></div></div>';
           }).join('') : '<small>還沒有神獸。到 🐲 神獸試煉島召喚，或在扭蛋島抽。</small>') + '</div>';
+          o += shardHTML((P.bt || {}).sh || d.bsh || {});
           var col = P.bcol || {}, cl = [];
           Object.keys(col).forEach(function (k) { (col[k] || []).forEach(function (x) { cl.push({ k: k, x: x }); }); });
           if (cl.length) o += '<div class="cw-sec"><h4>📦 神獸收藏（' + cl.length + '）</h4>' + cl.map(function (c) {
             var bn = BNAME[c.k] || ['🐲', c.k], x = c.x, lv = 1 + Math.min(9, Math.floor((x.aff || 0) / 10));
-            return '<div class="cw-pl"><i>' + pIco(c.k, x) + '</i><div><b>' + bn[1] + ' Lv' + lv + '</b>' + (x.aw ? '<span class="cw-tag">👑 覺醒</span>' : '') + (x.sh ? '<span class="cw-tag sh">✨ 異色</span>' : '') + '<small>IV ' + (x.iv || 0) + '・重複抽到的，可以送好友或到商店島換資源</small></div></div>';
-          }).join('') + '</div>';
+            return '<div class="cw-pl"><i>' + pIco(c.k, x) + '</i><div><b>' + bn[1] + ' Lv' + lv + '</b>' + (x.aw ? '<span class="cw-tag">👑 覺醒</span>' : '') + (x.sh ? '<span class="cw-tag sh">✨ 異色</span>' : '') + bStar(x.iv || 0) + '<small>❤️ HP ' + bHp(c.k, x.iv || 0, lv) + '・IV ' + (x.iv || 0) + ' / 31・親密度 ' + (x.aff || 0) + '</small></div></div>';
+          }).join('') + '<small style="margin-top:6px">收藏是重複抽到的神獸，可以送好友或到商店島換資源。</small></div>';
           o += '<div class="cw-sec"><h4>🐾 寵物（' + ns.length + '）</h4>' + (ns.length ? ns.map(function (p) {
             var a = PNAME[p.k] || ['🐾', p.k];
             return '<div class="cw-pl"><i>' + a[0] + '</i><div><b>' + esc(p.n || a[1]) + ' Lv' + (p.lv || 1) + '</b><small>' + a[1] + (p.full != null ? '・飽足 ' + p.full + '%' : '') + '</small></div></div>';
@@ -772,10 +791,7 @@
             '<div><i>✨</i><b>' + (d ? ((d.gu || {}).sand || 0) : '…') + '</b><small>結界砂</small></div>' +
             '<div><i>🍑</i><b>' + (bt.fr || 0) + '</b><small>神獸果</small></div>' +
             '<div><i>💎</i><b>' + (P.dia || 0) + '</b><small>鑽石</small></div></div></div>';
-          o += '<div class="cw-sec"><h4>🧩 神獸碎片</h4>' + Object.keys(BNAME).map(function (k) {
-            var hd = sh[k + '.head'] || 0, bd = sh[k + '.body'] || 0, ft = sh[k + '.foot'] || 0, n = hd + bd + ft;
-            return '<div class="cw-pl"><i>' + pIco(k) + '</i><div><b>' + BNAME[k][1] + ' ×' + n + '</b><small>頭 ' + hd + '・身 ' + bd + '・腳 ' + ft + '（覺醒要同種 3 片，不分部位）</small></div></div>';
-          }).join('') + '</div>';
+          o += shardHTML(sh);
           return o;
         }
         /* v92 好友依最近上島排序（新的在上面）；舊後台只有 M/d 時用日期推算 */
