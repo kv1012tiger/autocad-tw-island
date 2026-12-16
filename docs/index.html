@@ -1176,7 +1176,7 @@ button.lk{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .fac-smoke{animation:facSmoke 2.6s ease-in-out infinite}.fac-fire{animation:facFire 1.1s ease-in-out infinite alternate}
 @keyframes facSmoke{0%,100%{transform:translateY(0);opacity:.9}50%{transform:translateY(-3px);opacity:.5}}@keyframes facFire{from{opacity:.75}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.fac-smoke,.fac-fire{animation:none}}.mi-fac.full .mi-fr b{background:#16a34a}.mi-fac .mi-lv{font-size:10px}
-.mi-gd{font-size:26px;pointer-events:none}
+.mi-gd{font-size:26px}
 .mi-bd .mi-lock{margin-top:4px;font-size:12px;font-weight:800;color:#92400e}
 /* v83 釣魚、料理、工作室、神獸區、紀念碑、異色／覺醒 */
 .fz-bar{position:relative;height:26px;margin:8px 0;border-radius:13px;background:linear-gradient(90deg,#bae6fd,#38bdf8);overflow:hidden}
@@ -1330,8 +1330,9 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .spot.cwk .tag{font-size:24px;padding:5px 16px;border:3px solid #fef3c7;background:linear-gradient(180deg,#fde68a,#3b82f6);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);box-shadow:0 0 0 3px #1d4ed8,0 0 22px rgba(253,224,71,.85),0 8px 20px rgba(0,0,0,.5)}
 .spot.cwk .tag::before{content:"🏆 "}.spot.cwk .cnt{font-size:16px;font-weight:800;color:#fde68a}
 #cwRank .cw-tabs{display:flex;gap:6px;margin:8px 0}#cwRank .cw-tabs button{flex:1;padding:6px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;font-weight:700;cursor:pointer}#cwRank .cw-tabs button.on{background:#fde047;color:#1e293b;border-color:#fde047}
-#cwRank .cw-pod{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:14px 0 6px}#cwRank .cw-pod>div{flex:1;max-width:130px;text-align:center;border-radius:14px 14px 4px 4px;padding:8px 4px 10px;color:#1e293b;position:relative}
-#cwRank .cw-pod .p1{min-height:150px;background:linear-gradient(180deg,#fef08a,#f59e0b);box-shadow:0 0 18px rgba(253,224,71,.7)}#cwRank .cw-pod .p2{min-height:120px;background:linear-gradient(180deg,#f1f5f9,#94a3b8)}#cwRank .cw-pod .p3{min-height:100px;background:linear-gradient(180deg,#fed7aa,#c2410c)}
+#cwRank .cw-pod{display:flex;align-items:stretch;justify-content:center;gap:8px;margin:38px 0 6px}   /* v230 三張底部對齊、用上邊距做階梯：第 1 名一定最高、第 3 名一定最矮，不受文字長短影響 */
+#cwRank .cw-pod>div{flex:1;max-width:130px;text-align:center;border-radius:14px 14px 4px 4px;padding:8px 4px 10px;color:#1e293b;position:relative}
+#cwRank .cw-pod .p1{min-height:178px;background:linear-gradient(180deg,#fef08a,#f59e0b);box-shadow:0 0 18px rgba(253,224,71,.7)}#cwRank .cw-pod .p2{margin-top:26px;background:linear-gradient(180deg,#f1f5f9,#94a3b8)}#cwRank .cw-pod .p3{margin-top:50px;background:linear-gradient(180deg,#fed7aa,#c2410c)}
 #cwRank .cw-pod .cr{position:absolute;top:-26px;left:50%;transform:translateX(-50%);font-size:28px;animation:cwCr 1.6s ease-in-out infinite alternate}@keyframes cwCr{to{transform:translateX(-50%) translateY(-4px) rotate(-6deg)}}
 #cwRank .cw-pod .md{font-size:26px}#cwRank .cw-pod b{display:block;font-size:14px;word-break:break-all}#cwRank .cw-pod small{display:block;font-size:12px;font-weight:700}
 #cwArt .cwg{margin:8px 0;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}#cwArt .cwg>summary{cursor:pointer;padding:10px 12px;font-weight:800;font-size:16px}
@@ -1369,7 +1370,7 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .mi-ship em{position:relative;display:inline-block;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 8px;border-radius:8px;font-style:normal;font-size:12px;font-weight:800;color:#12384d;background:rgba(255,255,255,.88)}
 @keyframes miBob{50%{transform:translateY(-4px) rotate(1deg)}}
 @media (prefers-reduced-motion:reduce){.mi-ship{animation:none}}
-.mi-sc{position:absolute;line-height:1;pointer-events:none;opacity:.95}
+.mi-sc{position:absolute;line-height:1;opacity:.95}
 .mi-house{position:absolute;left:27%;top:19%;transform:translateX(-50%);text-align:center;line-height:1}
 .mi-house span{display:block;font-size:80px;filter:drop-shadow(0 6px 4px rgba(0,0,0,.35))}
 .mi-house.lv0 span{font-size:54px;opacity:.85}.mi-house.lv3 span,.mi-house.lv4 span,.mi-house.lv5 span,.mi-house.lv6 span,.mi-house.lv7 span,.mi-house.lv8 span,.mi-house.lv9 span,.mi-house.lv10 span{font-size:104px}
@@ -1512,7 +1513,31 @@ button.mi-pc{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;
 .more{margin:4px 0 8px}.more>summary{display:inline-flex;align-items:center;gap:4px;cursor:pointer;list-style:none;font-size:13px;font-weight:800;padding:5px 12px;border-radius:999px;border:1px solid rgba(148,163,184,.55);background:rgba(148,163,184,.14);color:inherit;touch-action:manipulation}.more>summary::-webkit-details-marker{display:none}
 .more .m-c{display:none}.more[open] .m-o{display:none}.more[open] .m-c{display:inline}.more-b{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(148,163,184,.1);border:1px dashed rgba(148,163,184,.4)}.more-b>p:first-child{margin-top:0}.more-b>:last-child{margin-bottom:0}
 .twc-ov{position:fixed;inset:0;z-index:9600;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(2,6,23,.82)}.twc-box{max-width:min(96vw,900px);max-height:96vh;overflow:auto;text-align:center;color:#f8fafc}.twc-box img{width:100%;height:auto;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6)}.twc-act{display:flex;gap:8px;justify-content:center;margin:10px 0}.twc-box .mi-note{color:#e2e8f0}
-.twc-flag{position:absolute;left:4%;top:6%;z-index:6;display:flex;flex-direction:column;align-items:center;border:0;background:none;cursor:pointer;padding:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}.twc-flag i{font-style:normal;font-size:26px;line-height:1}.twc-flag b{font-size:16px;margin-top:-6px}
+.twc-flag{position:absolute;left:47%;top:23.5%;z-index:6;display:flex;flex-direction:column;align-items:center;border:0;background:none;cursor:pointer;padding:0;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4));touch-action:manipulation}
+.twc-md{display:block;width:58px;height:76px;overflow:visible}.twc-flag em{font-style:normal;margin-top:1px;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.9);color:#3b2405;font:900 12px/1.4 "Noto Sans TC",sans-serif;white-space:nowrap}
+.twc-flag.new{z-index:58;filter:drop-shadow(0 0 10px #fde047) drop-shadow(0 0 22px rgba(253,224,71,.9));animation:twcHop 1.5s ease-in-out infinite}.twc-flag.new .twc-md{width:82px;height:108px}
+.twc-flag.new em{margin-top:4px;padding:5px 14px;border:2px solid #fff;background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;font-size:15px;box-shadow:0 0 16px rgba(249,115,22,.9)}
+@keyframes twcHop{0%,60%,100%{translate:0 0;rotate:0deg}15%{translate:0 -14px;rotate:-5deg}30%{translate:0 0;rotate:4deg}42%{translate:0 -6px;rotate:0deg}}
+.twc-flag.shine .twc-md{animation:twcShine .9s ease-out}@keyframes twcShine{0%{scale:1;filter:brightness(1)}35%{scale:1.22;filter:brightness(1.7) drop-shadow(0 0 14px #fde047)}100%{scale:1;filter:brightness(1)}}
+.twc-card{position:relative;width:min(92vw,400px);padding:22px 18px 16px;border-radius:24px;background:linear-gradient(180deg,#fffbeb,#fde68a);color:#3b2405;text-align:center;box-shadow:0 0 0 4px #f59e0b,0 0 60px rgba(253,224,71,.75);max-height:94vh;overflow:auto;animation:twcPop .35s ease-out}@keyframes twcPop{from{scale:.7;opacity:0}}
+.twc-card .twc-md{width:128px;height:168px;margin:0 auto;animation:twcDrop .9s cubic-bezier(.3,1.5,.5,1) both;filter:drop-shadow(0 8px 10px rgba(120,53,15,.45))}@keyframes twcDrop{0%{translate:0 -320px;rotate:-25deg}60%{translate:0 0;rotate:10deg}80%{rotate:-6deg}100%{translate:0 0;rotate:0deg}}
+.twc-card h3{margin:10px 0 4px;font-size:24px;line-height:1.35;color:#b45309}.twc-card p{margin:0 0 10px;font-weight:700}.twc-card .twc-act{flex-wrap:wrap}.twc-got{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 12px;font-weight:800}.twc-got span{padding:5px 11px;border-radius:999px;background:#fff;border:2px solid #fbbf24;animation:twcPop .3s ease-out both}.twc-got i{font-style:normal;opacity:.75}
+body:has(.twc-aw) #fx{z-index:9700}.twc-claim{animation:twcBtn 1.1s ease-in-out infinite alternate}@keyframes twcBtn{to{box-shadow:0 0 18px 4px rgba(253,224,71,.9)}}
+/* v230 我的小島每樣東西都能點：小泡泡＋各自的動畫（用 rotate／translate／scale，不影響原本的 transform 定位） */
+.mi-sea{isolation:isolate}.mi-sea [data-tip]{pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mtip{position:absolute;z-index:70;width:214px;padding:10px 12px;border-radius:14px;background:#fffdf5;color:#2a2112;font-size:14px;line-height:1.5;text-align:left;box-shadow:0 8px 22px rgba(0,0,0,.4);animation:mtIn .2s ease-out;cursor:pointer}@keyframes mtIn{from{opacity:0;scale:.85}}
+.mtip::after{content:"";position:absolute;left:var(--ax,50%);width:13px;height:13px;margin-left:-6px;background:#fffdf5;rotate:45deg}.mtip.up::after{bottom:-6px}.mtip.dn::after{top:-6px}
+.mtip b{display:block;font-size:15px;color:#b45309}.mtip button{display:block;margin:7px 0 0 auto;padding:4px 12px;border:0;border-radius:999px;background:#c2410c;color:#fff;font:900 13px/1.5 "Noto Sans TC",sans-serif;cursor:pointer}
+.tp-wob{animation:tpWob .9s ease-in-out}@keyframes tpWob{0%,100%{rotate:0deg}15%{rotate:-9deg}30%{rotate:8deg}45%{rotate:-6deg;filter:drop-shadow(0 0 14px #fde047)}60%{rotate:5deg;filter:drop-shadow(0 0 20px #fde047)}80%{rotate:-2deg}}
+.tp-jump{animation:tpJump .9s ease-out}@keyframes tpJump{0%,100%{translate:0 0;scale:1}10%{scale:1.12 .85}35%{translate:0 -26px;scale:.95 1.08;filter:drop-shadow(0 0 16px #fde047)}60%{translate:0 0;scale:1.08 .9}78%{translate:0 -8px;scale:1}}
+.tp-sway{transform-origin:50% 100%;animation:tpSway 1.1s ease-in-out}@keyframes tpSway{0%,100%{rotate:0deg}20%{rotate:-13deg}40%{rotate:11deg}60%{rotate:-8deg}80%{rotate:5deg}}
+.tp-spin{animation:tpSpin 1s ease-in-out}@keyframes tpSpin{0%{scale:1 1}25%{scale:-1 1.06}50%{scale:1 1.1}75%{scale:-1 1.06}100%{scale:1 1}}
+.tp-ham{transform-origin:50% 100%;animation:tpHam .3s ease-in-out 3}@keyframes tpHam{40%{scale:1.08 .88;filter:brightness(1.35)}70%{scale:.96 1.06}}
+.tp-glow{animation:tpGlow2 1.2s ease-in-out}@keyframes tpGlow2{40%{scale:1.05;filter:brightness(1.35) drop-shadow(0 0 18px #fde047)}}
+.tp-orb .orb{animation:tpOrb .4s ease-out 3!important}@keyframes tpOrb{0%{opacity:.2}50%{opacity:1;stroke-width:5;stroke:#fff}}
+.tp-mail::after,.tp-coco::after,.tp-smoke::after{content:"✉️";position:absolute;left:50%;top:-10%;margin-left:-.5em;font-size:24px;pointer-events:none;animation:tpFly 1.2s ease-out both}@keyframes tpFly{0%{opacity:0;translate:0 8px;scale:.5}25%{opacity:1}100%{opacity:0;translate:26px -58px;scale:1.2;rotate:18deg}}
+.tp-smoke::after{content:"💨";left:70%}.tp-coco::after{content:"🥥";top:15%;animation:tpFall .9s ease-in both}@keyframes tpFall{0%{opacity:1;translate:0 0}70%{opacity:1;translate:14px 46px}82%{translate:20px 34px}100%{opacity:0;translate:26px 46px;rotate:200deg}}
+@media (prefers-reduced-motion:reduce){.twc-flag.new,.twc-flag.shine .twc-md,.twc-card,.twc-card .twc-md,.twc-got span,.twc-claim,.mtip,.tp-wob,.tp-jump,.tp-sway,.tp-spin,.tp-ham,.tp-glow,.tp-orb .orb{animation:none!important}.tp-mail::after,.tp-coco::after,.tp-smoke::after{content:none}}
 .tw-pick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}.tw-pk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:12px;border:2px solid rgba(148,163,184,.35);background:rgba(148,163,184,.12);color:inherit;font:inherit;cursor:pointer}.tw-pk.on{border-color:#22c55e;background:rgba(34,197,94,.16)}.tw-pk b{font-size:13px}.tw-pk small{font-size:11px;opacity:.85}.twx-hl{display:block}
 .tw-team{display:flex;flex-direction:column;gap:6px;margin:6px 0 8px}.tw-tm{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:rgba(148,163,184,.12);border:1px solid rgba(148,163,184,.35)}.tw-tm.on{border-color:#f59e0b;background:rgba(245,158,11,.14)}.tw-tm.down{opacity:.5}
 .tw-tmi svg{width:40px;height:40px}.tw-tmi{flex:0 0 auto;font-size:30px}.tw-tmt{flex:1;min-width:0;display:flex;flex-direction:column}.tw-tmt em{font-style:normal;font-size:11px;color:#b45309;font-weight:800}.tw-tmt small{font-size:12px;opacity:.85}.tw-tmh{font-size:11px;letter-spacing:-1px;word-break:break-all}
@@ -2693,7 +2718,10 @@ var gbGd=false;
 function gbClose(){var wasGd=gbGd;gb.hidden=true;gbGd=false;if(gbAnn){gbAnn=false;refresh()}if(!wasGd)setTimeout(function(){try{gpPaint(COINS.get())}catch(e){}},800)}
 /* v134 守護神獸帶回獎勵：跳泡泡（點了直接去領）＋我的小島按鈕掛紅點 */
 var GP_SEEN=0;
-function gpPaint(w){var n=+(w&&w.code&&w.gpend)||0,dt=$('gpDot');if(dt){dt.hidden=!n;dt.textContent=n>99?'99+':n}
+var CP_SEEN=0;
+function gpPaint(w){var n=+(w&&w.code&&w.gpend)||0,cl=w&&w.code?twcPendL((miCacheGet()||{}).d):[],dn=n+cl.length,dt=$('gpDot');if(dt){dt.hidden=!dn;dt.textContent=dn>99?'99+':dn}   /* v230 沒領的認證也算進紅點 */
+  if(cl.length>CP_SEEN&&!(n>GP_SEEN)&&!panel.classList.contains('open')&&gb.hidden&&!document.querySelector('.gq-ov,.cw-ov,.twc-ov,.twx-ov')){gbAnn=false;gbGd=true;$('guideTxt').textContent='🏅 你拿到五行塔'+TWC_T[cl[0]][2]+'認證！點我到小島領獎牌和資源！';gb.hidden=false;clearTimeout(gbT);gbT=setTimeout(gbClose,12000);CP_SEEN=cl.length}
+  if(cl.length<CP_SEEN)CP_SEEN=cl.length;
   if(n>GP_SEEN&&!panel.classList.contains('open')&&gb.hidden&&!document.querySelector('.gq-ov,.cw-ov')){gbAnn=false;gbGd=true;$('guideTxt').textContent='🎁 你的守護神獸帶回 '+n+' 份獎勵，禮物包飄在你的小島天空，點我去領！';gb.hidden=false;clearTimeout(gbT);gbT=setTimeout(gbClose,12000);GP_SEEN=n}
   if(n<GP_SEEN)GP_SEEN=n}   /* 真的跳出泡泡才記下；面板開著時先不跳，關掉面板再檢查 */
 COINS.goGuard=function(){MI_GG=Date.now();if(location.hash!=='#mine')location.hash='#mine';else if(V.t==='mine'&&MI.data)paintMine();else window.dispatchEvent(new Event('hashchange'))};
@@ -3977,7 +4005,7 @@ function cwLoad(){var box=$('cwRank');if(!box)return Promise.resolve(null);
 /* v116 排行榜：總榜／本週榜、前三名頒獎台、自己的名次和「再快幾秒就超過前一名」 */
 function cwPaint(j0){var b=$('cwRank');if(!b)return;if(j0)CW.data=j0;var J=CW.data;if(!J)return;var wk=CW.tab==='wk',j=wk?(J.wk||{top:[],total:0}):J,M=['🥇','🥈','🥉'];
   var row=function(o){var t=cwTitle(o.b);return '<div class="cw-r'+(o.me?' me':'')+'"><span class="cw-n">'+(o.rk<=3?M[o.rk-1]:o.rk)+'</span><span class="cw-a">'+COINS.av(o)+'</span><span class="cw-nm"><b>'+esc(o.nick)+(o.me?'（你）':'')+'</b><small>'+t[1]+' '+t[2]+'・考過 '+o.n+' 次</small></span><span class="cw-s">'+o.b+' / 20<small>'+cwSec(o.ms)+'</small></span></div>'};
-  var pod=function(o,c){if(!o)return '<div class="'+c+'" style="opacity:.35"><span class="md">'+(c==='p1'?'🥇':c==='p2'?'🥈':'🥉')+'</span><small>等你來拿</small></div>';var t=cwTitle(o.b);return '<div class="'+c+'">'+(c==='p1'?'<span class="cr">👑</span>':'')+'<span class="md">'+M[o.rk-1]+'</span>'+COINS.av(o)+'<b>'+esc(o.nick)+(o.me?'（你）':'')+'</b><small>'+t[1]+' '+t[2]+'</small><small>'+o.b+' / 20・'+cwSec(o.ms)+'</small></div>'};
+  var pod=function(o,c){if(!o)return '<div class="'+c+'" style="opacity:.35"><span class="md">'+(c==='p1'?'🥇':c==='p2'?'🥈':'🥉')+'</span><small>等你來拿</small></div>';var t=cwTitle(o.b);return '<div class="'+c+'">'+(c==='p1'?'<span class="cr">👑</span>':'')+'<span class="md">'+M[o.rk-1]+'</span>'+COINS.av(o)+'<b>'+esc(o.nick)+(o.me?'（你）':'')+'</b><small>'+t[1]+' '+t[2]+'</small><small>'+o.b+' / 20</small><small>'+cwSec(o.ms)+'</small></div>'};
   var T=j.top||[],o='<div class="cw-tabs"><button type="button" data-cwtab="all" class="'+(wk?'':'on')+'">🏆 總榜</button><button type="button" data-cwtab="wk" class="'+(wk?'on':'')+'">📅 本週榜</button></div>';
   if(wk)o+=moreBox('cw-wk','💡 每週一 0 點重新開始，前 10 名發 💎 🪙 🍑','<p class="mi-note" style="margin:0">每週一 0 點重新開始，這週大家同一個起跑點！<br>🎁 前 10 名每週一發獎（最佳成績要通過）：🥇 💎5 🪙30 🍑3・🥈 💎3 🪙20 🍑2・🥉 💎2 🪙15 🍑1・第 4～10 名 🪙10＋🪵🪨🔩 各 20</p>');
   o+=T.length?'<div class="cw-pod">'+pod(T[1],'p2')+pod(T[0],'p1')+pod(T[2],'p3')+'</div>'+(T.length>3?'<div class="cw-list">'+T.slice(3).map(row).join('')+'</div>':''):'<p class="mi-note">'+(wk?'這週還沒有人挑戰，搶第一個！':'還沒有人上榜，快來當第一個！')+'</p>';
@@ -4214,7 +4242,56 @@ function miCatApply(box){
   secs.forEach(function(e){var c=e.getAttribute('data-cat');if(c)e.hidden=c!==cur});
 }
 /* v85 點小屋、五行神殿、紀念碑：特效＋說明 */
-function miInfo(t,kind){
+/* v230 點小島上的任何東西：先播自己的動畫和音效，再跳小泡泡（約 3～5 秒自己消失），有完整說明的可以再按「看更多」。只是好玩，不給物資 */
+var MT={tm:0};
+var TIP_FX={house:['tp-smoke tp-glow',['✨','🏠']],temple:['tp-orb',['💧','🔥','🌿','⚙️','⛰️']],mon:['tp-jump',['🏆','✨','🎉','⭐']],ship:['',['🌊','💦','✨']],dock:['',['🌊','💦']],plot:['tp-sway',['🌱','💧']],tree:['tp-sway',['🍃','🍃','✨']],wild:['tp-sway',['🍃','🌲']],bld:['tp-ham',['🔨','💥','✨']],
+  lumber:['tp-ham',['🪵','💥','🪚']],quarry:['tp-ham',['🪨','💥','⛏️']],forge:['tp-ham',['🔥','✨','⚒️']],depot:['tp-jump',['📦','✨']],fish:['tp-sway',['🐟','💦','🎣']],kitchen:['tp-smoke',['🍳','♨️','🥕']],studio:['tp-glow',['📐','✏️','✨']],
+  flower:['tp-sway',['🌷','🌸']],sunflower:['tp-sway',['🌻','☀️']],flag:['tp-sway',['🚩','💨']],mailbox:['tp-mail tp-ham',['💌','✨']],parasol:['tp-spin',['🏖️','☀️']],statue:['tp-wob',['🗿','✨','⭐']],
+  palm:['tp-sway tp-coco',['🍃','🥥']],rock:['tp-wob',['🪨','💨']],daisy:['tp-sway',['🌼','🐝']],grass:['tp-sway',['🍃']],sakura:['tp-sway',['🌸','🌸']],tulip:['tp-sway',['🌷','🦋']]};
+function tipSfx(k){if(!SFX_ON)return;try{
+  if(/^(lumber|quarry|dock|bld)$/.test(k))[0,.3,.6].forEach(function(t){noise(.07,k==='quarry'?2400:900,.16,t);tone(k==='quarry'?420:190,90,.1,'square',.05,t)});
+  else if(k==='forge')[0,.3,.6].forEach(function(t){tone(1760,1500,.25,'triangle',.07,t);noise(.05,5000,.08,t)});
+  else if(/^(statue|rock)$/.test(k)){tone(110,70,.5,'sawtooth',.06);tone(988,0,.6,'sine',.06,.35);tone(1318,0,.7,'sine',.05,.45)}
+  else if(k==='mon')[523,659,784,1046].forEach(function(f,i){tone(f,0,.3,'triangle',.11,i*.11)});
+  else if(k==='temple')[523,587,659,784,880].forEach(function(f,i){tone(f,0,.5,'sine',.08,i*.12)});
+  else if(k==='mailbox'){tone(660,0,.09,'square',.04);tone(880,0,.14,'square',.04,.11);noise(.35,2200,.04,.2)}
+  else if(k==='house'){tone(392,0,.2,'triangle',.09);tone(523,0,.35,'triangle',.09,.14);noise(.4,500,.04,.2)}
+  else if(k==='fish')SFX.row();
+  else if(k==='kitchen'){noise(.6,3600,.06);tone(740,0,.12,'triangle',.06,.3)}
+  else if(k==='palm'){noise(.4,1800,.05);tone(300,120,.12,'sine',.12,.62)}
+  else{noise(.35,2600,.05);tone(880,0,.12,'sine',.06,.05);tone(1174,0,.2,'sine',.06,.16)}
+}catch(e){}}
+function miTipTx(k,id){var d=MI.data,R=d.rules||{},me=!!d.mine,f,c,v;
+  if(k==='house')return d.h?['🏠 小屋 Lv'+d.h,'最多養 '+Math.min(d.h,8)+' 隻寵物，島主分 +'+d.h*10+'。'+(d.hb?'🔨 正在升 Lv'+d.hb.t+'，還要 '+hbText(d)+'。':''),1]:['🚧 空地',me?'蓋一間小屋，就能開始養寵物。':'島主還沒蓋小屋。',1];
+  if(k==='temple'){c={};(d.pets||[]).forEach(function(p){var e=PV_BEAST[p.k];if(e)c[e]=1});return ['⛩️ 五行神殿 Lv'+(d.tl||1),'光球亮了 '+Object.keys(c).length+' / 5 顆，島上有一種神獸就亮一顆。',1]}
+  if(k==='ship'){c=(d.ships||[]).filter(function(x){return x.k===d.shipCur})[0];return ['⛵ '+esc(c?c.n:'小船'),me?'你現在出航開的船，按「看更多」可以改名。':'島主現在開的船。',1]}
+  if(k==='mon'){c=d.mon||[];return ['🏆 榮譽紀念碑','完成了 '+c.filter(function(m){return m[2]}).length+' / '+c.length+' 項成就，完成越多就越大越華麗。',1]}
+  if(k==='cert')return ['🏅 五行塔'+((TWC_T[d.twc]||[])[2]||'')+'認證',esc(d.nick||'島主')+' 在五行塔爬到第 '+d.twc+' 層拿到的，喜歡就幫忙按個讚！'];
+  if(k==='tower'||k==='fountain'){c=Math.min(14,(d.dl||{})[k]||1);v=((R.upPts||{})[k]||[])[c];return [(k==='tower'?'🗼 瞭望塔':'⛲ 噴水池')+' Lv'+c,(v?'島主分 +'+v+'，':'')+(k==='tower'?'等級越高，探照燈照得越遠。':'越升級越華麗。')+'也是擴地需要的建築。']}
+  if(k==='dock')return ['⚓ 小島碼頭',me?'你的船停在這裡。按「⛵ 航向別人的島」就能出海。':'訪客的船都從這裡上岸，歡迎光臨！'];
+  if(k==='bld'){c={field:'菜田',tree:'果樹',tower:'瞭望塔',fountain:'噴水池'}[id]||(FACI[id]||FAC_TN[id]||['','建築'])[1];return ['🚧 '+c+'施工中',(d.bb||{})[id]!=null?'還要 '+bText(d,id)+' 完工。':'正在趕工，快完成了。']}
+  if(k==='plot'){c=d.f[+id];if(!c)return ['🟫 空的菜田',me?'到下方「🥕 菜園」種菜，熟了點一下就收成。':'島主還沒種東西。'];v=cropView(c);return [(VEGI[c.v]||['🌱'])[0]+' '+(VEGI[c.v]||['','蔬菜'])[1],v.ready?'已經成熟了，等島主來收成。':'還要 '+hms(v.left)+'成熟。']}
+  if(k==='tree'){c=treeView(d.trees[+id],d);return c.st<2?[c.st?'🌳 小果樹':'🌱 果樹幼苗','再等一下就會長大、結 🍎 水果。']:['🍎 果樹',c.ripe?'結了 '+c.ripe+' 顆水果，等島主來摘。':'水果還沒長出來'+(c.nx?'，再 '+Math.max(1,Math.ceil(c.nx/60000))+' 分鐘就有。':'。')]}
+  if(k==='wild'){c=(d.wild||[]).filter(function(w){return String(w.id)===String(id)})[0]||{};v=c.stage==null?2:c.stage;return v<2?['🌱 小樹苗','正在長大，長成大樹就能採收木材。']:['🌲 大樹',me?'今天已經採收過了，明天再來。':'長得很好，島主可以採收木材。']}
+  if(k==='gd'){c=(R.garden||{})[id]||{};v={flower:'風一吹就搖啊搖，蝴蝶最喜歡這裡。',sunflower:'總是朝著太陽笑。',flag:'插上旗子，這座島有主人囉！',mailbox:'叮咚！好像有信飛出來了。',parasol:'躲在傘下吹海風最舒服。',statue:'神祕的石像，聽說半夜會偷偷眨眼。'}[id]||'花園裡的小裝飾。';
+    return [(GDI[id]||'🌸')+' '+(c.name||'花園裝飾'),v+(c.pts?'（島主分 +'+c.pts+'）':'')]}
+  if(k==='sc')return {palm:['🌴 椰子樹','搖一搖，椰子掉下來了！小心頭。'],rock:['🪨 大石頭','推不動，看起來在這裡很久了。'],daisy:['🌼 小雛菊','有蜜蜂飛過來採蜜了。'],grass:['🌿 青草','隨風搖擺的青草。'],sakura:['🌸 小花','花瓣飄下來了。'],tulip:['🌷 鬱金香','春天的味道。']}[id]||['🌿 小島風景','真漂亮。'];
+  if(k==='fac'){f=(d.fac||{})[id]||{};c=FACI[id]||FAC_TN[id]||['🏗️','設施'];v=me&&c[2]?facView(d,id):null;
+    return [c[0]+' '+c[1]+' Lv'+(f.lv||1),v?'目前存了 '+v.n+' / '+v.cap+' 個 '+c[2]+(v.nx?'，再 '+Math.max(1,Math.ceil(v.nx/60000))+' 分鐘多 1 個。':'。'):c[2]?'會自動產出 '+c[2]+'，島主點一下就能收。':{depot:'讓伐木場、採石場、鍛鐵爐可以存更多物資。',fish:'每天能釣 '+((R.fishDay||[])[f.lv||1]||3)+' 次魚'+(me?'，到下方「🎣 釣魚碼頭」釣。':'。'),kitchen:'把蔬菜、水果和魚做成料理'+(me?'，到下方「🍳 料理小屋」開火。':'。'),studio:'接案子畫圖賺 🪙'+(me?'，到下方「📐 CAD 繪圖工作室」接案。':'。')}[id]||'小島上的設施。']}
+  return ['🏝️ 小島','這座島的一部分。']}
+var FAC_TN={kitchen:['🍳','料理小屋'],studio:['📐','CAD 繪圖工作室']};
+function miTipClose(){clearTimeout(MT.tm);document.querySelectorAll('.mtip').forEach(function(x){x.remove()})}
+function miTip(el,k,id,quiet){var d=MI.data,sea=el.closest('.mi-sea');if(!d||!sea)return;var x=miTipTx(k,id),key=k==='gd'||k==='fac'||k==='sc'?id:k,fx=TIP_FX[key]||['',['✨']];
+  miTipClose();if(PW.sel)petBubClose();
+  if(!quiet&&k!=='cert'){var cs=(fx[0]||'').split(' ').filter(Boolean);cs.forEach(function(c){el.classList.remove(c)});void el.offsetWidth;cs.forEach(function(c){el.classList.add(c)});clearTimeout(el._tp);el._tp=setTimeout(function(){cs.forEach(function(c){el.classList.remove(c)})},1300);
+    fxAt(el,fx[1]);if(k==='ship'){el.classList.remove('rock');void el.offsetWidth;el.classList.add('rock');setTimeout(function(){el.classList.remove('rock')},1800);playSfx('row')}else tipSfx(key)}
+  var b=document.createElement('div');b.className='mtip';b.setAttribute('role','status');b.innerHTML='<b>'+x[0]+'</b>'+x[1]+(x[2]?'<button type="button" data-tipmore="'+k+'">看更多</button>':'');
+  var s=sea.getBoundingClientRect(),r=el.getBoundingClientRect();sea.appendChild(b);
+  var z=MZ?MZ.cl.getBoundingClientRect().width/(MZ.cl.offsetWidth||1):1,kz=z<1?Math.min(1/z,1.55):1,w=b.offsetWidth*kz,h=b.offsetHeight*kz,cx=r.left+r.width/2-s.left,up=r.top-s.top-h-12>4,L=Math.max(6,Math.min(s.width-w-6,cx-w/2)),T=up?r.top-s.top-h-12:Math.min(s.height-h-6,r.bottom-s.top+12);
+  b.classList.add(up?'up':'dn');b.style.left=L+'px';b.style.top=T+'px';b.style.setProperty('--ax',Math.max(16,Math.min(w-16,cx-L))/kz+'px');if(kz>1){b.style.scale=kz;b.style.transformOrigin='0 0'}   /* 放大畫面整座島縮小時，泡泡的字反向放大才看得清楚 */
+ 
+  MT.tm=setTimeout(miTipClose,x[2]?5000:3500)}
+function miInfo(t,kind,quick){
   var d=MI.data;if(!d)return;var R=d.rules||{},h='',ttl='',em=[];
   if(kind==='house'){var HC=((R.houseCap||[0,10])[d.xl||1])||10;ttl=HOUSEI[d.h]+' 小屋 Lv'+d.h;em=['🏠','✨','🔨'];
     h='<p>小屋越高級，能養的寵物越多（現在最多 '+Math.min(d.h,8)+' 隻，Lv8 以上養 8 隻），島主分也越高（每級 +10）。</p><p>這塊地小屋最高 Lv'+HC+'；擴地到 Lv2／Lv3／Lv4 後，最高可以升到 Lv12／Lv14／Lv16（Lv11 以上要 💎）。</p>'+(d.hb?'<p>🔨 正在升 Lv'+d.hb.t+'，可以在施工中按「💎 立即完成」。</p>':'')}
@@ -4231,12 +4308,12 @@ function miInfo(t,kind){
       (me&&d.mine&&!MI.fid?'<p><button class="btn btn-ghost btn-sm" type="button" data-shipname="'+sk+'">✏️ 幫這艘船改名</button></p>':'')+
       moreBox('mi-ship','💡 船在 🏪 商店島買，也是小島升級的門檻','<p>船在 🏪 商店島用金幣購買，買的時候取名字，之後在我的小島點船就能改名；航向別人的小島時就會開這艘船。擁有的船也是小島升級的門檻：擴地 Lv2／Lv3／Lv4 要彩旗帆船／海盜大帆船／商賈雙桅船，五行神殿 Lv3 要皇家旗艦。</p>')+
       '<b>船隊（'+own.length+' / '+SN.length+'）</b><div class="gq-ships">'+SN.map(function(n,i){var o=own.filter(function(x){return x.k===i})[0];return '<span class="'+(o?'':'off')+'">'+(o?'⛵ '+esc(o.n):'🔒 '+n)+'</span>'}).join('')+'</div>';
-    t.classList.remove('rock');void t.offsetWidth;t.classList.add('rock');setTimeout(function(){t.classList.remove('rock')},1800);playSfx('row')}
+    if(!quick){t.classList.remove('rock');void t.offsetWidth;t.classList.add('rock');setTimeout(function(){t.classList.remove('rock')},1800);playSfx('row')}}
   else{var M=d.mon||[],n=M.filter(function(m){return m[2]}).length;ttl='🏆 榮譽紀念碑 '+n+' / '+M.length;em=['🏆','👑','✨','🎉'];
     h='<p>完成越多成就，紀念碑就越高、越華麗，別人參觀也看得到。不能花錢買。</p><div class="mi-chk">'+M.map(function(m){return '<span class="'+(m[2]?'ok':'')+'">'+(m[2]?'✅':'⬜')+' '+m[0]+' '+m[1]+'</span>'}).join('')+'</div>'}
-  fxAt(t,em);if(kind!=='ship')playSfx('chest');
+  if(!quick){fxAt(t,em);if(kind!=='ship')playSfx('chest')}
   var ov=document.createElement('div');ov.className='gq-ov';ov.innerHTML='<div class="gq-box"><h3>'+ttl+'</h3>'+h+'<button class="btn btn-primary btn-sm" type="button">知道了</button></div>';
-  setTimeout(function(){document.body.appendChild(ov)},kind==='ship'?1100:0);ov.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.dataset.vpet!=null)return;   /* v224 神殿清單點神獸：清單留著，資料卡疊上去，關掉資料卡回到清單 */
+  setTimeout(function(){document.body.appendChild(ov)},kind==='ship'&&!quick?1100:0);ov.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.dataset.vpet!=null)return;   /* v224 神殿清單點神獸：清單留著，資料卡疊上去，關掉資料卡回到清單 */
     if(b&&b.dataset.shipname!=null){ov.remove();shipRename(+b.dataset.shipname);return}if(e.target===ov||b)ov.remove()});   /* 船先搖一下再出說明 */
 }
 /* 船改名：只在我的小島（點碼頭邊或港口的船）；空白就改回船型原名 */
@@ -4515,6 +4592,25 @@ function twcDownload(c,nick){var img=new Image();img.onload=function(){try{var c
   var fn='五行塔技能認證_'+c.fl+'層.png',go=function(u,rev){var a=document.createElement('a');a.href=u;a.download=fn;a.setAttribute('data-cw-free','');document.body.appendChild(a);a.click();a.remove();if(rev)setTimeout(function(){URL.revokeObjectURL(u)},4000)};
   if(cv.toBlob)cv.toBlob(function(b){if(b)go(URL.createObjectURL(b),1);else go(cv.toDataURL('image/png'))},'image/png');else go(cv.toDataURL('image/png'));toast('⬇️ 認證圖下載中（'+fn+'）')}catch(e){toast('⚠️ 這個瀏覽器不能直接下載，請長按圖片儲存')}};
   img.onerror=function(){toast('⚠️ 認證圖畫不出來，請換個瀏覽器試試')};img.src=twcUrl(c,nick)}
+/* v230 認證獎牌＋自己領：獎牌上寫層數，不同等級不同顏色（不用漸層 id，放大畫面複製時會拿掉 id）；沒領的在小島上發光跳動，領的時候播頒獎音樂 */
+var TWC_MC={30:['#7a3b12','#c27a42','#f3c79b'],50:['#4b5b6d','#9fb0c3','#f1f5f9'],80:['#8a5a06','#e0a81c','#fff0a8'],90:['#2f6b7f','#86cfe3','#f0fbff'],100:['#4c1d95','#8b5cf6','#f5d0fe']};
+function twcMedal(fl){var c=TWC_MC[fl]||TWC_MC[30];return '<svg class="twc-md" viewBox="0 0 64 84" aria-hidden="true"><path d="M12 1h15l9 31H25z" fill="#dc2626"/><path d="M52 1H37l-9 31h11z" fill="#1d4ed8"/><path d="M17 1h4l9 31h-4zM47 1h-4l-9 31h4z" fill="#fff" opacity=".9"/><circle cx="32" cy="55" r="27.5" fill="'+c[0]+'"/><circle cx="32" cy="55" r="24.5" fill="'+c[1]+'"/><circle cx="32" cy="55" r="19" fill="'+c[2]+'"/><path d="M15 46a19 19 0 0 1 17-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M32 39l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="'+c[0]+'"/><text x="32" y="66" text-anchor="middle" font-size="'+(fl>99?12:14)+'" font-weight="900" font-family="system-ui,sans-serif" fill="'+c[0]+'">'+fl+'F</text></svg>'}
+function twcPendL(d){if(!d||!d.mine||!d.twp)return [];return (d.twcs||[]).filter(function(c){return !d.twp[c.fl]}).map(function(c){return c.fl})}
+var TWCB=0;
+function twcClaim(fl){fl=+fl;var T=TWC_T[fl];if(TWCB||!T)return;TWCB=1;document.querySelectorAll('.twc-aw').forEach(function(x){x.remove()});
+  var o=document.createElement('div');o.className='twc-ov twc-aw';o.setAttribute('role','dialog');o.setAttribute('aria-label','領取五行塔認證');
+  o.innerHTML='<div class="twc-card">'+twcMedal(fl)+'<h3>🎉 恭喜獲得<br>五行塔'+T[2]+'認證！</h3><p>最高紀錄爬到第 '+fl+' 層・'+T[3]+'</p><div class="twc-got"><i>⏳ 正在領取送你的資源…</i></div><div class="twc-act"></div></div>';
+  document.body.appendChild(o);playSfx('award');
+  [350,1250,2000].forEach(function(ms,i){setTimeout(function(){if(o.isConnected)burst(innerWidth*(i===1?.28:i===2?.72:.5),innerHeight*.34,['🎉','✨','🏅','🎊','⭐'])},ms)});
+  o.addEventListener('click',function(e){if(TWCB)return;var b=e.target.closest('button');if(!b&&e.target!==o)return;if(b&&b.dataset.twcnext){twcClaim(b.dataset.twcnext);return}o.remove();if(b&&b.dataset.twcsee)twcView(b.dataset.twcsee)});
+  COINS.api({a:'twpay',fl:fl}).then(function(j){TWCB=0;if(!j||!j.ok){o.remove();toast('⚠️ '+COINS.errText(j||{}));return}
+    var bf=((j.tw||{}).bf||[])[0],nx=[];
+    if(j.island){nx=twcPendL(j.island);miCachePut(j.island);TW.d=j.island;if(MI.data&&!MI.fid){if(MI_FAST.queue.length)MI.data.twp=j.island.twp;else{MI.data=j.island;MI.at=Date.now()}}}
+    o.querySelector('.twc-got').innerHTML=bf?bf.got.map(function(g,i){return '<span style="animation-delay:'+(i*.12).toFixed(2)+'s">'+twGotTxt([g])+'</span>'}).join(''):'<i>這張認證的資源之前已經領過了</i>';
+    o.querySelector('.twc-act').innerHTML=(nx.length?'<button class="btn btn-primary btn-sm twc-claim" type="button" data-twcnext="'+nx[0]+'">🏅 再領'+TWC_T[nx[0]][2]+'認證</button>':'')+'<button class="btn btn-primary btn-sm" type="button" data-twcsee="'+fl+'">📜 看證書</button><button class="btn btn-ghost btn-sm" type="button" style="color:#7c2d12;border-color:#b45309">收下</button>';
+    gpPaint(COINS.get());
+    if(V.t==='mine'&&!MI.fid)paintMine();if(V.t==='temple')twcPaint();if(TWX.open)twxPaint()
+  }).catch(function(){TWCB=0;o.remove();toast('⚠️ 暫時連不上，認證還在，請稍後再領')})}
 function twcMine(){var d=TW.d||MI.data||{};return (d.mine!==false&&d.twcs)||[]}
 function twcNick(){var d=TW.d||{};return d.nick||COINS.get().nick||'船長'}
 function twcView(fl){var c=twcMine().filter(function(x){return x.fl===+fl})[0];if(!c)return;var nk=twcNick(),o=document.createElement('div');o.className='twc-ov';o.setAttribute('role','dialog');o.setAttribute('aria-label','技能認證');
@@ -4523,20 +4619,23 @@ function twcView(fl){var c=twcMine().filter(function(x){return x.fl===+fl})[0];i
   twcPng(c,nk,function(u){var im=o.querySelector('.twc-box img');if(im)im.src=u})}   /* v227 顯示 PNG：長按存下來是一般圖片（SVG 手機相簿打不開） */
 function twcPng(c,nick,cb){var img=new Image();img.onload=function(){try{var cv=document.createElement('canvas');cv.width=1200;cv.height=848;cv.getContext('2d').drawImage(img,0,0,1200,848);cb(cv.toDataURL('image/png'))}catch(e){}};img.src=twcUrl(c,nick)}
 function twcBadge(fl){var T=TWC_T[fl];return T?'<span class="twc-bd t'+fl+'">'+T[0]+' 五行塔'+T[2]+'認證・'+fl+'F</span>':''}
-function twcPaint(){var bx=$('twcBox');if(!bx||V.t!=='temple')return;var w=COINS.get(),d=TW.d,o='<h4>🏅 我的技能認證</h4>'+moreBox('twc','💡 爬到第 30／50／80／90／100 層，永久拿到認證','<p class="mi-note">五行塔歷史最高紀錄爬到第 30／50／80／90／100 層，就永久擁有那一級的認證（每週重置不影響），可以隨時查看、下載。小島上也會掛出最高等級的徽章，來參觀的船長都看得到。</p>');
+function twcPaint(){var bx=$('twcBox');if(!bx||V.t!=='temple')return;var w=COINS.get(),d=TW.d,o='<h4>🏅 我的技能認證</h4>'+moreBox('twc','💡 爬到第 30／50／80／90／100 層，永久拿到認證','<p class="mi-note">五行塔歷史最高紀錄爬到第 30／50／80／90／100 層，就永久擁有那一級的認證，可以隨時查看、下載。拿到新認證時，在這裡或 🏝️ 我的小島點發光的獎牌領取，會送一份資源（每張一次）。小島上會掛出最高等級的獎牌，來參觀的船長都看得到。</p>');
   if(!w.code)o+='<p class="mi-note">⚓ 登島後就能開始爬塔拿認證。</p>';else if(!d)o+='<p class="mi-note">載入中…</p>';else{var L=d.twcs||[],top=((d.tw||{}).top)||0;
-    o+='<div class="twc-l">'+TWC_FL.map(function(fl){var c=L.filter(function(x){return x.fl===fl})[0],T=TWC_T[fl];return c?'<div class="twc-it t'+fl+'"><span class="twc-bd t'+fl+'">'+T[0]+' '+T[2]+'</span><span class="twc-tx"><b>第 '+fl+' 層・'+T[3]+'</b><small>'+twcDate(c.t)+' 取得・'+esc(c.id)+'</small></span><span class="twc-bs"><button class="btn btn-ghost btn-sm" type="button" data-twcview="'+fl+'">👁️ 查看</button><button class="btn btn-primary btn-sm" type="button" data-twcdl2="'+fl+'">⬇️ 下載</button></span></div>':
+    o+='<div class="twc-l">'+TWC_FL.map(function(fl){var c=L.filter(function(x){return x.fl===fl})[0],T=TWC_T[fl];return c?'<div class="twc-it t'+fl+'"><span class="twc-bd t'+fl+'">'+T[0]+' '+T[2]+'</span><span class="twc-tx"><b>第 '+fl+' 層・'+T[3]+'</b><small>'+twcDate(c.t)+' 取得・'+esc(c.id)+'</small></span><span class="twc-bs"><button class="btn btn-ghost btn-sm" type="button" data-twcview="'+fl+'">👁️ 查看</button>'+(twcPendL(d).indexOf(fl)>=0?'<button class="btn btn-primary btn-sm twc-claim" type="button" data-twcclaim="'+fl+'">🎁 領取</button>':'')+'<button class="btn btn-primary btn-sm" type="button" data-twcdl2="'+fl+'">⬇️ 下載</button></span></div>':
       '<div class="twc-it off"><span class="twc-bd t'+fl+'">'+T[0]+' '+T[2]+'</span><span class="twc-tx"><b>第 '+fl+' 層・'+T[3]+'</b><small>最高紀錄爬到第 '+fl+' 層解鎖（目前 '+top+' 層）</small></span></div>'}).join('')+'</div>'}
   o+='<div class="twc-vf"><b>🔍 查驗認證</b><p class="mi-note">輸入證書上的認證編號（例如 TW80-7F3K2），確認是哪位船長、哪一天拿到的。</p><div class="twc-vr"><input id="twcIn" type="text" maxlength="12" placeholder="TW80-XXXXX" autocapitalize="characters" autocomplete="off"><button class="btn btn-primary btn-sm" type="button" data-twcv>查驗</button></div><p class="tw-st" id="twcRes"></p></div>';
   bx.innerHTML=o}
 function twcVerify(){var i=$('twcIn'),r=$('twcRes');if(!i||!r)return;var v=i.value.trim().toUpperCase().replace(/\s+/g,'');if(!/^TW(30|50|80|90|100)-[0-9A-Z]{5}$/.test(v)){r.textContent='⚠️ 編號格式是 TW＋層數－5 碼英數字，例如 TW80-7F3K2';return}
   r.textContent='🔍 查驗中…';COINS.call({a:'twcv',id:v}).then(function(j){if(!j||!j.ok){r.textContent='⚠️ 暫時連不上，請稍後再試';return}
     r.innerHTML=j.found?'✅ 真的！'+COINS.av(j)+' <b>'+esc(j.nick)+'</b> 在 '+twcDate(j.t)+' 取得 '+twcBadge(j.fl)+'（'+esc(j.name||'')+'）':'❌ 查不到這個編號，請確認有沒有打錯'}).catch(function(){r.textContent='⚠️ 暫時連不上，請稍後再試'})}
-document.addEventListener('click',function(e){var t=e.target.closest('[data-twcview],[data-twcdl2],[data-twcv],[data-twcshow]');if(!t)return;
+document.addEventListener('click',function(e){var t=e.target.closest('[data-twcview],[data-twcdl2],[data-twcv],[data-twcshow],[data-twcclaim]');if(!t)return;
+  if(t.dataset.twcclaim){twcClaim(t.dataset.twcclaim);return}
   if(t.dataset.twcview){twcView(t.dataset.twcview);return}
   if(t.dataset.twcdl2){var c=twcMine().filter(function(x){return x.fl===+t.dataset.twcdl2})[0];if(c)twcDownload(c,twcNick());return}
   if(t.hasAttribute('data-twcv')){twcVerify();return}
-  if(t.dataset.twcshow){var d=MI.data||{},fl=+t.dataset.twcshow;if(d.mine&&(d.twcs||[]).length){TW.d=TW.d||d;twcView(fl)}else toast('🏅 '+(d.nick?d.nick+' 的':'')+'五行塔'+((TWC_T[fl]||[])[2]||'')+'認證：爬到第 '+fl+' 層')}});
+  if(t.dataset.twcshow){var d=MI.data||{},fl=+t.dataset.twcshow,flag=t.classList.contains('twc-flag');
+    if(flag){t.classList.remove('shine');void t.offsetWidth;t.classList.add('shine');fxAt(t,['✨','🏅','⭐']);playSfx('medal')}
+    if(d.mine&&(d.twcs||[]).length){TW.d=d;setTimeout(function(){twcView(fl)},flag?650:0)}else if(flag)miTip(t,'cert');else toast('🏅 '+(d.nick?d.nick+' 的':'')+'五行塔'+((TWC_T[fl]||[])[2]||'')+'認證：爬到第 '+fl+' 層')}});
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='twcIn')twcVerify()});
 /* v192 五行塔：集滿 5 種神獸組隊輪流上陣；心跨層保留；v200 當天不回心、不能修復，全隊倒下等明天 0 點全隊回滿 */
 function twRuleTxt(g){if(!g)return '';if(g.fl<=30)return g.boss&&TW_RULE[g.fl]?TW_RULE[g.fl]:'';var a=[];if(g.onlyHard)a.push('只能選困難題');else if(g.noEasy)a.push('不能選簡單題');a.push('每題 '+g.sec+' 秒');if(g.heal)a.push('答錯時'+(g.boss?'魔王':'守衛')+'回 '+g.heal+' 血');return a.join('、')}
@@ -4586,9 +4685,8 @@ function twPaint(){
 }
 var TWB={water:'fire',fire:'metal',metal:'wood',wood:'earth',earth:'water'};
 /* v151 五行塔先用手機存的小島資料畫出來，背景再跟後台更新（不用等「載入中」） */
-function twLoad(){var mc=miCacheGet();TW.d=mc?mc.d:null;twPaint();if(TW.d)cadPaint(TW.d);if(!COINS.get().code)return;twRankLoad();COINS.api({a:'island'}).then(function(j){if(j&&j.ok&&j.island){TW.d=j.island;if(!MI.fid)miCachePut(j.island)}if(!TW.busy){twPaint();cadPaint(TW.d)}twPayChk()}).catch(function(){if(TW.d)return;var b=$('twBox');if(b)b.innerHTML='<h4>🏯 五行塔</h4><p class="mi-note">⚠️ 暫時連不上，請稍後再試</p>'})}
-function twPayChk(){var d=TW.d,pd=d&&d.twp||{};if(TW.payTry||!d||!(d.twcs||[]).some(function(c){return !pd[c.fl]}))return;TW.payTry=1;twAct({a:'twpay'})}   /* v202 打開五行塔就補發認證資源 */
-function twAct(q,cb,fail){if(TW.busy)return;TW.busy=true;COINS.api(q).then(function(j){TW.busy=false;if(!j||!j.ok){toast('⚠️ '+COINS.errText(j));if(fail)fail(j);twLoad();return}if(j.island){TW.d=j.island;if(!MI.fid)miCachePut(j.island)}if(j.tw&&j.tw.bf&&j.tw.bf.length)setTimeout(function(){j.tw.bf.forEach(function(c){toast('🏅 '+((TWC_T[c.n]||[])[2]||'')+'認證補發資源：'+twGotTxt(c.got),6000)})},400);if(cb)cb(j);else{twPaint();if(TWX.open)twxPaint()}}).catch(function(){TW.busy=false;toast('⚠️ 暫時連不上，請稍後再試');if(fail)fail(null);twLoad()})}
+function twLoad(){var mc=miCacheGet();TW.d=mc?mc.d:null;twPaint();if(TW.d)cadPaint(TW.d);if(!COINS.get().code)return;twRankLoad();COINS.api({a:'island'}).then(function(j){if(j&&j.ok&&j.island){TW.d=j.island;if(!MI.fid)miCachePut(j.island)}if(!TW.busy){twPaint();cadPaint(TW.d)}}).catch(function(){if(TW.d)return;var b=$('twBox');if(b)b.innerHTML='<h4>🏯 五行塔</h4><p class="mi-note">⚠️ 暫時連不上，請稍後再試</p>'})}
+function twAct(q,cb,fail){if(TW.busy)return;TW.busy=true;COINS.api(q).then(function(j){TW.busy=false;if(!j||!j.ok){toast('⚠️ '+COINS.errText(j));if(fail)fail(j);twLoad();return}if(j.island){TW.d=j.island;if(!MI.fid)miCachePut(j.island)}if(cb)cb(j);else{twPaint();if(TWX.open)twxPaint()}}).catch(function(){TW.busy=false;toast('⚠️ 暫時連不上，請稍後再試');if(fail)fail(null);twLoad()})}
 /* 按下去立刻有反應：按鈕變「⏳」、同一區其他按鈕鎖住 */
 function twWait(btn,txt,scope){if(scope)[].forEach.call(scope.querySelectorAll('button'),function(x){if(x!==btn&&!x.hasAttribute('data-x'))x.disabled=true});if(btn){btn.classList.add('tw-wait');btn.disabled=true;if(txt)btn.innerHTML='<span class="tw-spin"></span>'+txt}}
 
@@ -4619,12 +4717,12 @@ function twxNm(k){var m=(twTeamOf().ord||[]).filter(function(x){return x.k===k})
 function twxPaint(intro){
   if(!TWX.open)return;var o=twxEl(),d=TW.d||{},T=d.tw||{},B=twxBattle(),R=(d.rules&&d.rules.tw)||{},tm=T.team||{ord:[]},h='';clearInterval(TW.tm);
   if(!B&&!TWX.res){twxClose();return}
-  if(TWX.res){var r=TWX.res,nx=T.next,can=nx&&tm.act&&!tm.wait,certs=(r.got||[]).filter(function(x){return x.k==='cert'});
+  if(TWX.res){var r=TWX.res,nx=T.next,can=nx&&tm.act&&!tm.wait,certs=(r.got||[]).filter(function(x){return x.k==='cert'}),cpd=certs.length&&twcPendL(d).indexOf(certs[certs.length-1].n)>=0;
     h='<div class="twx-top"><button class="twx-back" type="button" data-x="back">← 返回</button><b>🏯 五行塔</b><span></span></div>';
     if(r.win){h+='<div class="twx-end win"><div class="twx-big">🏆</div><h3>第 '+r.fl+' 層過關！</h3><p>獲得 '+twGotTxt(r.got)+(r.cad&&r.cad.n?'<br>🎓 CAD 總積分 +'+r.cad.n:'')+'</p>'+
         (certs.length?'<p class="twx-cert">🏅 恭喜拿到 '+certs.map(function(c){return twcBadge(c.n)}).join(' ')+'</p>':'')+
         '<div class="twx-team">'+twxStrip(tm)+'</div>'+
-        '<div class="twx-btns">'+(certs.length?'<button class="btn btn-primary" type="button" data-twcview="'+certs[certs.length-1].n+'">🏅 查看認證</button>':'')+
+        '<div class="twx-btns">'+(certs.length?'<button class="btn btn-primary'+(cpd?' twc-claim':'')+'" type="button" data-twc'+(cpd?'claim':'view')+'="'+certs[certs.length-1].n+'">🏅 '+(cpd?'領取':'查看')+(TWC_T[certs[certs.length-1].n]||[])[2]+'認證</button>':'')+
         (can?'<button class="btn '+(certs.length?'btn-ghost':'btn-primary')+'" type="button" data-x="next">⚔️ 挑戰第 '+nx.fl+' 層'+(TWX.at?'<small id="twxAt">（3 秒後自動前進）</small>':'')+'</button>':'')+
         '<button class="btn btn-ghost" type="button" data-x="back">⏸️ 休息一下（心（血量）會保留）</button></div></div>'}
     else h+='<div class="twx-end lose"><div class="twx-big">💥</div><h3>3 隻神獸都倒下了……</h3><p>今天不能再挑戰了。<b>明天 0 點</b>全隊的心（血量）回滿，已經爬到的層數不會不見。</p>'+         '<div class="twx-btns"><button class="btn btn-ghost" type="button" data-x="back">← 回五行神殿</button></div></div>';
@@ -5133,34 +5231,35 @@ function templeHTML(d){
 }
 function sceneHTML(d){
   var t=3,o='<div class="mi-sea"><div class="mi-scene xl'+(d.xl||1)+'"><div class="mi-land t3"></div>';
-  if(d.twc&&TWC_T[d.twc])o+='<button type="button" class="twc-flag t'+d.twc+'" data-twcshow="'+d.twc+'" title="五行塔'+TWC_T[d.twc][2]+'認證" aria-label="五行塔'+TWC_T[d.twc][2]+'認證"><i>🏯</i><b>'+TWC_T[d.twc][0]+'</b></button>';   /* v192 小島上的認證旗 */   /* 陸地一律是整片大陸地（不再依等級由小變大） */
-  if(t>=1)o+='<span class="mi-sc" style="left:20%;top:80%;font-size:20px">🌼</span><span class="mi-sc" style="left:70%;top:82%;font-size:18px">🌿</span>';
-  if(t>=2)o+='<span class="mi-sc" style="left:40%;top:76%;font-size:22px">🌸</span><span class="mi-sc" style="left:79%;top:66%;font-size:26px">🪨</span>';
-  if(t>=3)o+='<span class="mi-sc" style="left:88%;top:46%;font-size:40px">🌴</span><span class="mi-sc" style="left:28%;top:86%;font-size:20px">🌷</span><span class="mi-sc" style="left:9%;top:64%;font-size:34px">🌴</span>';
+  var cpl=twcPendL(d);if(cpl.length)o+='<button type="button" class="twc-flag new" data-twcclaim="'+cpl[0]+'" aria-label="領取五行塔'+TWC_T[cpl[0]][2]+'認證">'+twcMedal(cpl[0])+'<em>🏅 點我領認證</em></button>';   /* v230 沒領的：發光跳動 */
+  else if(d.twc&&TWC_T[d.twc])o+='<button type="button" class="twc-flag" data-twcshow="'+d.twc+'" aria-label="五行塔'+TWC_T[d.twc][2]+'認證">'+twcMedal(d.twc)+'<em>五行塔'+TWC_T[d.twc][2]+'認證</em></button>';   /* v192 小島上的認證旗 */   /* 陸地一律是整片大陸地（不再依等級由小變大） */
+  if(t>=1)o+='<span class="mi-sc" data-tip="sc" data-tid="daisy" style="left:20%;top:80%;font-size:20px">🌼</span><span class="mi-sc" data-tip="sc" data-tid="grass" style="left:70%;top:82%;font-size:18px">🌿</span>';
+  if(t>=2)o+='<span class="mi-sc" data-tip="sc" data-tid="sakura" style="left:40%;top:76%;font-size:22px">🌸</span><span class="mi-sc" data-tip="sc" data-tid="rock" style="left:79%;top:66%;font-size:26px">🪨</span>';
+  if(t>=3)o+='<span class="mi-sc" data-tip="sc" data-tid="palm" style="left:88%;top:46%;font-size:40px">🌴</span><span class="mi-sc" data-tip="sc" data-tid="tulip" style="left:28%;top:86%;font-size:20px">🌷</span><span class="mi-sc" data-tip="sc" data-tid="palm" style="left:9%;top:64%;font-size:34px">🌴</span>';
   o+=templeHTML(d);
   var gpn=d.mine&&d.gu?+d.gu.pend||0:0;   /* v134 守護獎勵：禮物包掛著氣球飄在小島天空，點了就領（不受神殿等級限制，指令百科島的守護也在這裡領） */
   if(gpn)o+='<button class="mi-gpk" type="button" data-gclaim aria-label="領守護禮物包（'+gpn+' 份）"><span class="gpk-b">🎈</span><span class="gpk-x">🎁</span><b>'+gpn+'</b><em>守護禮物包・點我領</em></button>';
   o+='<div class="mi-house lv'+d.h+'" data-info="house" role="button" aria-label="小屋說明"><span>'+HOUSEI[d.h]+'</span><em>'+(d.hb?'🔨 Lv'+d.hb.t+' <b class="mi-hbt" data-k="house">'+hbText(d)+'</b>':d.h?'小屋 Lv'+d.h:'空地')+'</em></div>';
-  o+='<div class="mi-fields">'+d.f.map(function(c,i){if(!c)return '<i class="mi-plot"></i>';var cv=cropView(c);return '<i class="mi-plot'+(cv.ready?' ready':'')+'"'+(cv.ready&&d.mine?' data-harvest="'+i+'" role="button" aria-label="收成第 '+(i+1)+' 塊田"':'')+'><b>'+cv.e+'</b></i>'}).join('')+(d.bb&&d.bb.field!=null?'<i class="mi-plot bld"><b>🚧</b></i>':'')+'</div>';
+  o+='<div class="mi-fields">'+d.f.map(function(c,i){if(!c)return '<i class="mi-plot" data-tip="plot" data-tid="'+i+'"></i>';var cv=cropView(c);return '<i class="mi-plot'+(cv.ready?' ready':'')+'"'+(cv.ready&&d.mine?' data-harvest="'+i+'" role="button" aria-label="收成第 '+(i+1)+' 塊田"':' data-tip="plot" data-tid="'+i+'"')+'><b>'+cv.e+'</b></i>'}).join('')+(d.bb&&d.bb.field!=null?'<i class="mi-plot bld" data-tip="bld" data-tid="field"><b>🚧</b></i>':'')+'</div>';
   var dp={tower:[52,8],fountain:[14,54]},dl=d.dl||{};   /* 瞭望塔在小屋右上、噴水池在小屋正下方，都緊靠小屋 */
   d.deco.forEach(function(k){if(!dp[k])return;var lv=Math.min(14,dl[k]||1),pp=dp[k];o+='<span class="mi-deco'+(lv>=4?' hi':'')+'" data-dfx="'+k+'" data-lv="'+lv+'" role="button" aria-label="'+DECOI[k][1]+'" style="left:'+pp[0]+'%;top:'+pp[1]+'%;font-size:'+(44+(Math.min(lv,3)-1)*9+Math.max(0,Math.min(lv,10)-3)*2)+'px">'+DECOI[k][0]+(lv>=6?'<i class="mi-spk" style="left:-8px;top:2px">✨</i>':'')+(lv>=7?'<i class="mi-spk b" style="right:-8px;top:30%">✨</i>':'')+(lv>=8?'<i class="mi-spk" style="left:30%;top:-14px;font-size:18px">👑</i>':'')+'<em class="mi-lv l'+lv+'">Lv'+lv+'</em></span>'});
   Object.keys(d.fac||{}).forEach(function(k){var I=FACI[k],f=d.fac[k];if(!I||!f)return;var pp=FAC_POS[k],v=I[2]&&d.mine?facView(d,k):null;   /* v82 生產設施：有產出就點一下收 */
-    o+='<span class="mi-deco mi-fac'+(v&&v.n>=v.cap?' full':'')+'"'+(v&&v.n?' data-collect="'+k+'" role="button" aria-label="收'+I[1]+'的'+COSTN[I[3]]+'"':'')+' style="left:'+pp[0]+'%;top:'+pp[1]+'%'+(FAC_SVG[k]?';--fs:'+((k==='fish'?66:48)+Math.min(8,f.lv)*2.5)+'px':'')+'">'+(FAC_SVG[k]?FAC_SVG[k].replace('fac-svg','fac-svg'+(f.lv>=8?' max':'')):I[0])+(v&&v.n?'<i class="mi-fr">'+I[2]+'<b>'+v.n+'</b></i>':'')+'<em class="mi-lv l'+Math.min(8,f.lv)+'">'+I[1]+' Lv'+f.lv+'</em></span>'});
+    o+='<span class="mi-deco mi-fac'+(v&&v.n>=v.cap?' full':'')+'"'+(v&&v.n?' data-collect="'+k+'" role="button" aria-label="收'+I[1]+'的'+COSTN[I[3]]+'"':' data-tip="fac" data-tid="'+k+'" role="button" aria-label="'+I[1]+'的說明"')+' style="left:'+pp[0]+'%;top:'+pp[1]+'%'+(FAC_SVG[k]?';--fs:'+((k==='fish'?66:48)+Math.min(8,f.lv)*2.5)+'px':'')+'">'+(FAC_SVG[k]?FAC_SVG[k].replace('fac-svg','fac-svg'+(f.lv>=8?' max':'')):I[0])+(v&&v.n?'<i class="mi-fr">'+I[2]+'<b>'+v.n+'</b></i>':'')+'<em class="mi-lv l'+Math.min(8,f.lv)+'">'+I[1]+' Lv'+f.lv+'</em></span>'});
   var mn0=(d.mon||[]).filter(function(m){return m[2]}).length;   /* v83 榮譽紀念碑：成就越多越大 */
   if(mn0)o+='<span class="mi-deco mi-mon" data-info="mon" role="button" aria-label="榮譽紀念碑說明" style="left:8%;top:28%;font-size:'+(28+mn0*4)+'px">🏆'+(mn0>=5?'<i class="mi-spk" style="left:-6px;top:0">✨</i>':'')+(mn0>=8?'<i class="mi-spk" style="left:30%;top:-14px;font-size:18px">👑</i>':'')+'<em class="mi-lv l'+Math.min(8,mn0)+'">紀念碑 '+mn0+'</em></span>';
-  (d.gd||[]).forEach(function(g,i){var pp=GD_AT[g]||GD_POS[i%GD_POS.length];o+='<span class="mi-deco mi-gd" style="left:'+pp[0]+'%;top:'+pp[1]+'%">'+(GDI[g]||'🌸')+'</span>'});
+  (d.gd||[]).forEach(function(g,i){var pp=GD_AT[g]||GD_POS[i%GD_POS.length];o+='<span class="mi-deco mi-gd" data-tip="gd" data-tid="'+g+'" role="button" aria-label="花園裝飾的說明" style="left:'+pp[0]+'%;top:'+pp[1]+'%">'+(GDI[g]||'🌸')+'</span>'});
   (d.trees||[]).forEach(function(t,i){
     var v=treeView(t,d),pp=TREE_POS[i%TREE_POS.length];
-    o+='<span class="mi-deco mi-fruit" data-ti="'+i+'"'+(v.ripe>0&&d.mine?' data-pick="'+i+'" role="button" aria-label="摘取第 '+(i+1)+' 棵果樹"':'')+' style="left:'+pp[0]+'%;top:'+pp[1]+'%;font-size:'+(v.st===0?26:v.st===1?36:46)+'px">'+(v.st===0?'🌱':'🌳')+(v.ripe>0?'<i class="mi-fr">🍎<b>'+v.ripe+'</b></i>':'')+'</span>';
+    o+='<span class="mi-deco mi-fruit" data-ti="'+i+'"'+(v.ripe>0&&d.mine?' data-pick="'+i+'" role="button" aria-label="摘取第 '+(i+1)+' 棵果樹"':' data-tip="tree" data-tid="'+i+'"')+' style="left:'+pp[0]+'%;top:'+pp[1]+'%;font-size:'+(v.st===0?26:v.st===1?36:46)+'px">'+(v.st===0?'🌱':'🌳')+(v.ripe>0?'<i class="mi-fr">🍎<b>'+v.ripe+'</b></i>':'')+'</span>';
   });
-  (d.wild||[]).forEach(function(w){var stage=w.stage==null?2:w.stage,ready=stage===2&&(w.count||0)<2;o+='<span class="mi-wild" data-wk="'+esc(w.id)+'"'+(d.mine&&ready?' data-chop="'+esc(w.id)+'" role="button" aria-label="採收木材"':'')+' style="left:'+w.x+'%;top:'+w.y+'%;font-size:'+(stage===0?22:stage===1?30:39)+'px">'+(stage===0?'🌱':stage===1?'🌿':'🌲')+'</span>'});
-  Object.keys(d.bb||{}).forEach(function(k){var pp=k==='tree'?TREE_POS[(d.trees||[]).length%TREE_POS.length]:dp[k]||(FAC_POS[k]&&!(d.fac||{})[k]?FAC_POS[k]:null);if(pp)o+='<span class="mi-deco bld" style="left:'+pp[0]+'%;top:'+pp[1]+'%">🚧</span>'});
+  (d.wild||[]).forEach(function(w){var stage=w.stage==null?2:w.stage,ready=stage===2&&(w.count||0)<2;o+='<span class="mi-wild" data-wk="'+esc(w.id)+'"'+(d.mine&&ready?' data-chop="'+esc(w.id)+'" role="button" aria-label="採收木材"':' data-tip="wild" data-tid="'+esc(w.id)+'"')+' style="left:'+w.x+'%;top:'+w.y+'%;font-size:'+(stage===0?22:stage===1?30:39)+'px">'+(stage===0?'🌱':stage===1?'🌿':'🌲')+'</span>'});
+  Object.keys(d.bb||{}).forEach(function(k){var pp=k==='tree'?TREE_POS[(d.trees||[]).length%TREE_POS.length]:dp[k]||(FAC_POS[k]&&!(d.fac||{})[k]?FAC_POS[k]:null);if(pp)o+='<span class="mi-deco bld" data-tip="bld" data-tid="'+k+'" style="left:'+pp[0]+'%;top:'+pp[1]+'%">🚧</span>'});
   o+=d.pets.map(function(p,i){if(p.home)return '';var a=ANI[p.k]||['🐾',''],st=petStageP(p),bx=PV_BEAST[p.k],w=Math.round(PV_SIZE[st]*(bx?BEAST_SCALE:1)),h=Math.round(w*64/84);
     return '<span class="mi-pet'+(st===3?' lgd':'')+(bx?' el-'+bx:'')+(p.sh?' shn':'')+(p.aw?' aw':'')+'" data-pid="'+esc((MI.fid||'me')+':'+(p.id||('i'+i)))+'" data-mpet="'+esc(p.id||'')+'" data-k="'+esc(p.k)+'" data-st="'+st+'" role="button" aria-label="'+esc(p.n)+'" style="'+(st?'margin:'+(-h/2)+'px 0 0 '+(-w/2)+'px':'font-size:'+(32+Math.min(4,p.lv-1)*4)+'px')+'">'+
       '<i class="'+(st?'sv':'')+'">'+(st?petArt(p.k,st,p):'<u>'+a[0]+'</u>')+'</i>'+(st?'<span class="psh"></span>':'')+'<em'+(bx?' class="bst"':'')+'>'+(bx?'✨':'')+(p.aw?'覺醒':'')+esc(p.n)+'</em><span class="zz">💤</span></span>'}).join('');
   if(!d.h&&!d.fields&&!d.deco.length&&!(d.trees||[]).length&&!d.pets.length)o+='<p class="mi-empty">'+(d.mine?'這座島還是一片空地，先用 🪵 木材和 🪨 石頭蓋一間小屋吧！':'這座島還是一片空地')+'</p>';
   var sh=(d.ships||[]).filter(function(x){return x.k===d.shipCur})[0];
-  return o+'</div><div class="mi-dock" aria-hidden="true"></div><div class="mi-ship" data-info="ship" data-sk="'+(d.shipCur||0)+'" role="button" aria-label="船的說明">'+shipSVG(d.shipCur||0)+'<em>'+esc(sh?sh.n:'小船')+'</em></div><button class="mi-zoom" type="button" data-mzoom aria-label="放大看小島">🔍 放大</button></div>';
+  return o+'</div><div class="mi-dock" data-tip="dock"></div><div class="mi-ship" data-info="ship" data-sk="'+(d.shipCur||0)+'" role="button" aria-label="船的說明">'+shipSVG(d.shipCur||0)+'<em>'+esc(sh?sh.n:'小船')+'</em></div><button class="mi-zoom" type="button" data-mzoom aria-label="放大看小島">🔍 放大</button></div>';
 }
 /* 🔍 放大：把小島畫面複製一份，用全螢幕看；雙指縮放、拖曳、點兩下放大／還原（不靠瀏覽器本身的縮放，每次都能用）
    放大畫面是「活的」：寵物位置每一格同步、小島重畫就重新複製；點寵物／果樹／菜田／木材／泡泡按鈕，會轉給下面真正的小島處理 */
@@ -5214,7 +5313,7 @@ function miZoom(){
   function up(e){var had=ptrs[e.pointerId];delete ptrs[e.pointerId];var left=Object.keys(ptrs).length;if(left<2)pinch=null;
     if(left===1){var id=Object.keys(ptrs)[0];drag={x:ptrs[id].x,y:ptrs[id].y,sx:st.x,sy:st.y}}
     if(!left&&had&&!moved&&MZ){   /* 點到寵物、果樹、菜田、木材或泡泡按鈕：轉給真正的小島 */
-      var hit=document.elementFromPoint(e.clientX,e.clientY),tg=hit&&MZ.cl.contains(hit)&&hit.closest('button,[data-mpet],[data-pick],[data-harvest],[data-chop],[data-collect],[data-info]');
+      var hit=document.elementFromPoint(e.clientX,e.clientY),tg=hit&&MZ.cl.contains(hit)&&hit.closest('button,[data-mpet],[data-pick],[data-harvest],[data-chop],[data-dfx],[data-collect],[data-info],[data-tip],.mtip');
       if(tg&&MZ.cl.contains(tg)){var real=mzAt(MZ.src,mzPath(MZ.cl,tg));if(real){lastTap=0;real.click();drag=null;return}}
       if(PW.sel&&!(hit&&hit.closest('.pbub'))){petBubClose()}}
     if(!left&&had&&!moved){var now=Date.now();if(now-lastTap<320){lastTap=0;zoomAt(st.s>1.2?1:2.5,e.clientX,e.clientY)}else lastTap=now}
@@ -5226,7 +5325,7 @@ var PV_SPD={hamster:30,rabbit:40,turtle:10,dog:44,cat:30,parrot:26,fox:42,panda:
 var PW={sel:null,selId:null,st:{},raf:0,t0:0,g:null,rm:!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)};
 function pwGeom(sc,t){
   var b=sc.getBoundingClientRect(),l=sc.querySelector('.mi-land').getBoundingClientRect(),o=[];
-  sc.querySelectorAll('.mi-house,.mi-plot,.mi-deco:not(.mi-fruit),.mi-temple').forEach(function(e){var r=e.getBoundingClientRect();o.push([r.left-b.left-8,r.top-b.top-8,r.right-b.left+8,r.bottom-b.top+8])});
+  sc.querySelectorAll('.mi-house,.mi-plot,.mi-deco:not(.mi-fruit),.mi-temple,.twc-flag').forEach(function(e){var r=e.getBoundingClientRect();o.push([r.left-b.left-8,r.top-b.top-8,r.right-b.left+8,r.bottom-b.top+8])});
   return {sc:sc,t:t,w:b.width,h:b.height,cx:l.left-b.left+l.width/2,cy:l.top-b.top+l.height/2,a:l.width/2*.9,b:l.height/2*.88,r:o};
 }
 function inLand(u,v){return Math.pow(Math.abs(u),6)+Math.pow(Math.abs(v),6)<=1}   /* 圓角方形陸地（比橢圓寬很多，四個角也能用） */
@@ -5432,7 +5531,7 @@ pBody.addEventListener('click',function(e){if(V.t!=='mine')return;var b=e.target
 function miAnchor(){var a=MI_ANC,box=$('miBox');if(!a||!a.k||Date.now()>a.u||!box)return;var hit=null;[].some.call(box.querySelectorAll('.mi-bd'),function(c){var t=((c.querySelector('b')||{}).textContent||'').trim();if(t.split(/\s/)[0]===a.k){hit=c;return true}});if(!hit)return;var d=hit.getBoundingClientRect().top-a.top;if(Math.abs(d)>1)pBody.scrollTop+=d}
 var MI_GG=0;
 function paintMine(){clearTimeout(MI.paintLater);if(MI.closed&&V.t==='mine')return;paintMineRaw();miAnchor();miGoGuard()}
-function miGoGuard(){if(!MI_GG||Date.now()-MI_GG>20000)return;var box=$('miBox');if(!box)return;var gk=box.querySelector('.mi-gpk');if(gk){MI_GG=0;setTimeout(function(){gk.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});if(gk.isConnected)gk.click()},120);return}   /* v177 從信箱來的：直接打開禮物包，顯示領到什麼 */var h=[].filter.call(box.querySelectorAll('h4'),function(x){return x.textContent.indexOf('神獸守護')>=0})[0];if(!h)return;MI_GG=0;var sec=h.closest('.p-sec')||h;sec.hidden=false;setTimeout(function(){sec.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});rsAnim(sec,'mi-gflash')},80)}
+function miGoGuard(){if(!MI_GG||Date.now()-MI_GG>20000)return;var box=$('miBox');if(!box)return;var gk=box.querySelector('.mi-gpk')||box.querySelector('.twc-flag.new');if(gk){MI_GG=0;setTimeout(function(){gk.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});if(gk.isConnected)gk.click()},120);return}   /* v177 從信箱來的：直接打開禮物包，顯示領到什麼 */var h=[].filter.call(box.querySelectorAll('h4'),function(x){return x.textContent.indexOf('神獸守護')>=0})[0];if(!h)return;MI_GG=0;var sec=h.closest('.p-sec')||h;sec.hidden=false;setTimeout(function(){sec.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});rsAnim(sec,'mi-gflash')},80)}
 function paintMineRaw(){
   var d=MI.data,box=$('miBox');if(!d||!box||MI.drag)return;
   $('pTitle').textContent=d.nick+' 的小島';
@@ -5837,7 +5936,7 @@ function fitIslandItems(){
     function bx(el){var r=el.getBoundingClientRect(),a=[r.left,r.top,r.right,r.bottom];el.querySelectorAll('em,.mi-lv,i').forEach(function(c){var q=c.getBoundingClientRect();if(q.width&&q.height){a[0]=Math.min(a[0],q.left);a[1]=Math.min(a[1],q.top);a[2]=Math.max(a[2],q.right);a[3]=Math.max(a[3],q.bottom)}});return [a[0]-b.left,a[1]-b.top,a[2]-b.left,a[3]-b.top]}
     function hit(a,c,pd){return a[0]<c[2]+pd&&a[2]>c[0]-pd&&a[1]<c[3]+pd&&a[3]>c[1]-pd}
     var fixed=[].slice.call(sc.querySelectorAll('.mi-house')).map(bx);
-    [].concat([].slice.call(sc.querySelectorAll('.mi-fields')),[].slice.call(sc.querySelectorAll('.mi-temple')),[].slice.call(sc.querySelectorAll('.mi-deco:not(.mi-fruit)'))).forEach(function(el){
+    [].concat([].slice.call(sc.querySelectorAll('.mi-fields')),[].slice.call(sc.querySelectorAll('.mi-temple')),[].slice.call(sc.querySelectorAll('.mi-deco:not(.mi-fruit)')),[].slice.call(sc.querySelectorAll('.twc-flag'))).forEach(function(el){
       var box=bx(el);
       if(!fixed.some(function(f){return hit(box,f,6)})){fixed.push(box);return}
       var cs=getComputedStyle(el),x0=parseFloat(cs.left)/b.width*100,y0=parseFloat(cs.top)/b.height*100,best=null,bd=Infinity;
@@ -5928,7 +6027,11 @@ function fitIslandItems(){
   }
 }
 pBody.addEventListener('click',function(e){
-  var t=e.target.closest('button,[data-mpet],[data-pick],[data-harvest],[data-chop],[data-dfx],[data-collect],[data-info]');if(!t||V.t!=='mine'||t.disabled)return;
+  var t=e.target.closest('button,[data-mpet],[data-pick],[data-harvest],[data-chop],[data-dfx],[data-collect],[data-info],[data-tip],.mtip');if(!t||V.t!=='mine'||t.disabled)return;
+  if(t.dataset.tipmore){var tk=t.dataset.tipmore,tsh=tk==='ship'&&document.querySelector('#miBox .mi-ship');miTipClose();miInfo(tsh||t,tk,1);return}   /* v230 小泡泡的「看更多」 */
+  if(t.classList.contains('mtip')){miTipClose();return}
+  if(t.dataset.tip){miTip(t,t.dataset.tip,t.dataset.tid);return}
+  if(t.dataset.info&&t.closest('.mi-sea')&&!(t.dataset.info==='temple'&&!(MI.data||{}).mine)){miTip(t,t.dataset.info);return}   /* 參觀別人的神殿照舊直接看神獸清單 */
   if(t.dataset.shipname!=null){shipRename(+t.dataset.shipname);return}   /* 船改名按鈕（停泊的船） */
   if(t.dataset.info){miInfo(t,t.dataset.info);return}
   if(t.dataset.micat){MI.cat=t.dataset.micat;try{localStorage.setItem('aikb-micat',MI.cat)}catch(x){}var bx=$('miBox');bx.querySelectorAll('.mi-cat').forEach(function(b){b.classList.toggle('on',b===t);if(b===t)b.classList.remove('dot')});bx.querySelectorAll('.p-sec[data-cat]').forEach(function(s2){s2.hidden=s2.getAttribute('data-cat')!==MI.cat});return}
@@ -5947,7 +6050,7 @@ pBody.addEventListener('click',function(e){
    if(t.dataset.gbuysand!=null){var sdc=(MI.data&&MI.data.rules&&MI.data.rules.sandDia)||3;if(miNo((COINS.get().dia||0)<sdc&&'⚠️ 💎 鑽石不夠，還缺 ×'+(sdc-(COINS.get().dia||0)),t))return;if(!gAsk(t,'花 💎 '+sdc+' 換 1 把五行結界砂？',{icon:'✨',yes:'換'}))return;
     fastAct({a:'buysand'},t,function(dd,w){w.dia=Math.max(0,(w.dia||0)-sdc);if(dd.gu)dd.gu.sand=(dd.gu.sand||0)+1},function(){fxAt(t,['✨','🔮']);playSfx('chest');toast('✨ 換到 1 把五行結界砂')});return}
   var d=t.dataset,patId=null;
-  if(d.dfx){decoFx(t,d.dfx,+d.lv||1);return}
+  if(d.dfx){decoFx(t,d.dfx,+d.lv||1);miTip(t,d.dfx,'',1);return}
   if(d.pbx!=null){petBubClose();return}
   if(d.petname!=null){var np=MI.data&&MI.data.pets.filter(function(x){return x.id===d.petname})[0];if(!np)return;   /* 寵物改名：只在我的小島 */
     var nn=prompt('幫'+np.n+'取個新名字（最多 8 個字）：',np.n);if(nn===null)return;nn=nn.trim().slice(0,8);var nk=np.id,nv=nn||(ANI[np.k]||['',''])[1];if(nv===np.n)return;
@@ -6875,6 +6978,9 @@ var SFX={
   row:function(){noise(.5,600,.12);noise(.5,500,.1,.4)},
   flip:function(){tone(700,1400,.12,'triangle',.1);tone(1760,0,.18,'sine',.05,.08)},
   candy:function(){[1046,1318,1568,2093].forEach(function(f,i){tone(f,0,.22,'triangle',.1,i*.08)})},
+  /* v230 頒獎：小號前奏＋和弦＋鈸；點獎牌：清脆閃光 */
+  award:function(){[[392,0,.13],[392,.15,.13],[392,.3,.13],[523,.45,.32],[659,.8,.16],[587,.98,.16],[659,1.16,.16],[784,1.34,.3]].forEach(function(x){tone(x[0],0,x[2]+.12,'sawtooth',.05,x[1]);tone(x[0],0,x[2]+.16,'triangle',.12,x[1])});[523,659,784,1046].forEach(function(f){tone(f,0,1.5,'triangle',.08,1.66);tone(f,0,1.2,'sawtooth',.02,1.66)});[0,.15,.3,.45].forEach(function(t){noise(.1,220,.16,t)});noise(1.1,6500,.06,1.66)},
+  medal:function(){[1568,2093,2637,3136].forEach(function(f,i){tone(f,0,.35,'sine',.07,i*.07)});noise(.3,7000,.025)},
   chest:function(){[523,659,784,1046,1318,1568].forEach(function(f,i){tone(f,0,.35,'triangle',.11,i*.1)});noise(.6,3000,.05,.5)},
   cat:function(){tone(700,1100,.18,'sine',.1);tone(1100,600,.25,'sine',.09,.16)},
   dog:function(){tone(320,220,.09,'square',.06);tone(320,220,.09,'square',.06,.16)},

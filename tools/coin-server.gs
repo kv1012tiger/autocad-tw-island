@@ -410,12 +410,12 @@ var GEM_SAND = 3, GEM_DIA = 3, GEM_DAY = 3, GEM_MAX = 5, GEM_ROLL = [60, 30, 10]
 function gemOf_(o) { var g = o.gem && typeof o.gem === 'object' ? o.gem : {}, td = day_(); g.g = g.g && typeof g.g === 'object' ? g.g : {}; if (g.d !== td) { g.d = td; g.n = 0; } g.n = num_(g.n); o.gem = g; return g; }
 function gemAdd_(o, el, lv, n) { var g = gemOf_(o), k = el + '.' + lv; g.g[k] = num_(g.g[k]) + (n || 1); }
 function gemRand_(lv) { return { el: EL_KEYS[Math.floor(Math.random() * 5)], lv: lv }; }
-/* v201 技能認證送資源（每張一輩子一次，o.twp 記錄已發；已經爬過的人在下次挑戰時補發） */
+/* v201 技能認證送資源（每張一輩子一次，o.twp 記錄已發）。v230 改成玩家自己領：只有 a:'twpay' 帶 fl（哪一張）才發，過關、開始挑戰都不再自動入帳 */
 function rint_(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
-function twcPay_(o, r, out) {
+function twcPay_(o, r, out, only) {
   var m = o.twc || {}, pd = o.twp && typeof o.twp === 'object' ? o.twp : {}, all = [];
   TW_CERT.forEach(function (fl) {
-    if (!m[fl] || pd[fl]) return;
+    if (fl !== only || !m[fl] || pd[fl]) return;
     var gl = [], coin = 0, bt = btOf_(o), su = guOf_(o);
     var dia = function (n) { r[C.dia] = num_(r[C.dia]) + n; r[C.tdia] = num_(r[C.tdia]) + n; gl.push({ k: 'dia', n: n }); };
     var sand = function (n) { su.sand += n; gl.push({ k: 'sand', n: n }); };
@@ -3118,8 +3118,7 @@ function isleAct_(a, q, r, me) {
     if (cc === 'all') { guOf_(o).sand += SAND_CX; out.got.sand = SAND_CX; }
   } else if (a === 'twgo') {   // v149 五行塔：開始挑戰下一層（v192 改成 5 隻神獸組隊輪流上陣，心跨層保留）
     var tw = twOf_(o), tm = twSync_(o, tw, now);
-    var bf = twcPay_(o, r, out);   // v201 已經爬過的人補發認證資源
-    if (tw.b) { out.tw = { b: 1 }; if (bf.length) out.tw.bf = bf; return out; }   // 有打到一半的戰鬥：直接接著打
+    if (tw.b) { out.tw = { b: 1 }; return out; }   // 有打到一半的戰鬥：直接接著打
     if (num_(tw.fl) >= TW_FLOORS) return { err: 'twtop' };
     if (Object.keys(tm).length < TW_TEAM) return { err: 'tw3' };   // v207 有 3 種神獸就能挑戰
     if (!twAct_(tw)) return { err: 'twwait', left: twToMid_() };   // v200 全隊倒下：等明天 0 點
@@ -3127,7 +3126,7 @@ function isleAct_(a, q, r, me) {
     var g = twGuard_(tw.wk, num_(tw.fl) + 1);
     tw.b = { fl: g.fl, ghp: g.hp, gmx: g.hp, gel: g.el === '*' ? EL_KEYS[Math.floor(Math.random() * 5)] : g.el, hard: 0, allH: 1, qn: 0, q: null };
     if (q.lv != null) { var ge = twQ_(o, tw, q.lv, now); if (ge) { tw.b = null; return ge; } twNq_(o, tw, q.lv); }   // v151 出戰時一起選難度：一次呼叫就出題（少等一趟）
-    out.tw = { b: 1 }; if (bf.length) out.tw.bf = bf;
+    out.tw = { b: 1 };
   } else if (a === 'twq') {   // v149 選難度出一題（1 簡單／2 普通／3 困難；答案不給前台）
     var tw = twOf_(o);
     if (!tw.b) return { err: 'twnob' };
@@ -3164,7 +3163,6 @@ function isleAct_(a, q, r, me) {
       if (tw.fl === 10) { var sp = BT_PARTS[Math.floor(Math.random() * 3)], sk = act + '.' + sp; btOf_(o).sh[sk] = num_(btOf_(o).sh[sk]) + 1; gl.push({ k: 'shard', n: 1, b: act, part: sp }); }
       if (tw.fl === 20) { r[C.dia] = num_(r[C.dia]) + 2; r[C.tdia] = num_(r[C.tdia]) + 2; gl.push({ k: 'dia', n: 2 }); }
       twcGrant_(o, now).forEach(function (cf) { gl.push({ k: 'cert', n: cf }); });   // v191 技能認證
-      twcPay_(o, r, out).forEach(function (cp) { cp.got.forEach(function (x) { gl.push(x); }); });   // v201 認證送的資源
       if (tw.fl === TW_FLOORS) {   // 登頂（v191 改成第 100 層）：守護寶箱＋🍑3
         r[C.dia] = num_(r[C.dia]) + 1; gl.push({ k: 'chest', n: 1 });
         var big = Math.floor(Math.random() * 4);
@@ -3216,8 +3214,8 @@ function isleAct_(a, q, r, me) {
     ab.fr -= AW_COST.bfruit; awShardUse_(ab.sh, ap.k, AW_COST.shard);
     r[C.dia] = num_(r[C.dia]) - AW_COST.dia; ap.aw = 1; o.cx[ap.k + '.aw'] = 1;
     out.log = ['覺醒', ANIMALS[ap.k].name];
-  } else if (a === 'twpay') {   // v202 打開五行塔就補發技能認證資源（不必按挑戰，一定存檔）
-    twOf_(o); out.tw = { bf: twcPay_(o, r, out) };
+  } else if (a === 'twpay') {   // v230 領一張技能認證的資源（fl＝30／50／80／90／100）；沒帶 fl（舊網頁）、還沒爬到、已經領過都不發
+    twOf_(o); out.tw = { bf: twcPay_(o, r, out, num_(q.fl)) };
   } else if (a === 'gemx') {   // v201 萃取五行寶石：✨×3＋💎×3，每天 3 次
     if (o.tl < 2) return { err: 'needtemple', need: 2 };
     var xg = gemOf_(o), xu = guOf_(o);
