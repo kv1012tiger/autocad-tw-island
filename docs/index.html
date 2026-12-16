@@ -1585,7 +1585,7 @@ body:has(.twc-aw) #fx{z-index:9700}.twc-claim{animation:twcBtn 1.1s ease-in-out 
 .btn.rush{background:linear-gradient(135deg,#22d3ee,#0284c7);color:#fff;border:0;font-weight:900;opacity:1;box-shadow:0 4px 14px rgba(14,165,233,.45)}
 .btn.rush.btn-primary{background:linear-gradient(135deg,#fbbf24,#f97316);box-shadow:0 4px 14px rgba(249,115,22,.5)}
 .btn.gdel{background:rgba(255,255,255,.08);color:#fde68a;border:1.5px solid rgba(253,224,71,.6);font-weight:800;opacity:1}.btn.gdel.arm{background:#ef4444;color:#fff;border-color:#ef4444}
-.mi-be{flex:none;font-size:34px;line-height:1.1}
+.mi-be{flex:none;font-size:34px;line-height:1.1}.mi-bd.bst{align-items:center}.mi-bd.bst .mi-be{font-size:54px}.mi-bd.bst>div{flex:1;min-width:0}   /* v234 神獸覺醒清單：圖放大、不淡化 */
 .mi-bd b{display:block}.mi-bd small{display:block;color:var(--muted);font-size:12.5px}
 .mi-cost{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
 .mi-miss{margin:0 0 8px;font-size:13.5px;font-weight:800;color:#fca5a5}
@@ -4571,6 +4571,8 @@ var TWC_T={30:['🥉','銅級認證・初階','銅級','CAD 基礎操作',['#4a2
   90:['💠','白金級認證・專家','白金級','CAD 專家',['#0f3d4c','#04141b','#2a9fb8','#8fe3f2','#55c3da','#0d4656','#bdf2fb']],
   100:['💎','鑽石級認證・五行宗師','鑽石級','CAD 五行宗師',['#331063','#0b0322','#8a4ff0','#c7a6ff','#9a62ff','#2a0a63','#e6d4ff']]};
 function twcDate(t){if(!t)return '—';var d=new Date(+t+8*3600000);return d.getUTCFullYear()+'/'+('0'+(d.getUTCMonth()+1)).slice(-2)+'/'+('0'+d.getUTCDate()).slice(-2)}
+/* v234 認證圖的神獸照自己擁有的畫：同一種有好幾隻取最好的（覺醒＋異色 > 覺醒 > 異色）；沒有或沒覺醒就畫一般樣子 */
+function twcBst(k){var d=TW.d||MI.data||{},b={aw:0,sh:0};if(d.mine===false)return b;(d.pets||[]).forEach(function(p){if(p.k===k&&(p.aw?2:0)+(p.sh?1:0)>b.aw*2+b.sh)b={aw:p.aw?1:0,sh:p.sh?1:0}});return b}
 function twcSVG(c,nick){
   var T=TWC_T[c.fl],K=T[4],aw=c.fl>=90,F='font-family="Noto Sans TC,Microsoft JhengHei,PingFang TC,sans-serif"',s='',i;
   var defs='<radialGradient id="cb" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="'+K[2]+'"/><stop offset=".45" stop-color="'+K[0]+'"/><stop offset="1" stop-color="'+K[1]+'"/></radialGradient>'+
@@ -4593,7 +4595,7 @@ function twcSVG(c,nick){
     '<path d="M250 19 q50 -14 100 0" fill="none" stroke="url(#fg)" stroke-width="2"/><path d="M250 405 q50 14 100 0" fill="none" stroke="url(#fg)" stroke-width="2"/>'+corner(19,19,1,1)+corner(581,19,-1,1)+corner(19,405,1,-1)+corner(581,405,-1,-1);
   s+='<text x="300" y="38" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="6" fill="'+K[6]+'" '+F+'>論壇資源島・五行神殿</text>';
   s+='<text x="300" y="72" text-anchor="middle" font-size="27" font-weight="900" letter-spacing="3" fill="url(#gv)" filter="url(#sh)" '+F+'>五行塔 CAD 技能認證</text>';
-  var bst=function(k,x,y,sz,flip){var sv=window.IslandBeasts?IslandBeasts.render(k,3,{aw:aw},sz):'';if(!sv)return '';sv=sv.replace('<svg ','<svg x="0" y="0" ');return '<g filter="url(#gl)" transform="translate('+(flip?x+sz:x)+' '+y+')'+(flip?' scale(-1 1)':'')+'">'+sv+'</g>'};
+  var bst=function(k,x,y,sz,flip){var mb=twcBst(k),sv=window.IslandBeasts?IslandBeasts.render(k,3,{aw:aw||!!mb.aw,sh:!!mb.sh},sz):'';if(!sv)return '';sv=sv.replace('<svg ','<svg x="0" y="0" ');return '<g filter="url(#gl)" transform="translate('+(flip?x+sz:x)+' '+y+')'+(flip?' scale(-1 1)':'')+'">'+sv+'</g>'};
   s+=bst('dragon',38,78,116,1)+bst('phoenix',446,78,116,0)+bst('tiger',40,196,104,1)+bst('tortoise',456,196,104,0)+bst('qilin',264,352,72,0);
   s+='<circle cx="300" cy="180" r="84" fill="#ffd66b" opacity=".55" filter="url(#eg)"/><circle cx="300" cy="180" r="79" fill="none" stroke="#f6d36b" stroke-width="3"/><circle cx="300" cy="180" r="75.5" fill="none" stroke="'+K[3]+'" stroke-width="4"/><circle cx="300" cy="180" r="72" fill="url(#ce)" stroke="#f6d36b" stroke-width="3"/>';
   s+='<text x="300" y="142" text-anchor="middle" font-size="16" font-weight="800" letter-spacing="4" fill="#fff3c4" '+F+'>登上</text>';
@@ -5735,7 +5737,7 @@ function paintMineRaw(){
   o+='<p class="mi-note">拿到過就點亮，之後送人也不會熄。同一版本搜集五隻送 💎'+((R.cxRow||{}).dia||3)+'、同一種集滿一列（3 個版本）送 🍑'+((R.cxCol||{}).bfruit||5)+'、全滿 15 格送 💎'+((R.cxAll||{}).dia||10)+'；異色是隱藏格（召喚時 1% 機率）。</p>'+(cxBtn.length?'<div class="tw-b">'+cxBtn.map(function(b){return CXC[b[0]]?'<button class="btn btn-ghost btn-sm" type="button" disabled>✅ '+b[1]+' 已領</button>':'<button class="btn btn-primary btn-sm" type="button" data-cx="'+b[0]+'">🎁 領 '+b[1]+b[2]+'</button>'}).join('')+'</div>':'');
   var AC=R.awCost||{bfruit:10,shard:3,dia:5,any:1},LVM=R.beastLvMax||10,ACS=AC.any?'同種碎片 ×'+AC.shard+'（不分頭、身、腳）':'同種碎片頭身腳各 ×'+AC.shard;
   o+='<h4>🔥 神獸覺醒</h4>'+(tl2<3?'<p class="mi-note">🔒 五行神殿升到 Lv3 才能覺醒（要 5 種神獸＋⛵ 皇家旗艦）。覺醒後戴上王冠、技能效果加倍，五行塔多 2 顆心。覺醒要神獸 Lv'+LVM+'，花 🍑 神獸果 ×'+AC.bfruit+'、'+ACS+'、💎 ×'+AC.dia+'。</p>':
-    (bpets.length?'<div class="mi-build">'+bpets.map(function(p){var a=ANI[p.k]||['🐲',''];return '<div class="mi-bd'+(p.aw?' done':'')+'"><span class="mi-be">'+petIcon(p)+'</span><div><b>'+(p.aw?'覺醒':'')+esc(p.n)+' Lv'+p.lv+'</b><small>'+(p.aw?'已經覺醒・技能加倍、五行塔 +2 心'+(p.sh?'・✨ 異色：心 +1、攻擊 +1、技能再強 0.5 倍':''):'要 Lv'+LVM+'・🍑 ×'+AC.bfruit+'（有 '+(d.bfr||0)+'）・'+(AC.any?'同種碎片 ×'+AC.shard+'（有 '+awShN(d.bsh,p.k)+'，不分部位）':'碎片頭身腳各 ×'+AC.shard)+'・💎 ×'+AC.dia+(p.sh?'・✨ 異色：心 +1、攻擊 +1':''))+'</small>'+(p.aw?gemRefBtns(p,d):'<button class="btn btn-primary btn-sm" type="button" data-awaken="'+esc(p.id)+'"'+(p.lv<LVM?' disabled':'')+'>🔥 覺醒</button>')+'</div></div>'}).join('')+'</div>':'<p class="mi-note">島上還沒有神獸。</p>'));
+    (bpets.length?'<div class="mi-build">'+bpets.map(function(p){var a=ANI[p.k]||['🐲',''];return '<div class="mi-bd bst"><span class="mi-be">'+petIcon(p)+'</span><div><b>'+(p.aw?'覺醒':'')+esc(p.n)+' Lv'+p.lv+'</b><small>'+(p.aw?'已經覺醒・技能加倍、五行塔 +2 心'+(p.sh?'・✨ 異色：心 +1、攻擊 +1、技能再強 0.5 倍':''):'要 Lv'+LVM+'・🍑 ×'+AC.bfruit+'（有 '+(d.bfr||0)+'）・'+(AC.any?'同種碎片 ×'+AC.shard+'（有 '+awShN(d.bsh,p.k)+'，不分部位）':'碎片頭身腳各 ×'+AC.shard)+'・💎 ×'+AC.dia+(p.sh?'・✨ 異色：心 +1、攻擊 +1':''))+'</small>'+(p.aw?gemRefBtns(p,d):'<button class="btn btn-primary btn-sm" type="button" data-awaken="'+esc(p.id)+'"'+(p.lv<LVM?' disabled':'')+'>🔥 覺醒</button>')+'</div></div>'}).join('')+'</div>':'<p class="mi-note">島上還沒有神獸。</p>'));
   o+=gemPanel(d,tl2);   /* v201 五行寶石 */
   var GU=d.gu||{},GRu=(R.guard)||{};   /* v84 守護 */
   o+='<h4>🛡️ 神獸守護</h4>'+(tl2<2?'<p class="mi-note">🔒 五行神殿升到 Lv2，就能到論壇教學島挑戰守護試煉，放上神獸守護 3 小時。</p>':
