@@ -757,18 +757,19 @@ function guardPay_(r, o, rec, upto, got) {
     else { guOf_(o).sand += cs; got.push({ k: 'sand', n: cs }); }
   }
 }
+/* v229 獎勵改成守護結束（守滿 3 小時或被換下）才一次領：守護中的不算份數、不能先領；總獎勵不變 */
 function guardPend_(o, G, code, now) {
   var u = guOf_(o), n = 0;
   function cnt(rec, upto) { var DR = gdr_(rec.is); n += Math.max(0, Math.min(DR.n, Math.floor((Math.min(upto, rec.e) - rec.s) / DR.ms)) - num_(rec.c)) + Math.max(0, Math.min(GUARD_READ_MAX, num_(rec.rd)) - num_(rec.rp)) + (rec.full && !rec.chest ? 1 : 0); }
   u.gh.forEach(function (h) { cnt(h, h.e); });
-  Object.keys(G).forEach(function (is) { var g = G[is]; if (g && g.code === code && num_(g.e) > now) cnt({ is: is, s: g.s, e: g.e, c: g.c, rd: g.rd, rp: g.rp }, now); else if (g && g.code === code) cnt({ is: is, s: g.s, e: g.e, c: g.c, rd: g.rd, rp: g.rp, full: 1 }, g.e); });
+  Object.keys(G).forEach(function (is) { var g = G[is]; if (g && g.code === code && num_(g.e) <= now) cnt({ is: is, s: g.s, e: g.e, c: g.c, rd: g.rd, rp: g.rp, full: 1 }, g.e); });
   return n;
 }
 /* v162 現在領的話會拿到什麼（獎勵用種子算，早就固定）：在複本上算一遍，不改資料、不發獎。前台點禮物包可以馬上打開 */
 function guardPrev_(r, o, G, code, now) {
-  var r2 = r.slice(), o2 = JSON.parse(JSON.stringify(o)), got = [], live = [], list = guOf_(o2).gh.slice();
-  Object.keys(G).forEach(function (is) { var g = G[is]; if (!g || g.code !== code) return; var end = num_(g.e) <= now, rec = { is: is, s: g.s, e: g.e, c: g.c, rd: g.rd, rp: g.rp, full: end ? 1 : 0 }; (end ? list : live).push(rec); });
-  list.concat(live).forEach(function (h, i) { var st = got.length; h.code = h.code || code; guardPay_(r2, o2, h, i < list.length ? h.e : now, got); for (; st < got.length; st++) got[st].is = h.is; });
+  var r2 = r.slice(), o2 = JSON.parse(JSON.stringify(o)), got = [], list = guOf_(o2).gh.slice();
+  Object.keys(G).forEach(function (is) { var g = G[is]; if (!g || g.code !== code || num_(g.e) > now) return; list.push({ is: is, s: g.s, e: g.e, c: g.c, rd: g.rd, rp: g.rp, full: 1 }); });
+  list.forEach(function (h) { var st = got.length; h.code = h.code || code; guardPay_(r2, o2, h, h.e, got); for (; st < got.length; st++) got[st].is = h.is; });
   return got;
 }
 /* v132 同一位船長題目不重複：每個題庫記「這一輪做過哪些題」（o.qs[題庫].s）和「答錯過哪些題」（.w），用 16 進位位元字串存在小島資料裡。
@@ -2163,11 +2164,11 @@ function handle_(q) {
       res.island = islePub_(r, true);
     } else if (a === 'gclaim') {   // v84 領守護獎勵
       var co = isleOf_(r), cu = guOf_(co), cnow = Date.now(), ccode = String(r[C.code]).toUpperCase(), CG = guardsGet_(), cgot = [];
+      if (!guardPend_(co, CG, ccode, cnow)) return { ok: false, err: 'nogpend', p: me };   // v229 守護中的不能先領；先擋掉，免得別人剛結束的守護紀錄沒存到
       guardSweep_(CG, rows, touched, cnow); co = isleOf_(r); cu = guOf_(co);
       function ctag(st, is) { for (var ct = st; ct < cgot.length; ct++) cgot[ct].is = is; }   // v148 每樣獎勵記上是哪座島給的（禮物包一島一箱）
       cu.gh.forEach(function (h) { h.code = h.code || ccode; var cst = cgot.length; guardPay_(r, co, h, h.e, cgot); ctag(cst, h.is); });
       cu.gh = [];
-      Object.keys(CG).forEach(function (is) { var g = CG[is]; if (g.code !== ccode) return; var rec = { code: ccode, is: is, s: g.s, e: g.e, c: g.c, rd: g.rd, rp: g.rp }, cst = cgot.length; guardPay_(r, co, rec, cnow, cgot); ctag(cst, is); g.c = rec.c; g.rp = rec.rp; });
       guardsPut_(CG);
       if (!cgot.length) return { ok: false, err: 'nogpend', p: me };
       r[C.isle] = JSON.stringify(co); res.ggot = cgot; res.gnm = gnm_(cgot); res.island = islePub_(r, true);
