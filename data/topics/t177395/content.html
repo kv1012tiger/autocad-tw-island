@@ -1,0 +1,50 @@
+
+<h3>2023-09-24補充：模型轉單一或多配置程式</h3>
+<p>需要建立【繪圖區範圍】圖塊，可方便模型空間轉換配置空間的視埠建立。</p>
+<p>註：觀念也可套用在模型圖面，配置空間分圖等作業需求。</p>
+<h3>📢外掛程式模型建立配置的三個大原則:</h3>
+<p>1.須建立第一個配置(只留一個配置即可)，配置須包含正確出圖頁面設置(包含圖紙大小、出圖比例及出圖型式表)。</p>
+<p>2.不同專案圖框尺寸大小，需要重新指定配置視埠範圍(PSET指令)，同一個專案圖框只需指定第一次即可(下次重新開AutoCAD也不需重新指定)。</p>
+<p>3.模型建立多重配置，須將繪圖區範圍圖塊賦予圖層名稱，該圖塊圖層名稱即為配置名稱。</p>
+<p>4.指定配置視埠範圍(PSET指令)，在 Model 空間選取物件，自動在 多個 Layout（圖紙）建立對應視埠（Viewport）</p>
+<h3>👇新功能程式說明:</h3>
+<p>1️⃣PSet指令:</p>
+<p>指定配置視埠範圍。</p>
+<p>2️⃣Model2Mview指令(M2M):</p>
+<p>模型建立單一配置。</p>
+<p>3️⃣Model2MviewM指令(M2MM):</p>
+<p>模型建立多重配置。</p>
+<div class="video-frame"><iframe src="https://www.youtube.com/embed/xeDSqp2WqOI" title="AutoCAD 模型轉單一或多配置 基礎+程式" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+<p><b>AutoCAD 模型轉單一或多配置 基礎+程式</b></p>
+<p><a href="https://youtu.be/xeDSqp2WqOI" target="_blank" rel="noopener">https://youtu.be/xeDSqp2WqOI</a></p>
+<h3>新增升級 🔧 指令名稱</h3>
+<p>4️⃣M2MS（Model to Mview Selection）:</p>
+<p>模型空間(矩形物件)，轉換配置空間單一或多重配置(視埠view)。</p>
+<p><b>🎯 功能簡述</b></p>
+<p>👉 在 Model 空間選取物件</p>
+<p>👉 自動在 多個 Layout（圖紙）建立對應視埠（Viewport）</p>
+<p>👉 並且 縮放到該物件範圍 + 鎖定視埠</p>
+<p><b>⚙️ 操作流程（超精簡版）</b></p>
+<p>1 讀取預設範圍（PSET儲存的框選座標）</p>
+<p>2 在 Model 空間選取一個物件</p>
+<p>3 取得該物件外框範圍（Bounding Box）</p>
+<p>4 選擇要套用的 Layout（DCL介面）</p>
+<p>5 自動執行：</p>
+<p>建立視埠</p>
+<p>Zoom 到物件</p>
+<p>鎖定視埠</p>
+<p>排到最底層（避免遮擋）</p>
+<div class="video-frame"><iframe src="https://www.youtube.com/embed/FyTHneEYWH8" title="😩 每開新配置就要重拉視埠 對比例鎖視窗 做到懷疑人生" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+<p><b>👇基礎觀念使用步驟及巨集可以參考論壇主題分享。</b></p>
+<p>[進階]AutoCAD巨集－建立視埠+設定比例+鎖護視埠</p>
+<p><a href="https://www.autocad-tw.com/t18215-topic" target="_blank" rel="noopener">https://www.autocad-tw.com/t18215-topic</a></p>
+<p><b>👇AutoCAD 實務篇 配置出分戶圖 教學</b></p>
+<p><a href="https://youtu.be/ZOk02tcQeOQ" target="_blank" rel="noopener">https://youtu.be/ZOk02tcQeOQ</a></p>
+<hr>
+<h3>👇[贊助A分享]模型轉單一或多配置程式</h3>
+<p><a href="https://www.autocad-tw.com/t28108-topic" target="_blank" rel="noopener">https://www.autocad-tw.com/t28108-topic</a></p>
+<h3>👇自動載入Lsp(Fas)程式 - APPLOAD指令</h3>
+<p><a href="https://youtu.be/m7V7wKh-Avo" target="_blank" rel="noopener">https://youtu.be/m7V7wKh-Avo</a></p>
+<p><b>註1A：ACADAdviser贊助A_下載程式請放置此路徑👉 C:\AutoCAD Adviser</b></p>
+<p><b>註1B：ATStruCAD結構外掛_下載程式請放置此路徑👉 C:\ATStruCAD\ZLISP</b></p>
+<p><b>註2：再使用APPLOAD指令加入啟動套件。</b></p>

@@ -1,0 +1,37 @@
+
+<h3>2023-04-08補充：模型/配置快速出圖PDF</h3>
+<p>👇論壇外掛一檔多圖框多配置出圖PDF說明</p>
+<p><b>1️⃣SetPlotPage指令(STP):</b>匯入樣板檔中的頁面設置。</p>
+<p><b>2️⃣Dwg2Pdf指令(DP):</b>目前圖檔快速出圖PDF檔(Pdf檔名依照dwg檔名稱)。</p>
+<p><b>2️⃣Dwg2PdfLa指令(DPLa):</b>目前圖檔快速出圖PDF檔(Pdf檔名依照圖塊圖框圖層名稱)。</p>
+<p><b>3️⃣POP指令:</b>開啟樣板檔修改樣板檔中的頁面設置(模型三組、配置三組)。</p>
+<div class="video-frame"><iframe src="https://www.youtube.com/embed/W7jyv2fGCyU" title="ACADAdviser外掛程式 新功能 一檔多圖框多配置出圖PDF" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+<h3>📢外掛程式快速出圖PDF的二個大原則:</h3>
+<p>1.正確圖框大小(圖塊或外部參考)，範例圖框使用A1圖紙尺寸(841x594)。</p>
+<p>2.正確出圖頁面設置(包含圖紙大小、出圖比例及出圖型式表)。</p>
+<h3>📢多個DWG檔大量批次出圖需使用SCR腳本作業</h3>
+<p>==============================</p>
+<p><b>👇模型空間出圖語法:</b></p>
+<p>TILEMODE 1 SetPlotPage 1 Dwg2Pdf A1 I A1圖框-MS</p>
+<p><b>👇腳本說明：</b></p>
+<p>TILEMODE 1 :表示: 切換到模型空間</p>
+<p>SetPlotPage 1 :表示: 匯入指定【模型頁面設置(1)】</p>
+<p>Dwg2Pdf A1 :表示: 出圖PDF:A1圖紙</p>
+<p>I A1圖框-MS :表示: I(輸入) A1圖框-MS(圖框圖塊名稱)</p>
+<p>==============================</p>
+<p><b>👇配置空間出圖語法:</b></p>
+<p>TILEMODE 0 SetPlotPage 3 Dwg2Pdf A1 I A1圖框-PS</p>
+<p><b>👇腳本說明：</b></p>
+<p>TILEMODE 0 :表示: 切換到配置空間</p>
+<p>SetPlotPage 1 :表示: 匯入指定【配置頁面設置(1)】</p>
+<p>Dwg2Pdf A1 :表示: 出圖PDF:A1圖紙</p>
+<p>I A1圖框-PS :表示: I(輸入) A1圖框-PS(圖框圖塊名稱)</p>
+<p>==============================</p>
+<p><b>註：出圖圖框圖塊名稱，可更改為自己的圖框圖塊名稱。</b></p>
+<h3>👇贊助A會員請直接前往下載外掛一檔多圖框多配置出圖PDF程式工具</h3>
+<h3><a href="https://www.autocad-tw.com/t27339-topic" target="_blank" rel="noopener">https://www.autocad-tw.com/t27339-topic</a></h3>
+<h3>👇自動載入Lsp(Fas)程式 - APPLOAD指令</h3>
+<p><a href="https://youtu.be/m7V7wKh-Avo" target="_blank" rel="noopener">https://youtu.be/m7V7wKh-Avo</a></p>
+<p><b>註1A：ACADAdviser贊助A_下載程式請放置此路徑👉 C:\AutoCAD Adviser</b></p>
+<p><b>註1B：ATStruCAD結構外掛_下載程式請放置此路徑👉 C:\ATStruCAD\ZLISP</b></p>
+<p><b>註2：再使用APPLOAD指令加入啟動套件。</b></p>
