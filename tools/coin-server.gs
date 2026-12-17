@@ -622,6 +622,49 @@ function monList_(o) {
     ['⛩️', '五行神殿升到 Lv3', o.tl >= 3], ['🐲', '在試煉島召喚出 5 種神獸', earnN_(btOf_(o)) >= 5], ['📖', '神獸圖鑑點亮 10 格', Object.keys(o.cx || {}).length >= 10],
     ['🏭', '伐木場、採石場、鍛鐵爐都到 Lv8', three], ['🏯', '五行塔爬到第 30 層', num_((o.tw || {}).top) >= 30]];
 }
+/* v238 建造滿級獎勵：14 項各自蓋到最高級可以領一次，全部滿級再領一次 all（得到建造大師稱號）。o.bm = { p:{項目:領取時間}, n:補送通知已處理 }；玩家自己按領獎才發 */
+var BM_PAY = { field: { coin: 5 }, tree: { coin: 5 },
+  lumber: { coin: 10, dia: 1 }, quarry: { coin: 10, dia: 1 }, forge: { coin: 10, dia: 1 }, depot: { coin: 10, dia: 1 }, fish: { coin: 10, dia: 1 }, kitchen: { coin: 10, dia: 1 }, studio: { coin: 10, dia: 1 },
+  house: { coin: 15, dia: 2 }, fountain: { coin: 15, dia: 2 }, tower: { coin: 15, dia: 2 }, land: { coin: 15, dia: 2 }, temple: { coin: 15, dia: 2 },
+  all: { coin: 50, dia: 5, bfruit: 3 } };
+var BM_NAME = { house: '小屋', field: '菜田', tree: '果樹', fountain: '噴水池', tower: '瞭望塔', land: '擴地', temple: '五行神殿', all: '建造大師' };
+function bmOf_(o) { var b = o.bm && typeof o.bm === 'object' && !Array.isArray(o.bm) ? o.bm : {}; b.p = b.p && typeof b.p === 'object' ? b.p : {}; o.bm = b; return b; }
+function bmName_(k) { return BM_NAME[k] || (FAC[k] || {}).name || k; }
+function bmDone_(o) {   // 已經滿級的項目（全部滿級時最後多一個 all）
+  var dk = function (k) { return num_(o.dl[k]) || (o.deco.indexOf(k) >= 0 ? 1 : 0); };
+  var L = Object.keys(BM_PAY).filter(function (k) {
+    if (k === 'all') return false;
+    if (k === 'house') return o.h >= HOUSE_CAP[LAND_MAX];
+    if (k === 'field') return o.fields >= FIELD.length;
+    if (k === 'tree') return o.trees.length >= TREE_MAX;
+    if (k === 'land') return o.xl >= LAND_MAX;
+    if (k === 'temple') return o.tl >= TEMPLE_MAX;
+    if (FAC[k]) return num_((o.fac[k] || {}).lv) >= FAC[k].max;
+    return dk(k) >= DECO_CAP[LAND_MAX];
+  });
+  if (L.length === Object.keys(BM_PAY).length - 1) L.push('all');
+  return L;
+}
+function bmPay_(o, r, out, key) {   // key＝某一項，或 '*' 把可以領的一次領完；已領過的不會再發
+  var b = bmOf_(o), L = bmDone_(o).filter(function (k) { return !b.p[k] && (key === '*' || key === k); }), sum = { coin: 0, dia: 0, bfruit: 0 };
+  L.forEach(function (k) { Object.keys(BM_PAY[k]).forEach(function (g) { sum[g] += BM_PAY[k][g]; }); b.p[k] = Date.now(); });
+  if (!L.length) return null;
+  out.add = num_(out.add) + sum.coin;
+  if (sum.dia) { r[C.dia] = num_(r[C.dia]) + sum.dia; r[C.tdia] = num_(r[C.tdia]) + sum.dia; }
+  if (sum.bfruit) { var bt = btOf_(o); bt.fr = num_(bt.fr) + sum.bfruit; }
+  return { ks: L, got: ['coin', 'dia', 'bfruit'].filter(function (g) { return sum[g]; }).map(function (g) { return { k: g, n: sum[g] }; }) };
+}
+function bmNotice_(r) {   // 每位船長只處理一次：上線前就已經滿級的，寄一封通知告訴他可以領；之後新滿級的由網頁直接提示
+  var o = isleOf_(r), b = bmOf_(o); if (b.n) return;
+  var L = bmDone_(o).filter(function (k) { return !b.p[k]; }), it = L.filter(function (k) { return k !== 'all'; });
+  b.n = Date.now();
+  if (it.length) {
+    var s = { coin: 0, dia: 0, bfruit: 0 }; L.forEach(function (k) { Object.keys(BM_PAY[k]).forEach(function (g) { s[g] += BM_PAY[k][g]; }); });
+    sheet_('悄悄話', N_HEAD).appendRow([new Date(), 'BUILD', '🏗️ 建造滿級', r[C.fid], r[C.nick], '🏗️ 恭喜船長！你的小島有 ' + it.length + ' 項建造已經滿級：' + it.map(bmName_).join('、') + '。' + (L.length > it.length ? '14 項全部滿級，還能得到「👑 建造大師」稱號！' : '') + '蘋果爸補送你滿級獎勵 🪙' + s.coin + (s.dia ? ' 💎' + s.dia : '') + (s.bfruit ? ' 🍑' + s.bfruit : '') + '，請到 🏝️ 我的小島按「🎁 領獎」。']);
+    r[C.unread] = num_(r[C.unread]) + 1;
+  }
+  r[C.isle] = JSON.stringify(o);
+}
 /* v84 神獸分靈守護島：論壇教學島各有 1 個守護位子。答對該島題庫的試煉（8 題、6 題以上）就能放上神獸分靈，守護 3 小時。
    題庫 QBANK 放在 Apps Script 另一個私人檔案（qbank.gs，不進公開 repo），網頁拿不到答案；守護狀態存在 ScriptProperties「guards」。 */
 var RUSH_DIA = 1, RETRY_DIA = 2, SAND_DIA = 3;   // v85 鑽石用途
@@ -1786,6 +1829,7 @@ function handle_(q) {
       try { cwSettle_(r, rows, res); } catch (e) {}   // v122 上週能力試煉名次獎勵
       try { twSettle_(r, rows, res); } catch (e) {}   // v149 上週五行塔名次獎勵
       try { cadSettle_(r, rows, res); } catch (e) {}   // v150 上週 CAD 總積分名次獎勵
+      try { bmNotice_(r); } catch (e) {}   // v238 已經滿級的補送通知（每人一次）
       var t = day_();
       if (Number(r[C.last]) !== t) {
         r[C.streak] = Number(r[C.last]) === day_(-1) ? num_(r[C.streak]) + 1 : 1;
@@ -2119,7 +2163,7 @@ function handle_(q) {
     } else if (a === 'setopen') {
       r[C.open] = q.o ? '' : '否';
       res.island = islePub_(r, true);
-    } else if (a === 'build' || a === 'plant' || a === 'harvest' || a === 'pick' || a === 'moveitem' || a === 'chopwood' || a === 'adopt' || a === 'feed' || a === 'pat' || a === 'pethome' || a === 'petname' || a === 'collect' || a === 'fish' || a === 'cook' || a === 'job' || a === 'jobdone' || a === 'cxclaim' || a === 'twgo' || a === 'twq' || a === 'twa' || a === 'twquit' || a === 'tword' || a === 'twsel' || a === 'awaken' || a === 'gemx' || a === 'gemup' || a === 'gemref' || a === 'twpay' || a === 'rush' || a === 'diaretry' || a === 'buysand' || a === 'gdel') {
+    } else if (a === 'build' || a === 'plant' || a === 'harvest' || a === 'pick' || a === 'moveitem' || a === 'chopwood' || a === 'adopt' || a === 'feed' || a === 'pat' || a === 'pethome' || a === 'petname' || a === 'collect' || a === 'fish' || a === 'cook' || a === 'job' || a === 'jobdone' || a === 'cxclaim' || a === 'twgo' || a === 'twq' || a === 'twa' || a === 'twquit' || a === 'tword' || a === 'twsel' || a === 'awaken' || a === 'gemx' || a === 'gemup' || a === 'gemref' || a === 'twpay' || a === 'bmpay' || a === 'rush' || a === 'diaretry' || a === 'buysand' || a === 'gdel') {
       var out = isleAct_(a, q, r, me);
       if (out.err) return { ok: false, err: out.err, miss: out.miss, need: out.need, p: me };
       if (out.add) res.add = out.add;
@@ -2127,6 +2171,7 @@ function handle_(q) {
       if (out.got) res.got = out.got;
       if (out.xshard) res.xshard = out.xshard;   // v219 釣魚撿到碎片
       if (out.tw) res.tw = out.tw;
+      if (out.bm) res.bm = out.bm;   // v238
       if (out.dishAff) res.dishAff = out.dishAff;
       if (out.log) sheet_('小島紀錄', L_HEAD).appendRow([new Date(), r[C.nick], r[C.code], out.log[0], out.log[1]]);
       res.island = islePub_(r, true);
@@ -3021,6 +3066,8 @@ function islePub_(r, mine, viewer) {
     })
   };
   out.twc = twcTop_(o);   // v191 技能認證最高等級（參觀的人也看得到）
+  out.bmm = bmOf_(o).p.all ? 1 : 0;   // v238 建造大師稱號（參觀的人也看得到）
+  if (mine) out.bm = { d: bmDone_(o), p: bmOf_(o).p };
   out.twTop = num_((o.tw || {}).top);   // v223 五行塔歷來最高層（參觀的人也看得到）
   out.twl = num_((o.twl || {}).n);   // v221 認證被按讚的次數（累計，升級不歸零）
   if (mine) out.twcs = twcList_(o, r[C.code]);   // v191 自己的認證清單（含編號，可查看、下載）
@@ -3043,7 +3090,7 @@ function islePub_(r, mine, viewer) {
     up: UPC, upPts: FT_PTS, upMult: LV_MULT, treeMax: TREE_MAX, treeCost: Array.apply(null, Array(TREE_MAX)).map(function (x, n) { return o.starterTree && n===0 ? {} : treeCost_(n); }), treeGrow: TREE_GROW, treeEvery: TREE_EVERY, treeCap: TREE_CAP, veg: VEG, animals: ANIMALS, fruitFood: FRUIT_FOOD,
     guard: { ms: GUARD_MS, drop: GUARD_DROP_MS, drops: GUARD_DROPS, pass: GUARD_PASS, n: GQ_N, day: GT_DAY, cd: GUARD_CD, readMax: GUARD_READ_MAX, sandDay: SAND_DAY, sandIsles: SAND_ISLES, sandLv: SAND_LV, split: SPLIT, boards: Object.keys(qbank_()).filter(function (k) { return BOARD_NAME[k] && !NO_GUARD[k] && (qbank_()[k] || []).filter(function (qq) { return qq.n; }).length >= GQ_N; }) },
     fishDay: FISH_DAY, fishFood: FISH_FOOD, dish: DISH, jobs: JOBS, jobDay: JOB_DAY, skill: SKILL, cxRow: CX_ROW, cxCol: CX_COL, cxAll: CX_ALL, awCost: AW_COST, twFloors: TW_FLOORS, tw: { cb: TW_CB, big: TW_BIG, sd: TW_SD, burn: TW_BURN, regen: TW_REGEN, wait: TW_WAIT, healDia: TW_HEAL_DIA, heart: TW_HEART, awHeart: TW_AW_HEART, atk: TW_ATK, hurt: TW_HURT, sec: TW_SEC, boss: TW_BOSS, prize: TW_PRIZE, retry: RETRY_DIA }, beastLvMax: BEAST_LV_MAX,
-    land: LAND, landMs: LAND_MS, landShip: LAND_SHIP, templeShip: TEMPLE_SHIP, shipNames: SHIPS.map(function (x) { return x.name; }), houseCap: HOUSE_CAP, decoCap: DECO_CAP, rushDia: RUSH_DIA, rushMax: RUSH_MAX, rushBigMin: RUSH_BIG_MIN, retryDia: RETRY_DIA, sandDia: SAND_DIA, gem: { sand: GEM_SAND, dia: GEM_DIA, day: GEM_DAY, max: GEM_MAX, roll: GEM_ROLL, ref: GEM_REF_P }, temple: TEMPLE, templeNeed: TEMPLE_NEED, templeMs: TEMPLE_MS, templeOpen: TEMPLE_OPEN, garden: GARDEN, facMs: FAC_MS, depotPct: DEPOT_PCT,
+    land: LAND, landMs: LAND_MS, landShip: LAND_SHIP, templeShip: TEMPLE_SHIP, shipNames: SHIPS.map(function (x) { return x.name; }), houseCap: HOUSE_CAP, decoCap: DECO_CAP, rushDia: RUSH_DIA, rushMax: RUSH_MAX, rushBigMin: RUSH_BIG_MIN, retryDia: RETRY_DIA, sandDia: SAND_DIA, bm: BM_PAY, gem: { sand: GEM_SAND, dia: GEM_DIA, day: GEM_DAY, max: GEM_MAX, roll: GEM_ROLL, ref: GEM_REF_P }, temple: TEMPLE, templeNeed: TEMPLE_NEED, templeMs: TEMPLE_MS, templeOpen: TEMPLE_OPEN, garden: GARDEN, facMs: FAC_MS, depotPct: DEPOT_PCT,
     fac: (function () { var m = {}; Object.keys(FAC).forEach(function (k) { var x = FAC[k], c = [null]; for (var l = 1; l <= x.max; l++) c.push(facCost_(k, l)); m[k] = { name: x.name, res: x.res || '', xl: x.xl, max: x.max, cost: c, r: x.r || null, cap: x.cap || null }; }); return m; })() }; }
   else out.watered = wd.indexOf(out.fid) >= 0;
   return out;
@@ -3327,6 +3374,10 @@ function isleAct_(a, q, r, me) {
     out.log = ['覺醒', ANIMALS[ap.k].name];
   } else if (a === 'twpay') {   // v230 領一張技能認證的資源（fl＝30／50／80／90／100）；沒帶 fl（舊網頁）、還沒爬到、已經領過都不發
     twOf_(o); out.tw = { bf: twcPay_(o, r, out, num_(q.fl)) };
+  } else if (a === 'bmpay') {   // v238 領建造滿級獎勵（k＝某一項或 '*' 全部）
+    var bmg = bmPay_(o, r, out, String(q.k || ''));
+    if (!bmg) return { err: 'nobm' };
+    out.bm = bmg; out.log = ['滿級獎勵', bmg.ks.map(bmName_).join('、')];
   } else if (a === 'gemx') {   // v201 萃取五行寶石：✨×3＋💎×3，每天 3 次
     if (o.tl < 2) return { err: 'needtemple', need: 2 };
     var xg = gemOf_(o), xu = guOf_(o);
@@ -3571,7 +3622,7 @@ function noteRow_(id) {
   for (var x = vals.length - 1; x >= 0; x--) { var v = vals[x]; if (String(v[1]) === m[1] && String(new Date(v[0]).getTime()) === m[2]) return { sh: sh, row: 2 + from + x, v: v }; }
   return null;
 }
-function sysNote_(t) { return /^(🛡️ 你在「|🎁 送你|📮 回覆了你的留言：|🐲 想送你一隻神獸|🙏 收下了你送的神獸|↩️ 你送的神獸|↩️ 婉拒了你送的神獸)/.test(String(t || '')); }   // 系統代發的通知：不能編輯、不能收回
+function sysNote_(t) { return /^(🏗️ 恭喜船長！你的小島有 |🛡️ 你在「|🎁 送你|📮 回覆了你的留言：|🐲 想送你一隻神獸|🙏 收下了你送的神獸|↩️ 你送的神獸|↩️ 婉拒了你送的神獸)/.test(String(t || '')); }   // 系統代發的通知：不能編輯、不能收回
 function msgImgRows_(sh, mid) {
   var n = sh.getLastRow() - 1, rows = [];
   if (n > 0) sh.getRange(2, 1, n, 2).getValues().forEach(function (v, x) { if (String(v[0]) === mid) rows.push({ row: x + 2, part: num_(v[1]) }); });
