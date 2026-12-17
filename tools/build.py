@@ -116,6 +116,31 @@ def residents_html(res) -> str:
     return "".join(spans)
 
 
+FORUM_LINK = re.compile(r'<a\b([^>]*\bhref="https?://(?:www\.)?autocad-tw\.com/(t\d+)(?:p\d+)?-[^"#]*(?:#p?(\d+))?"[^>]*)>.*?</a>', re.S)
+INLINE_END = re.compile(r'(?:\s|</(?:b|strong|font|span|u|i|em|small)>)*(?:</(?:p|div|h\d|li|td|th|blockquote)>|<br|<div|<p\b|$)')
+
+
+def add_island_links(content: str, self_id: str, index: dict) -> str:
+    """站長要求：文章裡的論壇連結保留，島上也有同一篇時，後面再加一個資源島連結（論壇掛掉時還看得到）。
+    index：文章編號 -> (島 id, 標題)。連結帶回覆編號（#177395）且該則回覆自己有一篇時，連到那一篇。"""
+    def sub(m):
+        tid = m.group(2)
+        if m.group(3) and "t" + m.group(3) in index:
+            tid = "t" + m.group(3)
+        if tid == self_id or tid not in index:
+            return m.group(0)
+        board_id, title = index[tid]
+        href = f'../../{board_id}/{tid}/index.html'
+        tip = html.escape(title, quote=True)
+        if "tag-chip" in m.group(1):
+            return m.group(0) + f'<a class="tag-chip" href="{href}" title="{tip}">🏝️ 資源島同一篇</a>'
+        if INLINE_END.match(content, m.end()):
+            return m.group(0) + f'<br><a class="isle-link" href="{href}">🏝️ 資源島同一篇：{html.escape(title)}</a>'
+        return m.group(0) + f'（<a class="isle-link" href="{href}" title="{tip}">🏝️ 資源島同一篇</a>）'
+
+    return FORUM_LINK.sub(sub, content)
+
+
 def nav_link(href: str, label: str) -> str:
     return f'    <a class="btn-ghost" href="{href}">{html.escape(label)}</a>'
 
@@ -218,7 +243,7 @@ def write_home(boards, by_board):
     (DOCS / "index.html").write_text(bust(template.replace(FORUM_MARKER, data)), encoding="utf-8", newline="\n")
 
 
-def write_topics(board, topics, site_name, site_url=""):
+def write_topics(board, topics, site_name, site_url="", index=None):
     island_href = f'../../index.html#isle-{board["id"]}'
     sub_names = {s["id"]: s["name"] for s in board.get("subs", [])}
     for idx, meta in enumerate(topics):
@@ -236,7 +261,7 @@ def write_topics(board, topics, site_name, site_url=""):
             shutil.copytree(src_images, dst_images)
 
         # Attachments: data/topics/<id>/files/* are published next to the page with a download list.
-        content = meta["_content"]
+        content = add_island_links(meta["_content"], meta["id"], index or {})
         src_files = meta["_dir"] / "files"
         files = sorted(p for p in src_files.iterdir() if p.is_file()) if src_files.exists() else []
         if files:
@@ -301,8 +326,9 @@ def main():
     (DOCS / ".nojekyll").touch()
 
     write_home(boards, by_board)
+    index = {m["id"]: (b["id"], m["title"]) for b in boards for m in by_board.get(b["id"], [])}
     for board in boards:
-        write_topics(board, by_board.get(board["id"], []), config["site_name"], config.get("site_url", ""))
+        write_topics(board, by_board.get(board["id"], []), config["site_name"], config.get("site_url", ""), index)
 
     print("Build complete ->", DOCS)
 
