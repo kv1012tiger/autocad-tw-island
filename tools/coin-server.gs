@@ -471,6 +471,21 @@ function twMk_(o, tw, lvIn) {   // v227 只做出一題（不放上場）：b.q 
   if (g.mv === 'chaos') zq.mv = TW_MVS[Math.floor(Math.random() * 4)];
   return { q: zq };
 }
+/* v239 訪客試打第 1 層：一次給三種難度各 TW_GN 題，對戰在前台算；沒有獎勵、不上榜、不留任何紀錄。出題範圍跟 twMk_ 相同 */
+var TW_GN = 12, TW_GLV = 3;
+function twGuest_() {
+  var QB = qbank_(), g = twGuard_(twWeek_(), 1), P = { 1: [], 2: [], 3: [] }, out = {}, t = Date.now();
+  Object.keys(QB).forEach(function (bk) { if (TW_NOQ[bk]) return; (QB[bk] || []).forEach(function (qq, ix) { if (qq && qq.o && (qq.n || bk === 'practice')) P[Math.max(1, Math.min(3, num_(qq.d) || 2))].push({ b: bk, i: ix, q: qq }); }); });
+  for (var lv = 1; lv <= 3; lv++) {
+    var L = P[lv], cs = []; if (!L.length) return { ok: false, err: 'noqbank' };
+    for (var n = 0; n < TW_GN && L.length; n++) cs.push(L.splice(Math.floor(Math.random() * L.length), 1)[0]);
+    out[lv] = genMix_(cs, GEN_TW).map(function (pk, x) {
+      var pm = pk.q.o.map(function (v, j) { return j; }); for (var z = pm.length - 1; z > 0; z--) { var w = Math.floor(Math.random() * (z + 1)), tt = pm[z]; pm[z] = pm[w]; pm[w] = tt; }
+      return twQPub_({ b: pk.b, i: pk.i, pm: pm, lv: lv, sec: g.sec, id: 'G' + t.toString(36) + lv + x + Math.floor(Math.random() * 1296).toString(36) });
+    }).filter(function (z) { return z; });
+  }
+  return { ok: true, g: g, lv: TW_GLV, h: TW_HEART[TW_GLV], atk: TW_ATK, hurt: TW_HURT, q: out };
+}
 function twSet_(tw, zq, now) { var b = tw.b; if (zq.gel) b.gel = zq.gel; delete zq.gel; if (twMv_(tw, zq) === 'tide') zq.sec = Math.max(1, Math.ceil(num_(b.tp) / 1000)); zq.t = now; b.q = zq; b.qn = num_(b.qn) + 1; }   // v227 這題上場
 function twQ_(o, tw, lvIn, now) {
   var b = tw.b, lv = Math.floor(num_(lvIn));
@@ -1546,6 +1561,7 @@ function handle_(q) {
   var a = String(q.a || '');
   if (a === 'top') return top_(q);
   if (a === 'twtop') return twTop_(q);
+  if (a === 'twgt') return twGuest_();   // v239 訪客試打五行塔第 1 層：只出題（不用登島、不寫試算表）
   if (a === 'twcv') return twcVerify_(q);   // v191 查驗技能認證編號：只讀   // v149 五行塔週榜：只讀
   if (a === 'cwtop') return cwTop_(q);   // v97 能力試煉排行榜：只讀
   if (a === 'cwgt') return cwGuestPaper_(q);   // v116 旅人試考：出題（不用登島、不寫試算表）
