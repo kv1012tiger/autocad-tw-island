@@ -1024,7 +1024,7 @@ html:not(.hud-full) .hud:not(.mini){box-shadow:0 8px 24px rgba(0,30,50,.4)}
 .mnu-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mnu-b{position:relative;display:flex;align-items:center;gap:8px;min-width:0;min-height:58px;padding:8px 10px;border-radius:16px;border:1.5px solid rgba(255,209,102,.55);background:rgba(3,42,60,.85);color:#fff8e7;font:inherit;font-size:17px;font-weight:900;text-align:left;cursor:pointer}
 .mnu-b:hover{background:rgba(255,138,42,.22)}.mnu-b i{flex:none;width:28px;font-style:normal;font-size:24px;line-height:1;text-align:center}
-#fsBtn svg{flex:none;width:28px}#fsBtn::after{content:"全螢幕"}#fsBtn[aria-label="離開全螢幕"]::after{content:"離開全螢幕"}
+#fsBtn{grid-column:1/-1;justify-content:center}#fsBtn svg{flex:none;width:28px}#fsBtn::after{content:"全螢幕"}#fsBtn[aria-label="離開全螢幕"]::after{content:"離開全螢幕"}
 #hudGear{flex:none;position:relative}
 /* v251 教學接續小橫條：高過小屋面板，低於文章、遊戲、彈出視窗（那些打開時自然蓋住） */
 .ngb{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:110;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px 4px 8px 14px;border-radius:18px;background:#0b4660;border:2px solid #ffd166;color:#fff8e7;box-shadow:0 12px 30px rgba(0,0,0,.5)}
@@ -1810,7 +1810,6 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
       <button class="mnu-b" id="annBtn" type="button"><i>📢</i>站長公告<span class="hb-dot" id="annDot" hidden></span></button>
       <button class="mnu-b" id="histBtn" type="button"><i>🕘</i>看過的文章</button>
       <button class="mnu-b" id="castleBtn" type="button" data-open="castle"><i>🏰</i>AI 課程</button>
-      <button class="mnu-b" id="searchBtn" type="button"><i>🔍</i>搜尋文章</button>
       <button class="mnu-b" id="sfxBtn" type="button"><i>🔊</i>音效 開</button>
       <button class="mnu-b" id="fsBtn" type="button" aria-label="全螢幕"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
@@ -7354,7 +7353,6 @@ document.addEventListener('click',function(e){
   if(panel.classList.contains('open')){openPanel(k);if(k==='mine'||k==='pets')placeBoat(spotIdx(k))}else visit(spotIdx(k));
 });
 function openSearch(){openPanel('search');setTimeout(function(){var i=$('qIn');if(i)i.focus({preventScroll:true})},380)}
-$('searchBtn').addEventListener('click',openSearch);
 $('mapQ').addEventListener('click',function(){playSfx('tap');openSearch()});
 $('guideBtn').addEventListener('click',function(){ngOpen(true)});
 $('candyBtn').addEventListener('click',function(){openLog()});
