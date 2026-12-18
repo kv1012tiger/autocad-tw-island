@@ -382,6 +382,9 @@ body.bq-full #bqF{position:fixed!important;left:0;top:0;width:100vw!important;he
 .intro-title{font-size:clamp(40px,9vw,66px);font-weight:900;line-height:1.15}
 .intro-sub{margin:10px 0 0;color:var(--muted);font-size:clamp(15px,2vw,18px)}
 .intro-go{margin-top:26px;font-size:20px;padding:18px 34px}
+/* v244 入口按鈕第二行小字：說明船長、旅人差在哪 */
+.intro-box .intro-go,.intro-box .intro-guest{display:block;width:100%;max-width:400px;margin-left:auto;margin-right:auto;white-space:normal;line-height:1.4;text-align:center}
+.intro-go{padding:14px 18px}.intro-go small,.intro-guest small{display:block;margin-top:3px;font-size:15px;font-weight:600;line-height:1.5}
 .intro-guest{display:block;margin:12px auto 0;padding:12px 18px;font-size:16px;background:#105b70;color:#fff;border:2px solid #8bded3}.intro-guest[hidden]{display:none}
 .intro-mute{display:block;margin:18px auto 0;padding:6px 12px;background:none;border:0;color:var(--muted);font-size:15px;text-decoration:underline;cursor:pointer}
 .intro-back{display:inline-block;margin-top:10px;font-size:14px;color:var(--dim)}
@@ -1644,7 +1647,14 @@ body:has(.twc-aw) #fx{z-index:9700}.twc-claim{animation:twcBtn 1.1s ease-in-out 
 .help-tabs button.on{background:#ffd166;color:#3a1a08;border-color:#ffd166}
 .help-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 20px 8px;text-align:left}
 .help-body ul{margin:0;padding-left:20px;font-size:15.5px;line-height:1.75}
-.help-body li{margin-bottom:8px}
+.help-body li{margin-bottom:4px}
+.help-body h4{margin:12px 0 4px;font-size:17px;color:#ffd166}.help-body a{color:#7fd8ff}
+.help-more{margin:14px 0 6px;font-size:15.5px}.help-more summary{cursor:pointer;padding:8px 0;font-weight:800;color:#ffd166}
+/* v244 新船長導覽、訪客提醒 */
+.ng-dots{display:flex;justify-content:center;gap:7px;margin:14px 0 2px}.ng-dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.28)}.ng-dots i.on{background:#ffd166}
+.ng-t{min-height:78px;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1.65}
+.gst{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:61;margin:0 auto;max-width:440px;padding:14px 46px 14px 16px;border-radius:18px;background:#0b4660;border:2px solid #ffd166;color:#fff8e7;font-size:16px;line-height:1.6;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.gst .btn{margin-top:10px}.gst-x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;color:#fff8e7;font-size:18px;cursor:pointer}
 .help-foot{flex:none;padding:10px 16px calc(12px + env(safe-area-inset-bottom));text-align:center;border-top:1px solid rgba(255,255,255,.14);background:rgba(3,30,44,.5)}
 .help-foot .ms-off{display:flex;justify-content:center;margin-top:8px}
 /* 航向別人的島 */
@@ -1778,7 +1788,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
   <div class="scene-bar" id="sceneBar"><button class="btn btn-primary btn-sm" id="sceneBack" type="button" aria-label="回大海">⛵<span class="tx"> 回大海</span></button><div class="scene-t"><b id="sceneName"></b><small id="sceneSub"></small></div><div class="acts"><button class="act" id="sceneShare" type="button" aria-label="分享這座島">🔗<span class="tx"> 分享</span></button><button class="act" id="sceneFav" type="button" aria-label="收藏這座島"></button></div></div>
   <button class="candy" id="candyBtn" type="button" aria-label="金幣收集進度">🪙 <b id="candyN">0</b></button>
   <div class="hud-r">
-    <button class="hb" id="missionBtn" type="button" aria-label="使用說明與遊戲規則">📖</button>
+    <button class="hb" id="missionBtn" type="button" aria-label="遊戲規則">📖</button>
     <button class="hb" id="wbBtn" type="button" aria-label="錯題本">📒</button>
     <button class="hb" id="annBtn" type="button" aria-label="站長公告">📢<span class="hb-dot" id="annDot" hidden></span></button>
     <button class="hb" id="searchBtn2" type="button" aria-label="搜尋文章與問答">🔮</button>
@@ -1933,62 +1943,43 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 
 <div class="chest mission" id="mission" role="dialog" aria-modal="true" aria-labelledby="missionT" hidden>
   <div class="card help-box">
-    <div class="help-head"><span>📖</span><h3 id="missionT">使用說明與遊戲規則</h3></div>
-    <div class="help-tabs" id="helpTabs" role="tablist">
-      <button type="button" class="on" data-hp="0">🪙 賺金幣</button><button type="button" data-hp="1">⛏️ 採集</button><button type="button" data-hp="2">🏝️ 我的小島</button><button type="button" data-hp="3">🐾 寵物</button><button type="button" data-hp="4">👥 好友留言</button><button type="button" data-hp="5">🎮 其他</button>
-    </div>
+    <div class="help-head"><span>📖</span><h3 id="missionT">遊戲規則</h3></div>
     <div class="help-body" id="helpBody">
-      <section class="hp" data-p="0"><ul>
-        <li>📅 <b>每天登島</b>送 3 枚 🪙；連續第 2 天 4 枚，第 3 天起每天 5 枚。同一帳號一天只算一次，換手機也一樣。</li>
-        <li>🎮 <b>打遊戲</b>：指令快打島、指令跑酷島的遊戲，每場分數 150 分送 1 枚、500 分 2 枚、1000 分 3 枚（每個遊戲每天最多 8 枚）。</li>
-        <li>📖 <b>爬文</b>：每看 2 篇不同文章，有 7 成機率再送 1 枚（每天最多 6 枚）。</li>
-        <li>⏱️ <b>在線</b>：在島上每待 5 分鐘送 1 枚（每天最多 3 枚）。</li>
-        <li>💬 <b>問答島</b>：翻開一座島的 3 張問答卡，拿 1 枚（每座島每個帳號一次）。</li>
-        <li>📦 <b>下載</b>文章附件或下載連結，登島後每次扣 2 枚金幣（專屬 B、贊助 A 資源島不扣）。</li>
-        <li>✨ 地圖上的島嶼會隨機浮出發亮的 <b>🪙 金幣</b>或 <b>💎 鑽石</b>（每 15 分鐘換一批），點一下就能撿；每天最多撿 4 枚金幣、4 顆鑽石。</li>
-        <li>💎 常來玩鑽石就多：在線寶箱每天 6 個（12% 開出鑽石）、每日任務 3 個都完成再送 💎1、連續登島每滿 7 天送 💎3。</li>
-        <li>📋 <b>🎒 背包</b>最上面有「今日任務」，每天 3 個，完成一個領 1 枚金幣。</li>
-        <li>🪙 問答島上有閃亮的金幣，表示這座島的金幣還沒領；🍎⛏️🪵🪨 資源島冒出符號，表示現在可以採集。</li>
-        <li>🏪 物資、鑽石、南瓜都能在 🎒 背包的兌換所換金幣。</li>
-        <li>🔑 登島碼是你的帳號鑰匙，請記下來、不要給別人；忘記了用 LINE 官方帳號問蘋果爸。</li>
-      </ul></section>
-      <section class="hp" data-p="1" hidden><ul>
-        <li>地圖上散佈著 <b>20 座物資島</b>：16 座一般物資島（⛏️ 礦山 5 座、🌲 森林 6 座、🪨 採石 5 座；🍎 水果改到扭蛋島抽、商店島買），另外 <b>4 座 🪙 金礦島</b>（挖了直接領金幣：每座全島 23 枚、每 6 小時補滿；每人一回合挖 3 次，休息 60 分鐘再挖）；它們分散在地圖各處，要自己去找。每座島<b>每 1～3 分鐘會隨機換一批資源多寡</b>，島上的 <b>★</b> 越多代表現在資源越多（★★★ 拿最多、★ 拿最少），看到 ★★★ 就趕快去；<b>6 秒內連續點擊</b>物件（8～10 下）就能採集，太慢不扣次數。</li>
-        <li>每座島的總量隨機 90～240 份，大家一起採，<b>每 3 小時補滿一次</b>。</li>
-        <li>每人每座島<b>一回合採 8 次</b>，採完休息 30 分鐘就能再採，一天不限回合；<b>每座島的數量和冷卻都不一樣</b>：每次採 2～14 個不等；<b>木材、石頭、鐵礦每天輪流加倍</b>（當天那種 ×2，另外兩種 ×1.5，台北時間 0 點換），採完要等 30～120 秒才能再採同一座島。</li>
-        <li>💎 每座島平均每天藏 1 顆鑽石，採集時有機會撿到，被撿走就沒了。</li>
-        <li>🏪 兌換所：10 個同種物資換 1 枚 🪙、5 顆 🎃 換 1 枚，每天最多 3 次；1 顆 💎 換 10 枚，另外每天最多 3 次。<br>🏪 <b>商店島</b>：用金幣買物資（1 枚 🪙 = 6 個，每種每天 5 次）、物資互換（3 換 2，每天 5 次）、20 枚 🪙 買 1 顆 💎（每天 3 次），還能買 5 艘不同的船。</li>
-        <li>🔊 打開上方喇叭，點擊會有音效和特效。</li>
-      </ul></section>
-      <section class="hp" data-p="2" hidden><ul>
-        <li>🏝️ 登島後你有自己的小島，用物資蓋房子：<br>🏠 小屋 Lv1 🪵5 🪨3；Lv2 🪵10 🪨8 🔩3；Lv3 🪵20 🪨15 🔩8 💎1。<b>蓋東西都要施工</b>：小屋 Lv1 1 分、Lv2 5 分、Lv3 15 分；菜田 1／2／4 分；果樹 2 分、噴水池 5 分、瞭望塔 10 分。資源一開始就扣，蓋好才算數，不同的東西可以同時蓋。小屋可升到 Lv10，寵物名額每級增加 1 隻至 Lv8，最多 8 隻。</li>
-        <li>🟫 菜田最多 3 塊（🪵5 🪨5／🪵10 🪨10／🪵20 🪨15 🔩5）。裝飾：🌳 果樹、⛲ 噴水池、🗼 瞭望塔各一座，島主分 +5／+10／+20。</li>
-        <li>🌱 <b>種菜</b>：用 🍎 水果換種子，照真實時間長大——🥕 4 小時、🥬 8 小時、🎃 24 小時；熟了要自己收成，放著不會壞。</li>
-        <li>🏆 島主分＝小屋等級×10＋裝飾分＋寵物親密度，會上「島主」排行榜。</li>
-        <li>⛵ <b>航向別人的島</b>：可以看別人蓋了什麼，也能看到自己的最近訪客。在 🏆 或小島裡可以設定「開放參觀」或「只有好友能看」。</li>
-        <li>💧 <b>澆水</b>：每天可以幫每位好友澆一次水，他的菜提早 1 小時長好，你拿 1 個隨機物資。不是好友只能參觀、不能澆水。</li>
-      </ul></section>
-      <section class="hp" data-p="3" hidden><ul>
-        <li>🐾 到寵物島領養，要先蓋好小屋；能養幾隻看小屋等級。</li>
-        <li>領養價格（金幣）：倉鼠 10、兔兔 15、烏龜 15、狗狗 20、貓貓 20、鸚鵡 25；稀有的狐狸 40、熊貓 60。可以幫牠取名字。</li>
-        <li>🍽️ <b>飽足度</b>每天掉 25。🥕 +20、🥬 +35、🎃 +60、🍎 +10。餓了不會跑掉，只是不開心、不送禮。</li>
-        <li>✋ <b>摸摸</b>每天一次，親密度 +1；每 10 點升一級，寵物會變大、有新稱號。</li>
-        <li>🎁 飽足度 50 以上時摸摸，寵物會送你 1 個物資，10% 機率改送 1 枚金幣。</li>
-      </ul></section>
-      <section class="hp" data-p="4" hidden><ul>
-        <li>🎒 背包裡有你的 <b>海島編號</b>（5 碼，可以公開給朋友）。輸入對方的編號就能互加好友。</li>
-        <li>好友可以：🎁 每天送對方 1 個物資、✉️ 傳悄悄話（100 字）、🏝️ 參觀小島、💧 澆水。</li>
-        <li>📮 <b>留言碼頭</b>：公開留言與互相回覆（300 字，每天合計 10 則，可貼網址）。</li>
-        <li>📢 <b>公告</b>：站長發的最新消息，登島時會通知你，也能按上方 📢 重看。</li>
-        <li>🏆 <b>排行榜</b>有七頁：金幣、物資、鑽石、島主、神獸、五行塔、🎓 CAD 總積分（五行塔比每週往上爬幾層、總積分每週一重置）。</li>
-      </ul></section>
-      <section class="hp" data-p="5" hidden><ul>
-        <li>🎮 <b>指令快打島</b>（60 秒點指令）和 <b>指令跑酷島</b>（看提示跑向正確指令）各有一個 AutoCAD 指令遊戲和全站排行榜。</li>
-        <li>🔮 占卜島可以搜尋全部文章與問答，還能抽六種運勢的塔羅牌（想再抽不限次數）（附 78 張牌義說明）；🏰 城堡和 ⛵ 報名碼頭有課程介紹與報名方式。</li>
-        <li>🎯 想再看這份說明，按上方的 📖 就能隨時打開。</li>
-      </ul></section>
+      <h4>🪙 賺金幣</h4>
+      <ul>
+        <li>每天登島 3 枚，連續登島最多 5 枚</li>
+        <li>玩指令遊戲，每款每天最多 8 枚</li>
+        <li>看文章，每 2 篇有機會拿 1 枚，每天最多 6 枚</li>
+        <li>今日任務 3 個，各 1 枚，全做完再送 💎1</li>
+        <li>地圖上發亮的 🪙💎，點了就能撿</li>
+      </ul>
+      <h4>📦 用金幣</h4>
+      <ul>
+        <li>一般附件下載一次 2 枚</li>
+        <li>專屬 B、贊助 A 不扣金幣，但要有會員資格</li>
+      </ul>
+      <h4>🏝️ 我的小島</h4>
+      <ul>
+        <li>採木材、石頭、鐵礦來蓋小屋，小屋等級越高，能養的寵物越多</li>
+        <li>用水果換種子種菜，熟了自己收，放著不會壞</li>
+        <li>寵物每天摸一次，餵飽會送禮</li>
+      </ul>
+      <h4>👥 好友</h4>
+      <ul><li>用海島編號加好友，可以互送物資、幫忙澆水</li></ul>
+      <h4>🔑 登島碼</h4>
+      <ul>
+        <li>換手機時用它接回進度，記下來，別給別人</li>
+        <li>忘了就用 <a href="https://lin.ee/4xw8yKI" target="_blank" rel="noopener">LINE 問蘋果爸</a></li>
+      </ul>
+      <details class="help-more"><summary>更多細節</summary><ul>
+        <li>指令遊戲：150 分 1 枚、500 分 2 枚、1000 分 3 枚</li>
+        <li>在島上每待 5 分鐘送 1 枚，每天最多 3 枚</li>
+        <li>問答島翻開 3 張問答卡拿 1 枚，每座島一次</li>
+        <li>連續登島每滿 7 天送 💎3；在線寶箱每天 6 個，有機會開出 💎</li>
+        <li>造價、價格、採集時間，各島畫面上都有寫</li>
+      </ul></details>
     </div>
-    <div class="help-foot"><button class="btn btn-primary" type="button" id="missionGo">🪙 知道了，開始探險</button><label class="ms-off"><input type="checkbox" id="missionOff"> 今天不再顯示</label></div>
+    <div class="help-foot"><button class="btn btn-primary" type="button" id="missionGo">知道了</button> <button class="btn btn-ghost" type="button" id="missionTour">🧭 看新手導覽</button></div>
   </div>
 </div>
 
@@ -1997,8 +1988,8 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
     <div class="intro-art" aria-hidden="true"><span class="ia-core"></span><span class="ia-pk"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 6v50" stroke="#4a2a12" stroke-width="3"/><path d="M40 8l18 5-18 5z" fill="#e11d2e"/><path d="M42 20c14 2 22 11 22 28H42z" fill="#20222c" stroke="#0b0c10" stroke-width="1.5"/><path d="M38 20c-14 2-22 11-22 28h22z" fill="#2c2f3b" stroke="#0b0c10" stroke-width="1.5"/><g fill="#fff"><circle cx="53" cy="33" r="5"/><rect x="50.6" y="36.5" width="4.8" height="4" rx="1"/></g><g fill="#20222c"><circle cx="51.2" cy="32.6" r="1.3"/><circle cx="54.8" cy="32.6" r="1.3"/></g><path d="M46 42l14 3M60 42l-14 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M8 52h64l-8 17a5 5 0 0 1-4.5 3h-39a5 5 0 0 1-4.5-3z" fill="#8a5527" stroke="#3b2210" stroke-width="2"/><path d="M12 59h56" stroke="#5f3816" stroke-width="2"/><circle cx="26" cy="64" r="2.4" fill="#2a1a0c"/><circle cx="40" cy="64" r="2.4" fill="#2a1a0c"/><circle cx="54" cy="64" r="2.4" fill="#2a1a0c"/></svg></span><span class="ia-bat">🦜</span></div>
     <h2 class="intro-title" id="introT"><span class="grad-fire">論壇</span> <span class="grad">資源島</span></h2>
     <p class="intro-sub">蘋果爸的 AutoCAD 教學大島群</p>
-    <button class="btn btn-primary intro-go" id="introGo" type="button">⚓ 船長登島探險</button>
-    <button class="btn intro-guest" id="introGuest" type="button">🧭 旅人逛資源島</button>
+    <button class="btn btn-primary intro-go" id="introGo" type="button">⚓ 船長登島探險<small>每天領金幣、蓋小島、下載附件，邊玩邊學 CAD</small></button>
+    <button class="btn intro-guest" id="introGuest" type="button">🧭 旅人逛資源島<small>免登入直接玩，進度不會保存</small></button>
     
   </div>
 </div>
@@ -2007,7 +1998,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 
 <script src="assets/js/beasts.js?v=dbeb7dbc"></script>
 <script src="assets/js/pets.js?v=76f5fb78"></script>
-<script src="assets/js/coins.js?v=dcf757a1"></script>
+<script src="assets/js/coins.js?v=2d810892"></script>
 <script src="assets/bet/bgm.js?v=2026121602"></script>
 <script>
 (function(){
@@ -3303,7 +3294,7 @@ pBody.addEventListener('click',function(e){
     }).catch(function(){t.disabled=false;t.textContent='💾 儲存修改';toast('⚠️ 暫時連不上，修改沒有儲存')});return}
   if(d.lkw){MB.lkOpen=MB.lkOpen||{};MB.lkOpen[d.lkw]=!MB.lkOpen[d.lkw];redrawKeep(d.lp);return}
   if(d.like){
-    if(!COINS.get().code){COINS.need(function(){msgForm();loadMsgs(MB.page,1)});return}
+    if(!COINS.get().code){COINS.need(function(){msgForm();loadMsgs(MB.page,1)},'msg');return}
     var lid=d.like,lp=d.lp,pm=MB.list.filter(function(x){return x.id===lp})[0],tg=pm&&(lid===lp?pm:(pm.replies||[]).filter(function(x){return x.id===lid})[0]);
     if(!tg)return;MB.lkBusy=MB.lkBusy||{};if(MB.lkBusy[lid])return;MB.lkBusy[lid]=1;
     var prev=tg.lk?JSON.parse(JSON.stringify(tg.lk)):null,lk=tg.lk||{n:0,who:[],me:false},me0=COINS.get().nick;lk.who=lk.who||[];
@@ -3326,7 +3317,7 @@ pBody.addEventListener('click',function(e){
     mbPost(mo);
     return;
   }
-  if(d.thread){if(!COINS.get().code){COINS.need(function(){msgForm();loadMsgs(MB.page,1)});return}var old=MB.thread;if(old!==d.thread)MB.rpics=[];MB.thread=d.thread;if(old&&old!==MB.thread)redrawMsg(old);redrawMsg(MB.thread);var rt=pBody.querySelector('[data-thread-text]');if(rt)rt.focus();return}
+  if(d.thread){if(!COINS.get().code){COINS.need(function(){msgForm();loadMsgs(MB.page,1)},'msg');return}var old=MB.thread;if(old!==d.thread)MB.rpics=[];MB.thread=d.thread;if(old&&old!==MB.thread)redrawMsg(old);redrawMsg(MB.thread);var rt=pBody.querySelector('[data-thread-text]');if(rt)rt.focus();return}
   if(d.threadCancel!=null){var oldThread=MB.thread;MB.thread=null;MB.rpics=[];redrawMsg(oldThread);return}
   if(d.threadSend){var parentId=d.threadSend,field=pBody.querySelector('[data-mid="'+parentId+'"] [data-thread-text]'),value=field?field.value.trim():'',rpics=MB.rpics.slice();if(value.length<2&&!rpics.length){toast('回覆至少要 2 個字，或附一張圖');if(field)field.focus();return}MB.thread=null;MB.rpics=[];redrawMsg(parentId);var rw=COINS.get(),art=pBody.querySelector('.mb[data-mid="'+parentId+'"]'),rp=document.createElement('div');
     rp.className='qa-a mb-r mb-pend';rp.innerHTML='<span class="mb-av">'+COINS.av(rw)+'</span><div><small>'+esc(rw.nick)+'・⏳ 送出中…</small>'+(value?'<p>'+COINS.linkify(value)+'</p>':'')+mbPendImgs(rpics)+'</div>';
@@ -3552,7 +3543,7 @@ function rsTap(ev){
   var R=RESI[V.i],obj=$('rsObj');if(!obj)return;
   var why=rsBlock();if(why){rsAnim(obj,'nope');$('rsCnt').textContent=why;return}
   var w=COINS.get();
-  if(!w.code){COINS.need(function(){if(V.t==='res'){resBag();resStock()}});return}
+  if(!w.code){COINS.need(function(){if(V.t==='res'){resBag();resStock()}},'res');return}
   var G=RS_G[R.rk],kb=!ev||(ev.detail===0&&!ev.rsSwing),v={ok:true,pf:!kb};   /* v110 不合規則的點擊不算；鍵盤操作照算但沒有完美 */
   if(G&&!kb){v=G.check(ev,obj);if(!v.ok){rsMiss(R,v);return}}
   var r=RS.round;
@@ -4625,7 +4616,7 @@ function gdExam(isle,bk,guest){
             (function(){var it=[];P.qs.forEach(function(q,k){var rt=g.right[k]||{};if(rt.ok)return;it.push({q:q.q,y:sel[k]==null?null:'ABCD'[sel[k]]+'. '+q.o[sel[k]],c:'ABCD'[rt.a]+'. '+(q.o[rt.a]||''),w:rt.why||''})});   /* v126 錯題本 */
               var n=wbAdd(isle==='*'?'🌌 靈脈試煉':cw?'📚 指令百科島':'🐲 守護試煉・'+(GDN[isle]||''),g.score+' / '+g.n,it);return '<p class="wb-note">📒 已存進錯題本・今天第 '+n+' 回合（按上方 📒 隨時複習，明天 0 點自動刪除）</p>'})()+
             gqReview(P.qs,g,sel)+
-            '<button class="btn btn-primary" type="button" data-gx2>完成</button>';
+            (guest?'<p style="margin:12px 0;font-weight:700;color:#7c2d12">🧭 這次成績不會保存，加入後的成績就能留下來。</p><button class="btn btn-primary" type="button" data-gjn>⚓ 加入當船長</button> <button class="btn btn-ghost" type="button" data-gx2>先逛逛</button>':'<button class="btn btn-primary" type="button" data-gx2>完成</button>');
           if(g.pass){fxAt(ov.querySelector('h3'),['🎉','🛡️','✨']);playSfx('chest')}
           if(cw){var se=$('cwSc'),k0=0,tk=setInterval(function(){if(!se||!se.isConnected||k0>=g.score){clearInterval(tk);return}k0++;se.textContent=k0;playSfx('tap')},110);
             var bd=ov.querySelector('.cw-badge');setTimeout(function(){if(!bd||!bd.isConnected)return;fxAt(bd,g.score>=7?['🏆','💎','✨','⭐']:['✨','⭐']);if(g.pass)playSfx('candy')},1500);
@@ -4633,6 +4624,7 @@ function gdExam(isle,bk,guest){
             cwLoad().then(function(jj){var rb=$('cwRk');if(!jj||!jj.me||!rb||!rb.isConnected)return;var up=rk0?rk0-jj.me.rk:0;rb.textContent=up>0?'📈 排名 ↑'+up+'（第 '+jj.me.rk+' 名）':'🏅 目前第 '+jj.me.rk+' 名';setTimeout(function(){if(rb.isConnected)rb.style.display=''},1900)});}
           if(GDS)gdPaint(GDS);
         }).catch(function(e){if(window.console)console.error(e);gEnd(true);if(!b.isConnected)return;b.disabled=false;b.insertAdjacentHTML('beforebegin','<p class="gq-err" role="alert">⚠️ 網路不穩，交卷沒有成功。你的答案都還在，請再按一次交卷。</p>');b.scrollIntoView({block:'center'})})}
+      if(b.dataset.gjn!=null){ov.remove();COINS.need(function(){if(GDS)gdPaint(GDS)});return}   /* v244 訪客試考完加入 */
       if(b.dataset.gx2!=null)ov.remove();
     });
   }).catch(function(){ov.remove();toast('⚠️ 暫時連不上，請稍後再試')});
@@ -4905,7 +4897,7 @@ function twgAct(q,cb,fail){var G=TWX.g,b=twxT().b,lv=q.lv;if(!b){if(fail)fail();
   if(G.q[lv].length){go();return}
   twgPull().then(function(j){if(TWX.g!==G)return;[1,2,3].forEach(function(l){G.q[l]=G.q[l].concat(j.q[l]||[])});go()},function(){if(TWX.g!==G)return;toast('⚠️ 暫時連不上，請稍後再試');if(fail)fail()})}
 function twgEnd(win){var G=TWX.g;return '<div class="twx-end '+(win?'win':'lose')+'"><div class="twx-big">'+(win?'🏆':'💥')+'</div><h3>'+(win?'試打成功，第 1 層過關！':'3 隻體驗神獸都倒下了……')+'</h3><p>答對 <b>'+G.r+'</b> 題，共答 '+G.n+' 題'+(win?'':'。再試一次，先選 🟢 簡單題比較穩！')+'</p>'+
-  '<p>⚓ 登島（免費、取個暱稱就好），收集<b>你自己的 3 種神獸</b>，就能正式挑戰 100 層、拿獎勵、上排行榜。<br><small>神獸在 🐲 神獸試煉島答題召喚，或到 🎁 扭蛋島抽。試打的結果不會帶過去。</small></p>'+
+  '<p>🧭 這次成績不會保存。⚓ 登島（免費、取個暱稱就好），收集<b>你自己的 3 種神獸</b>，就能正式挑戰 100 層、拿獎勵、上排行榜。<br><small>神獸在 🐲 神獸試煉島答題召喚，或到 🎁 扭蛋島抽。</small></p>'+
   '<div class="twx-btns"><button class="btn btn-primary" type="button" data-x="gjoin">⚓ 我要登島</button><button class="btn btn-ghost" type="button" data-x="gagain">🔁 再試打一次</button><button class="btn btn-ghost" type="button" data-x="back">← 回五行神殿</button></div></div>'}
 function twxOpen(){TWX.open=true;TWX.res=null;document.documentElement.classList.add('twx-on');twxPaint(true);
   var B=twxBattle();if(B&&B.q&&B.q.pre&&!TWX.pend&&!TW.busy){TWX.ld=1;twxPaint();twAct({a:'twq',lv:B.q.lv},function(){TWX.ld=0;twxPaint()},function(){TWX.ld=0;twxPaint()})}}   /* v223 休息時先出好的題目：回來重新計時 */
@@ -5328,7 +5320,6 @@ function treeTotal(d){return (d.trees||[]).reduce(function(a,t){return a+treeVie
 var COSTI={fruit:'🍎',iron:'🔩',wood:'🪵',stone:'🪨',dia:'💎'};
 var PET_TITLE=['新朋友','好朋友','家人','最佳拍檔','靈魂伴侶'];
 var MI={data:null,fid:null,at:0,seq:0,timer:0,hbT:0,adopt:null};
-var GUIDE={step:0,replay:false,prompted:'',saving:false};
 function petTitle(lv){return PET_TITLE[Math.min(PET_TITLE.length,lv)-1]}
 function bLeft(d,k){var ms=k==='house'?(d.hb?d.hb.left:0):(d.bb&&d.bb[k]!=null?d.bb[k]:0);return Math.max(0,ms-(Date.now()-MI.at))}
 var RUSHED={};   /* v95 已按立即完成、等後台確認中的項目 */
@@ -5801,18 +5792,46 @@ function pwStart(){
   if(petObserver)petObserver.observe(PW.sc);
   pwTick(performance.now());
 }
-function guideHTML(d){
-  if(!d.mine||(!GUIDE.replay&&d.starterGuide!==0))return '';
-  var steps=[['🏝️ 歡迎上島','你已有免費 Lv1 小屋，島會隨建造慢慢成長。'],['🌳 免費種果樹','向下找到「建造」，第一棵果樹不需材料。長大結果後，點樹就能摘果。'],['🥕 菜田','你已有一塊菜田，用水果換種子種菜；成熟後點田收成。'],['🌲 木材樹','島上有一棵成熟的贈送木材樹，點它採木材，之後會再生長。'],['⛏️ 採集資源','回地圖前往果園、森林、礦山和採石島採集，材料可以建造和升級。']];
-  var k=Math.max(0,Math.min(steps.length-1,GUIDE.step)),v=steps[k];
-  return '<div class="p-sec"><h4>🧭 新手導引 '+(k+1)+' / '+steps.length+'：'+v[0]+'</h4><p class="mi-note">'+v[1]+'</p><div class="row2">'+(k?'<button class="btn btn-ghost btn-sm" type="button" data-guide-prev>← 上一步</button>':'')+'<button class="btn btn-primary btn-sm" type="button" data-guide-next>'+(k===steps.length-1?'完成教學':'下一步 →')+'</button><button class="btn btn-ghost btn-sm" type="button" data-guide-skip>跳過</button></div></div>';
+/* v244 新船長 4 步導覽：取代自動跳的使用說明和小島裡的 5 步導引。用 cw-ov 當外框，返回鍵、公告排隊、頭像提醒都會自動認得 */
+var NG={k:0,ov:null,wait:'',replay:false},NG_S=[
+ ['🎁','見面禮','送你小屋、菜田和木材樹，第一棵果樹免費種'],
+ ['📖','學 CAD','從「初階入門島」開始看教學'],
+ ['🪙','賺金幣','每天登島、看文章、玩指令遊戲都會送'],
+ ['📦','下載附件','一般附件一次 2 枚金幣']];
+function ngOpen(replay){
+  if(NG.ov)return;NG.k=0;NG.replay=!!replay;
+  var o=NG.ov=document.createElement('div');o.className='cw-ov';o.id='ngOv';
+  o.innerHTML='<div class="cw-box" role="dialog" aria-modal="true" aria-labelledby="ngT"></div>';
+  o.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;playSfx('tap');
+    if(b.dataset.ngb!=null){NG.k--;ngPaint()}
+    else if(b.dataset.ngn!=null){NG.k++;ngPaint()}
+    else ngEnd(b.dataset.ngo!=null)});
+  document.body.appendChild(o);ngPaint();
 }
-function guideFinish(){
-  if(GUIDE.saving)return;
-  if(GUIDE.replay){GUIDE.replay=false;GUIDE.step=0;paintMine();return}
-  GUIDE.saving=true;COINS.api({a:'starterguide'}).then(function(j){GUIDE.saving=false;if(!j||!j.ok){toast('⚠️ 無法儲存導引進度，請稍後再試');return}if(MI.data&&!MI.fid){MI.data.starterGuide=1;miCachePut(MI.data);if(V.t==='mine')paintMine()}}).catch(function(){GUIDE.saving=false;toast('⚠️ 網路不穩，請再試一次')});
+function ngPaint(){
+  var k=NG.k,v=NG_S[k],last=k===NG_S.length-1,bx=NG.ov.firstChild;
+  bx.innerHTML='<div class="cw-ic">'+v[0]+'</div><h3 id="ngT">'+v[1]+'</h3><p class="ng-t">'+v[2]+'</p><div class="ng-dots" role="img" aria-label="第 '+(k+1)+' 步，共 '+NG_S.length+' 步">'+NG_S.map(function(x,i){return '<i'+(i===k?' class="on"':'')+'></i>'}).join('')+'</div>'+
+    '<div class="cw-row">'+(k?'<button class="cw-b" type="button" data-ngb>← 上一步</button>':'')+(last?'<button class="cw-b p" type="button" data-ngo>🌱 帶我去初階入門島</button>':'<button class="cw-b p" type="button" data-ngn>下一步 →</button>')+'</div>'+
+    '<p style="margin-top:12px"><button class="cw-link" type="button" data-x>'+(last?'我自己逛':'略過')+'</button></p>';
+  bx.querySelector('.cw-b.p').focus({preventScroll:true});
 }
-function guideMaybe(w){if(!w||!w.code||w.starterGuide!==0||GUIDE.prompted===w.code)return;GUIDE.prompted=w.code;GUIDE.step=0;GUIDE.replay=false;setTimeout(function(){if(COINS.get().code===w.code&&COINS.get().starterGuide===0)openPanel('mine',0)},300)}
+function ngEnd(go){
+  var rp=NG.replay,w=COINS.get();if(NG.ov)NG.ov.remove();NG.ov=null;
+  if(!rp&&w.code){try{localStorage.setItem('aikb-ng',w.code)}catch(e){}
+    if(MI.data&&!MI.fid){MI.data.starterGuide=1;miCachePut(MI.data)}
+    COINS.api({a:'starterguide'}).catch(function(){})}   /* 沒存成功也不再打擾：這台裝置已經記住 */
+  if(go){if(panel.classList.contains('open'))closePanel();location.hash='isle-beginner'}
+  else if(!rp)toast('📖 想查規則，打開上方選單按 📖');
+}
+/* 新船長：等取名、登島碼、頭像、公告都關掉才出現 */
+function guideMaybe(w){
+  if(!w||!w.code||w.starterGuide!==0||NG.wait===w.code)return;
+  try{if(localStorage.getItem('aikb-ng')===w.code)return}catch(e){}
+  NG.wait=w.code;var calm=0;
+  (function chk(){var c=COINS.get();if(c.code!==NG.wait||c.starterGuide!==0||NG.ov)return;
+    calm=document.querySelector('#mission:not([hidden]),#intro:not([hidden]),.cw-ov,.gc-ov,.gq-ov,.twx-ov')||document.hidden?0:calm+1;
+    if(calm>=3)ngOpen(false);else setTimeout(chk,400)})();
+}
 COINS.on(function(ev,w){guideMaybe(w)});
 /* v112 在小島按建造／升級等卡片上的按鈕後，畫面重畫時讓剛才點的那張卡片留在原位置（上面的「施工中」清單多一列也不會跳到別張）；使用者自己捲動就不再對齊 */
 var MI_ANC=null;
@@ -5827,11 +5846,11 @@ function paintMineRaw(){
   var d=MI.data,box=$('miBox');if(!d||!box||MI.drag)return;
   $('pTitle').textContent=d.nick+' 的小島';
   $('miSub').innerHTML=COINS.av(d)+(d.bmm?' <span class="bm-tt">👑 建造大師</span>':'')+' 🏝️ 島主分 <b>'+d.score+'</b>・小屋 Lv'+d.h+'・'+d.pets.filter(function(p){return !PV_BEAST[p.k]}).length+' 隻寵物'+(d.pets.some(function(p){return PV_BEAST[p.k]})?'・✨ 神獸 '+d.pets.filter(function(p){return PV_BEAST[p.k]}).length:'')+(d.twc&&TWC_T[d.twc]?' <button type="button" class="twc-bdb" data-twcshow="'+d.twc+'">'+twcBadge(d.twc)+'</button>'+(d.mine?' <span class="twl-b me">👍 '+(d.twl||0)+' 人按讚</span>':' <button type="button" class="twl-b'+(d.twlMe?' on':'')+'" data-twlike>👍 '+(d.twlMe?'已按讚 ':'按讚 ')+(d.twl||0)+'</button>'):'')+(!d.mine&&d.twTop?' <span class="twl-b me">🏯 五行塔最高第 '+d.twTop+' 層</span>':'');   /* v223 */   /* v221 認證按讚 */   /* v192 五行塔認證徽章（參觀的人也看得到） */
-  var o=guideHTML(d)+sceneHTML(d)+wipHTML(d)+harborHTML(d);
+  var o=sceneHTML(d)+wipHTML(d)+harborHTML(d);
   if(d.mine&&d.starterTree)o+='<p class="mi-note">🌳 第一棵果樹免費，在下方「建造」點果樹即可種植。</p>';
   if(d.mine)o+='<p class="mi-note">👆 點果樹摘果、點成熟 🌲 採木材（每棵每天最多 2 次）、點寵物摸摸和餵食。</p>';
   if(d.mine&&bmPend(d).length)o+='<div class="bm-top"><span>🏆 恭喜！有 '+bmPend(d).filter(function(k){return k!=='all'}).length+' 項建造滿級，獎勵等你領</span><button class="btn btn-primary btn-sm bm-go" type="button" data-bm="*">🎁 領獎</button></div>';   /* v238 */
-  if(d.mine)o+=mineTop(d)+'<button class="btn btn-ghost btn-sm" type="button" data-guide-open>🧭 查看新手導引</button>';
+  if(d.mine)o+=mineTop(d)+'<button class="btn btn-ghost btn-sm" type="button" data-guide-open>🧭 看新手導覽</button>';
   if(!d.mine){
     var growing=d.f.some(function(c){return c&&cropView(c).left>0});
     if(!d.friend)o+=strangerBox();else o+='<div class="p-sec"><h4>💧 幫忙澆水</h4><p class="mi-note">每天可以幫每位好友澆一次水：他的菜提早 1 小時長好，你也會拿到 1 個隨機物資。</p>'+
@@ -6459,10 +6478,7 @@ pBody.addEventListener('click',function(e){
     if(mp.patted){petFx(mp.id,'hm',700);pwStart();toast(mp.n+' 蹭蹭你～今天已經摸過了，可以餵牠吃東西');return}
     patId=mp.id}
   if(d.mzoom!=null){miZoom();return}
-  if(d.guideOpen!=null){GUIDE.step=0;GUIDE.replay=true;paintMine();pBody.scrollTop=0;return}
-  if(d.guidePrev!=null){GUIDE.step=Math.max(0,GUIDE.step-1);paintMine();return}
-  if(d.guideNext!=null){if(GUIDE.step>=4)guideFinish();else{GUIDE.step++;paintMine()}return}
-  if(d.guideSkip!=null){guideFinish();return}
+  if(d.guideOpen!=null){ngOpen(true);return}
   if(d.mjoin2!=null){COINS.need(function(){renderMine(null)});return}
   if(d.voyage!=null){openPanel('voyage');return}
   if(d.setopen!=null){var so=+d.setopen;fastAct({a:'setopen',o:so},t,function(dd){dd.open=!!so},function(){playSfx('tap');toast(so?'🔓 已開放別人參觀你的小島':'🔒 現在只有好友能參觀你的小島')});return}
@@ -6552,13 +6568,13 @@ function paintVoyage(){
 }
 function voyageRandom(){
   var l=vyOthers();if(!l.length){toast('海上還沒有其他人的島');return}
-  var x=l[Math.floor(Math.random()*l.length)];COINS.need(function(){window.ISLE_VISIT(x.fid,x.nick)});
+  var x=l[Math.floor(Math.random()*l.length)];COINS.need(function(){window.ISLE_VISIT(x.fid,x.nick)},'visit');
 }
 pBody.addEventListener('click',function(e){
   var t=e.target.closest('button');if(!t||V.t!=='voyage')return;var d=t.dataset;
   if(d.vsort){VY.sort=d.vsort;[].forEach.call(pBody.querySelectorAll('[data-vsort]'),function(b){b.classList.toggle('on',b===t)});paintVoyage();return}
   if(d.vrand!=null){voyageRandom();return}
-  if(d.sail){COINS.need(function(){window.ISLE_VISIT(d.sail,d.n)});return}
+  if(d.sail){COINS.need(function(){window.ISLE_VISIT(d.sail,d.n)},'visit');return}
 });
 
 /* ---------- 寵物島：領養狗狗、貓貓和其他動物 ---------- */
@@ -6592,7 +6608,7 @@ pBody.addEventListener('click',function(e){
   var t=e.target.closest('button');if(!t||V.t!=='pets')return;
   var d=t.dataset,w=COINS.get();
   if(d.pick){
-    if(!w.code){COINS.need(function(){renderPets()});return}
+    if(!w.code){COINS.need(function(){renderPets()},'pets');return}
     var md=MI.data;if(!md){toast('小島資料載入中，稍等一下');return}
     var a=ANI[d.pick];
     if(md.pets.some(function(p){return p.k===d.pick})){toast('🐾 這種動物已經領養過了');return}
@@ -6918,7 +6934,7 @@ function dropPaint(){
 function claimDrop(k,el){
 
   var w=COINS.get();
-  if(!w.code){COINS.need(function(){claimDrop(k,el)});return}
+  if(!w.code){COINS.need(function(){claimDrop(k,el)},'drop');return}
   var t=DR.map[k];if(!t){drLoad();return}
   var rc=el.getBoundingClientRect(),cx=rc.left+rc.width/2,cy=rc.top+rc.height/2;
   var code=w.code,slot=DR.slot,key=dropKey(code,k);
@@ -7300,7 +7316,7 @@ $('searchBtn2').addEventListener('click',openSearch);
 $('candyBtn').addEventListener('click',function(){openLog()});
 $('boardBtn').addEventListener('click',function(){COINS.board()});
 $('bagBtn').addEventListener('click',function(){COINS.bag()});
-$('missionBtn').addEventListener('click',function(){showMission(true)});
+$('missionBtn').addEventListener('click',showMission);
 $('annBtn').addEventListener('click',function(){if(window.COINS&&COINS.ann)COINS.ann.open()});
 /* 背包紅點（未讀悄悄話）、物資島背包、站長的待回覆留言 */
 var pendAsked=false;
@@ -7500,19 +7516,23 @@ else if((hm=HASH.match(/^link-(\d+)$/))&&LINK_SPOTS[+hm[1]])HASH_SP=LINK_SPOTS[+
 if(HASH_SP>=0)seen=true;
 if(seen)intro.hidden=true;
 else{document.documentElement.classList.add('lock');setTimeout(function(){$('introGo').focus({preventScroll:true})},120)}
-var mission=$('mission'),msSeen=false;try{msSeen=sessionStorage.getItem('aikb-mission')==='1'}catch(e){}
+var mission=$('mission');   /* v244 使用說明改成一頁精簡規則，只在按 📖 時打開，不再自動跳 */
 function dayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-try{if(localStorage.getItem('aikb-mission-off')===dayKey())msSeen=true}catch(e){}
-if(HASH_SP>=0)msSeen=true;
-function helpTab(i){[].forEach.call(document.querySelectorAll('#helpTabs [data-hp]'),function(b){b.classList.toggle('on',+b.dataset.hp===i)});[].forEach.call(document.querySelectorAll('#helpBody .hp'),function(x){x.hidden=+x.dataset.p!==i});$('helpBody').scrollTop=0}
-$('helpTabs').addEventListener('click',function(e){var b=e.target.closest('[data-hp]');if(b)helpTab(+b.dataset.hp)});
-function showMission(force){if(msSeen&&!force)return;msSeen=true;try{sessionStorage.setItem('aikb-mission','1')}catch(e){}mission.hidden=false;helpTab(0);$('missionGo').focus({preventScroll:true})}
-function closeMission(){mission.hidden=true;if($('missionOff').checked){try{localStorage.setItem('aikb-mission-off',dayKey())}catch(e){}}
-  var first=true;try{first=localStorage.getItem('aikb-help-seen')!=='1';localStorage.setItem('aikb-help-seen','1')}catch(e){}
-  if(first)setTimeout(function(){toast('📖 想再看使用說明和遊戲規則，按上方的 📖 就能打開')},500)}
+function showMission(){mission.hidden=false;$('helpBody').scrollTop=0;$('missionGo').focus({preventScroll:true})}
+function closeMission(){mission.hidden=true}
+$('missionTour').addEventListener('click',function(){closeMission();ngOpen(true)});
 $('missionGo').addEventListener('click',closeMission);
 mission.addEventListener('click',function(e){if(e.target===mission)closeMission()});
-function startCoins(choice){COINS.start({ask:choice!=='guest',forceAsk:choice==='join',done:function(){setTimeout(showMission,400)}})}
+function startCoins(choice){COINS.start({ask:choice!=='guest',forceAsk:choice==='join',done:function(){if(choice==='guest')setTimeout(gstHello,600)}})}
+/* v244 訪客進站提醒：這台裝置只出現一次，不擋畫面 */
+function gstHello(){
+  if(COINS.get().code||$('gstBar'))return;try{if(localStorage.getItem('aikb-gst')==='1')return;localStorage.setItem('aikb-gst','1')}catch(e){}
+  clearTimeout(gbT);gbClose();
+  var o=document.createElement('div');o.className='gst';o.id='gstBar';o.setAttribute('role','status');
+  o.innerHTML='🧭 可以直接玩，進度不會保存，喜歡再加入<br><button class="btn btn-primary btn-sm" type="button" data-gj>⚓ 加入當船長</button><button class="gst-x" type="button" aria-label="關閉提醒">✕</button>';
+  o.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;o.remove();if(b.dataset.gj!=null)COINS.need(function(){})});
+  document.body.appendChild(o);setTimeout(function(){o.remove()},15000);
+}
 if(seen)setTimeout(startCoins,700);
 function closeIntro(withSound,choice){
   try{sessionStorage.setItem('aikb-intro','1')}catch(e){}

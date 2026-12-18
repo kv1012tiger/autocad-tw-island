@@ -415,6 +415,29 @@
       setTimeout(function () { inp.focus(); }, 60);
     }, true);
   }
+  /* v244 訪客點到船長功能：先說明這是什麼、加入有什麼好處，不直接跳取名視窗 */
+  var JOIN = {
+    bag: ['🎒', '背包', '放你的金幣、物資，還有每天的今日任務。'],
+    board: ['🏆', '排行榜', '看大家的金幣、島主和 CAD 積分排名。'],
+    dl: ['📦', '下載附件', '每天登島就送金幣，一般附件一次 ' + DL_COST + ' 枚。'],
+    dlm: ['📦', '會員附件', '下載不扣金幣，但要有會員資格。'],
+    res: ['⛏️', '採集', '採到的木材、石頭、鐵礦可以蓋自己的小島。'],
+    msg: ['📮', '留言和按讚', '可以和蘋果爸、其他船長聊天。'],
+    visit: ['⛵', '參觀小島', '出海看看其他船長蓋了什麼。'],
+    pets: ['🐾', '領養寵物', '寵物住在你的小島，餵飽會送禮。'],
+    drop: ['🪙', '撿金幣和鑽石', '撿到的會存進你的背包。']
+  };
+  function joinAsk(key, done) {
+    var j = JOIN[key]; if (!j) { welcome(done); return; }
+    modal('<div class="cw-ic">' + j[0] + '</div><h3>' + j[1] + '是船長功能</h3><p>' + j[2] + '</p><p>免費加入，取個暱稱就好，進度會幫你保存。</p>' +
+      '<div class="cw-row"><button class="cw-b p" type="button" data-ok>⚓ 加入當船長</button><button class="cw-b" type="button" data-x>先逛逛</button></div>' +
+      '<p style="margin-top:10px">已經有登島碼？<button class="cw-link" type="button" data-lg>輸入登島碼</button></p>',
+      function (ov, close) {
+        ov.querySelector('[data-x]').addEventListener('click', close);
+        ov.querySelector('[data-ok]').addEventListener('click', function () { close(); welcome(done); });
+        ov.querySelector('[data-lg]').addEventListener('click', function () { close(); welcome(done, 'login'); });
+      });
+  }
   function showCode(isNew, done) {
     modal('<div class="cw-ic">🗝️</div><h3>' + (isNew ? '登島成功，' + esc(P.nick) + '！' : '我的登島碼') + '</h3>' +
       '<p>這是你的登島碼，請<b>截圖或抄下來</b>：</p><div class="cw-code">' + esc(P.code) + '</div>' +
@@ -493,7 +516,7 @@
       function (ov, close) { ov.querySelector('[data-x]').addEventListener('click', close); });
   }
   function confirmDownload(a) {
-    if (!P.code) { welcome(function (ok) { if (ok) confirmDownload(a); }); return; }
+    if (!P.code) { joinAsk(/\/(memberb|sponsora)\//.test(location.pathname) ? 'dlm' : 'dl', function (ok) { if (ok) confirmDownload(a); }); return; }
     /* 網址可能是 …/memberb/t30372/ 或 …/memberb/t30372/index.html，兩種都算會員島（免扣金幣） */
     var memberIsland = /\/(memberb|sponsora)\/t[0-9]+\/(index\.html)?$/.test(location.pathname);
     var course = DL_FREE.test(location.pathname), free = memberIsland || course || P.admin;
@@ -565,7 +588,7 @@
   function bagTotal() { var b = P.bag || {}; return RES_KEYS.reduce(function (a, k) { return a + (b[k] || 0); }, 0); }
   function bagLine(b) { return RES_KEYS.map(function (k) { return RES[k][0] + ' ' + ((b && b[k]) || 0); }).join('　'); }
   function board(tab) {
-    if (!P.code) { welcome(function (ok) { if (ok) board(tab); }); return; }
+    if (!P.code) { joinAsk('board', function (ok) { if (ok) board(tab); }); return; }
     tab = tab || 'coin';
     modal('<div class="cw-ic">🏆</div><h3>排行榜</h3>' +
       '<small class="cw-nn" style="display:block;margin:-6px 0 8px;color:#ffd166;font-weight:700"></small>' +
@@ -677,7 +700,7 @@
   function frSave(l) { if (!Array.isArray(l) || !P.code) return; FR_MEM = { c: P.code, l: l }; try { localStorage.setItem('cw-fr', JSON.stringify(FR_MEM)); } catch (e) {} }
   function frFetch() { var c0 = P.code; return api({ a: 'friends' }).then(function (j) { if (j && j.ok && j.friends && P.code === c0) frSave(j.friends); return j; }); }
   function bag(focus) {
-    if (!P.code) { welcome(function (ok) { if (ok) bag(focus); }); return; }
+    if (!P.code) { joinAsk('bag', function (ok) { if (ok) bag(focus); }); return; }
     modal('<div class="cw-ic">🎒</div><h3>' + av(P) + ' ' + esc(P.nick) + ' 的背包</h3><div data-box></div>' +
       '<div class="cw-row cw-fl"><button class="cw-b p" type="button" data-x>✕ 關閉</button></div>',
       function (ov, close) {
@@ -1221,7 +1244,7 @@
     RES: RES,
     RES_KEYS: RES_KEYS,
     // 已登島就直接做，還沒有暱稱就先請他取暱稱
-    need: function (f) { if (P.code) f(); else welcome(function (ok) { if (ok) { daily(); f(); } }); },
+    need: function (f, why) { if (P.code) f(); else joinAsk(why, function (ok) { if (ok) { daily(); f(); } }); },   // v244 why：先說明是什麼功能；沒給就直接取暱稱
     // 首頁或直接開啟的文章頁才發登島、在線獎勵；閱讀器 iframe 內不重複計算
     start: function (opt) {
       opt = opt || {};

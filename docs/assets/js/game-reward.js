@@ -14,8 +14,10 @@
       var btn=document.createElement('button');btn.type='button';btn.style.cssText='width:100%;padding:11px;border:0;border-radius:12px;background:#ffbd3f;color:#351900;font:800 16px system-ui;cursor:pointer';btn.textContent='🪙 領取金幣獎勵';
       var status=document.createElement('p');status.setAttribute('role','status');status.style.cssText='margin:6px 0;color:#fff;font:600 14px/1.5 system-ui';
       wrap.appendChild(btn);wrap.appendChild(status);again.parentNode.insertBefore(wrap,again);
-      if(score<150){btn.disabled=true;btn.style.opacity='.55';status.textContent='達到 150 分即可領取金幣。';return}
-      status.textContent='本場達標，點按鈕領取金幣。';
+      function join(t){status.textContent=t;var link=document.createElement('a');link.href=ISLAND;link.target='_blank';link.rel='noopener';link.style.color='#8ae4ff';link.textContent=' ⚓ 加入當船長';status.appendChild(link)}
+      if(!player()){join(score<150?'🧭 訪客直接玩，不會存金幣，喜歡再加入。':'🧭 這局可以領金幣，加入當船長後回來按領取。');if(score<150){btn.disabled=true;btn.style.opacity='.55';return}}   /* v244 訪客提醒 */
+      else if(score<150){btn.disabled=true;btn.style.opacity='.55';status.textContent='達到 150 分即可領取金幣。';return}
+      else status.textContent='本場達標，點按鈕領取金幣。';
       btn.addEventListener('click',function(){
         var p=player();if(!p){status.textContent='請先到論壇資源島登島，再回來按領取。';var link=document.createElement('a');link.href=ISLAND;link.target='_blank';link.rel='noopener';link.style.color='#8ae4ff';link.textContent=' 前往登島';status.appendChild(link);return}
         if(bound&&bound!==p.code){status.textContent='請切回本局原本的登島帳號，再領取獎勵。';return}bound=p.code;
