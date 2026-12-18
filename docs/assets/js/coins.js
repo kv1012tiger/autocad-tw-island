@@ -555,7 +555,19 @@
     e.preventDefault(); e.stopPropagation();
     load(); confirmDownload(a);
   }, true);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pwPaint); else pwPaint();
+  /* v246 附件框先寫清楚下載條件：一般扣金幣、會員島看會員資格、付費課程看學員資格 */
+  function dlNote() {
+    var mem = /\/(memberb|sponsora)\/t[0-9]+\//.test(location.pathname), course = DL_FREE.test(location.pathname);
+    [].forEach.call(document.querySelectorAll('.dl-box'), function (b) {
+      if (b.querySelector('.dl-note') || ![].some.call(b.querySelectorAll('a'), isDownload)) return;
+      var n = document.createElement('p'), t = b.querySelector('.section-title'); n.className = 'dl-note'; n.style.cssText = 'margin:6px 0 10px;font-weight:700;font-size:16px;line-height:1.6';
+      n.textContent = mem ? '👑 會員專屬，不扣金幣' + (b.querySelector('a[href*="drive.google.com"],a[href*="docs.google.com"]') ? '，請用會員 Gmail 登入' : '') :
+        course ? '🎓 付費學員專用，不扣金幣' : '🪙 每次下載 ' + DL_COST + ' 枚金幣，船長才能下載';
+      if (t) t.insertAdjacentElement('afterend', n); else b.insertBefore(n, b.firstChild);
+    });
+  }
+  function dlReady() { pwPaint(); dlNote(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dlReady); else dlReady();
 
   /* ---------- 排行榜 ---------- */
   var TABS = [['coin', '🪙 金幣'], ['res', '🧺 物資'], ['dia', '💎 鑽石'], ['isle', '🏝️ 島主'], ['beast', '🐲 神獸'], ['tw', '🏯 五行塔'], ['cad', '🎓 總積分']];

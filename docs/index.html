@@ -1302,6 +1302,7 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .mi-wip .wr .rush{margin-left:6px;padding:2px 8px;font-size:12px}
 /* v84 神獸守護（v137 取消分靈） */
 #sceneGuard{max-width:1100px;margin:10px auto 0;padding:0 12px}
+.scene-mem{max-width:1100px;margin:10px auto 0;padding:0 12px}.scene-mem[hidden]{display:none}.scene-mem b{font-size:17px;color:#fde047}.scene-mem p{margin:4px 0 10px;font-size:15.5px}
 .scene-jump{max-width:1100px;margin:10px auto 0;padding:0 12px;text-align:right}.scene-jump[hidden]{display:none}.scene-jump .btn{background:rgba(10,40,60,.82);color:#f8fafc;border-color:rgba(253,224,71,.6)}
 #cwGuard{max-width:1100px;margin:10px auto 0;padding:0 12px}
 .gdb{border-radius:16px;padding:12px 14px;background:rgba(10,40,60,.82);color:#f8fafc;border:1px solid rgba(253,224,71,.35);font-size:14px;line-height:1.6}
@@ -1861,6 +1862,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 </div>
 
 <div class="scene" id="scene" hidden>
+  <div class="scene-mem" id="sceneMem" hidden><div class="gdb"><b>👑 付費會員專區</b><p>這座島的附件限付費會員下載，不扣金幣。有需求請用 LINE@ 與官方聯繫。</p><a class="btn btn-line btn-sm" id="sceneMemGo" target="_blank" rel="noopener">💬 LINE@ 聯繫官方 ↗</a></div></div>
   <div class="scene-jump" id="sceneJump"><button class="btn btn-ghost btn-sm" type="button">🐲 神獸守護 ↓</button></div>
   <div class="land" id="land"></div>
   <button class="btn btn-primary scene-return" id="sceneBackBottom" type="button">← 回大海</button>
@@ -2000,7 +2002,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 
 <script src="assets/js/beasts.js?v=dbeb7dbc"></script>
 <script src="assets/js/pets.js?v=76f5fb78"></script>
-<script src="assets/js/coins.js?v=2d810892"></script>
+<script src="assets/js/coins.js?v=ccfd55c9"></script>
 <script src="assets/bet/bgm.js?v=2026121602"></script>
 <script>
 (function(){
@@ -2888,6 +2890,7 @@ function showScene(s){
   scene.hidden=false;drawScene();scene.scrollTop=0;placeBoat(s.si,true);
   var sv=$('sceneVis');if(!sv){sv=document.createElement('div');sv.id='sceneVis';sv.style.cssText='max-width:1100px;margin:10px auto 0;padding:0 12px calc(96px + env(safe-area-inset-bottom))';land.parentNode.insertBefore(sv,land.nextSibling)}   /* v245 教學小屋排最前面，守護神獸、造訪船長移到下面 */
   sv.innerHTML='<div></div>';COINS.visit('isle-'+s.id,s.name,sv.firstChild);
+  $('sceneMem').hidden=s.id!=='memberb'&&s.id!=='sponsora';   /* v246 專屬 B、贊助 A：付費會員專區註解 */
   gdShow(s);   /* v84 守護神獸 */
 }
 function hideScene(){if(!SCN)return;if(GDS===SCN)GDS=null;SCN=null;scene.hidden=true;land.innerHTML='';sceneHud(false)}
@@ -2915,6 +2918,7 @@ var NAV={n:0,url:'',sea:0,mute:0};
 window.addEventListener('hashchange',function(){navStamp();route()});
 $('sceneBack').addEventListener('click',function(){location.hash=''});
 $('sceneBackBottom').addEventListener('click',function(){location.hash=''});
+$('sceneMemGo').href=LINE;
 $('sceneJump').firstElementChild.addEventListener('click',function(){var b=$('sceneGuard');if(!b)return;playSfx('tap');scene.scrollTo({top:scene.scrollTop+b.getBoundingClientRect().top-scene.getBoundingClientRect().top-10,behavior:reduce?'auto':'smooth'})});   /* v245 直達守護挑戰 */
 
 /* ---------- 分享連結與收藏島 ---------- */
