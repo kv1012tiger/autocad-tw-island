@@ -677,6 +677,7 @@ html.perf-lite .backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:
   .quest{width:calc(100vw - 14px);gap:3px}
   .quest .qbtn{flex:1 1 0;min-width:0;padding:5px 2px;font-size:14px}
   .quest .qbtn i{font-size:21px}
+  .quest #mineQb{flex-grow:1.35}   /* v255 四個字，格子寬一點 */
 }
 .quest-log{display:flex;justify-content:center;margin-top:14px}
 /* ===== 選單懸浮：平常縮成一顆按鈕，點一下展開，移動地圖或點小島就收起 ===== */
@@ -1817,7 +1818,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 </div>
 
 <main>
-<button class="map-q" id="mapQ" type="button">🔍 搜尋文章</button>
+<button class="map-q" id="mapQ" type="button" aria-label="搜尋文章">🔍 搜尋</button>
 <button class="bnt" id="bnTick" type="button" hidden aria-label="喜報：船長抽到神獸，點我去扭蛋島"><span class="bnt-h">🎉 喜報</span><span class="bnt-w"><span class="bnt-t" id="bnText"></span></span><span class="bnt-x" id="bnClose" role="button" tabindex="0" aria-label="關閉喜報">✕</span></button>
 <section class="world" id="world" aria-label="論壇資源島地圖">
   <div class="map-size" id="mapSize"><div class="map" id="map">
@@ -1832,7 +1833,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 <nav class="quest mini" id="quest" aria-label="快速功能">
   <button class="qtog" type="button" id="questTog" aria-label="展開選單" aria-expanded="false"><i>⛵</i>選單</button>
   <button class="qfold" type="button" id="questFold" aria-label="收起選單">⌄</button>
-  <button class="qbtn" type="button" data-open="mine" id="mineQb"><i>🏝️</i>小島<b class="gp-dot" id="gpDot" hidden></b></button>
+  <button class="qbtn" type="button" data-open="mine" id="mineQb"><i>🏝️</i>我的小島<b class="gp-dot" id="gpDot" hidden></b></button>
   <button class="qbtn" type="button" id="boardBtn"><i>🏆</i>排行榜</button>
   <button class="qbtn" type="button" id="bagBtn"><i>🎒</i>背包<span class="hb-dot" id="bagDot" hidden></span></button>
   <button class="qbtn" type="button" id="favBtn"><i>⭐</i>收藏</button>
