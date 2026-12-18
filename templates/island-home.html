@@ -648,6 +648,15 @@ body{overflow:hidden;background:#1581bd}
 .spot:not(.awake) :is(.rip,.badge,.dbadge,.rbadge,.chestb),.spot:not(.awake) .dbadge::after,
 .perf-lite .mi-pet :is(.spk,.bfx,.flame),.perf-lite .map :is(.rip,.mdeco),
 .mi-scene.pw-away .mi-pet *{animation-play-state:paused!important}
+/* v241 P1 面板打開時，背後地圖上的動畫全部暫停；P2 畫面外的動畫暫停（.anim-off 由程式依可見範圍加上）；P4 省電模式時地圖改成靜態 */
+#world.resting *,#world.resting *::before,#world.resting *::after,
+.spot:not(.awake) *,.spot:not(.awake)::after,.spot:not(.awake) *::before,.spot:not(.awake) *::after,
+.anim-off,.anim-off::before,.anim-off::after,
+html.perf-lite #world *,html.perf-lite #world *::before,html.perf-lite #world *::after{animation-play-state:paused!important}
+/* v241 P4 省電模式：拿掉整片毛玻璃（手機最吃力的效果），改用較不透明的底色 */
+html.perf-lite .hud,html.perf-lite .intro{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.perf-lite .hud:not(.mini){background:rgba(3,42,60,.96)}
+html.perf-lite .backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(1,2,10,.8)}
 :is([data-chop],[data-pick],[data-collect],.dbadge,.chestb,.panel button){touch-action:manipulation}
 .panel button:enabled:active,.spot:active .tag{opacity:.76}
 .rs{filter:none}
@@ -2595,6 +2604,24 @@ if(hasIO){
   var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target._vis=e.isIntersecting;if(!zg)e.target.classList.toggle('awake',e.isIntersecting)})},{root:world,rootMargin:'240px'});
   SP.forEach(function(s){io.observe(s.el)});
 }else SP.forEach(function(s){s.el.classList.add('awake')});
+/* v241 P2 畫面外的循環動畫自動暫停，捲回來再播：找出所有無限循環動畫的元素，看不到時加 .anim-off */
+(function(){
+  if(!('IntersectionObserver' in window)||!document.getAnimations)return;
+  var seen=new Set(),tm=0,aio=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('anim-off',!e.isIntersecting)})},{rootMargin:'120px'});
+  function scan(){
+    tm=0;
+    seen.forEach(function(el){if(!el.isConnected){aio.unobserve(el);seen.delete(el)}});
+    document.getAnimations().forEach(function(a){
+      var ef=a.effect,el=ef&&ef.target,tg;if(!el||!el.classList||seen.has(el))return;
+      try{tg=ef.getComputedTiming()}catch(e){return}
+      if(tg.iterations!==Infinity)return;
+      seen.add(el);aio.observe(el);
+    });
+  }
+  function later(){if(!tm)tm=setTimeout(scan,700)}
+  new MutationObserver(later).observe(document.body,{childList:true,subtree:true});
+  later();
+})();
 
 function spiral(cols,rows){
   var x=Math.floor((cols-1)/2),y=Math.floor((rows-1)/2),dx=1,dy=0,len=1,out=[],guard=0;
@@ -5560,7 +5587,7 @@ function miZoom(){
     if(MZ.dirty||!MZ.src.isConnected)reclone();if(!MZ)return;
     var a=MZ.src.querySelectorAll(MZ_SYNC),b=MZ.cl.querySelectorAll(MZ_SYNC);
     if(a.length!==b.length)reclone();
-    else for(var i=0;i<a.length;i++){var sa=a[i].getAttribute('style'),ca=a[i].getAttribute('class');if(b[i].getAttribute('style')!==sa){if(sa==null)b[i].removeAttribute('style');else b[i].setAttribute('style',sa)}if(b[i].getAttribute('class')!==ca)b[i].setAttribute('class',ca||'')}
+    else for(var i=0;i<a.length;i++){var sa=a[i].getAttribute('style'),ca=a[i].getAttribute('class');if(ca)ca=ca.replace(/\s*\banim-off\b/,'');if(b[i].getAttribute('style')!==sa){if(sa==null)b[i].removeAttribute('style');else b[i].setAttribute('style',sa)}if(b[i].getAttribute('class')!==ca)b[i].setAttribute('class',ca||'')}
     MZ.raf=requestAnimationFrame(sync)})();
   function close(){if(ov.parentNode)ov.parentNode.removeChild(ov);removeEventListener('resize',fit);removeEventListener('keydown',key);mo.disconnect();if(MZ)cancelAnimationFrame(MZ.raf);MZ=null;document.documentElement.classList.remove('mz-on')}
   function key(e){if(e.key==='Escape')close()}
@@ -7611,8 +7638,11 @@ setTimeout(minePrefetch,4000);
 /* 地圖上「我的小島」顯示施工倒數：不用進島就看得到還要多久 */
 var MAPB={fin:false};
 function mapBuild(){
-  var s=MINE_SPOT&&MINE_SPOT.el;if(!s)return;
-  var c=null;try{c=miCacheGet()}catch(e){}
+  var s=MINE_SPOT&&MINE_SPOT.el;if(!s||document.hidden)return;
+  /* v241 P3 快取內容沒變就沿用上次解析的結果，不再每秒整份 JSON 解析 */
+  var c=null,raw=null,w0=COINS.get();try{raw=w0.code?localStorage.getItem(MIC_KEY):null}catch(e){}
+  if(raw!==MAPB.raw||w0.code!==MAPB.code){MAPB.raw=raw;MAPB.code=w0.code;try{MAPB.c=miCacheGet()}catch(e){MAPB.c=null}}
+  c=MAPB.c;
   var left=[],now=Date.now();
   if(c&&c.d){var off=now-c.t;if(c.d.hb)left.push(c.d.hb.left-off);Object.keys(c.d.bb||{}).forEach(function(k){left.push(c.d.bb[k]-off)})}
   var act=left.filter(function(x){return x>0}),b=s.querySelector('.cbadge');
