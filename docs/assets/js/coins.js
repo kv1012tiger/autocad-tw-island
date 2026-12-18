@@ -250,6 +250,7 @@
     '.cw-lb .r{flex:none;width:30px;font-weight:900;text-align:center}.cw-lb .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cw-lb .c{flex:none;font-weight:900;color:#ffd166}' +
     '.cw-me{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.15);font-size:15px;color:#ffe2a8}' +
     '.cw-vis{margin:8px 0 12px;padding:9px 12px;border-radius:14px;background:rgba(3,42,60,.55);border:1px solid rgba(255,209,102,.35);color:#fff8e7;font:15px/1.6 "Noto Sans TC",sans-serif}' +
+    '.cw-vis summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin:-9px -12px;padding:4px 14px;cursor:pointer;list-style:none;border-radius:14px}.cw-vis summary::-webkit-details-marker{display:none}.cw-vis summary::after{content:"▾";color:#ffd166;font-size:20px;line-height:1}.cw-vis details[open] summary::after{transform:rotate(180deg)}.cw-vis details>div{margin-top:12px}' +
     '.cw-vis b{color:#ffd166}.cw-vis i{display:inline-block;font-style:normal;margin:3px 4px 0 0;padding:1px 9px;border-radius:999px;background:rgba(255,255,255,.1);font-size:14px}.cw-vis i small{opacity:.7;margin-left:4px;font-size:12px}' +
     '.cw-link{background:none;border:0;color:#7fd8ff;text-decoration:underline;cursor:pointer;font:inherit;padding:0 4px}' +
     '.cw-box.wide{max-width:480px}' +
@@ -1094,8 +1095,9 @@
   function paintVis(el, v) {
     if (!el || !el.isConnected) return;
     if (!v || !v.total) { el.innerHTML = '👣 還沒有人留下足跡，' + (P.code ? '你是第一位登島的船長！' : '取個暱稱，當第一位登島的船長！'); return; }
-    el.innerHTML = '👣 <b>' + v.total + '</b> 位船長造訪過・最近登島：<br>' +
-      v.list.map(function (x) { return '<i>' + esc(x.nick) + '<small>' + esc(x.d) + '</small></i>'; }).join('');
+    var od = el.querySelector('details'), op = !!(od && od.open);   // v252 名單先收折，點一下展開；背景更新時保持原本開或關
+    el.innerHTML = '<details' + (op ? ' open' : '') + '><summary><span>👣 <b>' + v.total + '</b> 位船長造訪過</span></summary><div>最近登島：<br>' +
+      v.list.map(function (x) { return '<i>' + esc(x.nick) + '<small>' + esc(x.d) + '</small></i>'; }).join('') + '</div></details>';
   }
   function visitedToday(isle) {
     try { var o = JSON.parse(localStorage.getItem('cw-visd') || 'null'); return !!(o && o.d === today() && o.c === P.code && o.i.indexOf(isle) >= 0); } catch (e) { return false; }
