@@ -6276,7 +6276,7 @@ function bmClaim(key){var d=MI.data;if(BMB||!d||MI.fid)return;var L=bmPend(d).fi
     if(V.t==='mine'&&!MI.fid)paintMine()
   }).catch(function(){BMB=0;o.remove();toast('⚠️ 暫時連不上，獎勵還在，請稍後再領')})}
 document.addEventListener('click',function(e){var t=e.target.closest('[data-bm]');if(t)bmClaim(t.dataset.bm)});
-function fxAt(el,em){if(!el)return;if(!el.isConnected){burst(innerWidth/2,innerHeight/2,em);return}var r=mzRect(el);burst(r.left+r.width/2,r.top+r.height/2,em)}
+function fxAt(el,em,n){if(!el)return;if(!el.isConnected){burst(innerWidth/2,innerHeight/2,em,n);return}var r=mzRect(el);burst(r.left+r.width/2,r.top+r.height/2,em,n)}   /* v242 n：飛散數量（預設 14） */
 var GIFT_I={coin:['🪙','金幣'],fruit:['🍎','水果'],iron:['🔩','鐵礦'],wood:['🪵','木材'],stone:['🪨','石頭']};
 // 依實際島形和物件範圍找最近的 5% 網格；同時救回舊版存到島外的物件。
 function fitIslandPoint(el,x,y){
@@ -6454,9 +6454,9 @@ pBody.addEventListener('click',function(e){
     var nn=prompt('幫'+np.n+'取個新名字（最多 8 個字）：',np.n);if(nn===null)return;nn=nn.trim().slice(0,8);var nk=np.id,nv=nn||(ANI[np.k]||['',''])[1];if(nv===np.n)return;
     fastAct({a:'petname',id:nk,name:nn},t,function(dd){dd.pets.forEach(function(x){if(x.id===nk)x.n=nv})},function(){toast('✏️ 改名為「'+nv+'」')});return}
   if(d.mpet!=null){var mp=MI.data&&MI.data.pets.filter(function(x){return x.id===d.mpet})[0];if(!mp)return;
-    if(!MI.data.mine){petFx(d.mpet,'joy');fxAt(t,['👋','💕','✨']);petCard(mp,MI.data.nick);return}   /* v191 參觀時點寵物：打開資料卡 */
+    if(!MI.data.mine){petFx(d.mpet,'joy');fxAt(t,['👋','💕','✨'],3);petCard(mp,MI.data.nick);return}   /* v191 參觀時點寵物：打開資料卡 */
     PW.sel=t.getAttribute('data-pid');PW.selId=mp.id;var ms=PW.st[PW.sel];if(ms)ms.mood='';
-    if(mp.patted){petFx(mp.id,'hm',700);pwStart();fxAt(t,['💗']);toast(mp.n+' 蹭蹭你～今天已經摸過了，可以餵牠吃東西');return}
+    if(mp.patted){petFx(mp.id,'hm',700);pwStart();toast(mp.n+' 蹭蹭你～今天已經摸過了，可以餵牠吃東西');return}
     patId=mp.id}
   if(d.mzoom!=null){miZoom();return}
   if(d.guideOpen!=null){GUIDE.step=0;GUIDE.replay=true;paintMine();pBody.scrollTop=0;return}
@@ -6509,9 +6509,9 @@ pBody.addEventListener('click',function(e){
   if(d.phome){var hid=d.phome,hv=+d.v;if(hv&&PW.selId===hid)petBubClose();
     fastAct({a:'pethome',id:hid,home:hv},t,function(dd){dd.pets.forEach(function(x){if(x.id===hid)x.home=hv})},function(){var hp=MI.data.pets.filter(function(x){return x.id===hid})[0];toast(hv?'🏠 '+(hp?hp.n:'')+' 回家休息了':'🏝️ '+(hp?hp.n:'')+' 出來玩囉！')});return}
   if(d.pat||patId){var pid=d.pat||patId,pp0=MI.data&&MI.data.pets.filter(function(x){return x.id===pid})[0],pk=pp0&&(ANI[pp0.k]||[])[1];
-    fastAct({a:'pat',id:pid},t,function(dd){var q=dd.pets.filter(function(x){return x.id===pid})[0];if(q){q.patted=true;q.aff=(q.aff||0)+1;q.lv=1+Math.floor(q.aff/10)}},function(){petFx(pid,'joy');fxAt(t,['💕','💖','✨']);playSfx(pp0&&pp0.k==='cat'?'cat':'dog');toast('💕 親密度 +1'+(pp0&&pp0.full<50?'（餵飽一點，牠就會送你禮物）':''))},function(j){
+    fastAct({a:'pat',id:pid},t,function(dd){var q=dd.pets.filter(function(x){return x.id===pid})[0];if(q){q.patted=true;q.aff=(q.aff||0)+1;q.lv=1+Math.floor(q.aff/10)}},function(){petFx(pid,'joy');fxAt(t,['💕','💖','✨'],4);playSfx(pp0&&pp0.k==='cat'?'cat':'dog');toast('💕 親密度 +1'+(pp0&&pp0.full<50?'（餵飽一點，牠就會送你禮物）':''))},function(j){
       if(j.gift){var g=GIFT_I[j.gift.k]||['🎁',''],gf=j.gift,nm=pp0?pp0.n:'寵物';   /* v114 禮物加碼：數量、大豐收、額外驚喜 */
-        setTimeout(function(){fxAt($('miBox')||t,gf.big?[g[0],g[0],g[0],'🎉','🎊','✨']:[g[0],g[0],'🎁','✨']);if(gf.big)playSfx('chest')},100);
+        setTimeout(function(){fxAt($('miBox')||t,gf.big?[g[0],g[0],g[0],'🎉','🎊','✨']:[g[0],g[0],'🎁','✨'],gf.big?6:4);if(gf.big)playSfx('chest')},100);
         toast((gf.big?'🎉 '+nm+' 今天特別開心，送你一大堆！':'💕 '+nm+' 送你')+' '+g[0]+' '+g[1]+' ×'+(gf.n||1)+(gf.dia?'，還有 💎 鑽石 ×1！':gf.bf?'，還有 🍑 神獸果 ×1！':'')+'！')}});return}
   if(d.mwater!=null){   /* 澆水：先顯示（水滴、按鈕變成已澆過），後台回來再補上拿到的禮物；失敗就恢復 */
     var wf=MI.fid,wd=MI.data;if(!wf||!wd||wd.watered)return;
