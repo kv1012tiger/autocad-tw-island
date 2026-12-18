@@ -1302,6 +1302,7 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .mi-wip .wr .rush{margin-left:6px;padding:2px 8px;font-size:12px}
 /* v84 神獸守護（v137 取消分靈） */
 #sceneGuard{max-width:1100px;margin:10px auto 0;padding:0 12px}
+.scene-jump{max-width:1100px;margin:10px auto 0;padding:0 12px;text-align:right}.scene-jump[hidden]{display:none}.scene-jump .btn{background:rgba(10,40,60,.82);color:#f8fafc;border-color:rgba(253,224,71,.6)}
 #cwGuard{max-width:1100px;margin:10px auto 0;padding:0 12px}
 .gdb{border-radius:16px;padding:12px 14px;background:rgba(10,40,60,.82);color:#f8fafc;border:1px solid rgba(253,224,71,.35);font-size:14px;line-height:1.6}
 .gdb h4{margin:0 0 4px;font-size:16px}.gdb .gdr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.gdb .gd-off:disabled{background:rgba(148,163,184,.22);color:#cbd5e1;box-shadow:none;text-shadow:none;border-color:transparent;cursor:default;transform:none;animation:none;white-space:normal}.gdb small{color:#cbd5e1;font-size:14px}   /* v90 說明文字跟正文一樣大 */
@@ -1860,6 +1861,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 </div>
 
 <div class="scene" id="scene" hidden>
+  <div class="scene-jump" id="sceneJump"><button class="btn btn-ghost btn-sm" type="button">🐲 神獸守護 ↓</button></div>
   <div class="land" id="land"></div>
   <button class="btn btn-primary scene-return" id="sceneBackBottom" type="button">← 回大海</button>
 </div>
@@ -2884,7 +2886,7 @@ function showScene(s){
   scene.style.setProperty('--c',s.c);document.documentElement.style.setProperty('--sc',s.c);
   favBtn($('sceneFav'),s);sceneHud(true);
   scene.hidden=false;drawScene();scene.scrollTop=0;placeBoat(s.si,true);
-  var sv=$('sceneVis');if(!sv){sv=document.createElement('div');sv.id='sceneVis';sv.style.cssText='max-width:1100px;margin:10px auto 0;padding:0 12px';land.parentNode.insertBefore(sv,land)}
+  var sv=$('sceneVis');if(!sv){sv=document.createElement('div');sv.id='sceneVis';sv.style.cssText='max-width:1100px;margin:10px auto 0;padding:0 12px calc(96px + env(safe-area-inset-bottom))';land.parentNode.insertBefore(sv,land.nextSibling)}   /* v245 教學小屋排最前面，守護神獸、造訪船長移到下面 */
   sv.innerHTML='<div></div>';COINS.visit('isle-'+s.id,s.name,sv.firstChild);
   gdShow(s);   /* v84 守護神獸 */
 }
@@ -2913,6 +2915,7 @@ var NAV={n:0,url:'',sea:0,mute:0};
 window.addEventListener('hashchange',function(){navStamp();route()});
 $('sceneBack').addEventListener('click',function(){location.hash=''});
 $('sceneBackBottom').addEventListener('click',function(){location.hash=''});
+$('sceneJump').firstElementChild.addEventListener('click',function(){var b=$('sceneGuard');if(!b)return;playSfx('tap');scene.scrollTo({top:scene.scrollTop+b.getBoundingClientRect().top-scene.getBoundingClientRect().top-10,behavior:reduce?'auto':'smooth'})});   /* v245 直達守護挑戰 */
 
 /* ---------- 分享連結與收藏島 ---------- */
 function spotHash(s){return s.k==='forum'?'isle-'+s.id:s.k==='isle'?'qa-'+s.n:s.k==='res'?'res-'+s.n:s.k==='link'?'link-'+s.n:s.k==='game'&&s.n?'game-2':s.k}
@@ -4514,7 +4517,7 @@ function gdPaint(s){
   o+='<div class="gdr">'+(w.code?gdBtn(s,g,w,cw):cw?'<button class="btn btn-primary btn-sm" type="button" data-gguest>📚 旅人試考（成績不上榜）</button> <button class="btn btn-ghost btn-sm" type="button" data-glogin>⚓ 登島挑戰排行榜</button>':'<button class="btn btn-primary btn-sm" type="button" data-glogin>⚓ 登島後挑戰</button>')+'</div></div>';
   box.innerHTML=o;gdTick(s,g,box);
 }
-function gdShow(s){GDS=s;var sv=$('sceneVis');if(!sv)return;var b=$('sceneGuard');if(GD_NO[s.id]){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='sceneGuard';sv.parentNode.insertBefore(b,sv)}b.innerHTML='';gdPaint(s);gdLoad().then(function(){gdPaint(s)})}   /* v100 先畫，資料到了再更新 */
+function gdShow(s){GDS=s;var sv=$('sceneVis');if(!sv)return;var b=$('sceneGuard');$('sceneJump').hidden=!!GD_NO[s.id];if(GD_NO[s.id]){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='sceneGuard';sv.parentNode.insertBefore(b,sv)}b.innerHTML='';gdPaint(s);gdLoad().then(function(){gdPaint(s)})}   /* v100 先畫，資料到了再更新 */
 /* v137 選神獸：每隻神獸每天只能守護 1 次；每天最多 4 座一般守護島＋1 座指令百科島 */
 function gdPick(isle,d,cb){
   var bp=(d.pets||[]).filter(function(p){return PV_BEAST[p.k]}),gu=d.gu||{},bd=gu.bd||{},mine=gu.mine||[],gmx=gu.gmax||4,cw=isle==='cmdwiki',full=cw?(gu.gc||0)>=1:(gu.gn||0)>=gmx;
