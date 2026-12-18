@@ -94,7 +94,6 @@ h1,h2,h3,h4{margin:0;line-height:1.25}
 .candy{display:flex;align-items:center;gap:8px;margin-left:auto;padding:6px 14px;border-radius:999px;border:1.5px solid rgba(255,209,102,.55);background:rgba(255,209,102,.1);cursor:pointer;font-weight:900;color:var(--gold);white-space:nowrap}
 .candy.bump{animation:bump .6s cubic-bezier(.3,1.6,.5,1)}
 @keyframes bump{40%{transform:scale(1.18)}}
-.hud-r{display:flex;align-items:center;gap:8px}
 .hb{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,138,42,.6);background:rgba(6,58,80,.9);cursor:pointer;font-size:18px;display:grid;place-items:center;padding:0}
 .hb:hover{background:rgba(255,138,42,.2)}
 
@@ -595,7 +594,6 @@ body{overflow:hidden;background:#1581bd}
 .hud .scene-bar .acts{margin-left:auto}
 @media (max-width:480px){
   .in-scene .hud{gap:5px;padding-left:8px;padding-right:8px}
-  .in-scene .hud .hud-r{gap:5px}
   .in-scene .hud .hb{width:34px;height:34px;font-size:15px}
   .in-scene .hud .candy{padding:4px 7px;gap:4px;font-size:15px}
   .hud .scene-bar{gap:5px}
@@ -691,10 +689,8 @@ html.perf-lite .backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:
 .quest.mini .qbtn,.quest.mini .qfold{display:none}
 .quest:not(.mini){animation:qopen .22s ease-out}
 @keyframes qopen{from{opacity:0;transform:translateX(-50%) translateY(10px) scale(.94)}to{opacity:1;transform:translateX(-50%)}}
-.qfold,.hfold{position:absolute;left:50%;transform:translateX(-50%);width:46px;height:20px;padding:0;border:2px solid #ffd166;background:rgba(3,42,60,.92);color:#ffd166;font-size:14px;line-height:1;cursor:pointer}
+.qfold{position:absolute;left:50%;transform:translateX(-50%);width:46px;height:20px;padding:0;border:2px solid #ffd166;background:rgba(3,42,60,.92);color:#ffd166;font-size:14px;line-height:1;cursor:pointer}
 .qfold{top:-15px;border-bottom:0;border-radius:12px 12px 0 0}
-.hfold{display:none;bottom:-17px;border-top:0;border-radius:0 0 12px 12px}
-html:not(.hud-full) .hud:not(.mini) .hfold{display:block}
 .guide-float{bottom:calc(84px + env(safe-area-inset-bottom))}
 body.dock-open .guide-float{bottom:calc(96px + env(safe-area-inset-bottom))}
 .htog{display:flex;align-items:center;gap:6px;position:relative;padding:7px 12px;border-radius:999px;border:1.5px solid rgba(255,209,102,.6);background:rgba(3,42,60,.9);color:var(--gold);font-weight:900;font-size:16px;box-shadow:0 4px 14px rgba(0,30,50,.45);white-space:nowrap}
@@ -768,9 +764,6 @@ html:not(.hud-full) .hud:not(.mini){box-shadow:0 8px 24px rgba(0,30,50,.4)}
   .spot .cnt{font-size:16px}
   .boat span{width:58px}
   .isle .ico{font-size:calc(var(--w) * .3)}
-}
-@media (max-width:520px){
-  #searchBtn{display:none}
 }
 /* 教學島 📖、問答島 💬 一眼分開 */
 .spot.fi .tag::before{content:"📖";margin-right:6px}
@@ -1022,14 +1015,24 @@ html:not(.hud-full) .hud:not(.mini){box-shadow:0 8px 24px rgba(0,30,50,.4)}
 .online .tag{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:999px;background:#ff8a2a;color:#fff;font-size:12px;vertical-align:2px}
 @media (max-width:520px){.facts{grid-template-columns:1fr}.plans{grid-template-columns:1fr}}
 
-@media (max-width:480px){.in-scene .hud #missionBtn,.in-scene .hud #guideBtn,.in-scene .hud #castleBtn,.in-scene .hud #annBtn{display:none}}
-#annBtn{position:relative}
-/* v249 手機：選單展開後分兩列，第二列放得下 🔍 和 🧭（原本靠 🔮 搜尋，現在那格換成 🧭） */
-@media (max-width:520px){html:not(.in-scene) .hud:not(.mini){flex-wrap:wrap;row-gap:8px}html:not(.in-scene) #searchBtn{display:grid}html:not(.in-scene) .hud:not(.mini) .hud-r{flex:1 0 100%;justify-content:space-between;gap:3px}html:not(.in-scene) .hud:not(.mini) .hb{width:min(40px,calc((100vw - 40px)/8));height:min(40px,calc((100vw - 40px)/8))}}
+/* v251 選單彈出視窗 */
+.mnu{position:fixed;inset:0;z-index:130;display:flex;align-items:flex-start;justify-content:flex-end;padding:calc(8px + env(safe-area-inset-top)) 8px 16px;background:rgba(2,20,32,.6);overflow:auto}.mnu[hidden]{display:none}
+.mnu-box{width:min(400px,100%);padding:14px;border-radius:22px;background:#0b4660;border:2px solid #ffd166;color:#fff8e7;box-shadow:0 18px 40px rgba(0,0,0,.5);animation:mnuIn .18s ease-out}
+@keyframes mnuIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.mnu-box{animation:none}}
+.mnu-h{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px 6px;font-size:19px}
+.mnu-x{width:44px;height:44px;border:0;background:none;color:#fff8e7;font-size:20px;cursor:pointer}
+.mnu-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mnu-b{position:relative;display:flex;align-items:center;gap:8px;min-width:0;min-height:58px;padding:8px 10px;border-radius:16px;border:1.5px solid rgba(255,209,102,.55);background:rgba(3,42,60,.85);color:#fff8e7;font:inherit;font-size:17px;font-weight:900;text-align:left;cursor:pointer}
+.mnu-b:hover{background:rgba(255,138,42,.22)}.mnu-b i{flex:none;width:28px;font-style:normal;font-size:24px;line-height:1;text-align:center}
+#fsBtn svg{flex:none;width:28px}#fsBtn::after{content:"全螢幕"}#fsBtn[aria-label="離開全螢幕"]::after{content:"離開全螢幕"}
+#hudGear{flex:none;position:relative}
+/* v251 教學接續小橫條：高過小屋面板，低於文章、遊戲、彈出視窗（那些打開時自然蓋住） */
+.ngb{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:110;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px 4px 8px 14px;border-radius:18px;background:#0b4660;border:2px solid #ffd166;color:#fff8e7;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.ngb[hidden]{display:none}body.dock-open .ngb{bottom:calc(116px + env(safe-area-inset-bottom))}
+.ngb small{flex:none;font-size:14px;line-height:1.35;font-weight:700;text-align:center}.ngb .btn{flex:1;min-width:0;padding:10px 8px;font-size:16px;white-space:nowrap}
 #bagBtn{position:relative}.hb-dot{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#ff5e62;color:#fff;font:800 11px/17px sans-serif;text-align:center;box-shadow:0 0 0 2px #063a50}.hb-dot[hidden]{display:none}
-@media (max-width:440px){.hud .logo{font-size:0;gap:0}.hud .logo span{font-size:24px}.hud .hud-r{gap:6px}}
-/* 手機窄螢幕：讓 📖📢🏆🎒🔊⛶ 六顆按鈕都排得進上方一排 */
-@media (max-width:440px){.hud{gap:5px;padding-left:8px;padding-right:8px}.hud .hud-r{gap:3px}.hud .hb{width:34px;height:34px;font-size:16px}.hud .candy{padding:4px 8px;gap:5px}.hud .logo span{font-size:20px}}
+@media (max-width:440px){.hud .logo{font-size:0;gap:0}.hud .logo span{font-size:24px}}
+@media (max-width:440px){.hud{gap:5px;padding-left:8px;padding-right:8px}.hud .hb{width:34px;height:34px;font-size:16px}.hud .candy{padding:4px 8px;gap:5px}.hud .logo span{font-size:20px}}
 @media (max-width:370px){.hud .logo{display:none}}
 /* 留言碼頭 */
 .mb-new{margin:14px 0 18px;padding:14px;border-radius:18px;background:rgba(249,168,212,.1);border:1.5px solid rgba(249,168,212,.45)}
@@ -1791,22 +1794,28 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 <div class="deco" aria-hidden="true"><div class="moon"></div><span class="bat">🦜</span><span class="bat b2">🦜</span></div>
 
 <header class="hud mini" id="hud">
-  <button class="htog" id="hudTog" type="button" aria-label="展開選單" aria-expanded="false"><span class="gear" aria-hidden="true">⚙️</span><span class="htl">選單</span><span class="hc">🪙 <b id="htogN">0</b></span><span class="hb-dot p" id="htogDot" hidden></span></button>
+  <button class="htog" id="hudTog" type="button" aria-label="打開選單" aria-haspopup="dialog" aria-expanded="false"><span class="gear" aria-hidden="true">⚙️</span><span class="htl">選單</span><span class="hc">🪙 <b id="htogN">0</b></span><span class="hb-dot p" id="htogDot" hidden></span></button>
   <a class="logo" href="#"><span>🏝️</span>論壇資源島</a>
   <div class="scene-bar" id="sceneBar"><button class="btn btn-primary btn-sm" id="sceneBack" type="button" aria-label="回大海">⛵<span class="tx"> 回大海</span></button><div class="scene-t"><b id="sceneName"></b><small id="sceneSub"></small></div><div class="acts"><button class="act" id="sceneShare" type="button" aria-label="分享這座島">🔗<span class="tx"> 分享</span></button><button class="act" id="sceneFav" type="button" aria-label="收藏這座島"></button></div></div>
   <button class="candy" id="candyBtn" type="button" aria-label="金幣收集進度">🪙 <b id="candyN">0</b></button>
-  <div class="hud-r">
-    <button class="hb" id="missionBtn" type="button" aria-label="遊戲規則">📖</button>
-    <button class="hb" id="wbBtn" type="button" aria-label="錯題本">📒</button>
-    <button class="hb" id="annBtn" type="button" aria-label="站長公告">📢<span class="hb-dot" id="annDot" hidden></span></button>
-    <button class="hb" id="guideBtn" type="button" aria-label="新手教學">🧭</button>
-    <button class="hb" id="castleBtn" type="button" data-open="castle" aria-label="AI課程城堡">🏰</button>
-    <button class="hb" id="searchBtn" type="button" aria-label="搜尋文章與問答">🔍</button>
-    <button class="hb" id="sfxBtn" type="button" aria-label="關閉音效">🔊</button>
-    <button class="hb" id="fsBtn" type="button" aria-label="全螢幕"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-  </div>
-  <button class="hfold" id="hudFold" type="button" aria-label="收起選單">⌃</button>
+  <button class="hb" id="hudGear" type="button" aria-label="打開選單" aria-haspopup="dialog">⚙️<span class="hb-dot p" id="gearDot" hidden></span></button>
 </header>
+<!-- v251 上方選單：彈出視窗，圖示配文字（地圖、島內、資源島目錄共用） -->
+<div class="mnu" id="menuBox" role="dialog" aria-modal="true" aria-labelledby="menuT" hidden>
+  <div class="mnu-box">
+    <div class="mnu-h"><b id="menuT">⚙️ 選單</b><button class="mnu-x" id="menuX" type="button" aria-label="關閉選單">✕</button></div>
+    <div class="mnu-g">
+      <button class="mnu-b" id="missionBtn" type="button"><i>📖</i>遊戲規則</button>
+      <button class="mnu-b" id="wbBtn" type="button"><i>📒</i>錯題本</button>
+      <button class="mnu-b" id="annBtn" type="button"><i>📢</i>站長公告<span class="hb-dot" id="annDot" hidden></span></button>
+      <button class="mnu-b" id="histBtn" type="button"><i>🕘</i>看過的文章</button>
+      <button class="mnu-b" id="castleBtn" type="button" data-open="castle"><i>🏰</i>AI 課程</button>
+      <button class="mnu-b" id="searchBtn" type="button"><i>🔍</i>搜尋文章</button>
+      <button class="mnu-b" id="sfxBtn" type="button"><i>🔊</i>音效 開</button>
+      <button class="mnu-b" id="fsBtn" type="button" aria-label="全螢幕"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+  </div>
+</div>
 
 <main>
 <button class="map-q" id="mapQ" type="button">🔍 搜尋文章</button>
@@ -1824,12 +1833,12 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 <nav class="quest mini" id="quest" aria-label="快速功能">
   <button class="qtog" type="button" id="questTog" aria-label="展開選單" aria-expanded="false"><i>⛵</i>選單</button>
   <button class="qfold" type="button" id="questFold" aria-label="收起選單">⌄</button>
-  <button class="qbtn" type="button" data-open="mine" id="mineQb"><i>🏝️</i>我的小島<b class="gp-dot" id="gpDot" hidden></b></button>
+  <button class="qbtn" type="button" id="guideBtn"><i>🧭</i>教學</button>
+  <button class="qbtn" type="button" data-open="mine" id="mineQb"><i>🏝️</i>小島<b class="gp-dot" id="gpDot" hidden></b></button>
   <button class="qbtn" type="button" id="boardBtn"><i>🏆</i>排行榜</button>
   <button class="qbtn" type="button" id="bagBtn"><i>🎒</i>背包<span class="hb-dot" id="bagDot" hidden></span></button>
   <button class="qbtn" type="button" id="favBtn"><i>⭐</i>收藏</button>
-  <button class="qbtn" type="button" id="histBtn"><i>🕘</i>紀錄</button>
-  <button class="qbtn" type="button" id="logBtn"><i>📜</i>清單</button>
+  <button class="qbtn" type="button" id="logBtn"><i>🗺️</i>資源島</button>
 </nav>
 </main>
 
@@ -2789,9 +2798,9 @@ function gbClose(){var wasGd=gbGd;gb.hidden=true;gbGd=false;if(gbAnn){gbAnn=fals
 var GP_SEEN=0;
 var CP_SEEN=0;
 function gpPaint(w){var n=+(w&&w.code&&w.gpend)||0,cl=w&&w.code?twcPendL((miCacheGet()||{}).d):[],dn=n+cl.length,dt=$('gpDot');if(dt){dt.hidden=!dn;dt.textContent=dn>99?'99+':dn}   /* v230 沒領的認證也算進紅點 */
-  if(cl.length>CP_SEEN&&!(n>GP_SEEN)&&!panel.classList.contains('open')&&gb.hidden&&!document.querySelector('#intro:not([hidden]),.gq-ov,.cw-ov,.twc-ov,.twx-ov')){gbAnn=false;gbGd=true;$('guideTxt').textContent='🏅 你拿到五行塔'+TWC_T[cl[0]][2]+'認證！點我到小島領獎牌和資源！';gb.hidden=false;clearTimeout(gbT);gbT=setTimeout(gbClose,12000);CP_SEEN=cl.length}
+  if(cl.length>CP_SEEN&&!(n>GP_SEEN)&&!panel.classList.contains('open')&&gb.hidden&&!document.querySelector('#intro:not([hidden]),#menuBox:not([hidden]),#ngBar,.gq-ov,.cw-ov,.twc-ov,.twx-ov')){gbAnn=false;gbGd=true;$('guideTxt').textContent='🏅 你拿到五行塔'+TWC_T[cl[0]][2]+'認證！點我到小島領獎牌和資源！';gb.hidden=false;clearTimeout(gbT);gbT=setTimeout(gbClose,12000);CP_SEEN=cl.length}
   if(cl.length<CP_SEEN)CP_SEEN=cl.length;
-  if(n>GP_SEEN&&!panel.classList.contains('open')&&gb.hidden&&!document.querySelector('#intro:not([hidden]),.gq-ov,.cw-ov')){gbAnn=false;gbGd=true;$('guideTxt').textContent='🎁 你的守護神獸帶回 '+n+' 份獎勵，禮物包飄在你的小島天空，點我去領！';gb.hidden=false;clearTimeout(gbT);gbT=setTimeout(gbClose,12000);GP_SEEN=n}
+  if(n>GP_SEEN&&!panel.classList.contains('open')&&gb.hidden&&!document.querySelector('#intro:not([hidden]),#menuBox:not([hidden]),#ngBar,.gq-ov,.cw-ov')){gbAnn=false;gbGd=true;$('guideTxt').textContent='🎁 你的守護神獸帶回 '+n+' 份獎勵，禮物包飄在你的小島天空，點我去領！';gb.hidden=false;clearTimeout(gbT);gbT=setTimeout(gbClose,12000);GP_SEEN=n}
   if(n<GP_SEEN)GP_SEEN=n}   /* 真的跳出泡泡才記下；面板開著時先不跳，關掉面板再檢查 */
 COINS.goBuild=function(){MI_GB=Date.now();if(location.hash!=='#mine')location.hash='#mine';else if(V.t==='mine'&&MI.data)paintMine();else window.dispatchEvent(new Event('hashchange'))};   /* v238 */
 COINS.goGuard=function(){MI_GG=Date.now();if(location.hash!=='#mine')location.hash='#mine';else if(V.t==='mine'&&MI.data)paintMine();else window.dispatchEvent(new Event('hashchange'))};
@@ -2799,7 +2808,7 @@ function showGuide(ann){gbAnn=!!ann;if(gbAnn)$('guideTxt').textContent=GB_ANN;gb
 /* v247 進站泡泡停 6 秒：等離開入口、彈窗和訪客提醒都關掉、人在地圖上看得到了才開始算 */
 function gbHello(){var calm=0;try{if(localStorage.getItem('aikb-gb-day')===dayKey())return}catch(e){}   /* v248 這台裝置每天只出現一次 */
   (function chk(){
-  calm=document.hidden||!gb.hidden||SCN||panel.classList.contains('open')||document.querySelector('#intro:not([hidden]),#mission:not([hidden]),#gstBar,.cw-ov,.gc-ov,.gq-ov,.twx-ov')?0:calm+1;
+  calm=document.hidden||!gb.hidden||SCN||panel.classList.contains('open')||document.querySelector('#intro:not([hidden]),#mission:not([hidden]),#menuBox:not([hidden]),#ngBar,#gstBar,.cw-ov,.gc-ov,.gq-ov,.twx-ov')?0:calm+1;
   if(calm>=4){try{localStorage.setItem('aikb-gb-day',dayKey())}catch(e){}showGuide(true)}else setTimeout(chk,600)})()}
 gb.addEventListener('click',function(e){var x=e.target.closest('#guideX'),go=gbAnn&&!x,gg=gbGd&&!x;clearTimeout(gbT);gbClose();if(go)location.hash='#msg';if(gg)COINS.goGuard()});   /* v94 按 ✕ 只關掉泡泡，不跳頁 */
 $('guideX').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();clearTimeout(gbT);gbClose()}});
@@ -5820,7 +5829,7 @@ var NG={k:0,ov:null,wait:'',replay:false,at:0},NG_S=[
  ['🛡️','守護五座島','五行神殿升到 Lv2，答題通過就能派神獸守護、領獎勵','isle-beginner','初階入門島','guard'],
  ['🏯','挑戰五行塔','餵神獸果練等，有 3 種神獸就能答題爬塔','temple','五行神殿島']];
 function ngOpen(replay){
-  if(NG.ov)return;NG.k=replay?NG.at:0;NG.replay=!!replay;   /* 從「帶我去」離開的，重開時回到同一步 */
+  if(NG.ov)return;ngBarOff();NG.k=replay?NG.at:0;NG.replay=!!replay;   /* 從「帶我去」離開的，重開時回到同一步 */
   var o=NG.ov=document.createElement('div');o.className='cw-ov';o.id='ngOv';
   o.innerHTML='<div class="cw-box" role="dialog" aria-modal="true" aria-labelledby="ngT"></div>';
   o.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;playSfx('tap');
@@ -5843,7 +5852,19 @@ function ngEnd(go){
     COINS.api({a:'starterguide'}).catch(function(){})}   /* 沒存成功也不再打擾：這台裝置已經記住 */
   if(go){if(panel.classList.contains('open'))closePanel();location.hash=v[3];
     if(v[5])setTimeout(function(){if(SCN)$('sceneJump').firstElementChild.click()},900)}   /* 守護那一步：直接捲到島上的神獸守護 */
-  if(!rp)toast('🧭 想再看教學，打開上方選單按 🧭');
+  if(go)ngBar();else if(!rp)toast(NG_BYE);
+}
+/* v251 按「帶我去」後留一條小橫條接續下一步；作答、玩小遊戲時先藏起來 */
+var NG_BYE='🧭 想再看教學，打開下方選單按「教學」',NGB=null;
+function ngBarOff(){if(!NGB)return;clearInterval(NGB.t);NGB.o.remove();NGB=null}
+function ngBar(){
+  ngBarOff();var k=NG.at,nx=NG_S[k+1],o=document.createElement('div');o.className='ngb';o.id='ngBar';o.setAttribute('role','region');o.setAttribute('aria-label','新手教學');
+  o.innerHTML='<small>🧭 教學<br>'+(k+1)+' / '+NG_S.length+'</small><button class="btn btn-primary" type="button" data-nbn>'+(nx?'下一步：'+nx[1]+' →':'✅ 教學看完了')+'</button><button class="mnu-x" type="button" data-nbx aria-label="結束教學">✕</button>';
+  o.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;playSfx('tap');
+    if(b.dataset.nbn!=null&&nx){NG.at=k+1;ngOpen(true)}else{NG.at=0;ngBarOff();toast(NG_BYE)}});
+  document.body.appendChild(o);
+  function sync(){o.hidden=!!window.__aicQuiz||(panel.classList.contains('open')&&/^(slot|rps|gacha|banqi)$/.test(V.t))}
+  NGB={o:o,t:setInterval(sync,400)};
 }
 /* 新船長：等取名、登島碼、頭像、公告都關掉才出現 */
 function guideMaybe(w){
@@ -5851,7 +5872,7 @@ function guideMaybe(w){
   try{if(localStorage.getItem('aikb-ng')===w.code)return}catch(e){}
   NG.wait=w.code;var calm=0;
   (function chk(){var c=COINS.get();if(c.code!==NG.wait||c.starterGuide!==0||NG.ov)return;
-    calm=document.querySelector('#mission:not([hidden]),#intro:not([hidden]),.cw-ov,.gc-ov,.gq-ov,.twx-ov')||document.hidden?0:calm+1;
+    calm=document.querySelector('#mission:not([hidden]),#menuBox:not([hidden]),#intro:not([hidden]),.cw-ov,.gc-ov,.gq-ov,.twx-ov')||document.hidden?0:calm+1;
     if(calm>=3)ngOpen(false);else setTimeout(chk,400)})();
 }
 COINS.on(function(ev,w){guideMaybe(w)});
@@ -7463,7 +7484,7 @@ function betSound(k,event){
   }catch(e){}
 }
 var sfxBtn=$('sfxBtn');
-function sfxUI(){sfxBtn.textContent=SFX_ON?'🔊':'🔇';sfxBtn.setAttribute('aria-label',SFX_ON?'關閉音效':'開啟音效')}
+function sfxUI(){sfxBtn.innerHTML=SFX_ON?'<i>🔊</i>音效 開':'<i>🔇</i>音效 關';sfxBtn.setAttribute('aria-label',SFX_ON?'關閉音效':'開啟音效')}
 sfxBtn.addEventListener('click',function(){SFX_ON=!SFX_ON;try{sessionStorage.setItem('aic-sfx',SFX_ON?'on':'off')}catch(e){}sfxUI();toast(SFX_ON?'已開啟音效與背景音樂':'已關閉音效與背景音樂');if(SFX_ON){tone(1046,0,.18,'sine',.12);bgmStart()}else bgmStop();musicSync()});
 sfxUI();
 var BGM={on:false,timer:null,nodes:[],step:0,master:null};
@@ -7581,19 +7602,20 @@ function hudSync(){
   hudWasFull=full;
   H.style.setProperty('--hud',full?h.offsetHeight+'px':'0px');
 }
-function hudOpen(on){$('hud').classList.toggle('mini',!on);$('hudTog').setAttribute('aria-expanded',on?'true':'false')}
+/* v251 上方選單改彈出視窗；開著時返回鍵、✕、點外面都能關 */
+function menuOpen(on){var m=$('menuBox');if(m.hidden===!on)return;m.hidden=!on;$('hudTog').setAttribute('aria-expanded',on?'true':'false');if(on){playSfx('tap');dockOpen(false);$('menuX').focus({preventScroll:true})}}
 function dockOpen(on){$('quest').classList.toggle('mini',!on);$('questTog').setAttribute('aria-expanded',on?'true':'false');document.body.classList.toggle('dock-open',on)}
-function menusOpen(){return(!$('hud').classList.contains('mini')&&!hudFull())||!$('quest').classList.contains('mini')}
-function collapseMenus(){if(!hudFull())hudOpen(false);dockOpen(false)}
-$('hudTog').addEventListener('click',function(){hudOpen(true)});
-$('hudFold').addEventListener('click',function(){hudOpen(false)});
+function menusOpen(){return !$('quest').classList.contains('mini')}
+function collapseMenus(){dockOpen(false)}
+$('hudTog').addEventListener('click',function(){menuOpen(true)});
+$('hudGear').addEventListener('click',function(){menuOpen(true)});
+$('menuBox').addEventListener('click',function(e){var b=e.target.closest('button');if(b?b.id!=='sfxBtn':e.target===this)menuOpen(false)});   /* 音效按了留著，看得到開或關 */
 $('questTog').addEventListener('click',function(){dockOpen(true)});
 $('questFold').addEventListener('click',function(){dockOpen(false)});
 $('quest').addEventListener('click',function(e){if(e.target.closest('.qbtn'))dockOpen(false)});
-$('hud').addEventListener('click',function(e){if(!hudFull()&&e.target.closest('#missionBtn,#annBtn,#guideBtn,#castleBtn,#searchBtn,#candyBtn'))hudOpen(false)});
 world.addEventListener('pointerdown',collapseMenus,{passive:true});
 world.addEventListener('wheel',collapseMenus,{passive:true});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')collapseMenus()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){collapseMenus();menuOpen(false)}});
 /* 收起時的小按鈕：同步金幣數字，公告／背包有紅點時也亮紅點 */
 (function(){
   var cn=$('candyN'),tn=$('htogN'),tg=$('hudTog'),last=null,t0=Date.now();
@@ -7603,7 +7625,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')collapseMenu
     last=t;
   }
   var ad=$('annDot'),bd=$('bagDot'),td=$('htogDot');
-  function dots(){td.hidden=!!ad.hidden&&!!bd.hidden}
+  function dots(){td.hidden=!!ad.hidden&&!!bd.hidden;$('gearDot').hidden=ad.hidden}
   coins();dots();
   if(window.MutationObserver){
     new MutationObserver(coins).observe(cn,{childList:true,characterData:true,subtree:true});
@@ -7642,6 +7664,7 @@ function closeTopLayer(){
   var ovs=document.querySelectorAll('.cw-ov'),ov=ovs[ovs.length-1];
   if(ov&&ov.id!=='twxOv'){var x=ov.querySelector('[data-x]');if(x)x.click();else ov.remove();return 1}
   if(TWX.open){twxClose();return 1}
+  if(!$('menuBox').hidden){menuOpen(false);return 1}
   if(!$('mission').hidden){closeMission();return 1}
   if(!$('chest').hidden){$('chest').hidden=true;return 1}
   if(!logEl.hidden){closeLog();return 1}
