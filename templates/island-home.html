@@ -698,6 +698,9 @@ html:not(.hud-full) .hud:not(.mini) .hfold{display:block}
 .guide-float{bottom:calc(84px + env(safe-area-inset-bottom))}
 body.dock-open .guide-float{bottom:calc(96px + env(safe-area-inset-bottom))}
 .htog{display:flex;align-items:center;gap:6px;position:relative;padding:7px 12px;border-radius:999px;border:1.5px solid rgba(255,209,102,.6);background:rgba(3,42,60,.9);color:var(--gold);font-weight:900;font-size:16px;box-shadow:0 4px 14px rgba(0,30,50,.45);white-space:nowrap}
+/* v250 地圖左上角固定的搜尋按鈕（和右上角選單對稱）；進島、開清單時收起 */
+.map-q{position:fixed;left:8px;top:calc(8px + env(safe-area-inset-top));z-index:60;min-height:42px;padding:7px 14px;border-radius:999px;border:1.5px solid rgba(255,209,102,.6);background:rgba(3,42,60,.9);color:#fff;font:inherit;font-weight:900;font-size:16px;white-space:nowrap;cursor:pointer;box-shadow:0 4px 14px rgba(0,30,50,.45)}
+.hud-full .map-q{display:none}
 .htog .gear{font-size:20px;line-height:1;display:inline-block;animation:gearTurn 2.2s ease-in-out 1.5s 2}
 .htog .htl{color:#fff;font-size:15px}
 .htog .hc{padding-left:8px;border-left:1px solid rgba(255,209,102,.45);font-size:15px}
@@ -1806,6 +1809,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 </header>
 
 <main>
+<button class="map-q" id="mapQ" type="button">🔍 搜尋文章</button>
 <button class="bnt" id="bnTick" type="button" hidden aria-label="喜報：船長抽到神獸，點我去扭蛋島"><span class="bnt-h">🎉 喜報</span><span class="bnt-w"><span class="bnt-t" id="bnText"></span></span><span class="bnt-x" id="bnClose" role="button" tabindex="0" aria-label="關閉喜報">✕</span></button>
 <section class="world" id="world" aria-label="論壇資源島地圖">
   <div class="map-size" id="mapSize"><div class="map" id="map">
@@ -7330,6 +7334,7 @@ document.addEventListener('click',function(e){
 });
 function openSearch(){openPanel('search');setTimeout(function(){var i=$('qIn');if(i)i.focus({preventScroll:true})},380)}
 $('searchBtn').addEventListener('click',openSearch);
+$('mapQ').addEventListener('click',function(){playSfx('tap');openSearch()});
 $('guideBtn').addEventListener('click',function(){ngOpen(true)});
 $('candyBtn').addEventListener('click',function(){openLog()});
 $('boardBtn').addEventListener('click',function(){COINS.board()});
