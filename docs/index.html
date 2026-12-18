@@ -1301,6 +1301,7 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .mi-scene [data-info]{cursor:pointer;pointer-events:auto}.mi-temple[data-info]{pointer-events:auto}
 .mi-wip .wr .rush{margin-left:6px;padding:2px 8px;font-size:12px}
 /* v84 神獸守護（v137 取消分靈） */
+.s-pay{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;background:#ffd166;color:#3a1a08;font-size:14px;font-weight:800}
 #sceneGuard{max-width:1100px;margin:10px auto 0;padding:0 12px}
 .scene-mem{max-width:1100px;margin:10px auto 0;padding:0 12px}.scene-mem[hidden]{display:none}.scene-mem b{font-size:17px;color:#fde047}.scene-mem p{margin:4px 0 10px;font-size:15.5px}
 .scene-jump{max-width:1100px;margin:10px auto 0;padding:0 12px;text-align:right}.scene-jump[hidden]{display:none}.scene-jump .btn{background:rgba(10,40,60,.82);color:#f8fafc;border-color:rgba(253,224,71,.6)}
@@ -2782,17 +2783,18 @@ function gbClose(){var wasGd=gbGd;gb.hidden=true;gbGd=false;if(gbAnn){gbAnn=fals
 var GP_SEEN=0;
 var CP_SEEN=0;
 function gpPaint(w){var n=+(w&&w.code&&w.gpend)||0,cl=w&&w.code?twcPendL((miCacheGet()||{}).d):[],dn=n+cl.length,dt=$('gpDot');if(dt){dt.hidden=!dn;dt.textContent=dn>99?'99+':dn}   /* v230 沒領的認證也算進紅點 */
-  if(cl.length>CP_SEEN&&!(n>GP_SEEN)&&!panel.classList.contains('open')&&gb.hidden&&!document.querySelector('.gq-ov,.cw-ov,.twc-ov,.twx-ov')){gbAnn=false;gbGd=true;$('guideTxt').textContent='🏅 你拿到五行塔'+TWC_T[cl[0]][2]+'認證！點我到小島領獎牌和資源！';gb.hidden=false;clearTimeout(gbT);gbT=setTimeout(gbClose,12000);CP_SEEN=cl.length}
+  if(cl.length>CP_SEEN&&!(n>GP_SEEN)&&!panel.classList.contains('open')&&gb.hidden&&!document.querySelector('#intro:not([hidden]),.gq-ov,.cw-ov,.twc-ov,.twx-ov')){gbAnn=false;gbGd=true;$('guideTxt').textContent='🏅 你拿到五行塔'+TWC_T[cl[0]][2]+'認證！點我到小島領獎牌和資源！';gb.hidden=false;clearTimeout(gbT);gbT=setTimeout(gbClose,12000);CP_SEEN=cl.length}
   if(cl.length<CP_SEEN)CP_SEEN=cl.length;
-  if(n>GP_SEEN&&!panel.classList.contains('open')&&gb.hidden&&!document.querySelector('.gq-ov,.cw-ov')){gbAnn=false;gbGd=true;$('guideTxt').textContent='🎁 你的守護神獸帶回 '+n+' 份獎勵，禮物包飄在你的小島天空，點我去領！';gb.hidden=false;clearTimeout(gbT);gbT=setTimeout(gbClose,12000);GP_SEEN=n}
+  if(n>GP_SEEN&&!panel.classList.contains('open')&&gb.hidden&&!document.querySelector('#intro:not([hidden]),.gq-ov,.cw-ov')){gbAnn=false;gbGd=true;$('guideTxt').textContent='🎁 你的守護神獸帶回 '+n+' 份獎勵，禮物包飄在你的小島天空，點我去領！';gb.hidden=false;clearTimeout(gbT);gbT=setTimeout(gbClose,12000);GP_SEEN=n}
   if(n<GP_SEEN)GP_SEEN=n}   /* 真的跳出泡泡才記下；面板開著時先不跳，關掉面板再檢查 */
 COINS.goBuild=function(){MI_GB=Date.now();if(location.hash!=='#mine')location.hash='#mine';else if(V.t==='mine'&&MI.data)paintMine();else window.dispatchEvent(new Event('hashchange'))};   /* v238 */
 COINS.goGuard=function(){MI_GG=Date.now();if(location.hash!=='#mine')location.hash='#mine';else if(V.t==='mine'&&MI.data)paintMine();else window.dispatchEvent(new Event('hashchange'))};
 function showGuide(ann){gbAnn=!!ann;if(gbAnn)$('guideTxt').textContent=GB_ANN;gb.hidden=false;clearTimeout(gbT);gbT=setTimeout(gbClose,gbAnn?6000:9000)}
 /* v247 進站泡泡停 6 秒：等離開入口、彈窗和訪客提醒都關掉、人在地圖上看得到了才開始算 */
-function gbHello(){var calm=0;(function chk(){
+function gbHello(){var calm=0;try{if(localStorage.getItem('aikb-gb-day')===dayKey())return}catch(e){}   /* v248 這台裝置每天只出現一次 */
+  (function chk(){
   calm=document.hidden||!gb.hidden||SCN||panel.classList.contains('open')||document.querySelector('#intro:not([hidden]),#mission:not([hidden]),#gstBar,.cw-ov,.gc-ov,.gq-ov,.twx-ov')?0:calm+1;
-  if(calm>=4)showGuide(true);else setTimeout(chk,600)})()}
+  if(calm>=4){try{localStorage.setItem('aikb-gb-day',dayKey())}catch(e){}showGuide(true)}else setTimeout(chk,600)})()}
 gb.addEventListener('click',function(e){var x=e.target.closest('#guideX'),go=gbAnn&&!x,gg=gbGd&&!x;clearTimeout(gbT);gbClose();if(go)location.hash='#msg';if(gg)COINS.goGuard()});   /* v94 按 ✕ 只關掉泡泡，不跳頁 */
 $('guideX').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();clearTimeout(gbT);gbClose()}});
 
@@ -3017,7 +3019,7 @@ function refresh(){
     var nx=!done&&!nextSet;if(nx)nextSet=true;s.el.classList.toggle('next',nx);
     s.li.classList.toggle('done',done);s.li.querySelector('.st').textContent=done?'🪙 已拿到':'翻開 '+flippedIn(i)+'/'+need(i);
   });
-  if(!gbAnn)$('guideTxt').textContent=candyCount()===ISLES.length?'太厲害了！所有問答島的金幣都拿到了 🎉 金幣可以下載教學資源、玩小島遊戲！':n?'你有 '+n+' 枚金幣 🪙，爬文、翻問答卡還能再賺，下載資源每次 2 枚。':'嗨！我是蘋果爸。點下面的 ⛵ 展開選單，或直接點一座島出發吧 👇';
+  if(!gbAnn&&!gbGd)$('guideTxt').textContent=candyCount()===ISLES.length?'太厲害了！所有問答島的金幣都拿到了 🎉 金幣可以下載教學資源、玩小島遊戲！':n?'你有 '+n+' 枚金幣 🪙，爬文、翻問答卡還能再賺，下載資源每次 2 枚。':'嗨！我是蘋果爸。點下面的 ⛵ 展開選單，或直接點一座島出發吧 👇';
   tdPaint();dropPaint();resPaint();
 }
 $('stQ').textContent=TOTAL;$('stI').textContent=ISLES.length;$('stF').textContent=FORUM.length;
@@ -6660,7 +6662,7 @@ function mark(s,v){var i=s.toLowerCase().indexOf(v);return i<0?esc(s):esc(s.slic
 function snip(t,v){var i=t.toLowerCase().indexOf(v);if(i<0)return t.slice(0,60)+(t.length>60?'…':'');var a=Math.max(0,i-24),b=Math.min(t.length,i+v.length+40);return (a?'…':'')+t.slice(a,b)+(b<t.length?'…':'')}
 function artCard(a,v){
   var s=FORUM_BY[a[2]]||{c:'#5eead4',name:''};
-  return '<a class="t-card s-art" style="--c:'+s.c+'" href="'+esc(a[0])+'"><span class="te">'+a[4]+'</span><span class="tb"><b>'+mark(a[1],v)+'</b><small>'+mark(snip(a[5],v),v)+'</small><span class="tm">📍 '+esc(s.name)+'・'+esc(a[3])+'</span></span></a>';
+  return '<a class="t-card s-art" style="--c:'+s.c+'" href="'+esc(a[0])+'"><span class="te">'+a[4]+'</span><span class="tb"><b>'+mark(a[1],v)+'</b><small>'+mark(snip(a[5],v),v)+'</small><span class="tm">'+(a[6]?'📅 '+esc(a[6])+'・':'')+'📍 '+esc(s.name)+'・'+esc(a[3])+'</span>'+(a[2]==='memberb'||a[2]==='sponsora'?'<span class="s-pay">👑 付費會員文章</span>':'')+'</span></a>';   /* v248 日期、付費會員註記 */
 }
 /* 最近搜尋：占卜島搜尋與主題小屋搜尋共用，存在這台裝置（localStorage 'aikb-sq'，最多 10 個，最新的在前） */
 var SQKEY='aikb-sq';
@@ -6709,7 +6711,7 @@ function doSearch(v){
   if(!v){res.innerHTML='';art.innerHTML='';cnt.textContent='共 '+(ART?ART.length:'')+' 篇教學文章、'+TOTAL+' 則問答，輸入關鍵字或點上面的詞試試看。';return}
   var hit=Object.keys(QA).filter(function(r){var q=QA[r];return (q[1]+' '+q[2]).toLowerCase().indexOf(v)>=0});
   var ah=(ART||[]).filter(function(a){return (a[1]+' '+a[3]+' '+a[5]).toLowerCase().indexOf(v)>=0});
-  ah.sort(function(a,b){return (b[1].toLowerCase().indexOf(v)>=0)-(a[1].toLowerCase().indexOf(v)>=0)});
+  /* v248 search.json 已經把全部島的文章依發文日期新到舊排好，照原順序顯示 */
   cnt.textContent=ah.length||hit.length?'找到 '+ah.length+' 篇文章、'+hit.length+' 則問答':(ART?'沒找到，換個關鍵字，或直接用 LINE@ 問蘋果爸！':'水晶球暖機中…');
   art.innerHTML=ah.length?'<h4 class="s-h">📖 教學文章 <small>'+ah.length+' 篇</small></h4><div id="sArtBox"></div>':'';
   if(v!==doSearch.q){PG.search=1;doSearch.q=v}
@@ -7551,7 +7553,7 @@ function closeIntro(withSound,choice){
   sfxUI();
   if(withSound){tone(1046,0,.2,'sine',.12);bgmStart()}else bgmStop();
   intro.classList.add('hide');document.documentElement.classList.remove('lock');
-  setTimeout(function(){intro.hidden=true},650);setTimeout(function(){startCoins(choice)},800);
+  setTimeout(function(){intro.hidden=true;gpPaint(COINS.get())},650);setTimeout(function(){startCoins(choice)},800);
 }
 $('introGo').addEventListener('click',function(){COINS.setGuest(false);closeIntro(SFX_ON,'join')});
 $('introGuest').addEventListener('click',function(){COINS.setGuest(true);try{sessionStorage.setItem('cw-asked','1')}catch(e){}closeIntro(SFX_ON,'guest')});

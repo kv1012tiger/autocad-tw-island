@@ -172,7 +172,9 @@ def load_topics():
         return min(dated, key=lambda x: abs(x[0] - n))[1] if dated else ""
 
     for topics in by_board.values():
-        topics.sort(key=lambda m: (sort_date(m), topic_num(m)), reverse=True)
+        for m in topics:
+            m["_sort"] = (sort_date(m), topic_num(m))
+        topics.sort(key=lambda m: m["_sort"], reverse=True)
     return by_board
 
 
@@ -195,7 +197,10 @@ def write_search_index(boards, by_board):
             text = html.unescape(re.sub(r"<[^>]+>", " ", m["_content"]))
             text = re.sub(r"\s+", " ", text).strip()
             hut = sub_names.get(m.get("sub")) or f'{b["forum"]} 主屋'
-            rows.append([f'{b["id"]}/{m["id"]}/index.html', m["title"], b["id"], hut, m["icon"], text])
+            rows.append((m["_sort"], [f'{b["id"]}/{m["id"]}/index.html', m["title"], b["id"], hut, m["icon"], text, m.get("posted_at") or ""]))
+    # v248 全部島混在一起，依發文日期新到舊；搜尋結果照這個順序顯示
+    rows.sort(key=lambda r: r[0], reverse=True)
+    rows = [r[1] for r in rows]
     data = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
     (DOCS / "assets" / "search.json").write_text(data, encoding="utf-8", newline="\n")
 
