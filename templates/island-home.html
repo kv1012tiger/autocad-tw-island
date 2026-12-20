@@ -682,7 +682,7 @@ html.perf-lite .backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:
 /* ===== 選單懸浮：平常縮成一顆按鈕，點一下展開，移動地圖或點小島就收起 ===== */
 :root{--hud:0px}
 .qtog,.htog{font:inherit;cursor:pointer}
-.qtog{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:linear-gradient(135deg,#ffb347,#ff6a3d);color:#fff;font-weight:900;font-size:11px;line-height:1.1}
+.qtog{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:linear-gradient(135deg,#ffb347,#ff6a3d);color:#fff;font-weight:900;font-size:11px;line-height:1.1}
 .qtog i{font-style:normal;font-size:22px;line-height:1}
 .quest:not(.mini) .qtog{display:none}
 .quest.mini{width:auto;gap:0;padding:3px;border-radius:50%}
@@ -1830,7 +1830,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 </section>
 <button class="guide guide-float" id="guideBox" type="button" hidden><span class="tav" aria-hidden="true"></span><span class="bubble" id="guideBub"><span class="gbx" id="guideX" role="button" tabindex="0" aria-label="關閉提醒">✕</span><span id="guideTxt">嗨！我是蘋果爸。點下面的 ⛵ 展開選單，或直接點一座島出發吧 👇</span></span></button>
 <nav class="quest mini" id="quest" aria-label="快速功能">
-  <button class="qtog" type="button" id="questTog" aria-label="展開選單" aria-expanded="false"><i>⛵</i>選單</button>
+  <button class="qtog" type="button" id="questTog" aria-label="展開選單" aria-expanded="false"><i>⛵</i>選單<span class="hb-dot p" id="qtogDot" hidden></span></button>
   <button class="qfold" type="button" id="questFold" aria-label="收起選單">⌄</button>
   <button class="qbtn" type="button" data-open="mine" id="mineQb"><i>🏝️</i>小島<b class="gp-dot" id="gpDot" hidden></b></button>
   <button class="qbtn" type="button" id="boardBtn"><i>🏆</i>排行榜</button>
@@ -7043,7 +7043,7 @@ var MSGA={cur:null,toasted:-1};
 function msgSeenGet(){try{var v=localStorage.getItem('aikb-msg-seen');return v==null?0:(+v||0)}catch(e){return 0}}
 function msgSeenSet(n){try{localStorage.setItem('aikb-msg-seen',String(n))}catch(e){}}
 function msgPaint(on){
-  $('msgDot').hidden=!on; /* v258 下方快捷列的「留言」也亮紅點 */
+  $('msgDot').hidden=$('qtogDot').hidden=!on; /* v258 下方快捷列的「留言」也亮紅點；v259 收起來的圓鈕也亮 */
   var s=MSG_SPOT&&MSG_SPOT.el;if(!s)return;
   var b=s.querySelector('.nbadge');
   if(!b){b=document.createElement('span');b.className='nbadge';b.textContent='💬 新留言';b.setAttribute('aria-hidden','true');s.appendChild(b)}
