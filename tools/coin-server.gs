@@ -464,7 +464,7 @@ function twMk_(o, tw, lvIn) {   // v227 只做出一題（不放上場）：b.q 
   if (!pool.length) return { err: 'noq' };
   qsTier_(o, pool, 1); var lo = 9; pool.forEach(function (pq) { if (pq.r < lo) lo = pq.r; });
   var cs = pool.filter(function (pq) { return pq.r === lo && ![b.q, b.nq].concat(b.nx || []).some(function (z0) { return z0 && z0.b === pq.b && z0.i === pq.i; }); }); if (!cs.length) cs = pool.filter(function (pq) { return pq.r === lo; });   // v227 預先出的下一題不和現在這題重複
-  var pk = cs[Math.floor(Math.random() * cs.length)]; pk = genMix_([pk], GEN_TW)[0]; qsMark_(o, [pk]);   // v196 40% 隨機題
+  var pk = cs[Math.floor(Math.random() * cs.length)]; pk = genMix_([pk], GEN_TW)[0]; qsMark_(o, [pk]);   // v196 隨機題（v266 站長：40% 降到 10%）
   var pm = pk.q.o.map(function (x, j) { return j; }); for (var z = pm.length - 1; z > 0; z--) { var w = Math.floor(Math.random() * (z + 1)), tt = pm[z]; pm[z] = pm[w]; pm[w] = tt; }
   var zq = { b: pk.b, i: pk.i, pm: pm, lv: lv, sec: g.sec, id: 'T' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36) + pk.i };
   if (g.el === '*') zq.gel = EL_KEYS[Math.floor(Math.random() * 5)];   // 五行魔王每題換屬性（預先決定，前台才能先顯示）
@@ -712,7 +712,7 @@ function qbank_() { return typeof QBANK !== 'undefined' && QBANK ? QBANK : {}; }
 /* v196 隨機出題：依規則即時產生 AutoCAD 題目（指令縮寫、用途、座標、比例、陣列…），數字每次不同。
    題目用「種子」表示（b:'gen', i:種子），同一個種子永遠產生同一題，所以後台只記種子就能批改；種子 % 3 ＝ 難度 - 1。
    隨機題不記入「做過的題目」紀錄（題庫題目省下來，不會被隨機題用掉） */
-var GEN_TW = 0.4, GEN_GT = 0.3, GEN_GQZ = 0.4;
+var GEN_TW = 0.1, GEN_GT = 0.3, GEN_GQZ = 0.4;
 var GEN_CMD = [['LINE','L','畫直線'],['CIRCLE','C','畫圓'],['ARC','A','畫圓弧'],['PLINE','PL','畫聚合線'],['RECTANG','REC','畫矩形'],['POLYGON','POL','畫正多邊形'],['ELLIPSE','EL','畫橢圓'],['HATCH','H','填充線（剖面線）'],
   ['MOVE','M','移動物件'],['COPY','CO','複製物件'],['ROTATE','RO','旋轉物件'],['SCALE','SC','依比例縮放物件'],['MIRROR','MI','鏡射物件'],['OFFSET','O','偏移複製（畫平行線）'],['TRIM','TR','修剪物件'],['EXTEND','EX','把物件延伸到邊界'],
   ['FILLET','F','倒圓角'],['CHAMFER','CHA','倒角'],['ARRAY','AR','陣列複製'],['ERASE','E','刪除物件'],['EXPLODE','X','分解物件'],['STRETCH','S','拉伸物件'],['LENGTHEN','LEN','改變物件長度'],['BREAK','BR','打斷物件'],
