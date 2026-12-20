@@ -34,11 +34,27 @@
   }
   function save() { if (guestMode) return; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
   function emit(ev) { listeners.forEach(function (f) { try { f(ev, P); } catch (e) {} }); }
+  /* v270 今日任務：按下領取後，較早送出的回應晚到時還寫著「未領」，這裡補回「已領」和金幣，畫面才不會跳回去。
+     QP[任務]＝{c:金幣, t:後台確認的時間（0＝還在確認）}；確認後再留 60 秒 */
+  var QP = {};
+  function qpKeep() {
+    (P.qs || []).forEach(function (x) {
+      var e = QP[x.id]; if (!e) return;
+      if (e.t && Date.now() - e.t > 60000) { delete QP[x.id]; return; }
+      if (!x.got) { x.got = true; P.bal = (P.bal || 0) + e.c; P.earned = (P.earned || 0) + e.c; }
+    });
+  }
+  function qpUndo(id) {   // 後台沒領成功：還原按鈕和金幣
+    var e = QP[id], x = (P.qs || []).filter(function (y) { return y.id === id; })[0]; delete QP[id];
+    if (!e || !x || !x.got) return;
+    x.got = false; P.bal -= e.c; P.earned -= e.c; save(); emit({ t: 'p' });
+  }
   function apply(p) {
     if (!p) return;
     P.code = p.code; P.nick = p.nick; P.bal = p.bal; P.earned = p.earned; P.streak = p.streak; P.admin = !!p.admin; P.qa = p.qa || [];
-    ['av', 'fid', 'bag', 'dia', 'tres', 'tdia', 'today', 'grd', 'gLast', 'trades', 'tradeMax', 'swaps', 'swapMax', 'diaSells', 'diaSellMax', 'buys', 'buyMax', 'diaBuyMax', 'bbag', 'bsell', 'bsellIv', 'bcol', 'bt', 'bin', 'unread', 'friends', 'fl', 'veg', 'score', 'open', 'annSeen', 'ann', 'dr', 'drMax', 'qs', 'qCoin', 'ship', 'cd', 'pg', 'starterGuide', 'gpend'].forEach(function (k) { if (p[k] !== undefined) P[k] = p[k]; });
+    ['av', 'fid', 'bag', 'dia', 'tres', 'tdia', 'today', 'grd', 'gLast', 'trades', 'tradeMax', 'swaps', 'swapMax', 'diaSells', 'diaSellMax', 'buys', 'buyMax', 'diaBuyMax', 'bbag', 'bsell', 'bsellIv', 'bcol', 'bhm', 'bt', 'bin', 'unread', 'friends', 'fl', 'veg', 'score', 'open', 'annSeen', 'ann', 'dr', 'drMax', 'qs', 'qCoin', 'ship', 'cd', 'pg', 'starterGuide', 'gpend'].forEach(function (k) { if (p[k] !== undefined) P[k] = p[k]; });
     if (p.cd !== undefined) P.cdT = Date.now();
+    if (p.qs !== undefined) qpKeep();
     save(); emit({ t: 'sync' });
   }
 
@@ -940,12 +956,13 @@
           else if (d.qclaim) {   // v113 按下馬上算好（已領＋金幣），後台在背景確認；沒成功再收回
             var qid = d.qclaim, qc = P.qCoin || 1, qq = (P.qs || []).filter(function (x) { return x.id === qid; })[0];
             if (!qq || qq.got) return;
-            qq.got = true; P.bal = (P.bal || 0) + qc; P.earned = (P.earned || 0) + qc; emit({ t: 'add', n: qc });
+            qq.got = true; QP[qid] = { c: qc, t: 0 }; P.bal = (P.bal || 0) + qc; P.earned = (P.earned || 0) + qc; emit({ t: 'add', n: qc });
             toast('📋 任務完成！領到 ' + qc + ' 枚金幣'); paint();
             api({ a: 'qclaim', id: qid }).then(function (j) {
-              if (!j.ok) { if (!j.p) { qq.got = false; P.bal -= qc; P.earned -= qc; emit({ t: 'p' }); } return fail(j); }
+              if (!j.ok) { if (j.err === 'got') delete QP[qid]; else qpUndo(qid); return fail(j); }
+              if (QP[qid]) QP[qid].t = Date.now();
               if (j.qdia) toast('📋 三個任務都完成，加送 💎' + j.qdia + '！'); paint();
-            }).catch(function () { qq.got = false; P.bal -= qc; P.earned -= qc; emit({ t: 'p' }); netFail(); paint(); });
+            }).catch(function () { qpUndo(qid); netFail(); paint(); });
           } else if (d.trade) {
             busy(t);
             api({ a: 'trade', k: d.trade }).then(function (j) {
