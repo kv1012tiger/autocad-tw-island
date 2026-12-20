@@ -1627,6 +1627,7 @@ body:has(.twc-aw) #fx{z-index:9700}.twc-claim{animation:twcBtn 1.1s ease-in-out 
 .btn.rush.btn-primary{background:linear-gradient(135deg,#fbbf24,#f97316);box-shadow:0 4px 14px rgba(249,115,22,.5)}
 .btn.gdel{background:rgba(255,255,255,.08);color:#fde68a;border:1.5px solid rgba(253,224,71,.6);font-weight:800;opacity:1}.btn.gdel.arm{background:#ef4444;color:#fff;border-color:#ef4444}
 .mi-be{flex:none;font-size:34px;line-height:1.1}.mi-bd.bst{align-items:center}.mi-bd.bst .mi-be{font-size:54px}.mi-bd.bst>div{flex:1;min-width:0}   /* v234 神獸覺醒清單：圖放大、不淡化 */
+.awk-st{display:block;font-size:14px;line-height:1.5}.awk-c{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.18);font-size:12.5px}.awk-c em{font-style:normal;font-weight:800;color:#6ee7b7;white-space:nowrap}
 .mi-bd b{display:block}.mi-bd small{display:block;color:var(--muted);font-size:12.5px}
 .mi-cost{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
 .mi-miss{margin:0 0 8px;font-size:13.5px;font-weight:800;color:#fca5a5}
@@ -4422,6 +4423,10 @@ var TPW={el:'',pick:'',ov:null,busy:false};
 function tpCol(k){return ((COINS.get().bcol||{})[k]||[]).map(function(x,i){return {k:k,i:i,iv:x.iv||0,aff:x.aff||0,lv:1+Math.min(9,Math.floor((x.aff||0)/10)),aw:x.aw?1:0,sh:x.sh?1:0,key:[k,i,x.iv||0,x.aff||0].join('-')}}).sort(function(a,b){return beastHp(k,b.iv,b.lv,b)-beastHp(k,a.iv,a.lv,a)})}
 function tpPet(k){return ((MI.data||{}).pets||[]).filter(function(p){return p.k===k})[0]||null}
 function tpTags(p){return (p.aw?'<span class="pc-fm aw">👑 覺醒</span>':'')+(p.sh?'<span class="pc-fm sh">✨ 異色</span>':'')}
+/* v269 神獸覺醒卡片：收藏裡最高 IV，比島上高就提醒；按「更換」直接打開五行神殿那一種，並選好 IV 最高的那隻 */
+function tpBest(k){return tpCol(k).sort(function(a,b){return b.iv-a.iv||b.lv-a.lv})[0]||null}
+function awkCol(p){var l=tpCol(p.k),x=tpBest(p.k);if(!x)return '';var up=x.iv>(p.iv||0);return '<div class="awk-c"><span>🗃 收藏 '+l.length+' 隻・最高 IV '+x.iv+(up?' <em>⬆️ 可以換來練</em>':'')+'</span><button class="mb-b" type="button" data-tpopen="'+p.k+'">🔄 更換</button></div>'}
+function tplOpenK(k){var x=tpBest(k),p=tpPet(k);TPW.el=gemElOf(k);tplOpen();if(!TPW.ov)return;if(x&&p&&x.iv>(p.iv||0)){TPW.pick=x.key;tplPaint()}playSfx('tap');var sw=TPW.ov.querySelector('#tpSw');if(sw)sw.scrollIntoView({block:'start'})}
 function tplOpen(el){
   var d=MI.data;if(!d||!d.mine)return;if(TPW.ov)TPW.ov.remove();
   if(!TPW.el){var f=TEMPLE_EL.filter(function(e){return tpPet(BEAST_OF[e[0]])})[0]||TEMPLE_EL[0];TPW.el=f[0]}
@@ -5986,7 +5991,7 @@ function paintMineRaw(){
   o+='<p class="mi-note">拿到過就點亮，之後送人也不會熄。同一版本搜集五隻送 💎'+((R.cxRow||{}).dia||3)+'、同一種集滿一列（3 個版本）送 🍑'+((R.cxCol||{}).bfruit||5)+'、全滿 15 格送 💎'+((R.cxAll||{}).dia||10)+'；異色是隱藏格，覺醒神獸用寶石萃煉就能變異色，召喚或扭蛋時也有 1% 機率直接是異色。</p>'+(cxBtn.length?'<div class="tw-b">'+cxBtn.map(function(b){return CXC[b[0]]?'<button class="btn btn-ghost btn-sm" type="button" disabled>✅ '+b[1]+' 已領</button>':'<button class="btn btn-primary btn-sm" type="button" data-cx="'+b[0]+'">🎁 領 '+b[1]+b[2]+'</button>'}).join('')+'</div>':'');
   var AC=R.awCost||{bfruit:10,shard:3,dia:5,any:1},LVM=R.beastLvMax||10,ACS=AC.any?'同種碎片 ×'+AC.shard+'（不分頭、身、腳）':'同種碎片頭身腳各 ×'+AC.shard;
   o+='<h4 id="miAwk">🔥 神獸覺醒</h4>'+(tl2<3?'<p class="mi-note">🔒 五行神殿升到 Lv3 才能覺醒（要 5 種神獸＋⛵ 皇家旗艦）。覺醒後戴上王冠、技能效果加倍，五行塔多 2 顆心。覺醒要神獸 Lv'+LVM+'，花 🍑 神獸果 ×'+AC.bfruit+'、'+ACS+'、💎 ×'+AC.dia+'。</p>':
-    (bpets.length?'<div class="mi-build">'+bpets.map(function(p){var a=ANI[p.k]||['🐲',''];return '<div class="mi-bd bst"><span class="mi-be">'+petIcon(p)+'</span><div><b>'+(p.aw?'覺醒':'')+esc(p.n)+' Lv'+p.lv+'</b><small>'+(p.aw?'已經覺醒・技能加倍、五行塔 +2 心'+(p.sh?'・✨ 異色：心 +1、攻擊 +1、技能再強 0.5 倍':''):'要 Lv'+LVM+'・🍑 ×'+AC.bfruit+'（有 '+(d.bfr||0)+'）・'+(AC.any?'同種碎片 ×'+AC.shard+'（有 '+awShN(d.bsh,p.k)+'，不分部位）':'碎片頭身腳各 ×'+AC.shard)+'・💎 ×'+AC.dia+(p.sh?'・✨ 異色：心 +1、攻擊 +1':''))+'</small>'+(p.aw?gemRefBtns(p,d):'<button class="btn btn-primary btn-sm" type="button" data-awaken="'+esc(p.id)+'"'+(p.lv<LVM?' disabled':'')+'>🔥 覺醒</button>')+'</div></div>'}).join('')+'</div>':'<p class="mi-note">島上還沒有神獸。</p>'));
+    (bpets.length?'<div class="mi-build">'+bpets.map(function(p){var a=ANI[p.k]||['🐲',''];return '<div class="mi-bd bst"><span class="mi-be">'+petIcon(p)+'</span><div><b>'+(p.aw?'覺醒':'')+esc(p.n)+' Lv'+p.lv+'・IV '+(p.iv||0)+'</b><span class="awk-st">'+ivStars(p.iv||0)+'</span><small>'+(p.aw?'已經覺醒・技能加倍、五行塔 +2 心'+(p.sh?'・✨ 異色：心 +1、攻擊 +1、技能再強 0.5 倍':''):'要 Lv'+LVM+'・🍑 ×'+AC.bfruit+'（有 '+(d.bfr||0)+'）・'+(AC.any?'同種碎片 ×'+AC.shard+'（有 '+awShN(d.bsh,p.k)+'，不分部位）':'碎片頭身腳各 ×'+AC.shard)+'・💎 ×'+AC.dia+(p.sh?'・✨ 異色：心 +1、攻擊 +1':''))+'</small>'+(p.aw?gemRefBtns(p,d):'<button class="btn btn-primary btn-sm" type="button" data-awaken="'+esc(p.id)+'"'+(p.lv<LVM?' disabled':'')+'>🔥 覺醒</button>')+awkCol(p)+'</div></div>'}).join('')+'</div>':'<p class="mi-note">島上還沒有神獸。</p>'));
   o+=gemPanel(d,tl2);   /* v201 五行寶石 */
   var GU=d.gu||{},GRu=(R.guard)||{};   /* v84 守護 */
   o+='<h4>🛡️ 神獸守護</h4>'+(tl2<2?'<p class="mi-note">🔒 五行神殿升到 Lv2，就能到論壇教學島挑戰守護試煉，放上神獸守護 3 小時。</p>':
@@ -6020,7 +6025,7 @@ function paintMineRaw(){
   if(!d.pets.length)o+='<p class="mi-note">'+(d.h?'小屋可以養 '+Math.min(d.h,8)+' 隻寵物，':'先蓋小屋，')+'到寵物島領養一隻吧！</p><button class="btn btn-primary btn-sm" type="button" data-open="pets">🐾 去寵物島</button>';
   o+='<div class="mi-pets">'+d.pets.map(function(p){
     var a=ANI[p.k]||['🐾',''];
-    return '<div class="mi-pc"><span class="mi-pe">'+petIcon(p)+'</span><div class="mi-pb"><b>'+esc(p.n)+'</b><small>'+a[1]+'・Lv'+p.lv+' '+petTitle(p.lv)+'・親密度 '+p.aff+'</small>'+
+    return '<div class="mi-pc"><span class="mi-pe">'+petIcon(p)+'</span><div class="mi-pb"><b>'+esc(p.n)+'</b><small>'+a[1]+'・Lv'+p.lv+(PV_BEAST[p.k]?'・IV '+(p.iv||0):'')+' '+petTitle(p.lv)+'・親密度 '+p.aff+'</small>'+
       '<div class="mi-full"><span>飽足度 '+p.full+'</span><div class="bar"><i style="width:'+p.full+'%;background:'+(p.full>=50?'#4ade80':p.full>=20?'#facc15':'#f87171')+'"></i></div></div>'+
       '<small>'+(PV_BEAST[p.k]?'✨ 神獸（不佔名額）・':'')+(p.patted?'✋ 今天摸過了':'✋ 今天還沒摸')+'・外觀：'+PV_STN[petStageP(p)]+(p.lv<5?'（Lv'+[2,3,5].filter(function(l){return l>p.lv&&petStage(l)>petStageP(p)})[0]+' 變身）':'')+'</small>'+
       '<button class="mb-b mi-home" type="button" data-phome="'+esc(p.id)+'" data-v="'+(p.home?0:1)+'">'+(p.home?'🏝️ 放出來':'🏠 帶回家')+'</button>'+(d.mine&&!MI.fid?' <button class="mb-b mi-home" type="button" data-petname="'+esc(p.id)+'">✏️ 改名</button>':'')+'</div></div>';
@@ -6563,6 +6568,7 @@ pBody.addEventListener('click',function(e){
     fastAct({a:'job',j:jn},t,function(dd){var T=jx.min*60000;dd.jd=(dd.jd||0)+1;dd.job={j:jn,left:T+js-MI.at,total:T}},function(){fxAt(t,['📐','✏️','✨']);playSfx('chest');toast('✏️ 接下案子，開始畫圖！')});return}
   if(d.jobdone!=null){var dj=MI.data&&MI.data.job,dx=dj&&((MI.data.rules||{}).jobs||[])[dj.j];if(!dx)return;
     fastAct({a:'jobdone'},t,function(dd,w){dd.job=null;w.bal=(w.bal||0)+dx.coin;if(dx.dia)w.dia=(w.dia||0)+dx.dia},function(){fxAt(t,['🪙','🪙','📤','✨']);playSfx('candy');toast('📤 交稿完成！拿到 🪙 '+dx.coin+(dx.dia?' 💎 '+dx.dia:''))});return}
+  if(d.tpopen){tplOpenK(d.tpopen);return}
   if(d.cxt){var tb=cxTopBest(MI.data||{},d.cxt),tn=(ANI[d.cxt]||['',''])[1];playSfx('tap');toast(!tb[0]?'👑 頂級'+tn+'：先召喚或抽到 IV 31 的'+tn:tb[0]&&tb[1]&&tb[2]&&tb[3]?'👑 這隻'+tn+'收到時就已經練好了，要自己完成最後一步才會點亮':'👑 頂級'+tn+'：已有 IV 31，還差 '+['','Lv 10','覺醒','異色'].filter(function(x,i){return i&&!tb[i]}).join('、'));return}
   if(d.cx){var xc=d.cx,xr=MI.data&&MI.data.rules||{},xw=(xc==='all'?xr.cxAll:xc==='t.all'?xr.cxTopAll:/^t\./.test(xc)?xr.cxTop:/^r\./.test(xc)?xr.cxRow:xr.cxCol)||{},xd=xw.dia||0,xf=xw.bfruit||0;if(!MI.data||(MI.data.cxc||{})[xc])return;   /* v165 領獎馬上顯示，後台在背景確認 */
     fastAct({a:'cxclaim',c:xc},t,function(dd,w){(dd.cxc=dd.cxc||{})[xc]=1;if(xc==='t.all')dd.btm=1;if(xd)w.dia=(w.dia||0)+xd;else{if(w.bt)w.bt.fr=(w.bt.fr||0)+xf;if(dd.bfr!=null)dd.bfr+=xf}},function(){fxAt(t,[xd?'💎':'🍑','🎉','✨']);playSfx('chest');toast('📖 圖鑑獎勵：'+(xd?'💎 鑽石 ×'+xd:'🍑 神獸果 ×'+xf))});return}
