@@ -677,7 +677,6 @@ html.perf-lite .backdrop{backdrop-filter:none!important;-webkit-backdrop-filter:
   .quest{width:calc(100vw - 14px);gap:3px}
   .quest .qbtn{flex:1 1 0;min-width:0;padding:5px 2px;font-size:14px}
   .quest .qbtn i{font-size:21px}
-  .quest #mineQb{flex-grow:1.35}   /* v255 四個字，格子寬一點 */
 }
 .quest-log{display:flex;justify-content:center;margin-top:14px}
 /* ===== 選單懸浮：平常縮成一顆按鈕，點一下展開，移動地圖或點小島就收起 ===== */
@@ -1030,7 +1029,7 @@ html:not(.hud-full) .hud:not(.mini){box-shadow:0 8px 24px rgba(0,30,50,.4)}
 .ngb{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:110;max-width:460px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px 4px 8px 14px;border-radius:18px;background:#0b4660;border:2px solid #ffd166;color:#fff8e7;box-shadow:0 12px 30px rgba(0,0,0,.5)}
 .ngb[hidden]{display:none}body.dock-open .ngb{bottom:calc(116px + env(safe-area-inset-bottom))}
 .ngb small{flex:none;font-size:14px;line-height:1.35;font-weight:700;text-align:center}.ngb .btn{flex:1;min-width:0;padding:10px 8px;font-size:16px;white-space:nowrap}
-#bagBtn{position:relative}.hb-dot{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#ff5e62;color:#fff;font:800 11px/17px sans-serif;text-align:center;box-shadow:0 0 0 2px #063a50}.hb-dot[hidden]{display:none}
+#bagBtn,#msgQb{position:relative}.hb-dot{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#ff5e62;color:#fff;font:800 11px/17px sans-serif;text-align:center;box-shadow:0 0 0 2px #063a50}.hb-dot[hidden]{display:none}
 @media (max-width:440px){.hud .logo{font-size:0;gap:0}.hud .logo span{font-size:24px}}
 @media (max-width:440px){.hud{gap:5px;padding-left:8px;padding-right:8px}.hud .hb{width:34px;height:34px;font-size:16px}.hud .candy{padding:4px 8px;gap:5px}.hud .logo span{font-size:20px}}
 @media (max-width:370px){.hud .logo{display:none}}
@@ -1833,11 +1832,12 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 <nav class="quest mini" id="quest" aria-label="快速功能">
   <button class="qtog" type="button" id="questTog" aria-label="展開選單" aria-expanded="false"><i>⛵</i>選單</button>
   <button class="qfold" type="button" id="questFold" aria-label="收起選單">⌄</button>
-  <button class="qbtn" type="button" data-open="mine" id="mineQb"><i>🏝️</i>我的小島<b class="gp-dot" id="gpDot" hidden></b></button>
+  <button class="qbtn" type="button" data-open="mine" id="mineQb"><i>🏝️</i>小島<b class="gp-dot" id="gpDot" hidden></b></button>
   <button class="qbtn" type="button" id="boardBtn"><i>🏆</i>排行榜</button>
   <button class="qbtn" type="button" id="bagBtn"><i>🎒</i>背包<span class="hb-dot" id="bagDot" hidden></span></button>
   <button class="qbtn" type="button" id="favBtn"><i>⭐</i>收藏</button>
   <button class="qbtn" type="button" id="logBtn"><i>🗺️</i>資源島</button>
+  <button class="qbtn" type="button" id="msgQb"><i>📮</i>留言<span class="hb-dot p" id="msgDot" hidden></span></button>
   <button class="qbtn" type="button" id="guideBtn"><i>🧭</i>教學</button>
 </nav>
 </main>
@@ -7043,6 +7043,7 @@ var MSGA={cur:null,toasted:-1};
 function msgSeenGet(){try{var v=localStorage.getItem('aikb-msg-seen');return v==null?0:(+v||0)}catch(e){return 0}}
 function msgSeenSet(n){try{localStorage.setItem('aikb-msg-seen',String(n))}catch(e){}}
 function msgPaint(on){
+  $('msgDot').hidden=!on; /* v258 下方快捷列的「留言」也亮紅點 */
   var s=MSG_SPOT&&MSG_SPOT.el;if(!s)return;
   var b=s.querySelector('.nbadge');
   if(!b){b=document.createElement('span');b.className='nbadge';b.textContent='💬 新留言';b.setAttribute('aria-hidden','true');s.appendChild(b)}
@@ -7356,6 +7357,7 @@ document.addEventListener('click',function(e){
 function openSearch(){openPanel('search');setTimeout(function(){var i=$('qIn');if(i)i.focus({preventScroll:true})},380)}
 $('searchBtn').addEventListener('click',openSearch);
 $('mapQ').addEventListener('click',function(){playSfx('tap');openSearch()});
+$('msgQb').addEventListener('click',function(){openPanel('msg')});
 $('guideBtn').addEventListener('click',function(){ngOpen(true)});
 $('candyBtn').addEventListener('click',function(){openLog()});
 $('boardBtn').addEventListener('click',function(){COINS.board()});
