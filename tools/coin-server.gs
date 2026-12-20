@@ -370,6 +370,10 @@ var JOBS = [null, { name: '平面圖', min: 30, coin: 3 }, { name: '配置圖', 
 var JOB_DAY = 3;
 /* v83 神獸圖鑑：5 種 × 普通／高 IV（25 以上）／覺醒，另有隱藏的異色；拿到過就點亮 */
 var CX_V = ['n', 'iv', 'aw'], CX_ROW = { dia: 3 }, CX_COL = { bfruit: 5 }, CX_ALL = { dia: 10 }, SHINY_P = 0.01;
+/* v267 頂級神獸：同一隻 IV 31＋滿級＋覺醒＋異色，而且最後一步（覺醒或萃煉）是在自己島上完成才點亮（cx 的 種類.top）；o.cxt＝上線當下手上已經有的補點一次 */
+var CX_TOP = { dia: 10 }, CX_TOPALL = { dia: 50 };
+function cxIsTop_(k, x) { return !!x && ivOf_(x) >= 31 && petLv_({ k: k, aff: x.aff }) >= BEAST_LV_MAX && !!x.aw && !!x.sh; }
+function cxTop_(o, k, x) { if (!cxIsTop_(k, x) || o.cx[k + '.top']) return 0; o.cx[k + '.top'] = 1; return 1; }
 function cxCur_(o) {
   var m = {};
   function add(k, x) { m[k + '.n'] = 1; if (ivOf_(x) >= 25) m[k + '.iv'] = 1; if (x.aw) m[k + '.aw'] = 1; if (x.sh) m[k + '.sh'] = 1; }
@@ -380,6 +384,8 @@ function cxCur_(o) {
 }
 function cxDone_(o, c) {
   if (c === 'all') return BEASTS.every(function (k) { return CX_V.every(function (v) { return o.cx[k + '.' + v]; }); });
+  if (c === 't.all') return BEASTS.every(function (k) { return o.cx[k + '.top']; });
+  if (/^t\./.test(c)) return BEASTS.indexOf(c.slice(2)) >= 0 && !!o.cx[c.slice(2) + '.top'];
   if (/^r\./.test(c)) { var v = c.slice(2); return CX_V.indexOf(v) >= 0 && BEASTS.every(function (k) { return o.cx[k + '.' + v]; }); }
   if (/^c\./.test(c)) { var k = c.slice(2); return BEASTS.indexOf(k) >= 0 && CX_V.every(function (v) { return o.cx[k + '.' + v]; }); }
   return false;
@@ -1456,6 +1462,8 @@ function counts_(v) {
 function countsStr_(o) { return Object.keys(o).map(function (k) { return k + ':' + o[k]; }).join(','); }
 function xd_(io) { var t = day_(); if (!io.xd || io.xd.d !== t) io.xd = { d: t, sw: 0, ds: 0, b: {} }; if (!io.xd.b || typeof io.xd.b !== 'object') io.xd.b = {}; return io.xd; }   // 小島資料裡的「今天交易次數」
 function bag_(r) { return { fruit: num_(r[C.fruit]), iron: num_(r[C.iron]), wood: num_(r[C.wood]), stone: num_(r[C.stone]) }; }
+/* v267 小島上每種神獸的 IV（抽到、換資源時比較用） */
+function beastHome_(o) { var m = {}; (o.pets || []).forEach(function (p) { if (isBeast_(p.k)) m[p.k] = ivOf_(p); }); return m; }
 function profile_(r) {
   var io = isleOf_(r), pd = day_(), cur = String(dropSlot_());
   return { code: String(r[C.code]), nick: plain_(r[C.nick]), bal: num_(r[C.bal]), earned: num_(r[C.earned]),
@@ -1464,7 +1472,7 @@ function profile_(r) {
     tres: num_(r[C.tres]), tdia: num_(r[C.tdia]), today: counts_(r[C.gToday]), grd: grdAll_(io), gLast: num_(r[C.gLast]),
     trades: num_(r[C.trades]), tradeMax: TRADE_MAX,
     swaps: io.xd && io.xd.d === pd ? num_(io.xd.sw) : 0, swapMax: SWAP_DAY, diaSells: io.xd && io.xd.d === pd ? num_(io.xd.ds) : 0, diaSellMax: DIA_SELL_DAY,
-    buys: io.xd && io.xd.d === pd && io.xd.b ? io.xd.b : {}, buyMax: BUY_DAY, diaBuyMax: DIA_BUY_DAY, bbag: bbagOf_(io), bsell: BEAST_SELL, bsellIv: BEAST_SELL_IV, bcol: bcolOf_(io), bt: btPub_(io), bin: binPub_(io), unread: num_(r[C.unread]), friends: list_(r[C.friends]).length, fl: list_(r[C.friends]).map(String), // fl：好友的好友碼（排行榜標「好友」用）
+    buys: io.xd && io.xd.d === pd && io.xd.b ? io.xd.b : {}, buyMax: BUY_DAY, diaBuyMax: DIA_BUY_DAY, bbag: bbagOf_(io), bsell: BEAST_SELL, bsellIv: BEAST_SELL_IV, bcol: bcolOf_(io), bhm: beastHome_(io), bt: btPub_(io), bin: binPub_(io), unread: num_(r[C.unread]), friends: list_(r[C.friends]).length, fl: list_(r[C.friends]).map(String), // fl：好友的好友碼（排行榜標「好友」用）
     veg: io.veg, score: isleScore_(io), ship: io.ship, pg: !!io.pg, starterGuide:io.starterGuide===0?0:1,
     cd: (function () { var m = {}, nw = Date.now(); Object.keys(io.cd).forEach(function (k) { m[k] = Math.ceil((io.cd[k] - nw) / 1000); }); return m; })(),
     open: r[C.open] !== '否', annSeen: num_(r[C.annSeen]), ann: r[C.admin] === '是' || r[C.ann] === '是',
@@ -2188,6 +2196,7 @@ function handle_(q) {
       if (out.xshard) res.xshard = out.xshard;   // v219 釣魚撿到碎片
       if (out.tw) res.tw = out.tw;
       if (out.bm) res.bm = out.bm;   // v238
+      if (out.top) res.top = out.top;   // v267 剛練成頂級神獸
       if (out.dishAff) res.dishAff = out.dishAff;
       if (out.log) sheet_('小島紀錄', L_HEAD).appendRow([new Date(), r[C.nick], r[C.code], out.log[0], out.log[1]]);
       res.island = islePub_(r, true);
@@ -3012,6 +3021,11 @@ function isleOf_(r) {
   if (o.job && !JOBS[num_(o.job.j)]) o.job = null;
   o.cx = o.cx && typeof o.cx === 'object' ? o.cx : {}; o.cxc = o.cxc && typeof o.cxc === 'object' ? o.cxc : {};
   var cxn = cxCur_(o); Object.keys(cxn).forEach(function (k) { o.cx[k] = 1; });   // 拿到過就點亮（之後送人也不熄滅）
+  if (!o.cxt) {   // v267 頂級：上線當下手上已經練成的補點一次，之後只看自己完成的
+    o.pets.forEach(function (p) { if (isBeast_(p.k)) cxTop_(o, p.k, p); });
+    var cxb = o.bcol && typeof o.bcol === 'object' ? o.bcol : {}; BEASTS.forEach(function (k) { if (Array.isArray(cxb[k])) cxb[k].forEach(function (x) { cxTop_(o, k, x); }); });
+    o.cxt = 1;
+  }
   return o;
 }
 function isleScore_(o) {
@@ -3083,6 +3097,7 @@ function islePub_(r, mine, viewer) {
   };
   out.twc = twcTop_(o);   // v191 技能認證最高等級（參觀的人也看得到）
   out.bmm = bmOf_(o).p.all ? 1 : 0;   // v238 建造大師稱號（參觀的人也看得到）
+  out.btm = o.cxc && o.cxc['t.all'] ? 1 : 0;   // v267 頂級神獸師稱號
   if (mine) out.bm = { d: bmDone_(o), p: bmOf_(o).p };
   out.twTop = num_((o.tw || {}).top);   // v223 五行塔歷來最高層（參觀的人也看得到）
   out.twl = num_((o.twl || {}).n);   // v221 認證被按讚的次數（累計，升級不歸零）
@@ -3105,7 +3120,7 @@ function islePub_(r, mine, viewer) {
   if (mine) { out.open = r[C.open] !== '否'; out.vis = o.vis.map(function (x) { return { n: x.n, a: x.a, t: x.t, f: x.f }; }); out.veg = o.veg; out.rules = { house: HOUSE, houseMs: HOUSE_MS, fieldMs: FIELD_MS, decoMs: DECO_MS, field: FIELD, deco: DECO,
     up: UPC, upPts: FT_PTS, upMult: LV_MULT, treeMax: TREE_MAX, treeCost: Array.apply(null, Array(TREE_MAX)).map(function (x, n) { return o.starterTree && n===0 ? {} : treeCost_(n); }), treeGrow: TREE_GROW, treeEvery: TREE_EVERY, treeCap: TREE_CAP, veg: VEG, animals: ANIMALS, fruitFood: FRUIT_FOOD,
     guard: { ms: GUARD_MS, drop: GUARD_DROP_MS, drops: GUARD_DROPS, pass: GUARD_PASS, n: GQ_N, day: GT_DAY, cd: GUARD_CD, readMax: GUARD_READ_MAX, sandDay: SAND_DAY, sandIsles: SAND_ISLES, sandLv: SAND_LV, split: SPLIT, boards: Object.keys(qbank_()).filter(function (k) { return BOARD_NAME[k] && !NO_GUARD[k] && (qbank_()[k] || []).filter(function (qq) { return qq.n; }).length >= GQ_N; }) },
-    fishDay: FISH_DAY, fishFood: FISH_FOOD, dish: DISH, jobs: JOBS, jobDay: JOB_DAY, skill: SKILL, cxRow: CX_ROW, cxCol: CX_COL, cxAll: CX_ALL, awCost: AW_COST, twFloors: TW_FLOORS, tw: { cb: TW_CB, big: TW_BIG, sd: TW_SD, burn: TW_BURN, regen: TW_REGEN, wait: TW_WAIT, healDia: TW_HEAL_DIA, heart: TW_HEART, awHeart: TW_AW_HEART, atk: TW_ATK, hurt: TW_HURT, sec: TW_SEC, boss: TW_BOSS, prize: TW_PRIZE, retry: RETRY_DIA }, beastLvMax: BEAST_LV_MAX,
+    fishDay: FISH_DAY, fishFood: FISH_FOOD, dish: DISH, jobs: JOBS, jobDay: JOB_DAY, skill: SKILL, cxRow: CX_ROW, cxCol: CX_COL, cxAll: CX_ALL, cxTop: CX_TOP, cxTopAll: CX_TOPALL, awCost: AW_COST, twFloors: TW_FLOORS, tw: { cb: TW_CB, big: TW_BIG, sd: TW_SD, burn: TW_BURN, regen: TW_REGEN, wait: TW_WAIT, healDia: TW_HEAL_DIA, heart: TW_HEART, awHeart: TW_AW_HEART, atk: TW_ATK, hurt: TW_HURT, sec: TW_SEC, boss: TW_BOSS, prize: TW_PRIZE, retry: RETRY_DIA }, beastLvMax: BEAST_LV_MAX,
     land: LAND, landMs: LAND_MS, landShip: LAND_SHIP, templeShip: TEMPLE_SHIP, shipNames: SHIPS.map(function (x) { return x.name; }), houseCap: HOUSE_CAP, decoCap: DECO_CAP, rushDia: RUSH_DIA, rushMax: RUSH_MAX, rushBigMin: RUSH_BIG_MIN, retryDia: RETRY_DIA, sandDia: SAND_DIA, bm: BM_PAY, gem: { sand: GEM_SAND, dia: GEM_DIA, day: GEM_DAY, max: GEM_MAX, roll: GEM_ROLL, ref: GEM_REF_P }, temple: TEMPLE, templeNeed: TEMPLE_NEED, templeMs: TEMPLE_MS, templeOpen: TEMPLE_OPEN, garden: GARDEN, facMs: FAC_MS, depotPct: DEPOT_PCT,
     fac: (function () { var m = {}; Object.keys(FAC).forEach(function (k) { var x = FAC[k], c = [null]; for (var l = 1; l <= x.max; l++) c.push(facCost_(k, l)); m[k] = { name: x.name, res: x.res || '', xl: x.xl, max: x.max, cost: c, r: x.r || null, cap: x.cap || null }; }); return m; })() }; }
   else out.watered = wd.indexOf(out.fid) >= 0;
@@ -3330,7 +3345,7 @@ function isleAct_(a, q, r, me) {
     var cc = String(q.c || '');
     if (o.cxc[cc]) return { err: 'claimed' };
     if (!cxDone_(o, cc)) return { err: 'cxno' };
-    var rw = cc === 'all' ? CX_ALL : /^r\./.test(cc) ? CX_ROW : CX_COL;
+    var rw = cc === 'all' ? CX_ALL : cc === 't.all' ? CX_TOPALL : /^t\./.test(cc) ? CX_TOP : /^r\./.test(cc) ? CX_ROW : CX_COL;
     if (rw.dia) r[C.dia] = num_(r[C.dia]) + rw.dia;
     if (rw.bfruit) btOf_(o).fr += rw.bfruit;
     o.cxc[cc] = 1; out.got = { k: rw.dia ? 'dia' : 'bfruit', n: rw.dia || rw.bfruit }; out.log = ['圖鑑', cc];
@@ -3386,7 +3401,7 @@ function isleAct_(a, q, r, me) {
     if (awShardN_(ab.sh, ap.k) < AW_COST.shard) return { err: 'noshard' };   // v211 同種碎片不分部位，共 AW_COST.shard 片
     if (num_(r[C.dia]) < AW_COST.dia) return { err: 'few', miss: { dia: AW_COST.dia - num_(r[C.dia]) } };
     ab.fr -= AW_COST.bfruit; awShardUse_(ab.sh, ap.k, AW_COST.shard);
-    r[C.dia] = num_(r[C.dia]) - AW_COST.dia; ap.aw = 1; o.cx[ap.k + '.aw'] = 1;
+    r[C.dia] = num_(r[C.dia]) - AW_COST.dia; ap.aw = 1; o.cx[ap.k + '.aw'] = 1; if (cxTop_(o, ap.k, ap)) out.top = ap.k;
     out.log = ['覺醒', ANIMALS[ap.k].name];
   } else if (a === 'twpay') {   // v230 領一張技能認證的資源（fl＝30／50／80／90／100）；沒帶 fl（舊網頁）、還沒爬到、已經領過都不發
     twOf_(o); out.tw = { bf: twcPay_(o, r, out, num_(q.fl)) };
@@ -3421,7 +3436,7 @@ function isleAct_(a, q, r, me) {
     if (num_(rg.g[rk3]) < 1) return { err: 'nogem' };
     rg.g[rk3] -= 1; if (!rg.g[rk3]) delete rg.g[rk3];
     var rok = Math.random() * 100 < GEM_REF_P[rlv];
-    if (rok) { rp.sh = 1; o.cx[rp.k + '.sh'] = 1; }
+    if (rok) { rp.sh = 1; o.cx[rp.k + '.sh'] = 1; if (cxTop_(o, rp.k, rp)) out.top = rp.k; }
     out.got = { k: 'gemref', ok: rok ? 1 : 0, el: rel, lv: rlv, id: rp.id }; out.log = ['萃煉', ANIMALS[rp.k].name + ' Lv' + rlv + (rok ? ' 成功' : ' 失敗')];
   } else if (a === 'rush') {   // v85 用 💎 1 立刻完成施工
     var rk2 = String(q.k || '');

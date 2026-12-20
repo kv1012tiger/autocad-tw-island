@@ -63,6 +63,7 @@ h1{margin:10px 0 2px;font-size:22px;text-align:center;letter-spacing:.06em;color
 .prize.on{opacity:1;transform:none}
 .prize .em{font-size:76px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
 .prize .em svg{width:180px;height:auto;overflow:visible}
+.prize .ivup{font-size:13px;line-height:1.6;color:#eafff6;background:rgba(6,40,30,.8);border:1px solid #6ee7b7;border-radius:12px;padding:8px 12px;text-align:center;max-width:300px}.prize .ivup[hidden]{display:none}.prize .ivup b{color:#6ee7b7}.prize .ivup .tp{color:#ffd166;font-weight:700}.prize .ivup button{font:inherit;font-weight:800;margin-top:6px;border:0;border-radius:12px;padding:8px 16px;background:#6ee7b7;color:#063b2a;cursor:pointer}.prize.on .ivup button{pointer-events:auto}.prize .ivup button:disabled{opacity:.6}
 .prize .nm{font-size:22px;font-weight:900;background:rgba(0,0,0,.45);border:2px solid var(--tc,#fff);padding:4px 16px;border-radius:999px;text-align:center}
 .prize .ds{font-size:13px;color:#fff;background:rgba(0,0,0,.4);padding:3px 12px;border-radius:10px;text-align:center;max-width:300px}
 .rays{position:absolute;left:50%;top:190px;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;opacity:0;pointer-events:none;z-index:5;
@@ -158,7 +159,7 @@ h1{margin:10px 0 2px;font-size:22px;text-align:center;letter-spacing:.06em;color
       <svg class="crk" id="crk2" viewBox="0 0 84 84"><path d="M56 26 l-7 9 l6 7 l-8 9 M40 44 l-10 8" stroke="#3a2a2a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
     </div>
     <div class="tapn" id="tapn">👆 點扭蛋 3 下打開！</div>
-    <div class="prize" id="prize"><div class="em" id="pem"></div><div class="nm" id="pnm"></div><div class="ds" id="pds"></div></div>
+    <div class="prize" id="prize"><div class="em" id="pem"></div><div class="nm" id="pnm"></div><div class="ds" id="pds"></div><div class="ivup" id="pup" hidden></div></div>
   </div>
 
   <div class="act"><button class="btn" id="go" type="button">🎰 轉一次（🪙 5）</button></div>
@@ -278,6 +279,10 @@ function tapCap(){
   if(S.taps===2){$('crk2').classList.add('on');var c=capCenter();burst(c[0],c[1],['✨'],4,50)}
   if(S.taps>=3){$('tapn').classList.remove('on');openCap(g)}
 }
+/* v267 抽到 IV 比島上高的神獸：提醒可以換來練（資料由主頁算） */
+function ivUp(g){var el=$('pup'),u=g.k==='beast'&&API&&API.ivUp?API.ivUp(g):null;el.hidden=true;el.innerHTML='';if(!u)return;
+  el.innerHTML=(u.up?'<b>⬆️ IV '+g.iv+'，比島上的 '+u.cur+' 高！</b><br>兩隻都練到最強：HP '+u.hp+' 比 '+u.hpCur+'<br>等級、覺醒、異色要重新練；原本那隻會留在收藏。':'')+(g.iv>=31?(u.up?'<br>':'')+'<span class="tp">👑 IV 31 滿分，可以練成頂級神獸！</span>':'')+(u.up?'<br><button type="button">🔄 換上小島</button>':'');el.hidden=false;
+  var b=el.querySelector('button');if(b)b.onclick=function(e){e.stopPropagation();b.disabled=true;b.textContent='⏳ 更換中…';API.swap(g).then(function(ok){if(!b.isConnected)return;b.textContent=ok?'✅ 已換上小島':'🔄 換上小島';b.disabled=ok})}}
 function openCap(g){
   var cap=$('cap'),c=capCenter(),big=g.tier==='p'||g.tier==='y'||g.tier==='r';
   cap.classList.add('open');sPop();S.cap=null;bgmMood(1);if(big&&window.GBGM)GBGM.boom();
@@ -286,8 +291,8 @@ function openCap(g){
   setTimeout(function(){
     $('rays').classList.add('on');
     var em=$('pem'),nm=$('pnm'),ds=$('pds'),tc=g.tier==='r'?BN[g.b][2]:TIER[g.tier][0];
-    $('prize').style.setProperty('--tc',tc);
-    if(g.k==='beast'){em.innerHTML=beastSVG(g.b,1,g);nm.textContent='🐲 神獸 '+g.name+'！';ds.textContent=(g.iv!=null?'個體值 IV '+g.iv+'・':'')+(g.where==='swap'?'比你原本的 '+g.name+' 強，住進小島（原本那隻放進收藏）':g.dup?'你已經有 '+g.name+' 了，收進神獸收藏（可送好友或到商店換資源）':BN[g.b][1]+'屬性・住進你的小島了（不佔寵物名額）')}
+    $('prize').style.setProperty('--tc',tc);ivUp(g);
+    if(g.k==='beast'){em.innerHTML=beastSVG(g.b,1,g);nm.textContent='🐲 神獸 '+g.name+'！';ds.textContent=(g.iv!=null?'個體值 IV '+g.iv+'・':'')+(g.where==='swap'?'比你原本的 '+g.name+' 強，住進小島（原本那隻放進收藏）':g.dup?'你已經有 '+g.name+' 了，收進神獸收藏'+($('pup').hidden?'（可送好友或到商店換資源）':''):BN[g.b][1]+'屬性・住進你的小島了（不佔寵物名額）')}
     else if(g.k==='shard'){em.innerHTML=beastSVG(g.b,0);nm.textContent='🧩 '+g.name+' 的「'+(PARTN[g.part]||'')+'」碎片';ds.textContent='稀有・到神獸試煉島湊齊頭、身、腳就能召喚'}
     else if(g.k==='bfruit'){em.textContent='🍑';nm.textContent='神獸果 ×'+g.n;ds.textContent='普通・餵神獸親密度 +5（每隻每天 2 顆）'}
     else{em.textContent=RN[g.k][0];nm.textContent=RN[g.k][1]+' ×'+g.n;ds.textContent=TIER[g.tier][1]+(g.tier==='w'?'・下次一定更好！':'・已放進背包')}

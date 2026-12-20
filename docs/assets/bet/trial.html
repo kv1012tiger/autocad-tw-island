@@ -123,7 +123,8 @@ h2{font-size:1.05rem;margin:0 0 8px;font-weight:900}
 .citem{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--sea);border-radius:10px;padding:6px 8px}
 .citem .stars{font-size:.78rem;letter-spacing:1px}
 .citem{align-items:flex-start;flex-direction:column;gap:4px}.citem .sub{font-size:.8rem}.citem .btn{width:100%;margin:2px 0 0}.ci-h{display:flex;align-items:center;gap:8px;width:100%}.ci-h svg{width:40px;height:34px;flex:none}
-.btag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.75rem;font-weight:800;background:#ffd166;color:#3a2400;vertical-align:middle;white-space:nowrap}.btag.sh{background:#c7a6ff;color:#2a0f55;margin-left:4px}
+.btag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.75rem;font-weight:800;background:#ffd166;color:#3a2400;vertical-align:middle;white-space:nowrap}.btag.sh{background:#c7a6ff;color:#2a0f55;margin-left:4px}.btag.up{background:#6ee7b7;color:#063b2a}
+.ivup{background:rgba(110,231,183,.12);border:1px solid #6ee7b7;border-radius:14px;padding:10px 14px;font-size:.86rem;line-height:1.6}.ivup b{color:#6ee7b7}.ivup .tp{color:var(--gold);font-weight:700}.ovb{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .cbtns{display:flex;gap:6px;margin-left:auto}.cbtns .btn.sm{margin-left:0}
 .reels{display:flex;gap:8px;justify-content:center;font-size:2.4rem;margin:6px 0 10px}.reels span{width:64px;height:64px;display:grid;place-items:center;background:var(--sea);border:2px solid var(--line);border-radius:14px}
 .resline{font-size:.85rem;color:var(--muted);margin-top:6px}
@@ -600,9 +601,11 @@ function forge(k){
       try{localStorage.removeItem(key)}catch(e){}
       var r=j.forge;sfx(r.win?'sumwin':'sumfail');
       if(!r.win){inn.innerHTML='<div class="orb" style="--c:#555;filter:grayscale(1)">'+art(k,0)+'</div><div class="big">召喚失敗</div><p class="sub">碎片化成了靈氣，'+b.n+' 下次成功率提高到 <b style="color:var(--gold)">'+r.next+'%</b>。</p><button class="btn" type="button" id="ovx">知道了</button>';$('ovx').onclick=function(){ov.remove();render()};return}
-      var st=stars(r.iv),msg=r.where==='pet'?'住進你的小島了！':r.where==='swap'?'比原本那隻強，住進小島；原本那隻放進收藏。':'沒有比小島上那隻強，放進神獸收藏。';
+      var cu=beasts()[k],up=r.where==='bag'&&cu&&r.iv>(cu.iv||0);   /* v267 放進收藏但 IV 比島上高：提醒可以換來練 */
+      var st=stars(r.iv),msg=up?'先放進神獸收藏了。':r.where==='pet'?'住進你的小島了！':r.where==='swap'?'比原本那隻強，住進小島；原本那隻放進收藏。':'沒有比小島上那隻強，放進神獸收藏。';
       inn.innerHTML='<div class="orb" style="--c:'+b.c+'">'+art(k,3,r)+'</div><div class="big">🎉 召喚成功！'+b.n+'</div><div class="stars">'+starHTML(st)+'</div>'+
-        '<p class="sub">'+(r.floor?'難度 '+r.d+' 保底 IV '+r.floor+'・':'')+'個體值 IV <b>'+r.iv+'</b>・Lv 1・HP <b style="color:var(--ok)">'+hp(b,r.iv,1,r)+'</b></p><p>'+msg+'</p><button class="btn" type="button" id="ovx">去看神獸</button>';
+        '<p class="sub">'+(r.floor?'難度 '+r.d+' 保底 IV '+r.floor+'・':'')+'個體值 IV <b>'+r.iv+'</b>・Lv 1・HP <b style="color:var(--ok)">'+hp(b,r.iv,1,r)+'</b></p>'+(up?'<div class="ivup"><b>⬆️ IV '+r.iv+'，比島上的 '+(cu.iv||0)+' 高！</b><br>兩隻都練到最強：HP '+hp(b,r.iv,10,TOPB)+' 比 '+hp(b,cu.iv||0,10,TOPB)+'<br>等級、覺醒、異色要重新練；原本那隻會留在收藏。'+(r.iv>=31?'<br><span class="tp">👑 IV 31 滿分，可以練成頂級神獸！</span>':'')+'</div>':'<p>'+msg+'</p>'+(r.iv>=31?'<div class="ivup"><span class="tp">👑 IV 31 滿分，可以練成頂級神獸！</span></div>':''))+(up?'<div class="ovb"><button class="btn" type="button" id="ovs">🔄 換上小島</button><button class="btn ghost" type="button" id="ovx">先放收藏</button></div>':'<button class="btn" type="button" id="ovx">去看神獸</button>');
+      if(up)$('ovs').onclick=function(){var i=-1;coll(k).forEach(function(c,n){if(c.iv===r.iv&&!(c.aff||0)&&!c.aw)i=n});ov.remove();view='dex';if(i<0||D.busy){render();return}D.busy=true;render();api({a:'bswap',k:k,i:i,iv:r.iv,aff:0}).then(function(j2){D.busy=false;toast(j2.ok?'🔄 已換上小島，原本那隻在收藏裡':'⚠️ '+errMsg(j2));render()})};
       $('ovx').onclick=function(){ov.remove();view='dex';render()};
     },Math.max(0,1700-(Date.now()-t0)));
   });
@@ -613,7 +616,7 @@ function forge(k){
 function vDex(){
   var own=B.filter(function(b){return beasts()[b.k]||coll(b.k).length}),maxHp=hp(BK.tortoise,31,10,TOPB),b0=bt(),feedMax=(b0.max||{}).feed||2;
   /* v237 收藏清單：一隻一格，只有「換上小島」（傳承取消；換資源只在商店島） */
-  function clistHTML(b,cl){var on=!!beasts()[b.k];return (cl.length?'<details class="cfold" data-cf="'+b.k+'"'+(CFOPEN[b.k]?' open':'')+'><summary>🗃 收藏中（'+cl.length+' 隻）<small>・最高 IV '+Math.max.apply(null,cl.map(function(c){return c.iv}))+'</small><i>點開</i></summary><div class="clist"><p class="sub" style="margin:2px 0">'+(on?'換上小島＝兩隻互換，原本那隻回到收藏，都不會消失。':'小島上沒有'+b.n+'，挑一隻住進去。')+'</p>'+cl.map(function(c,i){var lv=1+Math.min(9,Math.floor((c.aff||0)/10));return '<div class="citem"><div class="ci-h">'+IslandBeasts.icon(b.k,c)+'<div><b>Lv '+lv+'・IV '+c.iv+'</b> '+tags(c)+'<div class="stars">'+starHTML(stars(c.iv))+'</div></div></div><span class="sub">HP '+hp(b,c.iv,lv,c)+'・⚔️ 塔攻擊 '+atk(c)+'・❤️ 塔的心 '+heart(c,lv)+'</span><button class="btn ghost sm" type="button" data-sw="'+b.k+'" data-i="'+i+'" data-iv="'+c.iv+'" data-aff="'+(c.aff||0)+'"'+(D.busy?' disabled':'')+'>'+(on?'🔄 換上小島':'🏝️ 住進小島')+'</button></div>'}).join('')+'</div></details>':'')}
+  function clistHTML(b,cl){var cu=beasts()[b.k],on=!!cu;return (cl.length?'<details class="cfold" data-cf="'+b.k+'"'+(CFOPEN[b.k]?' open':'')+'><summary>🗃 收藏中（'+cl.length+' 隻）<small>・最高 IV '+Math.max.apply(null,cl.map(function(c){return c.iv}))+'</small><i>點開</i></summary><div class="clist"><p class="sub" style="margin:2px 0">'+(on?'換上小島＝兩隻互換，原本那隻回到收藏，都不會消失。':'小島上沒有'+b.n+'，挑一隻住進去。')+'</p>'+cl.map(function(c,i){var lv=1+Math.min(9,Math.floor((c.aff||0)/10));return '<div class="citem"><div class="ci-h">'+IslandBeasts.icon(b.k,c)+'<div><b>Lv '+lv+'・IV '+c.iv+'</b> '+(cu&&c.iv>(cu.iv||0)?'<span class="btag up">⬆️ IV 較高</span> ':'')+tags(c)+'<div class="stars">'+starHTML(stars(c.iv))+'</div></div></div><span class="sub">HP '+hp(b,c.iv,lv,c)+'・⚔️ 塔攻擊 '+atk(c)+'・❤️ 塔的心 '+heart(c,lv)+'</span><button class="btn ghost sm" type="button" data-sw="'+b.k+'" data-i="'+i+'" data-iv="'+c.iv+'" data-aff="'+(c.aff||0)+'"'+(D.busy?' disabled':'')+'>'+(on?'🔄 換上小島':'🏝️ 住進小島')+'</button></div>'}).join('')+'</div></details>':'')}
   function emptyCard(b){var cl=coll(b.k);return '<article class="bcard" style="--c:'+b.c+'"><div class="bhead"><div class="emo" style="opacity:.55">'+art(b.k,2)+'</div><div><b class="big">'+b.n+'</b><div class="sub">小島上沒有住'+b.n+'，可以從收藏挑一隻換上去</div></div></div>'+clistHTML(b,cl)+'</article>'}
   $('view').innerHTML='<section class="box"><h2>📖 我的神獸</h2><p class="sub">每種神獸只有一隻住小島（預設戰力 HP 最高的），其他放收藏，隨時可以「🔄 換上小島」：兩隻互換，等級、覺醒、異色都留著，都不會消失。收藏裡的也可以送給好友，或到 🏪 商店島換資源。🍑 神獸果：<b>'+(b0.fr||0)+'</b> 顆，每隻每天最多餵 '+feedMax+' 顆。</p>'+
    (own.length?'<div class="cards">'+own.map(function(b){var x=beasts()[b.k];if(!x)return emptyCard(b);var lv=x.lv||1,h=hp(b,x.iv||0,lv,x),st=stars(x.iv||0),aff=x.aff||0,fed=x.bfn||0,cl=coll(b.k);
@@ -634,7 +637,7 @@ function vDex(){
     if(x.dataset.arm!=='1'){x.dataset.arm='1';x.textContent='確定收進收藏？';setTimeout(function(){if(x.isConnected)render()},3000);return}
     act({a:'bstash',id:x.dataset.stash},function(j){return '📦 '+((j.bstash||{}).name||'神獸')+'收進收藏了'})}});
   /* v188 收藏清單預設收起；打開的那一區重畫後維持打開 */
-  document.querySelectorAll('[data-cf]').forEach(function(x){x.addEventListener('toggle',function(){CFOPEN[x.dataset.cf]=x.open})});
+  document.querySelectorAll('[data-cf]').forEach(function(x){x.addEventListener('toggle',function(){CFOPEN[x.dataset.cf]=x.open;report()})});
   document.querySelectorAll('[data-sw]').forEach(function(x){x.onclick=function(){act({a:'bswap',k:x.dataset.sw,i:+x.dataset.i,iv:+x.dataset.iv,aff:+x.dataset.aff},function(){return '🔄 已換上小島，原本那隻在收藏裡'})}});
 }
 
