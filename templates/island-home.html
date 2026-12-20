@@ -7043,7 +7043,7 @@ var MSGA={cur:null,toasted:-1};
 function msgSeenGet(){try{var v=localStorage.getItem('aikb-msg-seen');return v==null?0:(+v||0)}catch(e){return 0}}
 function msgSeenSet(n){try{localStorage.setItem('aikb-msg-seen',String(n))}catch(e){}}
 function msgPaint(on){
-  $('msgDot').hidden=$('qtogDot').hidden=!on; /* v258 下方快捷列的「留言」也亮紅點；v259 收起來的圓鈕也亮 */
+  $('msgDot').hidden=!on; /* v258 下方快捷列的「留言」也亮紅點（收起來的圓鈕看 dots()） */
   var s=MSG_SPOT&&MSG_SPOT.el;if(!s)return;
   var b=s.querySelector('.nbadge');
   if(!b){b=document.createElement('span');b.className='nbadge';b.textContent='💬 新留言';b.setAttribute('aria-hidden','true');s.appendChild(b)}
@@ -7626,13 +7626,14 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){collapseMen
     if(last!==null&&t!==last&&Date.now()-t0>5000){tg.classList.remove('bump');void tg.offsetWidth;tg.classList.add('bump')}
     last=t;
   }
-  var ad=$('annDot'),bd=$('bagDot'),td=$('htogDot');
-  function dots(){td.hidden=!!ad.hidden&&!!bd.hidden;$('gearDot').hidden=ad.hidden}
+  var ad=$('annDot'),bd=$('bagDot'),md=$('msgDot'),td=$('htogDot'),qd=$('qtogDot');
+  /* v261 右上角只提醒站長公告；背包和新留言改由下方「⛵ 選單」圓鈕提醒 */
+  function dots(){td.hidden=$('gearDot').hidden=ad.hidden;qd.hidden=!!bd.hidden&&!!md.hidden}
   coins();dots();
   if(window.MutationObserver){
     new MutationObserver(coins).observe(cn,{childList:true,characterData:true,subtree:true});
     var mo=new MutationObserver(dots);
-    [ad,bd].forEach(function(d){mo.observe(d,{attributes:true,attributeFilter:['hidden']})});
+    [ad,bd,md].forEach(function(d){mo.observe(d,{attributes:true,attributeFilter:['hidden']})});
   }
 })();
 /* ---------- 返回鍵與關閉：先關掉開著的畫面，到最外層才問要不要離開 ---------- */
