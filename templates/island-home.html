@@ -1204,6 +1204,7 @@ button.lk{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 @keyframes facSmoke{0%,100%{transform:translateY(0);opacity:.9}50%{transform:translateY(-3px);opacity:.5}}@keyframes facFire{from{opacity:.75}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.fac-smoke,.fac-fire{animation:none}}.mi-fac.full .mi-fr b{background:#16a34a}.mi-fac .mi-lv{font-size:10px}
 .mi-gd{font-size:26px}
+.mi-gd:is([data-tid="flower"],[data-tid="sunflower"],[data-tid="flag"],[data-tid="parasol"]){font-size:36.8px}
 .mi-bd .mi-lock{margin-top:4px;font-size:12px;font-weight:800;color:#92400e}
 /* v83 釣魚、料理、工作室、神獸區、紀念碑、異色／覺醒 */
 .fz-bar{position:relative;height:26px;margin:8px 0;border-radius:13px;background:linear-gradient(90deg,#bae6fd,#38bdf8);overflow:hidden}
@@ -1409,6 +1410,8 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .mi-temple.full svg{filter:drop-shadow(0 0 14px #ffd54f) drop-shadow(0 6px 5px rgba(0,0,0,.35))}
 .mi-temple em{position:relative;display:inline-block;margin-top:2px;padding:1px 8px;border-radius:8px;font-style:normal;font-size:12px;font-weight:800;color:#1f3d12;background:rgba(255,255,255,.82);white-space:nowrap}
 .mi-temple.dim em{color:#4b5563}
+.mi-scene .mi-temple svg{width:90%;margin-inline:auto}
+.mi-scene .mi-temple em{display:block;width:max-content;left:50%;transform:translateX(-50%)}
 @media (prefers-reduced-motion:reduce){.mi-temple .orb.on{animation:none}}
 @media (max-width:560px){.mi-temple{left:79%;width:112px;margin-left:-56px;top:8%}.mi-temple svg{width:112px}.mi-temple em{font-size:11px;padding:1px 6px}}
 /* .mi-land 只是「活動範圍」（果樹、木材樹、寵物都排在這裡面，剛好縮在畫出來的草地內）；島的外形由 .mi-shape 這張 SVG 畫（跟資源島同一套畫法：不規則外緣、沙灘、土層、草地，邊緣一叢一叢的樹） */
@@ -1580,6 +1583,10 @@ button.mi-pc{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;
 .twc-flag{position:absolute;left:47%;top:23.5%;z-index:6;display:flex;flex-direction:column;align-items:center;border:0;background:none;cursor:pointer;padding:0;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4));touch-action:manipulation}
 .twc-md{display:block;width:58px;height:76px;overflow:visible}.twc-flag em{font-style:normal;margin-top:1px;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.9);color:#3b2405;font:900 12px/1.4 "Noto Sans TC",sans-serif;white-space:nowrap}
 .twc-flag.new{z-index:58;filter:drop-shadow(0 0 10px #fde047) drop-shadow(0 0 22px rgba(253,224,71,.9));animation:twcHop 1.5s ease-in-out infinite}.twc-flag.new .twc-md{width:82px;height:108px}
+.mi-scene .twc-flag{left:4%;top:2%}
+.mi-scene .twc-flag .twc-md{width:46.4px;height:60.8px}
+.mi-scene .twc-flag.new .twc-md{width:65.6px;height:86.4px}
+.mi-scene.xl2 .twc-flag.new,.mi-scene:not(.xl2,.xl3,.xl4) .twc-flag{flex-direction:row;top:1%}
 .twc-flag.new em{margin-top:4px;padding:5px 14px;border:2px solid #fff;background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;font-size:15px;box-shadow:0 0 16px rgba(249,115,22,.9)}
 @keyframes twcHop{0%,60%,100%{translate:0 0;rotate:0deg}15%{translate:0 -14px;rotate:-5deg}30%{translate:0 0;rotate:4deg}42%{translate:0 -6px;rotate:0deg}}
 .twc-flag.shine .twc-md{animation:twcShine .9s ease-out}@keyframes twcShine{0%{scale:1;filter:brightness(1)}35%{scale:1.22;filter:brightness(1.7) drop-shadow(0 0 14px #fde047)}100%{scale:1;filter:brightness(1)}}
@@ -5435,7 +5442,7 @@ function missOf(cost){var w=COINS.get(),b=w.bag||{},m={};Object.keys(cost).forEa
 function missText(m){return Object.keys(m).map(function(k){return COSTI[k]+' '+COSTN[k]+' ×'+m[k]}).join('、')}
 /* v82 生產設施、花園裝飾 */
 var FACI={lumber:['🪚','伐木場','🪵','wood'],quarry:['⛏️','採石場','🪨','stone'],forge:['⚒️','鍛鐵爐','🔩','iron'],depot:['📦','倉庫','','']};
-var FAC_POS={lumber:[20,72],quarry:[72,74],forge:[46,88],depot:[74,40],fish:[15,94.5],kitchen:[34,44],studio:[64,46]};
+var FAC_POS={lumber:[20,72],quarry:[72,74],forge:[46,78],depot:[74,40],fish:[15,94.5],kitchen:[34,44],studio:[64,46]};
 FACI.fish=['🎣','釣魚碼頭','',''];
 /* v103 伐木場、採石場、鍛鐵爐在島上畫成小房子（等級越高越大，Lv8 會發光） */
 var FAC_SVG={lumber:'<svg class="fac-svg" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58" rx="27" ry="4" fill="rgba(0,0,0,.2)"/><rect x="12" y="28" width="36" height="28" rx="2" fill="#c2834a" stroke="#6b3d16" stroke-width="2"/><path d="M13 35h34M13 42h34M13 49h34" stroke="#8d5a2b" stroke-width="1.5"/><path d="M6 31 30 11 54 31Z" fill="#8a3f17" stroke="#5a2a0e" stroke-width="2" stroke-linejoin="round"/><path d="M14 26 30 13 46 26" stroke="#b45309" stroke-width="2" fill="none"/><rect x="24" y="40" width="11" height="16" rx="1.5" fill="#5b3414"/><circle cx="32" cy="48" r="1" fill="#fbbf24"/><rect x="38" y="34" width="8" height="7" fill="#fde68a" stroke="#6b3d16" stroke-width="1.5"/><path d="M14 33h8l-1 3h-7z" fill="#e2e8f0" stroke="#64748b" stroke-width=".8"/><rect x="21.5" y="31.5" width="3" height="5" rx="1" fill="#92400e"/><g stroke="#6b3d16" stroke-width="1.5"><circle cx="50" cy="53" r="5" fill="#e0a96d"/><circle cx="59" cy="53" r="4.5" fill="#e0a96d"/><circle cx="54.5" cy="45" r="4.5" fill="#e0a96d"/></g><g fill="none" stroke="#a16207" stroke-width="1"><circle cx="50" cy="53" r="2"/><circle cx="59" cy="53" r="1.8"/><circle cx="54.5" cy="45" r="1.8"/></g></svg>',quarry:'<svg class="fac-svg" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58" rx="27" ry="4" fill="rgba(0,0,0,.2)"/><rect x="10" y="28" width="36" height="28" rx="2" fill="#a8adb5" stroke="#4b5563" stroke-width="2"/><path d="M11 36h34M11 44h34M11 52h34M20 28v8M34 28v8M14 36v8M28 36v8M40 36v8M20 44v8M38 44v8" stroke="#6b7280" stroke-width="1.3"/><path d="M4 31 28 12 52 31Z" fill="#475569" stroke="#1f2937" stroke-width="2" stroke-linejoin="round"/><path d="M12 26 28 14 44 26" stroke="#64748b" stroke-width="2" fill="none"/><rect x="22" y="41" width="11" height="15" rx="1.5" fill="#374151"/><path d="M44 57l3-9 6-3 5 3 3 9z" fill="#9ca3af" stroke="#4b5563" stroke-width="1.5" stroke-linejoin="round"/><path d="M50 57l2-5 4-1 3 6z" fill="#d6d3d1" stroke="#57534e" stroke-width="1.2" stroke-linejoin="round"/><path d="M57 46 47 30" stroke="#92400e" stroke-width="3" stroke-linecap="round"/><path d="M40 33q7-7 15-2" stroke="#cbd5e1" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>',forge:'<svg class="fac-svg" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58" rx="27" ry="4" fill="rgba(0,0,0,.2)"/><rect x="40" y="9" width="8" height="18" fill="#78716c" stroke="#44403c" stroke-width="1.5"/><g class="fac-smoke" fill="#e2e8f0"><circle cx="44" cy="6" r="3" opacity=".8"/><circle cx="48" cy="2" r="2.2" opacity=".6"/></g><rect x="10" y="28" width="38" height="28" rx="2" fill="#c2410c" stroke="#7c2d12" stroke-width="2"/><path d="M11 35h36M11 42h36M11 49h36M18 28v7M30 28v7M42 28v7M24 35v7M36 35v7M18 42v7M42 42v7M24 49v7M36 49v7" stroke="#9a3412" stroke-width="1.2"/><path d="M4 31 29 13 54 31Z" fill="#57534e" stroke="#292524" stroke-width="2" stroke-linejoin="round"/><path d="M20 56V46a9 9 0 0 1 18 0v10z" fill="#1c1917" stroke="#7c2d12" stroke-width="1.5"/><ellipse class="fac-fire" cx="29" cy="52" rx="6" ry="4" fill="#f97316"/><ellipse class="fac-fire" cx="29" cy="52.5" rx="3.2" ry="2.2" fill="#fde047"/><path d="M50 49h12l-3 3h-2v4h4v2H51v-2h4v-4h-2z" fill="#4b5563" stroke="#1f2937" stroke-width="1"/></svg>',kitchen:'<svg class="fac-svg" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58" rx="27" ry="4" fill="rgba(0,0,0,.2)"/><rect x="43" y="9" width="7" height="17" fill="#b45309" stroke="#7c2d12" stroke-width="1.5"/><rect x="41.5" y="8" width="10" height="3.5" rx="1" fill="#7c2d12"/><g class="fac-smoke" fill="#f1f5f9"><circle cx="46.5" cy="5" r="2.8" opacity=".85"/><circle cx="50" cy="1.8" r="2" opacity=".6"/></g><rect x="9" y="29" width="44" height="27" rx="2" fill="#fff3d6" stroke="#8a5a2b" stroke-width="2"/><path d="M10 51h42v4H10z" fill="#d6a56b"/><path d="M3 32 31 11 59 32Z" fill="#e5533d" stroke="#8f2418" stroke-width="2" stroke-linejoin="round"/><path d="M12 28.5h38M18.5 23.5h25M25 18.5h12" stroke="#b93a28" stroke-width="1.4"/><circle cx="31" cy="24" r="5.6" fill="#374151" stroke="#fff" stroke-width="1.2"/><path d="M36 26.5 41.5 29.5" stroke="#374151" stroke-width="2.2" stroke-linecap="round"/><path d="M27.5 24q0-3.2 3.5-3.2t3.5 2.8-3 3.4-4-3z" fill="#fff"/><circle cx="31.2" cy="23.700" r="1.5" fill="#fbbf24"/><rect x="13" y="38" width="11" height="18" rx="1.5" fill="#8b4a1f" stroke="#5b3414" stroke-width="1.2"/><circle cx="21.5" cy="47.5" r="1" fill="#fbbf24"/><rect x="29" y="39" width="20" height="10" fill="#fde68a" stroke="#8a5a2b" stroke-width="1.5"/><path d="M34 44.5h10v3a1.5 1.5 0 0 1-1.5 1.5h-7a1.5 1.5 0 0 1-1.5-1.5z" fill="#64748b"/><path d="M33 44.300h12" stroke="#334155" stroke-width="1.5" stroke-linecap="round"/><path d="M27 35h24l2 5.5H25z" fill="#fff" stroke="#8f2418" stroke-width="1" stroke-linejoin="round"/><path d="M31.8 35h4.8l-.4 5.5h-5.6zM41.4 35h4.8l1.2 5.5h-5.6zM27 35h0l-2 5.5h0z" fill="#ef4444"/><rect x="27.5" y="49" width="23" height="2.6" rx="1" fill="#a16207"/></svg>',
@@ -5567,9 +5574,9 @@ function sceneHTML(d){
     '<img class="mi-landscape" src="island-terrain-lv'+xl+'.webp" alt="" decoding="async" draggable="false">';
   var cpl=twcPendL(d);if(cpl.length)o+='<button type="button" class="twc-flag new" data-twcclaim="'+cpl[0]+'" aria-label="領取五行塔'+TWC_T[cpl[0]][2]+'認證">'+twcMedal(cpl[0])+'<em>🏅 點我領認證</em></button>';   /* v230 沒領的：發光跳動 */
   else if(d.twc&&TWC_T[d.twc])o+='<button type="button" class="twc-flag" data-twcshow="'+d.twc+'" aria-label="五行塔'+TWC_T[d.twc][2]+'認證">'+twcMedal(d.twc)+'<em>五行塔'+TWC_T[d.twc][2]+'認證</em></button>';   /* v192 小島上的認證旗 */   /* 陸地一律是整片大陸地（不再依等級由小變大） */
-  if(t>=1)o+='<span class="mi-sc" data-tip="sc" data-tid="daisy" style="left:20%;top:80%;font-size:20px">🌼</span><span class="mi-sc" data-tip="sc" data-tid="grass" style="left:70%;top:82%;font-size:18px">🌿</span>';
-  if(t>=2)o+='<span class="mi-sc" data-tip="sc" data-tid="sakura" style="left:40%;top:76%;font-size:22px">🌸</span><span class="mi-sc" data-tip="sc" data-tid="rock" style="left:79%;top:66%;font-size:26px">🪨</span>';
-  if(t>=3)o+='<span class="mi-sc" data-tip="sc" data-tid="palm" style="left:88%;top:46%;font-size:40px">🌴</span><span class="mi-sc" data-tip="sc" data-tid="tulip" style="left:28%;top:86%;font-size:20px">🌷</span><span class="mi-sc" data-tip="sc" data-tid="palm" style="left:9%;top:64%;font-size:34px">🌴</span>';
+  if(t>=1)o+='<span class="mi-sc" data-tip="sc" data-tid="daisy" style="left:20%;top:80%;font-size:16px">🌼</span><span class="mi-sc" data-tip="sc" data-tid="grass" style="left:70%;top:82%;font-size:18px">🌿</span>';
+  if(t>=2)o+='<span class="mi-sc" data-tip="sc" data-tid="sakura" style="left:40%;top:76%;font-size:17.6px">🌸</span><span class="mi-sc" data-tip="sc" data-tid="rock" style="left:79%;top:66%;font-size:26px">🪨</span>';
+  if(t>=3)o+='<span class="mi-sc" data-tip="sc" data-tid="palm" style="left:88%;top:46%;font-size:40px">🌴</span><span class="mi-sc" data-tip="sc" data-tid="tulip" style="left:28%;top:86%;font-size:16px">🌷</span><span class="mi-sc" data-tip="sc" data-tid="palm" style="left:9%;top:64%;font-size:34px">🌴</span>';
   o+=templeHTML(d);
   var gpn=d.mine&&d.gu?+d.gu.pend||0:0;   /* v134 守護獎勵：禮物包掛著氣球飄在小島天空，點了就領（不受神殿等級限制，指令百科島的守護也在這裡領） */
   if(gpn)o+='<button class="mi-gpk" type="button" data-gclaim aria-label="領守護禮物包（'+gpn+' 份）"><span class="gpk-b">🎈</span><span class="gpk-x">🎁</span><b>'+gpn+'</b><em>守護禮物包・點我領</em></button>';
@@ -5580,7 +5587,7 @@ function sceneHTML(d){
   Object.keys(d.fac||{}).forEach(function(k){var I=FACI[k],f=d.fac[k];if(!I||!f)return;var pp=FAC_POS[k],v=I[2]&&d.mine?facView(d,k):null;   /* v82 生產設施：有產出就點一下收 */
     o+='<span class="mi-deco mi-fac'+(v&&v.n>=v.cap?' full':'')+'"'+(v&&v.n?' data-collect="'+k+'" role="button" aria-label="收'+I[1]+'的'+COSTN[I[3]]+'"':' data-tip="fac" data-tid="'+k+'" role="button" aria-label="'+I[1]+'的說明"')+' style="left:'+pp[0]+'%;top:'+pp[1]+'%'+(FAC_SVG[k]?';--fs:'+((k==='fish'?66:48)+Math.min(8,f.lv)*2.5)+'px':'')+'">'+(FAC_SVG[k]?FAC_SVG[k].replace('fac-svg','fac-svg'+(f.lv>=8?' max':'')):I[0])+(v&&v.n?'<i class="mi-fr">'+I[2]+'<b>'+v.n+'</b></i>':'')+'<em class="mi-lv l'+Math.min(8,f.lv)+'">'+I[1]+' Lv'+f.lv+'</em></span>'});
   var mn0=(d.mon||[]).filter(function(m){return m[2]}).length;   /* v83 榮譽紀念碑：成就越多越大 */
-  if(mn0)o+='<span class="mi-deco mi-mon" data-info="mon" role="button" aria-label="榮譽紀念碑說明" style="left:8%;top:28%;font-size:'+(28+mn0*4)+'px">🏆'+(mn0>=5?'<i class="mi-spk" style="left:-6px;top:0">✨</i>':'')+(mn0>=8?'<i class="mi-spk" style="left:30%;top:-14px;font-size:18px">👑</i>':'')+'<em class="mi-lv l'+Math.min(8,mn0)+'">紀念碑 '+mn0+'</em></span>';
+  if(mn0)o+='<span class="mi-deco mi-mon" data-info="mon" role="button" aria-label="榮譽紀念碑說明" style="left:8%;top:28%;font-size:'+((28+mn0*4)*.8)+'px">🏆'+(mn0>=5?'<i class="mi-spk" style="left:-6px;top:0">✨</i>':'')+(mn0>=8?'<i class="mi-spk" style="left:30%;top:-14px;font-size:18px">👑</i>':'')+'<em class="mi-lv l'+Math.min(8,mn0)+'">紀念碑 '+mn0+'</em></span>';
   (d.gd||[]).forEach(function(g,i){var pp=GD_AT[g]||GD_POS[i%GD_POS.length];o+='<span class="mi-deco mi-gd" data-tip="gd" data-tid="'+g+'" role="button" aria-label="花園裝飾的說明" style="left:'+pp[0]+'%;top:'+pp[1]+'%">'+(GDI[g]||'🌸')+'</span>'});
   (d.trees||[]).forEach(function(t,i){
     var v=treeView(t,d),pp=TREE_POS[i%TREE_POS.length];
@@ -6473,12 +6480,22 @@ function fitIslandItems(){
     }
     edgeItems.appendChild(el);
   }
+  var fixed=[],homeAnchor;
   // 優先保留原位置。道路或其他物件擋住時，才尋找最近的可用草地。
   (function(){
     function bx(el){var r=el.getBoundingClientRect(),a=[r.left,r.top,r.right,r.bottom];el.querySelectorAll('em,.mi-lv,i').forEach(function(c){var q=c.getBoundingClientRect();if(q.width&&q.height){a[0]=Math.min(a[0],q.left);a[1]=Math.min(a[1],q.top);a[2]=Math.max(a[2],q.right);a[3]=Math.max(a[3],q.bottom)}});return [a[0]-b.left,a[1]-b.top,a[2]-b.left,a[3]-b.top]}
     function hit(a,c,pd){return a[0]<c[2]+pd&&a[2]>c[0]-pd&&a[1]<c[3]+pd&&a[3]>c[1]-pd}
-    var fixed=[];
-    sc.querySelectorAll('.mi-house,.mi-fields,.mi-temple,.mi-deco:not(.mi-fruit),.twc-flag').forEach(function(el){
+    // 主屋與神殿保留原位，先預留認證及棧橋，再排菜田、設施與花園。
+    var dock=sc.closest('.mi-sea').querySelector('.mi-dock');
+    if(dock)fixed.push(bx(dock));
+    sc.querySelectorAll('.mi-house,.mi-temple,.twc-flag').forEach(function(el){
+      var a=bx(el);
+      if(el.matches('.twc-flag.new'))a=[el.offsetLeft-6,el.offsetTop-20,el.offsetLeft+el.offsetWidth+6,el.offsetTop+el.offsetHeight+6];
+      if(el.matches('.mi-house'))homeAnchor=a;
+      fixed.push(a);
+    });
+    var priority='.mi-fields,[data-tid="forge"],[data-collect="forge"]';
+    Array.from(sc.querySelectorAll(priority)).concat(Array.from(sc.querySelectorAll('.mi-deco:not(.mi-fruit,.mi-gd)')).filter(function(el){return !el.matches(priority)}),Array.from(sc.querySelectorAll('.mi-gd'))).forEach(function(el){
       var box=bx(el);
       if(!onRoad(box)&&!fixed.some(function(f){return hit(box,f,6)})){fixed.push(box);return}
       var cs=getComputedStyle(el),x0=parseFloat(cs.left)/b.width*100,y0=parseFloat(cs.top)/b.height*100,best=null,bd=Infinity;
@@ -6488,7 +6505,7 @@ function fitIslandItems(){
         if(onRoad(nb)||fixed.some(function(f){return hit(nb,f,6)}))continue;
         var dd=dx*dx+dy*dy;if(dd<bd){bd=dd;best=[x,y,nb]}
       }
-      if(best){el.style.left=best[0]+'%';el.style.top=best[1]+'%';fixed.push(best[2])}else if(onRoad(box))placeOffScene(el);else fixed.push(box);
+      if(best){el.style.left=best[0]+'%';el.style.top=best[1]+'%';fixed.push(best[2])}else placeOffScene(el);
     });
   })();
   function rect(el){var r=el.getBoundingClientRect();return [r.left-b.left,r.top-b.top,r.right-b.left,r.bottom-b.top]}
@@ -6496,11 +6513,11 @@ function fitIslandItems(){
   var farm=sc.querySelector('.mi-fields'),farmBox=farm?rect(farm):null;
   var trees=Array.from(sc.querySelectorAll('.mi-fruit')),house=sc.querySelector('.mi-house'),houseBox=house?rect(house):null;
   /* 噴水池、瞭望塔（含等級徽章、施工中）：果樹一定要讓開，不可蓋住 */
-  var decoBoxes=Array.from(sc.querySelectorAll('.mi-deco:not(.mi-fruit),.mi-deco:not(.mi-fruit) .mi-lv,.mi-temple')).map(rect);
+  var decoBoxes=fixed.filter(function(a){return a!==homeAnchor});
   var base=trees.map(function(el){return {x:parseFloat(el.style.left),y:parseFloat(el.style.top),size:parseFloat(el.style.fontSize)}});
   /* 位置記憶：只要「結構」沒變（島、版面寬度、田／設施／房子、果樹的棵數與大小），重畫時就沿用上次排好的位置。
      摘果、果實長出、倒數文字、每 30 秒重畫都不會讓樹跑掉；蓋新東西或樹長大才重新排。 */
-  var land0=sc.querySelector('.mi-land'),sig=[MI.fid||'me',tier,b.width,b.height,land0.className,sc.querySelectorAll('.mi-plot').length,house?house.className:'',
+  var land0=sc.querySelector('.mi-land'),sig=[MI.fid||'me',tier,b.width,b.height,land0.className,fixed.map(function(a){return a.map(Math.round).join(',')}).join(';'),sc.querySelectorAll('.mi-plot').length,house?house.className:'',
     Array.from(sc.querySelectorAll('.mi-deco:not(.mi-fruit)')).map(function(e){var v=e.querySelector('.mi-lv');return (e.classList.contains('bld')?'b':'d')+(v?v.textContent:'')+Math.round(parseFloat(e.style.left)||0)}).join(','),
     base.map(function(v){return Math.round(v.size)}).join(',')].join('|');
   var FIT=MI.fit&&MI.fit.sig===sig?MI.fit:(MI.fit={sig:sig,t:{},w:{}});
@@ -6532,13 +6549,14 @@ function fitIslandItems(){
   }
   trees=trees.filter(function(el){
     var r=rect(el);
-    if(onRoad([r[0]-3,r[1]-15,r[2]+13,r[3]+3])){
+    var footprint=[r[0]-3,r[1]-15,r[2]+13,r[3]+3];
+    if(onRoad(footprint)||decoBoxes.some(function(a){return overlap(footprint,a,2)})){
       delete FIT.t[el.dataset.ti];placeOffScene(el);return false;
     }
     return true;
   });
   if(!fruitCached)trees.forEach(function(el){FIT.t[el.dataset.ti]=[parseFloat(el.style.left),parseFloat(el.style.top),parseFloat(el.style.fontSize)]});
-  var fruit=trees.map(function(el){var r=rect(el);return [r[0],r[1]-12,r[2]+10,r[3]]}),obstacles=Array.from(sc.querySelectorAll('.mi-house,.mi-temple,.mi-deco:not(.mi-fruit),.mi-deco:not(.mi-fruit) .mi-lv')).map(rect),placed=[],angles=[-110,-45,5,45,95];
+  var fruit=trees.map(function(el){var r=rect(el);return [r[0],r[1]-12,r[2]+10,r[3]]}),obstacles=fixed,placed=[],angles=[-110,-45,5,45,95];
   var overflow=[],liveW={};
   function wildOk(box){
     var ok=true;
@@ -6567,7 +6585,7 @@ function fitIslandItems(){
     else{overflow.push(el);delete FIT.w[wk]}
   });
   sc.querySelectorAll('.mi-sc').forEach(function(el){
-    var box=rect(el);if(!onRoad(box))return;
+    var box=rect(el);if(!onRoad(box)&&!fixed.some(function(a){return overlap(box,a,3)}))return;
     var best=null,dist=Infinity;
     for(var x=-72;x<=72;x+=8)for(var y=-72;y<=72;y+=8){
       var candidate=[box[0]+x,box[1]+y,box[2]+x,box[3]+y],score=x*x+y*y;
