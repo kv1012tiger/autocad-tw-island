@@ -1405,6 +1405,8 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 /* .mi-land 只是「活動範圍」（果樹、木材樹、寵物都排在這裡面，剛好縮在畫出來的草地內）；島的外形由 .mi-shape 這張 SVG 畫（跟資源島同一套畫法：不規則外緣、沙灘、土層、草地，邊緣一叢一叢的樹） */
 .mi-land{position:absolute;left:12%;right:12%;top:10%;bottom:13%;pointer-events:none}
 .mi-shape{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.mi-landscape{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.mi-scene > .mi-shape{z-index:-2}
 @media (max-width:560px){.mi-scene .mi-fields{left:43%;gap:4px}.mi-scene .mi-fields .mi-plot{width:42px}}
 .mi-dock{position:absolute;left:50%;bottom:6px;width:46px;height:132px;margin-left:-23px;border:3px solid #5f3d1c;border-radius:3px 3px 2px 2px;background:repeating-linear-gradient(0deg,#a8743a 0 15px,#6b4220 15px 17px);box-shadow:0 6px 8px rgba(0,0,0,.3)}
 .mi-dock::before,.mi-dock::after{content:'';position:absolute;bottom:-4px;width:8px;height:44px;background:#4a2f14;border-radius:2px}
@@ -5550,7 +5552,10 @@ function templeHTML(d){
   return '<div class="mi-temple'+(n?'':' dim')+(gold?' full':'')+'" data-info="temple" role="button" aria-label="五行神殿" title="五行神殿：看神獸、換神獸">'+o+'</svg><em>⛩️ 五行神殿'+((d.tl||1)>1?' Lv'+d.tl:'')+' '+n+' / 5</em></div>';
 }
 function sceneHTML(d){
-  var t=3,o='<div class="mi-sea"><div class="mi-scene xl'+(d.xl||1)+'"><div class="mi-land t3"></div>';
+  var xl=Number(d.xl);
+  if(xl!==2&&xl!==3&&xl!==4)xl=1;
+  var t=3,o='<div class="mi-sea"><div class="mi-scene xl'+xl+'"><div class="mi-land t3"></div>'+
+    '<img class="mi-landscape" src="island-terrain-lv'+xl+'.webp" alt="" decoding="async" draggable="false">';
   var cpl=twcPendL(d);if(cpl.length)o+='<button type="button" class="twc-flag new" data-twcclaim="'+cpl[0]+'" aria-label="領取五行塔'+TWC_T[cpl[0]][2]+'認證">'+twcMedal(cpl[0])+'<em>🏅 點我領認證</em></button>';   /* v230 沒領的：發光跳動 */
   else if(d.twc&&TWC_T[d.twc])o+='<button type="button" class="twc-flag" data-twcshow="'+d.twc+'" aria-label="五行塔'+TWC_T[d.twc][2]+'認證">'+twcMedal(d.twc)+'<em>五行塔'+TWC_T[d.twc][2]+'認證</em></button>';   /* v192 小島上的認證旗 */   /* 陸地一律是整片大陸地（不再依等級由小變大） */
   if(t>=1)o+='<span class="mi-sc" data-tip="sc" data-tid="daisy" style="left:20%;top:80%;font-size:20px">🌼</span><span class="mi-sc" data-tip="sc" data-tid="grass" style="left:70%;top:82%;font-size:18px">🌿</span>';
@@ -6384,7 +6389,15 @@ function miBlob(x0,y0,x1,y1,seed,step,jit){
 }
 function miShape(sc){
   var w=sc.offsetWidth,h=sc.offsetHeight;if(!w||!h)return;
-  var old=sc.querySelector('.mi-shape');if(old)old.remove();
+  var old=sc.querySelector('.mi-shape'), landscape=sc.querySelector('.mi-landscape');
+  if(landscape&&landscape.naturalWidth){if(old)old.remove();return}
+  if(landscape){
+    landscape.onload=function(){var fallback=sc.querySelector('.mi-shape');if(fallback)fallback.remove()};
+    landscape.onerror=function(){landscape.hidden=true};
+    if(landscape.complete&&!landscape.naturalWidth)landscape.hidden=true;
+  }
+  if(old&&Number(old.getAttribute('width'))===w&&Number(old.getAttribute('height'))===h)return;
+  if(old)old.remove();
   var id=String(MI.fid||'me'),sd=3,i;for(i=0;i<id.length;i++)sd=(sd*31+id.charCodeAt(i))%97;sd+=3;
   var gx0=w*.065,gx1=w*.935,gy0=h*.055,gy1=h*.95,st=Math.max(60,w/6),jit=Math.max(12,w/32),tr='#2a8030',lf='#9be36b';
   var o='<svg class="mi-shape" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+
