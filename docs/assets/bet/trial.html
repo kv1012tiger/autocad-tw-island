@@ -470,7 +470,7 @@ function resultHtml(){
 }
 /* 每種題型的所有題目（t 題目、a 答案、L＋ai 從哪個清單找錯誤選項、o 固定的錯誤選項） */
 function cands(kd){
-  function by(list,qi,ai,fmt){return list.map(function(x){return {t:fmt(x[qi]),a:x[ai],L:list,ai:ai}})}
+  function by(list,qi,ai,fmt){var yi=list===FK||list===CK?0:1;return list.map(function(x){return {t:fmt(x[qi]),a:x[ai],L:list,ai:ai,y:x[yi]}})}   /* v283 y＝這題考的是哪個指令／按鍵 */
   if(kd==='desc')return by(Q,0,1,function(t){return '「'+t+'」是哪個指令？'});
   if(kd==='alias')return by(AL,0,1,function(t){return '快捷鍵「'+t+'」是哪個指令？'});
   if(kd==='rev')return by(Q,1,0,function(t){return '指令「'+t+'」是做什麼的？'});
@@ -494,6 +494,7 @@ function seenAdd(ts){var o=seenObj();o.k=o.k.concat(ts);seenPut(o)}
 function seenWrong(tx,bad){var o=seenObj();o.w=o.w.filter(function(x){return x!==tx});if(bad)o.w.push(tx);seenPut(o)}
 function quizFlag(b){try{window.top.__aicQuiz=!!b}catch(e){}}   /* v129 告訴上層：作答中先不要跳訊息 */
 addEventListener('pagehide',function(){quizFlag(false)});
+function tells(x,c){return x.a.length>2&&c.t.indexOf(x.a)>=0}   /* v283 c 的題目裡就寫著 x 的答案 */
 function startGame(){quizFlag(true);
   if(isFull())return render();
   var d=diff(),Dd=DIFF[d],so=seenObj(),qs=[],pools={},cyc=false;
@@ -507,9 +508,9 @@ function startGame(){quizFlag(true);
   var kinds=sh4(Dd.kinds),guard=0;
   while(qs.length<8&&guard++<300){
     var c=pools[kinds[guard%kinds.length]].shift();if(!c)continue;
-    if(qs.some(function(x){return x.t===c.t||x.a===c.a}))continue;   /* 同一回不出同一個答案 */
+    if(qs.some(function(x){return x.t===c.t||x.a===c.a||(c.y&&x.y===c.y)||tells(x,c)||tells(c,x)}))continue;   /* 同一回不出同一個答案；v283 同一個指令／按鍵也只考一次（正著問、反過來問會互相洩漏答案） */
     var w=c.o?c.o.slice():sh4(c.L.map(function(x){return x[c.ai]}).filter(function(v,i,arr){return v!==c.a&&arr.indexOf(v)===i})).slice(0,3);
-    qs.push({t:c.t,a:c.a,o:sh4(w.concat([c.a]))});
+    qs.push({t:c.t,a:c.a,y:c.y,o:sh4(w.concat([c.a]))});
   }
   game={qs:qs,i:0,right:0,done:false,lock:false,d:d,sec:Dd.sec,id:nid(),ready:true};drawReady();
 }

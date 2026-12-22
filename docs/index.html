@@ -158,6 +158,22 @@ html.night .spot .isle::after{content:"";position:absolute;inset:8% 8% 14%;z-ind
 @keyframes ntTw{0%{opacity:.75}50%{opacity:1}100%{opacity:.85}}
 html.night .spot .tag{box-shadow:0 0 12px rgba(255,190,90,.55)}
 @media (prefers-reduced-motion:reduce){html.night .spot .isle::before,html.night .spot .isle::after{animation:none!important}}
+/* v283 我的小島、參觀小島的晚上（跟大海地圖同一個 html.night）：島和海變暗、建築亮燈；全部是固定畫面，沒有動畫；會走動的寵物不加濾鏡，免得手機變卡 */
+html.night .mi-sea{background:radial-gradient(ellipse at 50% 100%,#0e3f6b,#061c38 75%)}
+html.night .mi-scene::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 62% 45%,rgba(8,30,112,.5),rgba(4,14,66,.7))}
+html.night .mi-house::before,html.night .mi-temple::before,html.night .mi-fac::before,html.night .mi-deco[data-dfx="tower"]::before{content:"";position:absolute;left:50%;top:50%;width:190%;height:150%;transform:translate(-50%,-46%);pointer-events:none;background:radial-gradient(closest-side,rgba(255,212,112,.8),rgba(255,174,66,.36) 52%,rgba(255,160,50,0))}
+html.night .mi-fac::before,html.night .mi-deco[data-dfx="tower"]::before{z-index:-1}
+html.night .mi-house span svg,html.night .mi-fac .fac-svg:not(.max),html.night .mi-deco>.isl-art{filter:brightness(.84) saturate(.92)}
+html.night .mi-fac .fac-svg.max{filter:brightness(.84) saturate(.92) drop-shadow(0 0 6px rgba(253,224,71,.7))}
+html.night .mi-temple svg{filter:brightness(.88) drop-shadow(0 6px 5px rgba(0,0,0,.35))}
+html.night .mi-temple.full svg{filter:brightness(.9) drop-shadow(0 0 14px #ffd54f)}
+html.night .mi-scene svg :is([fill="#fde68a"],[fill="#fcd34d"],[fill="#fff3c4"],[fill="#9fd6f5"],[fill="#bfdbfe"],[fill="#38a3dc"],[fill="#1f6fa8"],[fill="#fdba74"],[fill="#a8ddf8"]),html.night .mi-house svg :is([fill="#334155"],[fill="#1e293b"],[fill="#4c3a63"]){fill:#ffee9c}
+html.night .mi-fruit,html.night .mi-wild,html.night .mi-gd,html.night .mi-mon{filter:brightness(.8) saturate(.9) drop-shadow(0 4px 3px rgba(0,0,0,.35))}
+html.night .mi-wild.grow{filter:brightness(1.05) saturate(.7)}
+html.night :is(.mi-fruit .mi-fr,.mi-mon .mi-lv){filter:brightness(1.25) saturate(1.1)}
+html.night .mi-plot{background:repeating-linear-gradient(0deg,#54341d 0 6px,#643f22 6px 12px)}
+html.night .mi-ship svg{filter:brightness(.85) drop-shadow(0 6px 4px rgba(0,0,0,.28))}
+html.night .mi-dock{filter:brightness(.72)}
 .spot{position:absolute;left:0;top:0;z-index:2;width:var(--w);transform:translate(-50%,-50%);background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;-webkit-tap-highlight-color:transparent}
 .isle{position:relative;width:100%;aspect-ratio:1.4/1;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .spot:hover .isle,.spot:focus-visible .isle{transform:translateY(-5px) scale(1.06)}
@@ -4045,7 +4061,7 @@ function betXtra(bet,wait){var t=wait||0,one=function(f){setTimeout(f,t+1600);t+
   if(bet.xshard){xshToast(bet.xshard,t+1600);t+=2600}return t}
 function betStatus(k){var owner=COINS.get().code;COINS.api(k==='slot'?{a:'betstatus',sv:3}:{a:'betstatus'}).then(function(j){if(COINS.get().code===owner&&j&&j.ok&&j.betstats){if(Array.isArray(j.nx))sqTake(j);else BET.slot.left=Math.max(0,j.betstats.slot-sqList().length);BET.rps.left=j.betstats.rps;BET.rps.rs=j.betstats.rs||0;if(V.t===k)betDraw(k)}}).catch(function(){if(V.t===k)toast('⚠️ 暫時無法讀取今日次數')})}
 /* 畫面在 iframe（assets/bet/slot.html、rps.html）裡：拉霸機台、海盜船長猜拳。輸贏與派彩仍由伺服器決定，iframe 透過 window.AIKB_BET 呼叫這裡 */
-var BET_V='2026121701',GACHA_V='2026122004',TRIAL_V='2026122004';
+var BET_V='2026121701',GACHA_V='2026122004',TRIAL_V='2026122201';
 /* 扭蛋島：頁面在 assets/bet/gacha.html（iframe），結果由後台 gacha 決定；網路斷掉時同一個 id 重送，不會重複扣 */
 var GA={owner:null,left:null,bonus:0,log:[],pend:null,err:false};
 function gaKey(){return 'aikb-gacha-pend-'+(COINS.get().code||'')}
