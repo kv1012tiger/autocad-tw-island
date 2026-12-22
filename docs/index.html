@@ -245,7 +245,7 @@ body.bq-full #bqF{position:fixed!important;left:0;top:0;width:100vw!important;he
 .p-body.swap{animation:swapIn .4s cubic-bezier(.2,.8,.2,1)}
 @keyframes swapIn{from{opacity:0;transform:translateX(var(--dir,24px))}to{opacity:1;transform:none}}
 .p-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(2,30,44,.6)}
-.p-foot .btn{padding:11px 18px;font-size:14.5px}
+.p-foot .btn,.btn.scene-return{padding:11px 18px;font-size:14.5px}
 /* 問答島、物資島、主題小屋：底部按鈕改成懸浮（沒有底部列背景），內容往下多留空白不被擋住 */
 .panel .p-foot{position:absolute;left:0;right:0;bottom:0;z-index:5;border-top:0;background:none;padding:12px 16px calc(16px + env(safe-area-inset-bottom));pointer-events:none}
 .panel .p-foot .btn{pointer-events:auto;box-shadow:0 6px 18px rgba(0,0,0,.5)}
@@ -431,7 +431,7 @@ body.bq-full #bqF{position:fixed!important;left:0;top:0;width:100vw!important;he
   .steps{grid-template-columns:1fr 1fr}
   .vids{grid-template-columns:1fr}
   .links{grid-template-columns:1fr}
-  .p-foot .btn{padding:10px 14px;font-size:14px}
+  .p-foot .btn,.btn.scene-return{padding:10px 14px;font-size:14px}
   .p-dots i{width:6px;height:6px}
   .p-dots i.on{width:14px}
   .moon{width:90px;height:90px;top:70px}
@@ -508,7 +508,7 @@ body{font-size:18px}
 .unit summary b{font-size:18.5px}
 .unit summary small{font-size:15px}
 .bio{font-size:18px}
-.p-foot .btn{font-size:16px}
+.p-foot .btn,.btn.scene-return{font-size:16px}
 .res-row{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .res-row b{flex:none;font-size:16px;color:var(--gold)}
 .res-row span{font-size:30px;letter-spacing:.12em;line-height:1.1}
@@ -565,7 +565,7 @@ body{background:linear-gradient(180deg,#0e86a8 0%,#0a5f80 32%,#074560 68%,#05304
   .spot .cnt{font-size:16.5px}
   .mdeco{font-size:28px}
   .boat span{width:58px}
-  .p-foot .btn{font-size:15px}
+  .p-foot .btn,.btn.scene-return{font-size:15px}
 }
 
 /* 大海地圖與島上場景 */
@@ -736,6 +736,7 @@ html:not(.hud-full) .hud:not(.mini){box-shadow:0 8px 24px rgba(0,30,50,.4)}
 .scene{position:fixed;left:0;right:0;top:var(--hud,60px);bottom:0;z-index:70;overflow-y:auto;background:linear-gradient(180deg,#2cc2cf,#139bb8);overscroll-behavior:contain}
 .scene-bar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:12px;padding:8px 12px;background:rgba(3,42,60,.92);border-bottom:2px solid var(--c,#ffd166)}
 .scene-bar .btn{flex:none}
+.btn.scene-return{background:rgba(3,38,54,.95);border:1.5px solid rgba(255,255,255,.4);box-shadow:0 6px 18px rgba(0,0,0,.5)}   /* v289 和其他島左下的「← 回地圖」同樣大小、顏色 */
 .scene-return{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5}
 .scene-t{min-width:0}
 .scene-t b{display:block;font-size:22px;line-height:1.25}
@@ -1850,7 +1851,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 <header class="hud mini" id="hud">
   <button class="htog" id="hudTog" type="button" aria-label="打開選單" aria-haspopup="dialog" aria-expanded="false"><span class="gear" aria-hidden="true">⚙️</span><span class="hc">🪙 <b id="htogN">0</b></span><span class="hb-dot p" id="htogDot" hidden></span></button>
   <a class="logo" href="#"><span>🏝️</span>論壇資源島</a>
-  <div class="scene-bar" id="sceneBar"><button class="btn btn-primary btn-sm" id="sceneBack" type="button" aria-label="回大海">⛵<span class="tx"> 回大海</span></button><div class="scene-t"><b id="sceneName"></b><small id="sceneSub"></small></div><div class="acts"><button class="act" id="sceneShare" type="button" aria-label="分享這座島">🔗<span class="tx"> 分享</span></button><button class="act" id="sceneFav" type="button" aria-label="收藏這座島"></button></div></div>
+  <div class="scene-bar" id="sceneBar"><button class="btn btn-primary btn-sm" id="sceneBack" type="button" aria-label="回地圖">⛵<span class="tx"> 回地圖</span></button><div class="scene-t"><b id="sceneName"></b><small id="sceneSub"></small></div><div class="acts"><button class="act" id="sceneShare" type="button" aria-label="分享這座島">🔗<span class="tx"> 分享</span></button><button class="act" id="sceneFav" type="button" aria-label="收藏這座島"></button></div></div>
   <button class="candy" id="candyBtn" type="button" aria-label="金幣收集進度">🪙 <b id="candyN">0</b></button>
   <button class="hb" id="hudGear" type="button" aria-label="打開選單" aria-haspopup="dialog">⚙️<span class="hb-dot p" id="gearDot" hidden></span></button>
 </header>
@@ -1936,7 +1937,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
   <div class="scene-mem" id="sceneMem" hidden><div class="gdb"><b>👑 付費會員專區</b><p>這座島的附件限付費會員下載，不扣金幣。有需求請用 LINE@ 與官方聯繫。</p><a class="btn btn-line btn-sm" id="sceneMemGo" target="_blank" rel="noopener">💬 LINE@ 聯繫官方 ↗</a></div></div>
   <div class="scene-jump" id="sceneJump"><button class="btn btn-ghost btn-sm" type="button">🐲 神獸守護 ↓</button></div>
   <div class="land" id="land"></div>
-  <button class="btn btn-primary scene-return" id="sceneBackBottom" type="button">← 回大海</button>
+  <button class="btn btn-ghost scene-return" id="sceneBackBottom" type="button">← 回地圖</button>
 </div>
 
 <div class="reader" id="reader" hidden>
@@ -3465,7 +3466,7 @@ function renderRes(n){
     '<div id="rsVis"></div>'+   /* 物資島：造訪紀錄放在採集區下面，背包移到最上面 */
     '<div class="p-sec"><h4>物資島規則</h4>'+moreBox('res',R.rk==='gold'?'💡 挖到直接得 🪙・一回合挖 3 次，休息 60 分鐘再挖・挑 ★★★ 的島最划算':'💡 一回合採 8 次，休息 30 分鐘再採・挑 ★★★ 的島最划算・有機會撿到 💎','<ul class="notes"><li>'+rsTip(R)+'太慢會失敗，不扣次數。</li>'+(RS_G[R.rk]?'<li>✨ <b>完美</b>：'+(R.rk==='iron'?'每一下都敲在金色正中間':'3 秒內完成')+'，'+(R.rk==='gold'?'多挖 1 枚金幣':'這次物資 ×1.5（至少多 2 個），還有機會撿到 💎')+'。</li>':'')+''+(R.rk==='gold'?'<li>🪙 金礦島：每座全島有 23 枚金幣，大家一起搶；<b>每 6 小時補滿一次</b>（台北時間 0、6、12、18 點）。</li><li>每人每座金礦<b>一回合挖 3 次</b>（每次 '+R.lo+'～'+R.hi+' 枚，★★★ 時最多 3 枚、★ 時只有 1 枚），挖完<b>休息 60 分鐘</b>就能再挖下一回合；4 座金礦分散在地圖各處。</li><li>金礦裡沒有鑽石，挖到的金幣直接加進你的錢包。</li><li>⭐ 每 1～3 分鐘隨機換一批資源多寡：★★★ 拿得多、★★ 照平常、★ 拿得少。島上的星星和這頁上方都看得到，挑 ★★★ 的島去採最划算。</li>':'<li>每座物資島的總量隨機（90～240 份），大家一起採；<b>每 3 小時補滿一次</b>（台北時間 0、3、6…21 點）。</li><li>每人每座島<b>一回合採 8 次</b>，採完<b>休息 30 分鐘</b>就能再採下一回合；這座島每次 '+R.lo+'～'+R.hi+' 個，採完要等 '+R.gap+' 秒才能再採（每座島的秒數和數量都不一樣，30～120 秒）。</li><li>💎 每座島平均每天藏 1 顆鑽石（補貨時隨機放進去），採集時有機會撿到，被撿走就沒了。</li><li>⭐ 每 1～3 分鐘隨機換一批資源多寡：★★★ 拿得多、★★ 照平常、★ 拿得少。島上的星星和這頁上方都看得到，挑 ★★★ 的島去採最划算。</li>')+'<li>🏪 兌換所：10 個同種物資換 1 枚金幣（每天 3 次）、1 顆鑽石換 10 枚金幣（另外每天 3 次）。</li><li>🏆 物資排行榜看累計採集量，兌換和送禮不會掉名次。</li></ul>')+'</div>';
   $('pStep').textContent=R.e+' 物資島';
-  footSimple('← 回大海','');
+  footSimple('← 回地圖','');
   resBag();resStock();rsGameInit(R);
   var my=++RS.seq,w=COINS.get();
   (w.code?COINS.api({a:'isles',isle:R.id}):COINS.call({a:'isles'})).then(function(j){if(j&&j.nx!=null&&j.nxi)RS.nx[j.nxi]=j.nx;if(my===RS.seq&&j&&j.isles){setSt(j.isles);resStock()}}).catch(function(){if(my===RS.seq&&$('rsStock'))$('rsStock').textContent='⚠️ 暫時連不上物資島，請稍後再試'});
@@ -3773,7 +3774,7 @@ function gqzRun(R,z,armP,n0){
   function send(ans){if(done)return;done=true;clearInterval(tm);var te=$('gzT');if(te)te.style.visibility='hidden';
     var labs=ov.querySelectorAll('[data-gz]'),ca=-1;for(var i=0;i<z.o.length;i++)if(gqzH(z.id,i)===z.h)ca=i;
     labs.forEach(function(l){l.style.pointerEvents='none'});if(ans!=='')labs[ans].classList.add('sel');
-    var rb=$('gzR'),ok=ans!==''&&ans===ca;ov.querySelector('[data-gzx]').textContent='← 回大海';   /* v138 答完直接回大海 */
+    var rb=$('gzR'),ok=ans!==''&&ans===ca;ov.querySelector('[data-gzx]').textContent='← 回地圖';   /* v138 答完直接回大海 */
     if(labs[ca])labs[ca].classList.add('ok');if(ans!==''&&ans!==ca)labs[ans].classList.add('ng');
     var why=z.w?'<div class="ans">💡 '+esc(z.w)+'</div>':'';
     var est=0,toks=[],k=R.rk;
