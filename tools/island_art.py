@@ -295,39 +295,41 @@ def fountain():
     return g.svg()
 
 def tower():
-    # 鋼鐵瞭望塔（用鐵礦蓋的）：四支鋼柱加交叉斜撐、鋼板平台和護欄、亮燈的玻璃塔頂、鐵皮屋頂和旗子（48×72）
-    g=G(24,54);st='#26323f';L,D,T='#aebccb','#6b7c8f','#d6e0ea'
-    g.poly([(-13,-11,0),(15,-11,0),(15,15,0),(-13,15,0)],'#10240c',op=.22)
-    g.box(-11,-11,0,11,11,3.6,'#8e9baa','#5d6b7b','#b9c5d1',st,1.2)
-    w=lambda z:8.8-2.6*(z-3.6)/26.4
-    Z=[3.6,17.6,30]
-    def bar(q,c,k): g.lines(q,st,k+1.5);g.lines(q,c,k)
-    # 後面兩側的斜撐和鋼柱（較暗）
-    for a,b in zip(Z,Z[1:]):
-        v=w(b);bar([[(-v,-v,b),(v,-v,b)],[(-v,-v,b),(-v,v,b)]],'#4b5a6b',.8)
-    bar([[(-w(3.6),-w(3.6),3.6),(-w(30),-w(30),30)]],'#4b5a6b',1.6)
-    # 中間的爬梯井
-    g.box(-2.6,-2.6,3.6,2.6,2.6,30,'#8494a6','#56667a','#8494a6',st,.9)
-    g.lines([[(-2.6,2.6,z),(2.6,2.6,z)] for z in range(6,30,3)]+[[(2.6,2.6,z),(2.6,-2.6,z)] for z in range(6,30,3)],'#3b4a5b',.8)
-    # 前面兩側：交叉斜撐、橫樑、鋼柱
-    for a,b in zip(Z,Z[1:]):
-        u,v=w(a),w(b)
-        bar([[(-u,u,a),(v,v,b)],[(u,u,a),(-v,v,b)]],L,1.1);bar([[(u,u,a),(v,-v,b)],[(u,-u,a),(v,v,b)]],D,1.1)
-        bar([[(-v,v,b),(v,v,b)]],L,1.3);bar([[(v,v,b),(v,-v,b)]],D,1.3)
-    a,b=w(3.6),w(30)
-    bar([[(-a,a,3.6),(-b,b,30)]],T,2.1);bar([[(a,-a,3.6),(b,-b,30)]],D,2.1);bar([[(a,a,3.6),(b,b,30)]],T,2.5)
-    # 鋼板平台和鉚釘
-    g.box(-10,-10,30,10,10,33,L,D,T,st,1.2)
-    for q in (-7.5,-2.5,2.5,7.5): g.ell((q,10,31.5),.55,.55,'#3b4a5b');g.ell((10,q,31.5),.55,.55,'#26323f')
-    # 亮燈的玻璃塔頂，鋼框
-    g.box(-5.8,-5.8,33,5.8,5.8,43,'#ffe9a3','#fbbf24','#fde68a',st,1.2)
-    g.lines([[(0,5.8,33),(0,5.8,43)],[(5.8,0,33),(5.8,0,43)]],st,1.1)
-    rl=[]
-    for q in (-10,-3.4,3.4,10): rl+=[[(q,10,33),(q,10,37.4)],[(10,q,33),(10,q,37.4)]]
-    rl+=[[(-10,10,37.4),(10,10,37.4)],[(10,10,37.4),(10,-10,37.4)]]
-    g.lines(rl,st,2.2);g.lines(rl,'#e3ebf3',1)
-    hip(g,-8.6,-8.6,8.6,8.6,42.6,52,8.6,'#7f93a8','#4d6075','#4d6075',st,1.2,line='#3b4a5b')
-    a,b=g.p(0,0,52);g.raw('<path d="M%.1f %.1fv-10" stroke="#26323f" stroke-width="1.300" stroke-linecap="round"/><path d="M%.1f %.1fq4-1.500 8 0-1.500 2 0 4.400-4-1.400-8 0z" fill="#ef4444" stroke="#991b1b" stroke-width=".8" stroke-linejoin="round"/>'%(a,b,a+.4,b-9.8))
+    # 紅白鐵塔（跟選單的 🗼 同一種樣子）：四腳外張、底部拱形、白色瞭望台、紅白相間的上段和天線（48×78）
+    import math
+    g=G(24,55);st='#7a1212';RL,RD='#f0413a','#b81f22';WL,WD='#ffffff','#cfd6df'
+    g.poly([(-15,-13,0),(17,-13,0),(17,17,0),(-15,17,0)],'#10240c',op=.22)
+    P=[(0,13),(5,10.2),(11,7.7),(18,5.7),(26,4.3),(30,3.5),(36,2.8),(42,2.2),(47,1.7)]
+    def w(z):
+        for (a,u),(b,v) in zip(P,P[1:]):
+            if z<=b: return u+(v-u)*(z-a)/float(b-a)
+        return P[-1][1]
+    F={'l':lambda q,z:(q*w(z),w(z),z),'r':lambda q,z:(w(z),-q*w(z),z),'bl':lambda q,z:(-w(z),q*w(z),z),'br':lambda q,z:(q*w(z),-w(z),z)}
+    # 底段：左右兩腳加拱形開口
+    def base(f,c,e):
+        q=F[f];o=[(-1,0),(-1,5),(-1,11),(-1,13),(1,13),(1,11),(1,5),(1,0),(.62,0)]+[(.62*math.cos(t*math.pi/8),8.6*math.sin(t*math.pi/8)) for t in range(1,8)]+[(-.62,0)]
+        g.poly([q(*k) for k in o],c,e,1.1)
+    base('bl','#8f1719','#5f0d0d');base('br','#7d1214','#5f0d0d')
+    def seg(z0,z1,l,d):
+        g.poly([F['l'](-1,z0),F['l'](1,z0),F['l'](1,z1),F['l'](-1,z1)],l,st,1);g.poly([F['r'](-1,z0),F['r'](1,z0),F['r'](1,z1),F['r'](-1,z1)],d,st,1)
+    def X(z0,z1,l,d,k=.9):
+        for f,c in (('l',l),('r',d)): g.lines([[F[f](-.86,z0),F[f](.86,z1)],[F[f](.86,z0),F[f](-.86,z1)]],c,k)
+    base('l',RL,st);base('r',RD,st)
+    seg(13,18.5,RL,RD);seg(18.5,25,RL,RD)
+    X(13.4,18.2,'#ffc2b8','#f0807a');X(19,24.6,'#ffc2b8','#f0807a')
+    # 主瞭望台：白色平台、一圈亮燈的玻璃窗
+    def deck(r,z,h,win=True):
+        g.box(-r,-r,z,r,r,z+h,WL,WD,'#eef2f6',st,1.1)
+        if win:
+            m=z+h*.32;n=z+h*.76
+            g.poly([(-r+.7,r,m),(r-.7,r,m),(r-.7,r,n),(-r+.7,r,n)],'#38a3dc');g.poly([(r,r-.7,m),(r,-r+.7,m),(r,-r+.7,n),(r,r-.7,n)],'#1f6fa8')
+    deck(6.4,25,5.4)
+    # 上段：紅白相間
+    for k,(a,b) in enumerate(zip((30.4,34.2,38,41.8),(34.2,38,41.8,45.4))): seg(a,b,*((RL,RD) if k%2==0 else (WL,WD)))
+    deck(3,45.4,3,False)
+    # 天線：紅、白、紅，頂端亮燈
+    a,b=g.p(0,0,48.4)
+    g.raw('<path d="M%.1f %.1fV-6" stroke="#7a1212" stroke-width="3.400" stroke-linecap="round"/><path d="M%.1f %.1fV-6" stroke="#f0413a" stroke-width="1.900" stroke-linecap="round"/><path d="M%.1f %.1fv-4" stroke="#fff" stroke-width="1.900"/><circle cx="%.1f" cy="-7" r="1.500" fill="#fde047" stroke="#7a1212" stroke-width=".8"/>'%(a,b,a,b,a,b-4,a))
     return g.svg('0 -10 48 78',' class="isl-art" style="overflow:visible"')
 
 HC=' class="isl-art" style="overflow:visible"'
