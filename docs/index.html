@@ -582,9 +582,10 @@ body{overflow:hidden;background:#1581bd}
 .bnt-t{display:inline-block;padding-left:100%;animation:bntRun var(--d,14s) linear infinite}
 .bnt-t i{font-style:normal;margin-right:36px}
 .bnt-t b{color:#ffe082}
+.bnt-t .iv31{color:#ffd54f;font-weight:900}.bnt-t .iv31 b{color:#fff3c4}.bn31{padding:1px 7px;border-radius:999px;background:linear-gradient(90deg,#ffd54f,#ff9d2e);color:#5b2100!important}
 @keyframes bntRun{to{transform:translateX(-100%)}}
 @keyframes bntGlow{50%{box-shadow:0 0 10px #ffd54f}}
-.bn-list{display:grid;gap:6px}.bn-list div{padding:8px 12px;border-radius:12px;background:rgba(255,215,0,.12);border:1px solid rgba(255,215,0,.35);font-size:14px}.bn-list small{opacity:.7;margin-left:6px}
+.bn-list{display:grid;gap:6px}.bn-list div{padding:8px 12px;border-radius:12px;background:rgba(255,215,0,.12);border:1px solid rgba(255,215,0,.35);font-size:14px}.bn-list small{opacity:.7;margin-left:6px}.bn-list .iv31{background:rgba(255,193,7,.26);border:2px solid #ffd54f;font-weight:700}
 @media (prefers-reduced-motion:reduce){.bnt-t{animation-duration:calc(var(--d,14s) * 2)}}
 .world.drag{cursor:grabbing;user-select:none}
 .map{margin:0;max-width:none;border:0;border-radius:0;box-shadow:none;background:radial-gradient(38% 30% at 30% 30%,rgba(86,205,235,.55),transparent 70%),radial-gradient(42% 34% at 72% 62%,rgba(86,205,235,.5),transparent 70%),radial-gradient(34% 26% at 62% 18%,rgba(40,130,205,.6),transparent 70%),linear-gradient(160deg,#1b8fd0,#0f6fb4 55%,#1b86c6)}
@@ -7274,6 +7275,7 @@ var BN_NEW_UNTIL=Date.UTC(2026,11,14),BN_NEW='🆕「📚 指令百科島」能�
 var BN={list:[],sig:null},BN_IC={dragon:'💧',phoenix:'🔥',qilin:'🌿',tiger:'✨',tortoise:'🪨'};
 function bnAgo(t){var m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'剛剛':m<60?m+' 分鐘前':Math.floor(m/60)+' 小時前'}
 function bnLine(x){if(x.b==='cw')return '船長 <b>'+esc(x.nick)+'</b> 在 📚 指令百科島'+(x.src==='cw1'?'拿下<b>第 1 名</b> 👑':'擠進<b>前 10 名</b> 🏆')+'！';   /* v116 */
+  if(x.iv>=31)return '🌟 船長 <b>'+esc(x.nick)+'</b> '+(x.src==='trial'?'在試煉島召喚出':x.src==='gacha'?'在扭蛋島抽到':x.src==='banqi'?'在暗棋島贏到':'得到')+' <b class="bn31">IV 31 滿分</b> '+beastIcon(x.b,x)+'<b>'+esc(x.name)+'</b>！天生資質最高';   /* v286 IV 31 特別喜報 */
   return '船長 <b>'+esc(x.nick)+'</b> '+(x.src==='trial'?'在試煉島召喚成功':x.src==='gacha'?'在扭蛋島抽到':x.src==='banqi'?'在暗棋島贏到':'得到')+' '+beastIcon(x.b,x)+'<b>'+esc(x.name)+'</b>！'}
 function bnSet(list){
   if(!Array.isArray(list))return;
@@ -7283,17 +7285,18 @@ function bnSet(list){
   var closedT=0;try{closedT=+localStorage.getItem('aikb-bn-closed')||0}catch(e){}
   var ann=Date.now()<BN_NEW_UNTIL;try{if(localStorage.getItem('aikb-bn-new88'))ann=false}catch(e){}   /* v83 新玩法公告：兩週內固定排在跑馬燈第一則，按 ✕ 就不再出現 */
   if(!ann&&(!list.length||list[0].t<=closedT)){el.hidden=true;return}   /* 船長按了 ✕：同一批喜報不再顯示，有更新的才出現 */
-  var shown=list.length&&list[0].t>closedT?list:[];
-  tx.innerHTML=(ann?'<i data-bnann>'+BN_NEW+'</i>':'')+shown.map(function(x){return '<i>'+bnLine(x)+' <small>'+bnAgo(x.t)+'</small></i>'}).join('');
+  var shown=list.length&&list[0].t>closedT?list.filter(function(x){return x.iv>=31}).concat(list.filter(function(x){return !(x.iv>=31)})):[];   /* v286 IV 31 的排最前面 */
+  tx.innerHTML=(ann?'<i data-bnann>'+BN_NEW+'</i>':'')+shown.map(function(x){return '<i'+(x.iv>=31?' class="iv31"':'')+'>'+bnLine(x)+' <small>'+bnAgo(x.t)+'</small></i>'}).join('');
   tx.style.setProperty('--d',Math.max(10,Math.min(60,(shown.length+(ann?2:0))*9))+'s');
   el.hidden=false;
   /* 有新的喜報（不是自己抽的）就跳一次提示 */
   var top=list[0],seen=0;try{seen=+localStorage.getItem('aikb-bn-seen')||0}catch(e){}
-  if(top.t>seen){try{localStorage.setItem('aikb-bn-seen',top.t)}catch(e){}
-    if(seen&&top.nick!==COINS.get().nick)toast(top.b==='cw'?'🎉 船長 '+top.nick+(top.src==='cw1'?' 拿下指令百科島第 1 名！':' 擠進指令百科島前 10 名！'):'🎉 船長 '+top.nick+' 抽到 '+(BN_IC[top.b]||'🐲')+top.name+'！')}
+  if(top&&top.t>seen){try{localStorage.setItem('aikb-bn-seen',top.t)}catch(e){}
+    var hi=list.filter(function(x){return x.iv>=31&&x.t>seen&&x.nick!==COINS.get().nick})[0];if(hi)top=hi;   /* v286 同時有好幾則新的，先說 IV 31 的 */
+    if(seen&&top.nick!==COINS.get().nick)toast(top.b==='cw'?'🎉 船長 '+top.nick+(top.src==='cw1'?' 拿下指令百科島第 1 名！':' 擠進指令百科島前 10 名！'):top.iv>=31?'🌟 船長 '+top.nick+(top.src==='trial'?' 召喚出':' 得到')+' IV 31 滿分'+(BN_IC[top.b]||'🐲')+top.name+'！':'🎉 船長 '+top.nick+' 抽到 '+(BN_IC[top.b]||'🐲')+top.name+'！')}
   if(V&&V.t==='gacha'&&$('bnList'))$('bnList').innerHTML=bnListHTML();
 }
-function bnListHTML(){return BN.list.length?BN.list.map(function(x){return '<div>🎉 '+bnLine(x)+'<small>'+bnAgo(x.t)+'</small></div>'}).join(''):'<p>最近 24 小時還沒有人得到神獸，搶第一個！</p>'}
+function bnListHTML(){return BN.list.length?BN.list.map(function(x){return '<div'+(x.iv>=31?' class="iv31">':'>🎉 ')+bnLine(x)+'<small>'+bnAgo(x.t)+'</small></div>'}).join(''):'<p>最近 24 小時還沒有人得到神獸，搶第一個！</p>'}
 /* 最後一次實際操作（點擊、觸控、按鍵、捲動）的時間：用來判斷「在線」 */
 var LAST_ACT=Date.now();['pointerdown','keydown','wheel','touchstart','scroll'].forEach(function(ev){addEventListener(ev,function(){var was=LAST_ACT;LAST_ACT=Date.now();
   /* v101 閒置超過 4 分鐘後回來、地圖上有寶箱：馬上回報在線，開寶箱時後台就不用再多問一次 */

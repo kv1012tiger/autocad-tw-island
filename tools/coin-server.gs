@@ -99,7 +99,7 @@ function gachaGive_(r, gIsle, src, cost) {
     var bk=BEASTS[Math.floor(Math.random()*BEASTS.length)];gr.b=bk;gr.name=ANIMALS[bk].name;gr.el=ANIMALS[bk].beast;
     var giv=ivRoll_(),gw=beastGive_(gIsle,bk,giv,0);gr.iv=giv;gr.where=gw;
     if (gw!=='pet') gr.dup=1;
-    bnewsAdd_(r[C.nick],bk,gr.dup,src);
+    bnewsAdd_(r[C.nick],bk,gr.dup,src,giv);
   }
   else if (pick[0]==='shard'){var gsb=btOf_(gIsle),gsk=BEASTS[Math.floor(Math.random()*BEASTS.length)],gsp=partRoll_();gsb.sh[gsk+'.'+gsp]=num_(gsb.sh[gsk+'.'+gsp])+1;gr.b=gsk;gr.part=gsp;gr.name=ANIMALS[gsk].name;gr.el=ANIMALS[gsk].beast;}
   else if (pick[0]==='bfruit'){var gfb=btOf_(gIsle);gfb.fr+=pick[1];}
@@ -1050,7 +1050,8 @@ function twKeep_(o, k, lost) {
   t.hc[k] = lost - (mx - h);
 }
 /* 喜報跑馬燈：船長得到神獸就記一筆（工作表「喜報」），地圖與扭蛋島顯示最近 24 小時、最多 10 則；v70 多記「來源」：gacha＝扭蛋島、trial＝試煉島召喚 */
-var BN_HEAD = ['時間', '暱稱', '神獸', '收藏', '來源'], BN_KEEP = 10, BN_HOURS = 24;
+var BN_HEAD = ['時間', '暱稱', '神獸', '收藏', '來源', 'IV'],   // v176 多記 IV：滿分 31 的在喜報特別標示（舊資料空白）
+     BN_KEEP = 10, BN_HOURS = 24;
 function bnews_() {
   var hit = cget_('bnews'); if (hit) return hit;
   var sh = sheet_('喜報', BN_HEAD), n = sh.getLastRow() - 1, out = [], since = Date.now() - BN_HOURS * 3600000;
@@ -1059,14 +1060,16 @@ function bnews_() {
     for (var x = v.length - 1; x >= 0 && out.length < BN_KEEP; x--) {
       var t = +new Date(v[x][0]), b = String(v[x][2]);
       if (!t || t < since || (!ANIMALS[b] && b !== 'cw')) continue;   // v116 cw＝能力試煉擠進前 10 名／拿下第 1 名
-      out.push({ t: t, nick: plain_(v[x][1]), b: b, name: b === 'cw' ? '能力試煉' : ANIMALS[b].name, dup: v[x][3] === '是' ? 1 : 0, src: String(v[x][4] || '') });
+      var bo = { t: t, nick: plain_(v[x][1]), b: b, name: b === 'cw' ? '能力試煉' : ANIMALS[b].name, dup: v[x][3] === '是' ? 1 : 0, src: String(v[x][4] || '') };
+      if (num_(v[x][5]) >= 31) bo.iv = 31;
+      out.push(bo);
     }
   }
   cput_('bnews', out, 300);
   return out;
 }
-function bnewsAdd_(nick, b, dup, src) {
-  sheet_('喜報', BN_HEAD).appendRow([new Date(), String(nick || '船長'), b, dup ? '是' : '', src || '']);
+function bnewsAdd_(nick, b, dup, src, iv) {
+  sheet_('喜報', BN_HEAD).appendRow([new Date(), String(nick || '船長'), b, dup ? '是' : '', src || '', iv == null ? '' : iv]);
   /* v67：新神獸住進小島時，官方自動在留言碼頭發一篇喜報（重複的不發） */
   if (!dup && ANIMALS[b]) { try {
     sheet_('留言板', M_HEAD).appendRow(['M' + Date.now().toString(36).toUpperCase() + 'BN', new Date(), '論壇資源島', 'SYSTEM', '🎉', '🎉 喜報：恭喜船長「' + plain_(nick || '船長') + '」得到五行神獸「' + ANIMALS[b].name + '」，已經住進小島、點亮五行神殿！大家也到 🐲 神獸試煉島、🎁 扭蛋島試試手氣吧～', '', '', '', '']);
@@ -1811,7 +1814,7 @@ function handle_(q) {
         if (!BT_PARTS.every(function(pp){return num_(fb.sh[fk+'.'+pp])>0})) return {ok:false,err:'noshard',p:me};
         BT_PARTS.forEach(function(pp){fb.sh[fk+'.'+pp]=num_(fb.sh[fk+'.'+pp])-1;if(!fb.sh[fk+'.'+pp])delete fb.sh[fk+'.'+pp]});
         var frate=Math.min(100,BT_FORGE+BT_PITY*num_(fb.pity[fk])), fwin=Math.random()*100<frate, fres={k:fk,name:ANIMALS[fk].name,rate:frate,win:fwin};
-        if (fwin) { fb.pity[fk]=0; var fd=Math.min(5,earnN_(fb)+1), fiv=ivTrial_(fd), fw=beastGive_(fI,fk,fiv,0); fb.earn[fk]=1; fres.iv=fiv; fres.d=fd; fres.floor=ivFloor_(fd); fres.where=fw; bnewsAdd_(r[C.nick],fk,fw!=='pet','trial'); }   // v78：IV 依難度保底、記成自己召喚的
+        if (fwin) { fb.pity[fk]=0; var fd=Math.min(5,earnN_(fb)+1), fiv=ivTrial_(fd), fw=beastGive_(fI,fk,fiv,0); fb.earn[fk]=1; fres.iv=fiv; fres.d=fd; fres.floor=ivFloor_(fd); fres.where=fw; bnewsAdd_(r[C.nick],fk,fw!=='pet','trial',fiv); }   // v78：IV 依難度保底、記成自己召喚的
         else { fb.pity[fk]=num_(fb.pity[fk])+1; fres.next=Math.min(100,BT_FORGE+BT_PITY*fb.pity[fk]); }
         fb.receipts.push({id:fxid,result:fres}); res.forge=fres;
       }
