@@ -1440,11 +1440,12 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
  .mi-scene .mi-lv{font-size:calc(10.5px*var(--k,1));padding-inline:calc(6px*var(--k,1))}.mi-scene .mi-fac .mi-lv,.mi-scene .mi-deco[data-dfx] .mi-lv{font-size:calc(10px*var(--k,1))}.mi-scene .mi-house em{font-size:calc(12px*var(--k,1))}}   /* v280 窄手機：名稱標籤跟著島寬縮小，不把別的東西擠開 */
 /* .mi-land 只是「活動範圍」（果樹、木材樹、寵物都排在這裡面，剛好縮在畫出來的草地內）；島的外形由 .mi-shape 這張 SVG 畫（跟資源島同一套畫法：不規則外緣、沙灘、土層、草地，邊緣一叢一叢的樹） */
 .mi-land{position:absolute;left:12%;right:12%;top:10%;bottom:13%;pointer-events:none}
-.mi-shape{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .mi-landscape{position:absolute;left:0;top:calc(-1*var(--ct));width:100%;height:calc(100% + var(--ct) + var(--cb));max-width:none;z-index:-1;pointer-events:none}
-.mi-scene > .mi-shape{z-index:-2}
-.mi-sea.mi-wait>*{visibility:hidden}
-.mi-sea.mi-wait::after{content:'🏝️ 小島載入中…';position:absolute;left:0;right:0;top:150px;text-align:center;color:#e8f7ff;font-size:17px;font-weight:700}
+/* v287 背景圖還沒下載好時先墊這張很小的底圖（內嵌、進島馬上看得到），由 island-land-lvN.webp 縮小而來 */
+i.mi-landscape[data-xl="1"]{background:url(data:image/webp;base64,UklGRjwFAABXRUJQVlA4IDAFAAAwGQCdASpIAFoAPtFUo0woJKMiMRUMAQAaCWwAyjPMSV/YecNb/8XvVpsLC3qV21v9C9C/7c+tN6Iv8vvi/7Y+wB0t7AoQWCtvwyFPiOyuiQDEAfDSKbw9m1uGKa65wjPQG99k7YRjLkinQTeUCN64XlzISzpadHqTDav7puxK2ss+l5FGpDEHxUdQaPy11kumj+aUMC2dn2815coLCAG6Ku6mlZWNZAYLlXJsEN33uPSAcwkU9Kt3LodRAXzK8wuzgVHw+7mhphEIwuiP8qTxy5YA97GS6qVKeglLjmADmeY4cHb19opEA3xchqKx+RgXOxKObp4ugKBHyiqambUYOYaLR4pZeXEO8bQMGJQTNGqDYM3esHX/xg7zUmI1VVO9WMprq5bk1/1tyqyAZK8PVFeFnBDKtNupAzfgI7HiZRhIXc7GMWS1WOTrRsGiyKlYIJZV56Sp8K2JPzM6zXJuSKCUlkKiIhYuDefS6CDnhjzD1RpS+cLEyzvUrysbZ0TWhkZH3rL+aQhcG0TUNH82jhK/RzQePu5T6143onnQsM+EiTBmYZm8A9Sg3JwNmfvowosLDecibfiizoB7Ftyc3OqWGE6+j3U+GUyZdEXPpIlEd3kkyC5WPpYeHIYIFOoYLUNVn9NC3GFnHtLJGyT+JjsN6PyHy7Tco6ap8WHxUKraWLuXyFUoZa+JG7LGZqQ72kwb0g9IuB8JO+xRhmWNy9CJhR/OEsUu9D0jrcvFWT23x36fARlC13kSnAyaeDvQKCLBLbutY5RB5BrPKRelHQe+uFZI8KKJVkM6lgCHUlpm76dYsGLqTAVjqj2xoodOBkQ6uZ+Qyp1lWVorcOQ95BmYaNVlbRhy2mGHR34PuxyCm/X4S7157WXbpe8vWlkwpgiJsyYanzLus98vcxJVYDbbDa2jaFwX2eViNd7srAOquvstDQgEfoU7VhV7kh5WLHW9JPW3Wc/UUVW3pzRYnO2xx+XF7PDJONc3jf4nRi4rJFsVVuXb/P/In9hoqJ8yrkgdoB5uwAcwORJCXed2NLfDEluZ82+lZe6H3IdI9xQu6R6bfjlSsWDnTIuraJVWnfjQZdxGJ1bHEj7FZCqE4re5Egqhrt+ki5nPb0Bx5R8mS9G1/GnULY9Uk/qqIXxgt/2lu3Tzc2xN/UzS5kQWbfkyab3QePKdfzWiwRZTr8mLXhntfewnDwCAg67NS+TFbtmMrK9K+Uvqy7/9qqoauH/lF/ZTSL1sryuFl4aikuuOM6k7Qup2yQ1azDr+PcQaEgTovUyya/Aw7dJOv60ARiDZTnSgfRIMKLaD9mmivQMfZetZMpfQ6ANMbSQ2cZe5S/5GFA4lzUBWV5XZCpYkZmdk0j0LBcNAyt+TIIuOvtXJS/K3ymev5tIAIwdTg3j1LolOIi2XjIKV43LNln0nshGAAihg9C8mA6KzLOduTg0BEgGmHGy1IdwJ161ol2Rb+8A8V7MotjlBAwA7fuM5+4iYrXBxiyYKambE3xQN5b6XBqHpxXMoWlrNAqgpjg4/QbwbRIxkUDEv7E++AFAKUb5U0xhf+TaFPTpWXkIFPpvGqnGyVKTN0pjs7mAq/siquhJ/yCw9ahyZN0o7bnVfWwu+37gq/PVdsHRbe/9DKll87n/m4lgPsOr7Ja66um3YCPptD7rLdg8KAjyn73vdMcmxYhYPmmasBOCeWsHwkvMYeJ1upWztshNWnPGIHaD1FL57eiEw3wh7azIIh4wASbzA9NEb8tqxSPIUDOgAAA==) 0 0/100% 100% no-repeat}
+i.mi-landscape[data-xl="2"]{background:url(data:image/webp;base64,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) 0 0/100% 100% no-repeat}
+i.mi-landscape[data-xl="3"]{background:url(data:image/webp;base64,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) 0 0/100% 100% no-repeat}
+i.mi-landscape[data-xl="4"]{background:url(data:image/webp;base64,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) 0 0/100% 100% no-repeat}
 .mi-scene .mi-fields{display:grid;grid-template-columns:auto auto;gap:4px}
 @media (max-width:560px){.mi-scene .mi-fields .mi-plot{width:calc(42px*var(--k,1));height:calc(38px*var(--k,1))}}
 .mi-dock{position:absolute;left:50%;bottom:4px;width:92px;transform:translateX(-50%)}.mi-dock svg{display:block;width:100%;height:auto;overflow:visible}
@@ -5556,7 +5557,7 @@ function buildCost(k){var d=MI.data,R=d&&d.rules;if(!R)return null;if(k==='house
 function costOK(cost){var w=COINS.get(),b=w.bag||{};for(var k in cost){var have=k==='dia'?(w.dia||0):(b[k]||0);if(have<cost[k])return false}return true}
 function renderMine(fid){
   MI.closed=false;
-  PW.awake={};PW.bed={};PW.bedT=0;PW.bedS='';   /* v284 每次進小島，晚上寵物都重新睡著 */
+  pwBedSave();PW.awake={};PW.bed={};PW.bedT=0;PW.bedS='';PW.home=pwBedLoad();   /* v284 每次進小島，晚上寵物都重新睡著；v287 睡在原來的位置 */
   MI.fid=fid||null;MI.data=null;MI.fit=null;clearInterval(MI.timer);clearInterval(MI.hbT);
   var w=COINS.get();
   pBody.innerHTML='<div class="ph" style="--c:#fde047"><span class="ph-e">🏝️</span><div><div class="p-kicker">'+(fid?'VISIT・參觀小島':'MY ISLAND・我的小島')+'</div><h3 id="pTitle">'+(fid?'船長的小島':(w.nick?esc(w.nick)+' 的小島':'我的小島'))+'</h3><p id="miSub">'+(fid?'看看他蓋了什麼，好友還能幫忙澆水':'用採集到的物資蓋房子、種菜、養寵物')+'</p></div></div>'+(fid&&MI.backBoard?'<button class="btn btn-primary btn-sm mi-bback" type="button" id="miBack">'+(MI.backBoard==='bag'?'🎒 返回我的背包':'🏆 返回排行榜')+'</button>':'')+'<div id="miBox"><p class="s-count">登上小島中…</p></div>';
@@ -5814,28 +5815,44 @@ var petObserver=hasIO?new IntersectionObserver(function(entries){
   });
 }):null;
 /* v284 晚上進小島時，先幫每隻找睡覺的空地（大隻先挑）：盡量不壓到建築、可以收的東西和別的寵物。已經在島上走動、剛好天黑的，就地睡 */
+/* v287 同一晚（到早上 6 點）每隻睡在哪裡都記在這台裝置：[x 比例, y 比例, 當時壓到建築的程度, 面向] */
+var PWB_KEY='aikb-bed';
+function pwNight(){return Math.floor((Date.now()+2*3600000)/86400000)}
+function pwBedLoad(){try{var o=JSON.parse(localStorage.getItem(PWB_KEY)||'null');if(o&&o.n===pwNight()&&o.p)return o.p}catch(e){}return {}}
+function pwBedSave(){
+  if(!PW.pets||!PW.g||!DN||!DN.night)return;
+  var G=PW.g,all=PW.bedT&&G.t-PW.bedT>5000,ch=false;PW.home=PW.home||{};
+  PW.pets.forEach(function(el){var id=el.dataset.pid,s=PW.st[id];if(!s||s.x==null||!s.w||!s.h||!(PW.awake[id]||PW.bed[id]))return;
+    if(all||PW.awake[id]||!PW.home[id]){PW.home[id]=[+(s.x/s.w).toFixed(4),+(s.y/s.h).toFixed(4),PW.awake[id]?0:Math.round(s.bc||0),s.dir>0?1:-1];ch=true}});   /* 剛進島 5 秒內建築還在排位置，不要蓋掉記住的 */
+  if(ch)try{localStorage.setItem(PWB_KEY,JSON.stringify({n:pwNight(),p:PW.home}))}catch(e){}
+}
+addEventListener('pagehide',pwBedSave);document.addEventListener('visibilitychange',function(){if(document.hidden)pwBedSave()});
 function pwBeds(G){
-  var L=[],B=[],sg=G.r.map(function(q){return Math.round(q[0]/6)+','+Math.round(q[1]/6)}).join(';');
+  var L=[],B=[],sg=G.r.map(function(q){return Math.round(q[0]/6)+','+Math.round(q[1]/6)}).join(';'),H=PW.home||(PW.home={});
   if(!PW.bedT)PW.bedT=G.t;
-  if(sg!==PW.bedS){PW.bedS=sg;if(G.t-PW.bedT<5000)PW.bed={}}   /* 剛進島、建築還在排位置：排好後重新找一次 */
+  if(sg!==PW.bedS){if(PW.bedS&&G.t-PW.bedT>=5000)pwBedSave();PW.bedS=sg;PW.bed={}}   /* 建築位置有變：重新核對一次，沒被壓到的留在原位 */
   PW.pets.forEach(function(el){var id=el.dataset.pid,f=el.firstChild;if(!PW.awake[id]&&!PW.bed[id])L.push({el:el,id:id,w:(f&&f.offsetWidth)||40,h:(f&&f.offsetHeight)||40})});
   if(!L.length)return;
-  L.sort(function(a,b){return b.w-a.w});
+  L.sort(function(a,b){return (H[b.id]?1:0)-(H[a.id]?1:0)||b.w-a.w});
   function ov(a,b){var w=Math.min(a[2],b[2])-Math.max(a[0],b[0]),h=Math.min(a[3],b[3])-Math.max(a[1],b[1]);return w>0&&h>0?w*h:0}
+  function box(p,x,y){return [x-p.w/2,y-p.h/2-12,x+p.w/2,y+p.h/2]}
+  function hit(b,mx){var c=0,i;for(i=0;i<G.r.length&&c<mx;i++)c+=ov(b,G.r[i]);
+    for(i=0;i<G.c.length&&c<mx;i++)if(G.c[i][0]>b[0]-10&&G.c[i][0]<b[2]+10&&G.c[i][1]>b[1]&&G.c[i][1]<b[3]+8)c+=900;return c}
+  function land(x,y){return inLand((x-G.cx)/G.a,(y-G.cy)/G.b)}
   PW.pets.forEach(function(el){var id=el.dataset.pid,s=PW.st[id],f=el.firstChild;if(s&&s.x!=null&&(PW.awake[id]||PW.bed[id])){var w=f.offsetWidth/2,h=f.offsetHeight/2;B.push([s.x-w,s.y-h-12,s.x+w,s.y+h])}});
   L.forEach(function(p){
-    var best=null,bs=1e9;
-    for(var k=0;k<320&&bs>0;k++){
-      var x=G.cx+(Math.random()*2-1)*G.a,y=G.cy+(Math.random()*2-1)*G.b;if(!inLand((x-G.cx)/G.a,(y-G.cy)/G.b))continue;
-      var b=[x-p.w/2,y-p.h/2-12,x+p.w/2,y+p.h/2],c=0,i;
-      for(i=0;i<G.r.length&&c<bs;i++)c+=ov(b,G.r[i]);
-      for(i=0;i<B.length&&c<bs;i++)c+=ov(b,B[i])*1.5;
-      for(i=0;i<G.c.length&&c<bs;i++)if(G.c[i][0]>b[0]-10&&G.c[i][0]<b[2]+10&&G.c[i][1]>b[1]&&G.c[i][1]<b[3]+8)c+=900;
-      if(c<bs){bs=c;best=[x,y,b]}
+    var best=null,bs=1e9,bc=0,m=H[p.id],hx,hy,k,i;
+    if(m){hx=m[0]*G.w;hy=m[1]*G.h;var hb=box(p,hx,hy),hc=hit(hb,1e9);if(hc<=Math.max(m[2],p.w*p.h*.2)+60&&land(hx,hy)){best=[hx,hy,hb];bc=hc;bs=0}}   /* 記住的位置沒被擋到：原地睡 */
+    for(k=0;k<320&&bs>0;k++){
+      var x=G.cx+(Math.random()*2-1)*G.a,y=G.cy+(Math.random()*2-1)*G.b;if(!land(x,y))continue;
+      var b=box(p,x,y),lim=m?1e9:bs,c=hit(b,lim),c0=c;
+      for(i=0;i<B.length&&c<lim;i++)c+=ov(b,B[i])*1.5;
+      if(m)c=c*50+1+Math.hypot(x-hx,y-hy);   /* 有記住的位置但被擋到：找最近的空地 */
+      if(c<bs){bs=c;bc=c0;best=[x,y,b]}
     }
     if(!best)return;
-    var s=PW.st[p.id]||(PW.st[p.id]={id:p.id,wait:1,dir:Math.random()<.5?1:-1,w:G.w,h:G.h});
-    s.x=best[0];s.y=best[1];s.w=G.w;s.h=G.h;s.mv=0;s.alt=0;B.push(best[2]);PW.bed[p.id]=1;
+    var s=PW.st[p.id]||(PW.st[p.id]={id:p.id,wait:1,dir:m?m[3]:Math.random()<.5?1:-1,w:G.w,h:G.h});
+    s.x=best[0];s.y=best[1];s.w=G.w;s.h=G.h;s.mv=0;s.alt=0;s.bc=bc;B.push(best[2]);PW.bed[p.id]=1;
   });
 }
 function pwTick(t){
@@ -5957,6 +5974,7 @@ function petFoodFly(btn,pid,em){
 }
 pBody.addEventListener('click',function(e){if(V.t==='mine'&&PW.sel&&!e.target.closest('.pbub,[data-mpet]'))petBubClose()});
 function pwStop(){
+  pwBedSave();
   if(PW.raf)cancelAnimationFrame(PW.raf);
   if(petObserver)petObserver.disconnect();
   PW.raf=0;PW.t0=0;PW.g=null;PW.away=false;
@@ -6530,55 +6548,24 @@ function fitIslandPoint(el,x,y){
   return best||[50,50];
 }
 /* 我的小島的外形：跟資源島同一套畫法（rectBlob 的不規則外緣）；每位玩家的外緣起伏、樹叢位置固定（用 fid 當種子），重畫不會變 */
-function miBlob(x0,y0,x1,y1,seed,step,jit){
-  var P=[],k=0,x,y;function j(){return (rnd(seed,k++)-.5)*jit}
-  for(x=x0;x<x1;x+=step)P.push({x:x,y:y0+j()});
-  for(y=y0;y<y1;y+=step)P.push({x:x1+j(),y:y});
-  for(x=x1;x>x0;x-=step)P.push({x:x,y:y1+j()});
-  for(y=y1;y>y0;y-=step)P.push({x:x0+j(),y:y});
-  P.push(P[0]);return crPath(P)+'Z';
-}
 /* v274 小島背景圖：每一級只載一次，之後重畫都用同一張已解碼的圖，不會閃。
-   bad＝載入失敗或 15 秒還沒好，才用舊的 SVG 島代替；之後載好了會自動換回來 */
+   v287 還沒好或載入失敗時，底下一直有 i.mi-landscape 的小底圖，不再顯示「載入中」、也不再畫舊島 */
 var MI_TERR={};
 function miTerr(xl){
   xl=Number(xl);if(xl!==2&&xl!==3&&xl!==4)xl=1;
   var t=MI_TERR[xl];if(t&&!t.err)return t;
-  var im=new Image(),n={im:im,ok:false,bad:!!t,err:false};MI_TERR[xl]=n;
-  function show(){var sc=document.querySelector('#miBox .mi-scene.xl'+xl);if(sc)miShape(sc)}
-  function done(){n.ok=true;n.bad=false;show()}
+  var im=new Image(),n={im:im,ok:false,err:false};MI_TERR[xl]=n;
+  function done(){n.ok=true;var sc=document.querySelector('#miBox .mi-scene.xl'+xl);if(sc)miShape(sc)}
   im.className='mi-landscape';im.alt='';im.draggable=false;im.decoding='sync';im.dataset.xl=xl;
   im.onload=function(){im.onload=null;if(im.decode)im.decode().then(done,done);else done()};
-  im.onerror=function(){n.bad=true;setTimeout(function(){n.err=true},20000);show()};   /* 20 秒後才再試一次 */
-  setTimeout(function(){if(!n.ok&&!n.bad){n.bad=true;show()}},15000);
+  im.onerror=function(){setTimeout(function(){n.err=true},20000)};   /* 20 秒後，下次重畫小島時再試一次 */
   im.src='island-land-lv'+xl+'.webp';
   return n;
 }
 function miShape(sc){
-  var w=sc.offsetWidth,h=sc.offsetHeight;if(!w||!h)return;
-  var old=sc.querySelector('.mi-shape'),landscape=sc.querySelector('.mi-landscape'),ter=miTerr((landscape&&landscape.dataset.xl)||1),sea=sc.closest('.mi-sea');
-  if(sea)sea.classList.toggle('mi-wait',!ter.ok&&!ter.bad);
-  if(ter.ok){if(old)old.remove();if(landscape!==ter.im){if(landscape)landscape.replaceWith(ter.im);else sc.insertBefore(ter.im,sc.firstChild)}return}
-  if(!ter.bad)return;   /* 還在載入：先顯示「小島載入中」，不再畫舊島墊底 */
-  if(old&&Number(old.getAttribute('width'))===w&&Number(old.getAttribute('height'))===h)return;
-  if(old)old.remove();
-  var id=String(MI.fid||'me'),sd=3,i;for(i=0;i<id.length;i++)sd=(sd*31+id.charCodeAt(i))%97;sd+=3;
-  var gx0=w*.065,gx1=w*.935,gy0=h*.055,gy1=h*.95,st=Math.max(60,w/6),jit=Math.max(12,w/32),tr='#2a8030',lf='#9be36b';
-  var o='<svg class="mi-shape" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+
-    '<path d="'+miBlob(gx0-16,gy0-6,gx1+16,gy1+22,sd,st,jit)+'" fill="#0b6f8c" opacity=".3"/>'+
-    '<path d="'+miBlob(gx0-22,gy0-12,gx1+22,gy1+16,sd,st,jit)+'" fill="#b98a52"/>'+
-    '<path d="'+miBlob(gx0-22,gy0-20,gx1+22,gy1+8,sd,st,jit)+'" fill="#f7e6b4" stroke="#fff3cf" stroke-width="2"/>'+
-    '<path d="'+miBlob(gx0-4,gy0-6,gx1+4,gy1+2,sd+1,st,jit)+'" fill="#7a5630"/>'+
-    '<path d="'+miBlob(gx0-4,gy0-16,gx1+4,gy1-8,sd+1,st,jit)+'" fill="#3b8f2c"/>'+
-    '<path d="'+miBlob(gx0+10,gy0-4,gx1-10,gy1-22,sd+2,st,jit*.9)+'" fill="#86d85a"/>';
-  /* 背景樹：一叢一叢、大小不一，貼著島的邊緣（[中心x%, 中心y%, 棵數, 散開px, 最大半徑]）；島中央和棧橋前面留空 */
-  var C=[[12,17,10,42,21],[33,9,4,20,12],[55,8,5,24,14],[86,14,8,36,19],[93,38,3,14,12],[92,57,6,26,16],[7,42,3,14,12],[8,62,5,20,14],[11,82,9,38,20],[27,94,4,16,11],[70,93,4,16,11],[88,84,7,30,18]],T=[];
-  C.forEach(function(c,ci){for(var k=0;k<c[2];k++){
-    var a=rnd(sd+ci,k*3+1)*6.28,d=Math.sqrt(rnd(sd+ci,k*3+2))*c[3],big=k===0?1:.45+rnd(sd+ci,k*3+3)*.55;
-    T.push([w*c[0]/100+Math.cos(a)*d,h*c[1]/100+Math.sin(a)*d*.7,Math.max(7,c[4]*big)]);
-  }});
-  T.sort(function(p,q){return p[1]-q[1]}).forEach(function(t){o+=treeSVG(t[0],t[1],t[2],tr,lf)});
-  sc.insertAdjacentHTML('afterbegin',o+'</svg>');
+  if(!sc.offsetWidth||!sc.offsetHeight)return;
+  var landscape=sc.querySelector('.mi-landscape'),ter=miTerr((landscape&&landscape.dataset.xl)||1);
+  if(ter.ok&&landscape!==ter.im){if(landscape)landscape.replaceWith(ter.im);else sc.insertBefore(ter.im,sc.firstChild)}
 }
 // 石板路中心線使用 240 × 400 的底圖座標，包含階梯與兩端。
 var MI_PATHS=[
@@ -7921,7 +7908,7 @@ window.ISLAND_KEYS=SP.map(spotHash); /* 每座島的代號（後台寶物用） 
 setInterval(tdPaint,60000);
 setTimeout(function(){drLoad();resLoad()},1500);
 setTimeout(minePrefetch,4000);
-setTimeout(function(){var c=miCacheGet();if(c)miTerr(c.d.xl)},1200);   /* v274 先載好自己小島的背景圖 */
+(function(){var c=miCacheGet();if(c)miTerr(c.d.xl)})();   /* v274 先載好自己小島的背景圖；v287 一開網站就載 */
 /* 地圖上「我的小島」顯示施工倒數：不用進島就看得到還要多久 */
 var MAPB={fin:false};
 function mapBuild(){
