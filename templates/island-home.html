@@ -6484,13 +6484,13 @@ var MI_SLOTS=[
    fruit:[[22,71.5],[36,71.5],[50,71.5],[64,71.5],[78,71.5],[79,80.5]],wild:[[22,79.5],[33,79.5],[44,79.5],[55,79.5],[66,79.5]],
    flower:[10,52.5],sunflower:[10,58.5],parasol:[91,56],statue:[74,7],flag:[55,7],mailbox:[64.5,7]},
   {house:[18,21.6],temple:[81,20],fields:[24,58],tower:[54,31],fountain:[47,57.5],mon:[73,31.5],depot:[65,57],quarry:[83,57.5],lumber:[24,69.5],
-   fruit:[[17,33],[43,69],[57,69],[71,69],[85,69],[34,79.5]],wild:[[21,39.5],[60,39.8],[72,39.8],[19,79.5],[50,79]],
+   fruit:[[17,33],[43,69],[57,69],[71,69],[85,69],[34,79.5]],wild:[[21,39.5],[60,39.8],[72,39.8],[19,79.5],[50,79],[63,87.5]],
    flower:[64,79],sunflower:[76,79],parasol:[50,87.5],statue:[86,33],flag:[38,14],mailbox:[46,9]},
-  {house:[21,16.7],temple:[81,16],fields:[73,47],tower:[55,27],fountain:[52,48],mon:[45,14],quarry:[75,26.5],depot:[23,55.5],kitchen:[43,62],lumber:[22,63.5],forge:[77,62],fish:[66,89],
-   fruit:[[17,26],[77,54.5],[20,45],[51,82],[66,81],[48,89.5]],wild:[[17,32],[20,50],[70,67.5],[80,82],[17,80.5]],
+  {house:[21,16.7],temple:[81,16],fields:[73,47],tower:[55,27],fountain:[52,48],mon:[45,14],quarry:[75,26.5],depot:[23,55.5],kitchen:[43,62],lumber:[22,63.5],forge:[77,62],fish:[26,99.5],
+   fruit:[[17,26],[77,54.5],[20,45],[51,82],[66,81],[48,89.5]],wild:[[17,32],[20,50],[70,67.5],[80,82],[17,80.5],[61,89.5],[72,89.5]],
    flower:[62,55.5],sunflower:[76,32.2],parasol:[38,68],statue:[90,28],flag:[63,32.3],mailbox:[41,7]},
-  {house:[19,13.6],temple:[79,12.4],fields:[78,31.5],tower:[55.5,30.6],fountain:[28,39.5],mon:[53,17.2],depot:[47,38.5],kitchen:[42,45],quarry:[73,51.5],forge:[70,88],lumber:[58,73],studio:[64,80.5],fish:[48,91],
-   fruit:[[18,30],[25,46],[78,37.3],[77,57.5],[20,52],[76,73]],wild:[[84,18.6],[17,35],[79,45.5],[19,71],[16,81]],
+  {house:[19,13.6],temple:[79,12.4],fields:[78,31.5],tower:[55.5,30.6],fountain:[28,39.5],mon:[53,17.2],depot:[47,38.5],kitchen:[42,45],quarry:[73,51.5],forge:[70,88],lumber:[58,73],studio:[64,80.5],fish:[26,99.5],
+   fruit:[[18,30],[25,46],[78,37.3],[77,57.5],[20,52],[76,73]],wild:[[84,18.6],[17,35],[79,45.5],[19,71],[16,81],[40,74],[44,88.5],[55,88.5]],
    flower:[62,58],sunflower:[29,60],parasol:[72,61.5],statue:[22,57],flag:[69,19],mailbox:[40,6.8]}
 ];
 /* 找備用位置時不可用的範圍：斷崖和背景圖上的樹（% 座標） */
@@ -6530,7 +6530,7 @@ function fitIslandItems(){
     if(el.matches('.mi-fields'))return S.fields;
     if(el.matches('.mi-mon'))return S.mon;
     if(el.matches('.mi-fruit'))return S.fruit[(+d.ti||0)%6];
-    if(el.matches('.mi-wild'))return S.wild[wilds.indexOf(el)%5];
+    if(el.matches('.mi-wild'))return S.wild[wilds.indexOf(el)%S.wild.length];
     k=d.dfx||d.collect||d.tid||'';
     if(k==='tree')return S.fruit[sc.querySelectorAll('.mi-fruit').length%6];
     return S[k]||null;
@@ -6554,7 +6554,7 @@ function fitIslandItems(){
     var a=box(el),cs=getComputedStyle(el),l=parseFloat(cs.left)||0,t=parseFloat(cs.top)||0,w=a[2]-a[0],h=a[3]-a[1],s=slotOf(el),cx=s?s[0]*W/100:(a[0]+a[2])/2,cy=s?s[1]*H/100:(a[1]+a[3])/2,best=null;
     function at(x,y){return [x-w/2,y-h/2,x+w/2,y+h/2]}
     if(el.matches('.mi-house'))placed.forEach(function(p){cy=Math.max(cy,p[3]+h/2+1)});   /* 小屋讓開上方的五行塔認證 */
-    if(s){cx=Math.max(w/2+W*.03,Math.min(W*.97-w/2,cx));var n=at(cx,cy);if(el.matches('.mi-house,.mi-temple')||!placed.some(function(p){return hit(n,p,0)}))best=n}   /* 固定位置沒被佔走就直接用 */
+    if(s){cx=Math.max(w/2+W*.03,Math.min(W*.97-w/2,cx));var n=at(cx,cy);if(el.matches('.mi-house,.mi-temple,[data-tid="fish"]')||!placed.some(function(p){return hit(n,p,0)}))best=n}   /* 固定位置沒被佔走就直接用 */
     /* 位置被佔走（施工中、電腦版比例不同）：找最近的空草地；真的太擠才放寬間距，再不行才允許靠到石板路 */
     [[5,1],[1,1],[1,0]].some(function(m){
       if(best)return true;

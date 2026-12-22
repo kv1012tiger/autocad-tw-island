@@ -2945,6 +2945,7 @@ function islesPub_(st, r) {
 }
 
 /* ---------- 我的小島 ---------- */
+var WOOD_N = [0, 5, 6, 7, 8];   // v272 擴地 Lv1～4 的木材樹棵數
 function woodGrow_(seed, i, t) { return (240 + Math.floor(rng_(hash_('wood-grow|' + seed + '|' + i + '|' + t))() * 121)) * 60000; }
 function isleOf_(r) {
   var o = {};
@@ -3013,6 +3014,8 @@ function isleOf_(r) {
       o.woodSlots.push({id:prior?String(prior.id):'slot'+si, x:prior?prior.x:Math.round(50+Math.cos(angle)*radius*27), y:prior?prior.y:Math.round(50+Math.sin(angle)*radius*21), start:prior?0:born, ready:(prior||(o.starterWood&&si===0))?0:born+woodGrow_(seed,si,born), day:0, count:0});
     }
   }
+  /* v272 擴地每一級多 1 棵木材樹：Lv1～4＝5、6、7、8 棵；補上的新樹直接是成熟的，原本的樹不動 */
+  for (var wn = o.woodSlots.length; wn < WOOD_N[o.xl]; wn++) o.woodSlots.push({ id: 'xl' + wn, x: 50, y: 50, start: 0, ready: 0, day: 0, count: 0 });
   o.layout = o.layout && typeof o.layout === 'object' && !Array.isArray(o.layout) ? o.layout : {};
   o.fish = num_(o.fish); o.dish = o.dish && typeof o.dish === 'object' ? o.dish : {};   // v83
   Object.keys(o.dish).forEach(function (k) { if (!DISH[k]) delete o.dish[k]; else o.dish[k] = num_(o.dish[k]); });
