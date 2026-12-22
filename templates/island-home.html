@@ -4912,14 +4912,20 @@ function twTeamOf(){return (((TW.d||{}).tw)||{}).team||{ord:[],n:0}}
 function twxAct(){var tm=twTeamOf();return (tm.ord||[]).filter(function(m){return m.k===tm.act})[0]||null}
 function twTeamHtml(tm,ctl){if(!tm||!tm.ord||!tm.ord.length)return '';return '<div class="tw-team">'+tm.ord.map(function(m,i){var on=m.k===tm.act;return '<div class="tw-tm'+(on?' on':'')+(m.h?'':' down')+'"><span class="tw-tmi">'+beastIcon(m.k,m)+'</span><span class="tw-tmt"><b>'+(i+1)+'. '+(m.aw?'👑':'')+esc(m.n)+(on?' <em>上陣中</em>':'')+'</b><small>Lv'+m.lv+'・'+ELN[PV_BEAST[m.k]][0]+' '+ELN[PV_BEAST[m.k]][1]+'・❤️ 心（血量） '+m.h+' / '+m.mx+'</small><span class="tw-tmh">'+twHearts(m.h,m.mx)+'</span></span>'+(ctl&&i?'<button class="btn btn-ghost btn-sm" type="button" data-tword="'+esc(m.k)+'" title="讓牠排第一個上陣">⬆️ 先上</button>':'')+'</div>'}).join('')+'</div>'}
 /* v209 選隊：點了畫面馬上換（先改本機的隊伍），0.6 秒後在背景存到後台；連續點只存最後一組；存檔中按挑戰會等存好再出戰 */
-function twSelLocal(ks){var tm=twTeamOf();if((tm.sel||[]).slice().sort().join()===ks.slice().sort().join()){clearTimeout(TW.selT);TW.selT=0;TW.selK=null;return}
+function twSelLocal(ks){var tm=twTeamOf();if((tm.sel||[]).slice().sort().join()===ks.slice().sort().join())return;TW.odK=[];
   var P={};(tm.pool||[]).forEach(function(m){P[m.k]=m});var H={};(tm.ord||[]).forEach(function(m){H[m.k]=m.h});
   tm.sel=ks.slice();tm.ord=ks.map(function(k){var m=P[k],o={};for(var x in m)o[x]=m[x];o.h=H[k]!=null?H[k]:m.mx;return o});tm.act=(tm.ord.filter(function(m){return m.h>0})[0]||{}).k||null;
   TW.selK=ks.slice();clearTimeout(TW.selT);TW.selT=setTimeout(twSelSave,600)}
-function twSelSave(){clearTimeout(TW.selT);TW.selT=0;var ks=TW.selK;if(!ks)return TW.selP||Promise.resolve(true);TW.selK=null;
-  var p=(TW.selP||Promise.resolve()).then(function(){return COINS.api({a:'twsel',ks:ks.join(',')})}).then(function(j){
-    if(TW.selP===p)TW.selP=null;if(!j||!j.ok){toast('⚠️ 出戰隊伍沒有存到：'+COINS.errText(j||{}));TW.pk=null;TW.selK=null;twLoad();return false}
-    if(!TW.selK&&!TW.selP&&j.island){TW.d=j.island;if(!MI.fid)miCachePut(j.island);if(!TW.busy&&!TWX.open)twPaint()}return true},function(){if(TW.selP===p)TW.selP=null;toast('⚠️ 暫時連不上，出戰隊伍沒有存到');TW.pk=null;TW.selK=null;twLoad();return false});
+/* v291 「先上」也一樣：畫面馬上換順序，背景再存；連續按只送每隻最後一次，照按的先後送 */
+function twOrdLocal(k){var tm=twTeamOf(),L=tm.ord||[],m=L.filter(function(x){return x.k===k})[0];if(!m)return;
+  tm.ord=[m].concat(L.filter(function(x){return x!==m}));tm.act=(tm.ord.filter(function(x){return x.h>0})[0]||{}).k||null;TW.v++;
+  TW.odK=TW.odK.filter(function(x){return x!==k}).concat(k);if(!MI.fid)miCachePut(TW.d);clearTimeout(TW.selT);TW.selT=setTimeout(twSelSave,600)}
+TW.odK=[];
+function twSelSave(){clearTimeout(TW.selT);TW.selT=0;var ks=TW.selK,od=TW.odK,wn=ks?'隊伍':'順序';if(!ks&&!od.length)return TW.selP||Promise.resolve(true);TW.selK=null;TW.odK=[];
+  var qs=(ks?[{a:'twsel',ks:ks.join(',')}]:[]).concat(od.map(function(k){return {a:'tword',k:k}}));
+  var p=(TW.selP||Promise.resolve()).then(function(){return qs.reduce(function(P,q){return P.then(function(j){return j&&!j.ok?j:COINS.api(q)})},Promise.resolve(null))}).then(function(j){
+    if(TW.selP===p)TW.selP=null;if(!j||!j.ok){toast('⚠️ 出戰'+wn+'沒有存到：'+COINS.errText(j||{}));TW.pk=null;TW.selK=null;TW.odK=[];twLoad();return false}
+    if(!TW.selT&&!TW.selP&&j.island){TW.d=j.island;if(!MI.fid)miCachePut(j.island);if(!TW.busy&&!TWX.open)twPaint()}return true},function(){if(TW.selP===p)TW.selP=null;toast('⚠️ 暫時連不上，出戰'+wn+'沒有存到');TW.pk=null;TW.selK=null;TW.odK=[];twLoad();return false});
   TW.selP=p;return p}
 function twSelFlush(cb){var p=TW.selT?twSelSave():TW.selP;(p||Promise.resolve(true)).then(function(ok){cb(ok!==false)})}
 function twPaint(){
@@ -5194,7 +5200,7 @@ pBody.addEventListener('click',function(e){
   if(t.dataset.twretry!=null){if(TW.busy)return;twWait(t,'處理中…',$('twBox'));twAct({a:'diaretry',k:'tower'},function(){toast('💎 神獸們的心都回滿了！');twPaint()});return}
   if(t.dataset.twpick!=null){if(!TW.pk)return;playSfx('tap');var pk=t.dataset.twpick,i=TW.pk.indexOf(pk),cap=twTeamOf().cap||3;if(i>=0)TW.pk.splice(i,1);else if(TW.pk.length<cap)TW.pk.push(pk);else{toast('已經選了 '+cap+' 隻，先點一隻取消再換');return}
     if(TW.pk.length===cap)twSelLocal(TW.pk.slice());twPaint();return}
-  if(t.dataset.tword!=null){if(TW.busy)return;playSfx('tap');twWait(t,'',$('twBox'));twAct({a:'tword',k:t.dataset.tword},function(){twPaint()});return}
+  if(t.dataset.tword!=null){if(TW.busy){toast('⏳ 上一場存檔中，等一下再按');return}playSfx('tap');twOrdLocal(t.dataset.tword);twPaint();return}
   if(t.dataset.twguest!=null){playSfx('tap');twgStart(t,$('twBox'));return}
   if(t.dataset.twlogin!=null){COINS.need(function(){twLoad()});return}
   if(t.dataset.twopen!=null){playSfx('tap');TWX.pend=null;twxOpen();return}
