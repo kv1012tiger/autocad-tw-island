@@ -5047,7 +5047,7 @@ function twxPaint(intro){
         (certs.length?'<p class="twx-cert">🏅 恭喜拿到 '+certs.map(function(c){return twcBadge(c.n)}).join(' ')+'</p>':'')+
         '<div class="twx-team">'+twxStrip(tm)+'</div>'+(can&&nx.mv?'<div class="twx-warn">⚠️ 下一層是魔王 <b>'+esc(nx.n)+'</b><br>'+twMvTxt(nx)+(nx.mv==='stone'||nx.mv==='five'?'<br>想換誰先上陣，先按「休息一下」再排順序':'')+'</div>':'')+
         '<div class="twx-btns">'+(certs.length?'<button class="btn btn-primary'+(cpd?' twc-claim':'')+'" type="button" data-twc'+(cpd?'claim':'view')+'="'+certs[certs.length-1].n+'">🏅 '+(cpd?'領取':'查看')+(TWC_T[certs[certs.length-1].n]||[])[2]+'認證</button>':'')+
-        (can?'<button class="btn '+(certs.length?'btn-ghost':'btn-primary')+'" type="button" data-x="next">⚔️ 挑戰第 '+nx.fl+' 層'+(TWX.at?'<small id="twxAt">（3 秒後自動前進）</small>':'')+'</button>':'')+
+        (can?'<button class="btn '+(certs.length?'btn-ghost':'btn-primary')+'" type="button" data-x="next">⚔️ 挑戰第 '+nx.fl+' 層'+(TWX.at?'<small id="twxAt">'+twxAtTxt()+'</small>':'')+'</button>':'')+
         '<button class="btn btn-ghost" type="button" data-x="back">⏸️ 休息一下（心（血量）會保留）</button></div></div>'}
     else h+='<div class="twx-end lose"><div class="twx-big">💥</div><h3>3 隻神獸都倒下了……</h3><p>今天不能再挑戰了。<b>明天 0 點</b>全隊的心（血量）回滿，已經爬到的層數不會不見。</p>'+         '<div class="twx-btns"><button class="btn btn-ghost" type="button" data-x="back">← 回五行神殿</button></div></div>';
     o.innerHTML='<div class="twx-wrap">'+h+'</div>';return}
@@ -5126,16 +5126,20 @@ function twxLand(J){if(TWX.an!==J)return;TWX.an=null;TWX.anT=0;var st;
   twxShow(st,J)}
 function twxSt(J){var T=twxT();return J.r&&J.r.win||!T.b&&(T.fl||0)>=J.fl?'win':!T.b?((T.team||{}).act?'':'lose'):!J.nl?'stop':T.b.q?'q':'need'}
 function twxShow(st,J){TWX.ld=0;
-  if(st==='win'){TWX.res={win:1,fl:J.fl,wait:1,t:Date.now(),auto:J.nl?1:0};TWX.stop=0;twSfx('win');if(J.done)twxWin(J.r);else twxPaint();var e=document.querySelector('#twxOv .twx-big');if(e)fxAt(e,['🏯','🎉','🪙','✨'])}
+  if(st==='win'){TWX.res={win:1,fl:J.fl,wait:1,auto:J.nl?1:0};TWX.stop=0;twSfx('win');if(J.done)twxWin(J.r);else twxPaint();var e=document.querySelector('#twxOv .twx-big');if(e)fxAt(e,['🏯','🎉','🪙','✨'])}
   else if(st==='lose'){TWX.res={lose:1};TWX.stop=0;twSfx('lose');twxPaint()}
   else if(st==='stop'){twxClose();toast('⏸️ 休息中：戰鬥和神獸的心都保留，回來按「繼續戰鬥」')}
   else if(st==='q')twxPaint();
   else if(st==='need'){if(J.done||TWX.g)twxNextQ();else{TWX.ld=1;TWX.wj=J;twxPaint()}}   /* 剛換難度：等後台出這個難度的題目 */
   else{toast('⚠️ 以後台的紀錄為準');twxClose()}
   if(!TWX.open||TWX.res)return;twPaint()}
-/* 過關獎勵回來了：補上獎勵，3 秒到了就自動前進 */
+/* v290 按鈕出現後才開始數滿 3 秒，字跟著 3→2→1；TWX.at 是下一跳的計時器（清掉就停） */
+function twxAtTxt(){return '（'+Math.max(1,Math.ceil((TWX.atE-Date.now()-50)/1000))+' 秒後自動前進）'}
+function twxTick(){var l=TWX.atE-Date.now(),e=$('twxAt');if(l<=20){if(TW.busy){TWX.at=setTimeout(twxTick,200);return}twxNext();return}
+  if(e)e.textContent=twxAtTxt();TWX.at=setTimeout(twxTick,l%1000||1000)}
+/* 過關獎勵回來了：補上獎勵，開始倒數 */
 function twxWin(r){var R=TWX.res;r=r||{};if(!R||!R.win)return;R.wait=0;R.got=r.got||[];R.cad=r.cad;var T=twxT(),n=T.next,tm=T.team||{};
-  if(R.auto&&!R.got.some(function(x){return x.k==='cert'})&&n&&!n.mv&&tm.act&&!tm.wait)TWX.at=setTimeout(twxNext,Math.max(1200,3000-(Date.now()-R.t)));
+  if(R.auto&&!R.got.some(function(x){return x.k==='cert'})&&n&&!n.mv&&tm.act&&!tm.wait){TWX.atE=Date.now()+3000;TWX.at=setTimeout(twxTick,1000)}
   twRankLoad();twxPaint()}
 function twxFlush(){if(TWX.g){TWQ.q.forEach(function(J){if(!J.g){TWX.g.n++;if(J.ok)TWX.g.r++}});TWQ.q=[];return}if(TW.busy||!TWQ.q.length)return;TW.busy=true;
   var bt=TWQ.q.slice(0,8),as=bt.map(function(J){if(J.g)return {g:J.g,lv:J.lv};var o={i:J.i,k:J.k,nl:J.nl,u:J.u};if(J.pf)o.pf=1;if(J.ch)o.ch=J.ch;return o});
