@@ -1419,6 +1419,8 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .mi-shape{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .mi-landscape{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .mi-scene > .mi-shape{z-index:-2}
+.mi-sea.mi-wait>*{visibility:hidden}
+.mi-sea.mi-wait::after{content:'🏝️ 小島載入中…';position:absolute;left:0;right:0;top:150px;text-align:center;color:#e8f7ff;font-size:17px;font-weight:700}
 .mi-scene .mi-fields{display:grid;grid-template-columns:auto auto;gap:4px}
 @media (max-width:560px){.mi-scene .mi-fields .mi-plot{width:calc(42px*var(--k,1));height:calc(38px*var(--k,1))}}
 .mi-dock{position:absolute;left:50%;bottom:6px;width:46px;height:132px;margin-left:-23px;border:3px solid #5f3d1c;border-radius:3px 3px 2px 2px;background:repeating-linear-gradient(0deg,#a8743a 0 15px,#6b4220 15px 17px);box-shadow:0 6px 8px rgba(0,0,0,.3)}
@@ -5512,6 +5514,7 @@ var MIC_KEY='aikb-isle';
 function miCacheGet(){var w=COINS.get();if(!w.code)return null;try{var o=JSON.parse(localStorage.getItem(MIC_KEY)||'null');return o&&o.c===w.code&&o.d&&o.d.mine?o:null}catch(e){return null}}
 function miCachePut(d){
   var w=COINS.get();if(!w.code||!d||!d.mine)return;
+  miTerr(d.xl);
   try{
     var c=JSON.parse(JSON.stringify(d));
     if(d===MI.data&&MI.at){var off=Date.now()-MI.at;if(c.hb)c.hb.left=Math.max(0,c.hb.left-off);if(c.bb)Object.keys(c.bb).forEach(function(k){c.bb[k]=Math.max(0,c.bb[k]-off)})} /* 施工剩餘時間統一成「存的這一刻」 */
@@ -5572,7 +5575,7 @@ function sceneHTML(d){
   var xl=Number(d.xl);
   if(xl!==2&&xl!==3&&xl!==4)xl=1;
   var o='<div class="mi-sea"><div class="mi-scene xl'+xl+'"><div class="mi-land t3"></div>'+
-    '<img class="mi-landscape" src="island-terrain-lv'+xl+'.webp" alt="" decoding="async" draggable="false">';
+    '<i class="mi-landscape" data-xl="'+xl+'"></i>';   /* v274 先留位置，miShape 會換成已經載好的背景圖 */
   var cpl=twcPendL(d);if(cpl.length)o+='<button type="button" class="twc-flag new" data-twcclaim="'+cpl[0]+'" aria-label="領取五行塔'+TWC_T[cpl[0]][2]+'認證">'+twcMedal(cpl[0])+'<em>🏅 點我領認證</em></button>';   /* v230 沒領的：發光跳動 */
   else if(d.twc&&TWC_T[d.twc])o+='<button type="button" class="twc-flag" data-twcshow="'+d.twc+'" aria-label="五行塔'+TWC_T[d.twc][2]+'認證">'+twcMedal(d.twc)+'<em>五行塔'+TWC_T[d.twc][2]+'認證</em></button>';   /* v192 小島上的認證旗 */   /* 陸地一律是整片大陸地（不再依等級由小變大） */
   o+=templeHTML(d);
@@ -6425,15 +6428,28 @@ function miBlob(x0,y0,x1,y1,seed,step,jit){
   for(y=y1;y>y0;y-=step)P.push({x:x0+j(),y:y});
   P.push(P[0]);return crPath(P)+'Z';
 }
+/* v274 小島背景圖：每一級只載一次，之後重畫都用同一張已解碼的圖，不會閃。
+   bad＝載入失敗或 15 秒還沒好，才用舊的 SVG 島代替；之後載好了會自動換回來 */
+var MI_TERR={};
+function miTerr(xl){
+  xl=Number(xl);if(xl!==2&&xl!==3&&xl!==4)xl=1;
+  var t=MI_TERR[xl];if(t&&!t.err)return t;
+  var im=new Image(),n={im:im,ok:false,bad:!!t,err:false};MI_TERR[xl]=n;
+  function show(){var sc=document.querySelector('#miBox .mi-scene.xl'+xl);if(sc)miShape(sc)}
+  function done(){n.ok=true;n.bad=false;show()}
+  im.className='mi-landscape';im.alt='';im.draggable=false;im.decoding='sync';im.dataset.xl=xl;
+  im.onload=function(){im.onload=null;if(im.decode)im.decode().then(done,done);else done()};
+  im.onerror=function(){n.bad=true;setTimeout(function(){n.err=true},20000);show()};   /* 20 秒後才再試一次 */
+  setTimeout(function(){if(!n.ok&&!n.bad){n.bad=true;show()}},15000);
+  im.src='island-terrain-lv'+xl+'.webp';
+  return n;
+}
 function miShape(sc){
   var w=sc.offsetWidth,h=sc.offsetHeight;if(!w||!h)return;
-  var old=sc.querySelector('.mi-shape'), landscape=sc.querySelector('.mi-landscape');
-  if(landscape&&landscape.naturalWidth){if(old)old.remove();return}
-  if(landscape){
-    landscape.onload=function(){var fallback=sc.querySelector('.mi-shape');if(fallback)fallback.remove()};
-    landscape.onerror=function(){landscape.hidden=true};
-    if(landscape.complete&&!landscape.naturalWidth)landscape.hidden=true;
-  }
+  var old=sc.querySelector('.mi-shape'),landscape=sc.querySelector('.mi-landscape'),ter=miTerr((landscape&&landscape.dataset.xl)||1),sea=sc.closest('.mi-sea');
+  if(sea)sea.classList.toggle('mi-wait',!ter.ok&&!ter.bad);
+  if(ter.ok){if(old)old.remove();if(landscape!==ter.im){if(landscape)landscape.replaceWith(ter.im);else sc.insertBefore(ter.im,sc.firstChild)}return}
+  if(!ter.bad)return;   /* 還在載入：先顯示「小島載入中」，不再畫舊島墊底 */
   if(old&&Number(old.getAttribute('width'))===w&&Number(old.getAttribute('height'))===h)return;
   if(old)old.remove();
   var id=String(MI.fid||'me'),sd=3,i;for(i=0;i<id.length;i++)sd=(sd*31+id.charCodeAt(i))%97;sd+=3;
@@ -6670,7 +6686,7 @@ pBody.addEventListener('click',function(e){
     return}
 });
 window.ISLE_VISIT=function(fid,nick,back){MI.visitFid=fid;MI.sailNick=nick||'';MI.backBoard=back||null;MI.visLog=null;   /* back：從排行榜哪一頁來的，參觀頁會出現「返回排行榜」 */
-  if(fid&&COINS.get().code)MI.pre={fid:fid,p:COINS.api({a:'island',fid:fid})};   /* 一點下去就開始載入，和航行動畫同時進行 */
+  if(fid&&COINS.get().code){MI.pre={fid:fid,p:COINS.api({a:'island',fid:fid})};MI.pre.p.then(function(j){if(j&&j.ok&&j.island)miTerr(j.island.xl)}).catch(function(){})}   /* 一點下去就開始載入，和航行動畫同時進行 */
   openPanel('sail',0);placeBoat(MINE_SPOT.si)};
 function renderSail(){
   pBody.innerHTML='<div class="sail"><div class="sail-sea"><span class="sail-boat">⛵</span><i class="sail-wave"></i></div><h3>航向 '+(MI.sailNick?esc(MI.sailNick)+' 的小島':'別人的小島')+'…</h3><p>風平浪靜，馬上就到！</p></div>';
@@ -7790,6 +7806,7 @@ window.ISLAND_KEYS=SP.map(spotHash); /* 每座島的代號（後台寶物用） 
 setInterval(tdPaint,60000);
 setTimeout(function(){drLoad();resLoad()},1500);
 setTimeout(minePrefetch,4000);
+setTimeout(function(){var c=miCacheGet();if(c)miTerr(c.d.xl)},1200);   /* v274 先載好自己小島的背景圖 */
 /* 地圖上「我的小島」顯示施工倒數：不用進島就看得到還要多久 */
 var MAPB={fin:false};
 function mapBuild(){
