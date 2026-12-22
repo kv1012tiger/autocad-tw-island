@@ -1443,7 +1443,7 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .mi-scene [data-move]{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .mi-scene [data-move].dragging{cursor:grabbing;z-index:90;opacity:.85}
 .mi-plot.island-plot{position:absolute}
-.mi-wild{position:absolute;width:calc(38px*var(--k,1));height:calc(38px*var(--k,1));display:grid;place-items:center;font-size:39px;line-height:1;cursor:pointer;touch-action:manipulation}
+.mi-wild.grow{filter:brightness(1.35) saturate(.75);opacity:.8}.mi-wild{position:absolute;width:calc(38px*var(--k,1));height:calc(38px*var(--k,1));display:grid;place-items:center;font-size:39px;line-height:1;cursor:pointer;touch-action:manipulation}
 .mi-wood-overflow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;border-radius:12px;background:rgba(3,30,44,.55);color:#fff}.mi-wood-overflow>span:first-child{font-weight:800}
 .mi-plot[data-harvest]{position:relative;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .mi-plot.island-plot[data-harvest]{position:absolute}
@@ -4418,7 +4418,7 @@ function miTipTx(k,id){var d=MI.data,R=d.rules||{},me=!!d.mine,f,c,v;
   if(k==='bld'){c={field:'菜田',tree:'果樹',tower:'瞭望塔',fountain:'噴水池'}[id]||(FACI[id]||FAC_TN[id]||['','建築'])[1];return ['🚧 '+c+'施工中',(d.bb||{})[id]!=null?'還要 '+bText(d,id)+' 完工。':'正在趕工，快完成了。']}
   if(k==='plot'){c=d.f[+id];if(!c)return ['🟫 空的菜田',me?'到下方「🥕 菜園」種菜，熟了點一下就收成。':'島主還沒種東西。'];v=cropView(c);return [(VEGI[c.v]||['🌱'])[0]+' '+(VEGI[c.v]||['','蔬菜'])[1],v.ready?'已經成熟了，等島主來收成。':'還要 '+hms(v.left)+'成熟。']}
   if(k==='tree'){c=treeView(d.trees[+id],d);return c.st<2?[c.st?'🌳 小果樹':'🌱 果樹幼苗','再等一下就會長大、結 🍎 水果。']:['🍎 果樹',c.ripe?'結了 '+c.ripe+' 顆水果，等島主來摘。':'水果還沒長出來'+(c.nx?'，再 '+Math.max(1,Math.ceil(c.nx/60000))+' 分鐘就有。':'。')]}
-  if(k==='wild'){c=(d.wild||[]).filter(function(w){return String(w.id)===String(id)})[0]||{};v=c.stage==null?2:c.stage;return v<2?['🌱 小樹苗','正在長大，長成大樹就能採收木材。']:['🌲 大樹',me?'今天已經採收過了，明天再來。':'長得很好，島主可以採收木材。']}
+  if(k==='wild'){c=(d.wild||[]).filter(function(w){return String(w.id)===String(id)})[0]||{};v=c.stage==null?2:c.stage;return v<2?['🌲 小木材樹','正在長大，變大變深就能採收木材。']:['🌲 大樹',me?'今天已經採收過了，明天再來。':'長得很好，島主可以採收木材。']}
   if(k==='gd'){c=(R.garden||{})[id]||{};v={flower:'風一吹就搖啊搖，蝴蝶最喜歡這裡。',sunflower:'總是朝著太陽笑。',flag:'插上旗子，這座島有主人囉！',mailbox:'叮咚！好像有信飛出來了。',parasol:'躲在傘下吹海風最舒服。',statue:'神祕的石像，聽說半夜會偷偷眨眼。'}[id]||'花園裡的小裝飾。';
     return [(GDI[id]||'🌸')+' '+(c.name||'花園裝飾'),v+(c.pts?'（島主分 +'+c.pts+'）':'')]}
   if(k==='sc')return {palm:['🌴 椰子樹','搖一搖，椰子掉下來了！小心頭。'],rock:['🪨 大石頭','推不動，看起來在這裡很久了。'],daisy:['🌼 小雛菊','有蜜蜂飛過來採蜜了。'],grass:['🌿 青草','隨風搖擺的青草。'],sakura:['🌸 小花','花瓣飄下來了。'],tulip:['🌷 鬱金香','春天的味道。']}[id]||['🌿 小島風景','真漂亮。'];
@@ -5613,7 +5613,7 @@ function sceneHTML(d){
     var v=treeView(t,d),pp=TREE_POS[i%TREE_POS.length];
     o+='<span class="mi-deco mi-fruit" data-ti="'+i+'"'+(v.ripe>0&&d.mine?' data-pick="'+i+'" role="button" aria-label="摘取第 '+(i+1)+' 棵果樹"':' data-tip="tree" data-tid="'+i+'"')+' style="left:'+pp[0]+'%;top:'+pp[1]+'%;font-size:calc('+(v.st===0?24:v.st===1?31:38)+'px*var(--k,1))">'+(v.st===0?'🌱':'🌳')+(v.ripe>0?'<i class="mi-fr">🍎<b>'+v.ripe+'</b></i>':'')+'</span>';
   });
-  (d.wild||[]).forEach(function(w){var stage=w.stage==null?2:w.stage,ready=stage===2&&(w.count||0)<2;o+='<span class="mi-wild" data-wk="'+esc(w.id)+'"'+(d.mine&&ready?' data-chop="'+esc(w.id)+'" role="button" aria-label="採收木材"':' data-tip="wild" data-tid="'+esc(w.id)+'"')+' style="left:'+w.x+'%;top:'+w.y+'%;font-size:calc('+(stage===0?21:stage===1?28:36)+'px*var(--k,1))">'+(stage===0?'🌱':stage===1?'🌿':'🌲')+'</span>'});
+  (d.wild||[]).forEach(function(w){var stage=w.stage==null?2:w.stage,ready=stage===2&&(w.count||0)<2;o+='<span class="mi-wild'+(stage<2?' grow':'')+'" data-wk="'+esc(w.id)+'"'+(d.mine&&ready?' data-chop="'+esc(w.id)+'" role="button" aria-label="採收木材"':' data-tip="wild" data-tid="'+esc(w.id)+'"')+' style="left:'+w.x+'%;top:'+w.y+'%;font-size:calc('+(stage===0?25:stage===1?30:36)+'px*var(--k,1))">🌲</span>'});
   Object.keys(d.bb||{}).forEach(function(k){var pp=k==='tree'?TREE_POS[(d.trees||[]).length%TREE_POS.length]:dp[k]||(FAC_POS[k]&&!(d.fac||{})[k]?FAC_POS[k]:null);if(pp)o+='<span class="mi-deco bld" data-tip="bld" data-tid="'+k+'" style="left:'+pp[0]+'%;top:'+pp[1]+'%">🚧</span>'});
   o+=d.pets.map(function(p,i){if(p.home)return '';var a=ANI[p.k]||['🐾',''],st=petStageP(p),bx=PV_BEAST[p.k],w=Math.round(PV_SIZE[st]*(bx?BEAST_SCALE:1)),h=Math.round(w*64/84);
     return '<span class="mi-pet'+(st===3?' lgd':'')+(bx?' el-'+bx:'')+(p.sh?' shn':'')+(p.aw?' aw':'')+'" data-pid="'+esc((MI.fid||'me')+':'+(p.id||('i'+i)))+'" data-mpet="'+esc(p.id||'')+'" data-k="'+esc(p.k)+'" data-st="'+st+'" role="button" aria-label="'+esc(p.n)+'" style="'+(st?'margin:'+(-h/2)+'px 0 0 '+(-w/2)+'px':'font-size:'+(32+Math.min(4,p.lv-1)*4)+'px')+'">'+
@@ -6343,7 +6343,7 @@ function fastAct(q,btn,local,fx,post,fail){
       el.removeAttribute('data-'+attr);el.removeAttribute('role');el.removeAttribute('aria-label');
       el.classList.remove('ready','full');
       if(attr==='harvest')el.textContent='';
-      else if(attr==='chop')el.textContent='🌱';
+      else if(attr==='chop'){el.classList.add('grow');el.style.fontSize='calc(25px*var(--k,1))'}
       else{var badge=el.querySelector('.mi-fr');if(badge)badge.remove()}
     });
     clearTimeout(MI.paintLater);
