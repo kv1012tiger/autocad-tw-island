@@ -159,8 +159,8 @@ html.night .spot .isle::after{content:"";position:absolute;inset:8% 8% 14%;z-ind
 html.night .spot .tag{box-shadow:0 0 12px rgba(255,190,90,.55)}
 @media (prefers-reduced-motion:reduce){html.night .spot .isle::before,html.night .spot .isle::after{animation:none!important}}
 /* v283 我的小島、參觀小島的晚上（跟大海地圖同一個 html.night）：島和海變暗、建築亮燈；全部是固定畫面，沒有動畫；會走動的寵物不加濾鏡，免得手機變卡 */
-html.night .mi-sea{background:radial-gradient(ellipse at 50% 100%,#0e3f6b,#061c38 75%)}
-html.night .mi-scene::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 62% 45%,rgba(8,30,112,.5),rgba(4,14,66,.7))}
+html.night .mi-sea{background:#0b3a63}
+html.night .mi-scene::after{content:"";position:absolute;inset:calc(-1*var(--ct)) 0 calc(-1*var(--cb));z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 62% 45%,rgba(8,30,112,.5),rgba(4,14,66,.7))}
 html.night .mi-house::before,html.night .mi-temple::before,html.night .mi-fac::before,html.night .mi-deco[data-dfx]::before{content:"";position:absolute;left:50%;top:50%;width:235%;height:185%;transform:translate(-50%,-47%);pointer-events:none;background:radial-gradient(closest-side,rgba(255,226,140,1),rgba(255,190,84,.62) 42%,rgba(255,168,60,.22) 72%,rgba(255,160,50,0))}
 html.night .mi-fac::before,html.night .mi-deco[data-dfx]::before{z-index:-1}
 html.night .mi-house span svg,html.night .mi-fac .fac-svg:not(.max),html.night .mi-deco>.isl-art{filter:brightness(1.04)}
@@ -575,7 +575,7 @@ body{overflow:hidden;background:#1581bd}
 .world::-webkit-scrollbar{display:none}
 /* 喜報跑馬燈：船長抽到神獸 */
 .bnt-x{flex:none;display:grid;place-items:center;width:24px;height:24px;margin-left:2px;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;font-size:13px;font-weight:800;line-height:1;cursor:pointer}
-.bnt{position:fixed;left:50%;top:calc(var(--hud,60px) + 8px);z-index:60;transform:translateX(-50%);width:min(92vw,520px);display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;background:linear-gradient(90deg,rgba(76,29,149,.92),rgba(124,45,18,.9));border:1px solid rgba(255,215,0,.75);box-shadow:0 4px 16px rgba(0,0,0,.35),0 0 14px rgba(255,200,60,.35);color:#fff;font-size:13.5px;font-weight:700;cursor:pointer;overflow:hidden}
+.bnt{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));z-index:60;transform:translateX(-50%);width:min(92vw,520px);display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;background:linear-gradient(90deg,rgba(76,29,149,.92),rgba(124,45,18,.9));border:1px solid rgba(255,215,0,.75);box-shadow:0 4px 16px rgba(0,0,0,.35),0 0 14px rgba(255,200,60,.35);color:#fff;font-size:13.5px;font-weight:700;cursor:pointer;overflow:hidden}
 .bnt[hidden]{display:none}
 .bnt-h{flex:none;padding:2px 8px;border-radius:999px;background:#ffd54f;color:#5b2100;font-size:12px;font-weight:900;animation:bntGlow 1.6s ease-in-out infinite}
 .bnt-w{flex:1;min-width:0;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent);mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent)}
@@ -1203,18 +1203,21 @@ button.lk{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .reader.game iframe{background:#0a1f35}
 /* 我的小島 */
 /* 我的小島：跟資源島同一種畫法——方形羊皮紙陸地（草地＋咖啡土＋米色沙邊），底部木棧橋，旁邊停著自己的船 */
-.mi-sea{position:relative;margin:12px 0 6px;padding-bottom:112px;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#1f8fbf,#0b4f78 75%)}
-.mi-scene{position:relative;height:700px;margin:0;isolation:isolate}   /* v224 地圖自成一層：神獸再高也不會蓋過下方按鈕、上方標題 */
+.mi-sea{position:relative;margin:12px 0 6px;border-radius:22px;overflow:hidden;background:#14bcd2}
+.mi-scene{--ct:7.176%;--cb:17.765%;position:relative;height:700px;margin:50px 0 122px;isolation:isolate}
+/* v285 背景圖上下各多畫一段岸邊（tools/island_land.py）：--ct／--cb＝多出來的高度佔島高的比例，圖用負的位置放到島外，東西的座標不受影響 */
+.mi-scene.xl2{--ct:6.437%;--cb:15.961%}.mi-scene.xl3{--ct:5.016%;--cb:12.304%}.mi-scene.xl4{--ct:4.059%;--cb:10.034%}
+   /* v224 地圖自成一層：神獸再高也不會蓋過下方按鈕、上方標題 */
 @media (max-width:560px){.mi-scene{height:680px}}   /* 手機版島加長：直向空間多，東西不擠 */
 /* v82 擴地：島越擴越高（手機、電腦都一樣往下長），原本的東西相對位置不變 */
 .mi-scene.xl2{height:780px}.mi-scene.xl3{height:1000px}.mi-scene.xl4{height:1220px}
 @media (max-width:560px){
  .mi-sea{margin-left:-16px;margin-right:-16px;border-radius:0}   /* v282 手機貼齊螢幕兩邊（.p-body 左右留白 16px） */
  /* v271 加長到放得下該級全部設施；MI_SLOTS 的固定位置照這個比例排，要改比例就要一起重排 */
- .mi-scene{height:auto;aspect-ratio:1 / 1.8}
- .mi-scene.xl2{height:auto;aspect-ratio:1 / 2}
- .mi-scene.xl3{height:auto;aspect-ratio:1 / 2.6}
- .mi-scene.xl4{height:auto;aspect-ratio:1 / 3.2}
+ .mi-scene{height:auto;aspect-ratio:1 / 1.8;margin:calc(var(--ct)*1.8) 0 calc(var(--cb)*1.8)}
+ .mi-scene.xl2{height:auto;aspect-ratio:1 / 2;margin:calc(var(--ct)*2) 0 calc(var(--cb)*2)}
+ .mi-scene.xl3{height:auto;aspect-ratio:1 / 2.6;margin:calc(var(--ct)*2.6) 0 calc(var(--cb)*2.6)}
+ .mi-scene.xl4{height:auto;aspect-ratio:1 / 3.2;margin:calc(var(--ct)*3.2) 0 calc(var(--cb)*3.2)}
 }
 .mi-layout-overflow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;padding:10px;border-radius:12px;background:rgba(3,30,44,.55)}
 .mi-layout-overflow strong{flex-basis:100%;text-align:center}
@@ -1437,16 +1440,15 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 /* .mi-land 只是「活動範圍」（果樹、木材樹、寵物都排在這裡面，剛好縮在畫出來的草地內）；島的外形由 .mi-shape 這張 SVG 畫（跟資源島同一套畫法：不規則外緣、沙灘、土層、草地，邊緣一叢一叢的樹） */
 .mi-land{position:absolute;left:12%;right:12%;top:10%;bottom:13%;pointer-events:none}
 .mi-shape{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
-.mi-landscape{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.mi-landscape{position:absolute;left:0;top:calc(-1*var(--ct));width:100%;height:calc(100% + var(--ct) + var(--cb));max-width:none;z-index:-1;pointer-events:none}
 .mi-scene > .mi-shape{z-index:-2}
 .mi-sea.mi-wait>*{visibility:hidden}
 .mi-sea.mi-wait::after{content:'🏝️ 小島載入中…';position:absolute;left:0;right:0;top:150px;text-align:center;color:#e8f7ff;font-size:17px;font-weight:700}
 .mi-scene .mi-fields{display:grid;grid-template-columns:auto auto;gap:4px}
 @media (max-width:560px){.mi-scene .mi-fields .mi-plot{width:calc(42px*var(--k,1));height:calc(38px*var(--k,1))}}
-.mi-dock{position:absolute;left:50%;bottom:6px;width:46px;height:132px;margin-left:-23px;border:3px solid #5f3d1c;border-radius:3px 3px 2px 2px;background:repeating-linear-gradient(0deg,#a8743a 0 15px,#6b4220 15px 17px);box-shadow:0 6px 8px rgba(0,0,0,.3)}
-.mi-dock::before,.mi-dock::after{content:'';position:absolute;bottom:-4px;width:8px;height:44px;background:#4a2f14;border-radius:2px}
-.mi-dock::before{left:-12px}.mi-dock::after{right:-12px}
-.mi-ship{position:absolute;left:calc(50% + 40px);bottom:10px;width:104px;text-align:center;pointer-events:none;animation:miBob 3.2s ease-in-out infinite}
+.mi-dock{position:absolute;left:50%;bottom:4px;width:92px;transform:translateX(-50%)}.mi-dock svg{display:block;width:100%;height:auto;overflow:visible}
+@media (max-width:560px){.mi-dock{width:21.5%;bottom:1px}}
+.mi-ship{position:absolute;left:calc(50% + 48px);bottom:10px;width:104px;text-align:center;pointer-events:none;animation:miBob 3.2s ease-in-out infinite}
 .mi-ship svg{display:block;width:104px;height:104px;margin-bottom:-26px;overflow:visible;filter:drop-shadow(0 6px 4px rgba(0,0,0,.28))}
 .mi-ship em{position:relative;display:inline-block;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 8px;border-radius:8px;font-style:normal;font-size:12px;font-weight:800;color:#12384d;background:rgba(255,255,255,.88)}
 @keyframes miBob{50%{transform:translateY(-4px) rotate(1deg)}}
@@ -1613,10 +1615,10 @@ button.mi-pc{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;
 .twc-flag{position:absolute;left:47%;top:23.5%;z-index:6;display:flex;flex-direction:column;align-items:center;border:0;background:none;cursor:pointer;padding:0;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4));touch-action:manipulation}
 .twc-md{display:block;width:58px;height:76px;overflow:visible}.twc-flag em{font-style:normal;margin-top:1px;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.9);color:#3b2405;font:900 12px/1.4 "Noto Sans TC",sans-serif;white-space:nowrap}
 .twc-flag.new{z-index:58;filter:drop-shadow(0 0 10px #fde047) drop-shadow(0 0 22px rgba(253,224,71,.9));animation:twcHop 1.5s ease-in-out infinite}.twc-flag.new .twc-md{width:82px;height:108px}
-.mi-scene .twc-flag{left:auto;right:4%;top:1.2%}.mi-scene.xl4 .twc-flag{top:.4%}.mi-scene .twc-flag:not(.new) em{font-size:calc(12px*var(--k,1));padding-inline:calc(9px*var(--k,1))}
+.mi-scene .twc-flag{left:auto;right:1.5%;top:calc(5px - var(--ct))}.mi-scene .twc-flag:not(.new) em{font-size:calc(12px*var(--k,1));padding-inline:calc(9px*var(--k,1))}
 .mi-scene .twc-flag .twc-md{width:calc(46.4px*var(--k,1));height:calc(60.8px*var(--k,1))}
 .mi-scene .twc-flag.new .twc-md{width:65.6px;height:86.4px}
-.mi-scene .twc-flag.new,.mi-scene:not(.xl2,.xl3,.xl4) .twc-flag{flex-direction:row;top:1%}
+.mi-scene .twc-flag.new{flex-direction:row;top:1%;right:4%}
 .twc-flag.new em{margin-top:4px;padding:5px 14px;border:2px solid #fff;background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;font-size:15px;box-shadow:0 0 16px rgba(249,115,22,.9)}
 @keyframes twcHop{0%,60%,100%{translate:0 0;rotate:0deg}15%{translate:0 -14px;rotate:-5deg}30%{translate:0 0;rotate:4deg}42%{translate:0 -6px;rotate:0deg}}
 .twc-flag.shine .twc-md{animation:twcShine .9s ease-out}@keyframes twcShine{0%{scale:1;filter:brightness(1)}35%{scale:1.22;filter:brightness(1.7) drop-shadow(0 0 14px #fde047)}100%{scale:1;filter:brightness(1)}}
@@ -4105,9 +4107,8 @@ window.AIKB_GACHA={
   done:function(g){if(g&&g.k==='shard'&&g.b){var shs=(COINS.get().bt||{}).sh||{};if(['head','body','foot'].every(function(p){return (shs[g.b+'.'+p]||0)>0}))setTimeout(function(){toast('✨ '+g.name+'的頭、身、腳湊齊了！到 🐲 神獸試煉島召喚吧')},1200)}if(g&&g.k==='beast')toast(g.dup?'🐲 '+g.name+' 放進神獸收藏了':'🐲 '+g.name+' 住進你的小島了！')},
   setSfx:function(){}
 };
-/* 跑馬燈放在上方選單的下面（手機版選單是浮在地圖上的小按鈕，--hud 為 0） */
-function bnPos(){var el=$('bnTick'),h=$('hud');if(!el||!h||el.hidden)return;var y=0;[].forEach.call(h.children,function(c){var r=c.getBoundingClientRect();if(r.height&&r.bottom>y)y=r.bottom});el.style.top=Math.round(Math.max(y,0)+6)+'px'}
-(function(){var b=$('bnTick');if(!b)return;b.addEventListener('click',function(e){if(e.target.closest('#bnClose')){e.stopPropagation();b.hidden=true;try{localStorage.setItem('aikb-bn-closed',(BN.list[0]||{}).t||Date.now());localStorage.setItem('aikb-bn-new88','1')}catch(x){}return}location.hash=e.target.closest('[data-bnann]')?'msg':'gacha'});addEventListener('resize',bnPos);try{new MutationObserver(function(){setTimeout(bnPos,320)}).observe($('hud'),{attributes:true,attributeFilter:['class']})}catch(e){}})();
+/* v285 跑馬燈的位置改用 CSS：和「搜尋」「金幣」同一套 safe-area，固定在按鈕正下方（原本用 JS 量一次，狀態列出現後會疊到按鈕） */
+(function(){var b=$('bnTick');if(!b)return;b.addEventListener('click',function(e){if(e.target.closest('#bnClose')){e.stopPropagation();b.hidden=true;try{localStorage.setItem('aikb-bn-closed',(BN.list[0]||{}).t||Date.now());localStorage.setItem('aikb-bn-new88','1')}catch(x){}return}location.hash=e.target.closest('[data-bnann]')?'msg':'gacha'});})();
 function renderGacha(){
   var code=COINS.get().code||'';if(GA.owner!==code){GA.owner=code;GA.left=null;GA.log=[];GA.pend=null;GA.err=false}
   if(GA.left==null&&code)GA.left=gaLeftCached();
@@ -5627,6 +5628,8 @@ function templeHTML(d){
     o+='<circle class="orb'+(on?' on':'')+'" style="--oc:'+e[1]+'" cx="'+q[0]+'" cy="'+q[1]+'" r="6"/>'});
   return '<div class="mi-temple'+(n?'':' dim')+(gold?' full':'')+'" data-info="temple" role="button" aria-label="五行神殿" title="五行神殿：看神獸、換神獸">'+o+'</svg><em>⛩️ 五行神殿'+((d.tl||1)>1?' Lv'+d.tl:'')+' '+n+' / 5</em></div>';
 }
+/* v285 停船的木棧板 2.5D */
+var DOCK_SVG='<svg viewBox="0 0 120 150" aria-hidden="true"><ellipse cx="64" cy="137" rx="50" ry="9" fill="#04506e" opacity=".28"/><path d="M33 40L20 132 104 134 92 40Z" fill="#04506e" opacity=".22"/><rect x="24.0" y="118.0" width="8" height="20" fill="#7a4b22"/><rect x="24.0" y="118.0" width="2.8" height="20" fill="#a86d36"/><ellipse cx="28" cy="138" rx="7.6" ry="2.6" fill="none" stroke="#e9fbff" stroke-width="1.5" opacity=".9"/><rect x="56.0" y="120.0" width="8" height="20" fill="#7a4b22"/><rect x="56.0" y="120.0" width="2.8" height="20" fill="#a86d36"/><ellipse cx="60" cy="140" rx="7.6" ry="2.6" fill="none" stroke="#e9fbff" stroke-width="1.5" opacity=".9"/><rect x="88.0" y="118.0" width="8" height="20" fill="#7a4b22"/><rect x="88.0" y="118.0" width="2.8" height="20" fill="#a86d36"/><ellipse cx="92" cy="138" rx="7.6" ry="2.6" fill="none" stroke="#e9fbff" stroke-width="1.5" opacity=".9"/><path d="M32 10L88 10 101 118 19 118Z" fill="#5a3517"/><path d="M32.9 10.7L87.1 10.7 87.9 17.3 32.1 17.3Z" fill="#d79b57"/><path d="M32.9 11.4L87.1 11.4" stroke="#f3cd95" stroke-width="1.2" opacity=".85"/><path d="M40.0 14.8q9 -1.4 19 0" stroke="#9a6330" stroke-width=".9" fill="none" opacity=".8"/><circle cx="37.4" cy="14.8" r="1" fill="#6b4220"/><circle cx="82.6" cy="14.8" r="1" fill="#6b4220"/><path d="M30.3 18.9L89.7 18.9 90.6 26.9 29.4 26.9Z" fill="#c98a47"/><path d="M30.3 19.6L89.7 19.6" stroke="#f3cd95" stroke-width="1.2" opacity=".85"/><path d="M57.9 23.7q9 -1.4 19 0" stroke="#9a6330" stroke-width=".9" fill="none" opacity=".8"/><circle cx="36.4" cy="23.7" r="1" fill="#6b4220"/><circle cx="83.6" cy="23.7" r="1" fill="#6b4220"/><path d="M31.6 28.5L88.4 28.5 89.5 37.1 30.5 37.1Z" fill="#dda566"/><path d="M31.6 29.2L88.4 29.2" stroke="#f3cd95" stroke-width="1.2" opacity=".85"/><path d="M48.0 33.6q9 -1.4 19 0" stroke="#9a6330" stroke-width=".9" fill="none" opacity=".8"/><circle cx="35.2" cy="33.6" r="1" fill="#6b4220"/><circle cx="84.8" cy="33.6" r="1" fill="#6b4220"/><path d="M28.5 38.7L91.5 38.7 92.6 47.8 27.4 47.8Z" fill="#c48341"/><path d="M28.5 39.4L91.5 39.4" stroke="#f3cd95" stroke-width="1.2" opacity=".85"/><path d="M32.3 44.1q9 -1.4 19 0" stroke="#9a6330" stroke-width=".9" fill="none" opacity=".8"/><circle cx="33.9" cy="44.1" r="1" fill="#6b4220"/><circle cx="86.1" cy="44.1" r="1" fill="#6b4220"/><path d="M28.3 49.4L91.7 49.4 92.9 58.8 27.1 58.8Z" fill="#d79b57"/><path d="M28.3 50.1L91.7 50.1" stroke="#f3cd95" stroke-width="1.2" opacity=".85"/><path d="M64.0 54.9q9 -1.4 19 0" stroke="#9a6330" stroke-width=".9" fill="none" opacity=".8"/><circle cx="32.6" cy="54.9" r="1" fill="#6b4220"/><circle cx="87.4" cy="54.9" r="1" fill="#6b4220"/><path d="M28.1 60.4L91.9 60.4 93.0 70.0 27.0 70.0Z" fill="#c98a47"/><path d="M28.1 61.1L91.9 61.1" stroke="#f3cd95" stroke-width="1.2" opacity=".85"/><path d="M42.9 66.0q9 -1.4 19 0" stroke="#9a6330" stroke-width=".9" fill="none" opacity=".8"/><circle cx="31.3" cy="66.0" r="1" fill="#6b4220"/><circle cx="88.7" cy="66.0" r="1" fill="#6b4220"/><path d="M24.2 71.6L95.8 71.6 97.0 81.5 23.0 81.5Z" fill="#dda566"/><path d="M24.2 72.3L95.8 72.3" stroke="#f3cd95" stroke-width="1.2" opacity=".85"/><path d="M54.5 77.4q9 -1.4 19 0" stroke="#9a6330" stroke-width=".9" fill="none" opacity=".8"/><circle cx="29.9" cy="77.4" r="1" fill="#6b4220"/><circle cx="90.1" cy="77.4" r="1" fill="#6b4220"/><path d="M24.2 83.1L95.8 83.1 97.0 93.2 23.0 93.2Z" fill="#c48341"/><path d="M24.2 83.8L95.8 83.8" stroke="#f3cd95" stroke-width="1.2" opacity=".85"/><path d="M32.7 89.0q9 -1.4 19 0" stroke="#9a6330" stroke-width=".9" fill="none" opacity=".8"/><circle cx="28.5" cy="89.0" r="1" fill="#6b4220"/><circle cx="91.5" cy="89.0" r="1" fill="#6b4220"/><path d="M22.0 94.8L98.0 94.8 99.2 105.1 20.8 105.1Z" fill="#d79b57"/><path d="M22.0 95.5L98.0 95.5" stroke="#f3cd95" stroke-width="1.2" opacity=".85"/><path d="M63.1 100.7q9 -1.4 19 0" stroke="#9a6330" stroke-width=".9" fill="none" opacity=".8"/><circle cx="27.1" cy="100.7" r="1" fill="#6b4220"/><circle cx="92.9" cy="100.7" r="1" fill="#6b4220"/><path d="M21.4 106.7L98.6 106.7 99.9 117.1 20.1 117.1Z" fill="#c98a47"/><path d="M21.4 107.4L98.6 107.4" stroke="#f3cd95" stroke-width="1.2" opacity=".85"/><path d="M44.7 112.7q9 -1.4 19 0" stroke="#9a6330" stroke-width=".9" fill="none" opacity=".8"/><circle cx="25.6" cy="112.7" r="1" fill="#6b4220"/><circle cx="94.4" cy="112.7" r="1" fill="#6b4220"/><path d="M19 118H101V127H19Z" fill="#8a5628"/><path d="M19 118.6H101" stroke="#e2ae6c" stroke-width="1.3"/><path d="M19 126.4H101" stroke="#4a2b11" stroke-width="1.4"/><path d="M40 119v8M62 119v8M82 119v8" stroke="#5f3a18" stroke-width="1.1"/><path d="M31.3 4.8Q28.8 33.9 26.2 45.0" fill="none" stroke="#7d5c2e" stroke-width="3"/><path d="M31.3 4.8Q28.8 33.9 26.2 45.0" fill="none" stroke="#f0dcae" stroke-width="1.7"/><path d="M26.2 45.0Q23.0 79.6 19.7 96.1" fill="none" stroke="#7d5c2e" stroke-width="3"/><path d="M26.2 45.0Q23.0 79.6 19.7 96.1" fill="none" stroke="#f0dcae" stroke-width="1.7"/><ellipse cx="33.3" cy="17.0" rx="4.5" ry="1.7" fill="#4a2b11" opacity=".45"/><path d="M28.4 1.4V16.0q2.8 2.6 5.7 0V1.4Z" fill="#8f5a2a"/><path d="M28.4 1.4V16.0q1.0 1.7 2.0 1.6V1.4Z" fill="#bd8042"/><ellipse cx="31.3" cy="1.4" rx="2.8" ry="1.5" fill="#e6b777" stroke="#7a4b22" stroke-width=".8"/><path d="M28.4 4.8q2.8 2.3 5.7 0" stroke="#f0dcae" stroke-width="1.9" fill="none"/><ellipse cx="28.2" cy="59.0" rx="5.3" ry="2.0" fill="#4a2b11" opacity=".45"/><path d="M22.9 41.0V58.0q3.3 3.0 6.6 0V41.0Z" fill="#8f5a2a"/><path d="M22.9 41.0V58.0q1.2 2.0 2.4 1.8V41.0Z" fill="#bd8042"/><ellipse cx="26.2" cy="41.0" rx="3.3" ry="1.8" fill="#e6b777" stroke="#7a4b22" stroke-width=".8"/><path d="M22.9 45.0q3.3 2.6 6.6 0" stroke="#f0dcae" stroke-width="2.2" fill="none"/><ellipse cx="21.7" cy="113.0" rx="6.4" ry="2.4" fill="#4a2b11" opacity=".45"/><path d="M15.7 91.3V112.0q4.0 3.6 8.1 0V91.3Z" fill="#8f5a2a"/><path d="M15.7 91.3V112.0q1.4 2.4 2.9 2.3V91.3Z" fill="#bd8042"/><ellipse cx="19.7" cy="91.3" rx="4.0" ry="2.2" fill="#e6b777" stroke="#7a4b22" stroke-width=".8"/><path d="M15.7 96.1q4.0 3.2 8.1 0" stroke="#f0dcae" stroke-width="2.7" fill="none"/><path d="M88.7 4.8Q91.2 33.9 93.8 45.0" fill="none" stroke="#7d5c2e" stroke-width="3"/><path d="M88.7 4.8Q91.2 33.9 93.8 45.0" fill="none" stroke="#f0dcae" stroke-width="1.7"/><path d="M93.8 45.0Q97.0 79.6 100.3 96.1" fill="none" stroke="#7d5c2e" stroke-width="3"/><path d="M93.8 45.0Q97.0 79.6 100.3 96.1" fill="none" stroke="#f0dcae" stroke-width="1.7"/><ellipse cx="90.7" cy="17.0" rx="4.5" ry="1.7" fill="#4a2b11" opacity=".45"/><path d="M85.9 1.4V16.0q2.8 2.6 5.7 0V1.4Z" fill="#8f5a2a"/><path d="M85.9 1.4V16.0q1.0 1.7 2.0 1.6V1.4Z" fill="#bd8042"/><ellipse cx="88.7" cy="1.4" rx="2.8" ry="1.5" fill="#e6b777" stroke="#7a4b22" stroke-width=".8"/><path d="M85.9 4.8q2.8 2.3 5.7 0" stroke="#f0dcae" stroke-width="1.9" fill="none"/><ellipse cx="95.8" cy="59.0" rx="5.3" ry="2.0" fill="#4a2b11" opacity=".45"/><path d="M90.5 41.0V58.0q3.3 3.0 6.6 0V41.0Z" fill="#8f5a2a"/><path d="M90.5 41.0V58.0q1.2 2.0 2.4 1.8V41.0Z" fill="#bd8042"/><ellipse cx="93.8" cy="41.0" rx="3.3" ry="1.8" fill="#e6b777" stroke="#7a4b22" stroke-width=".8"/><path d="M90.5 45.0q3.3 2.6 6.6 0" stroke="#f0dcae" stroke-width="2.2" fill="none"/><ellipse cx="102.3" cy="113.0" rx="6.4" ry="2.4" fill="#4a2b11" opacity=".45"/><path d="M96.3 91.3V112.0q4.0 3.6 8.1 0V91.3Z" fill="#8f5a2a"/><path d="M96.3 91.3V112.0q1.4 2.4 2.9 2.3V91.3Z" fill="#bd8042"/><ellipse cx="100.3" cy="91.3" rx="4.0" ry="2.2" fill="#e6b777" stroke="#7a4b22" stroke-width=".8"/><path d="M96.3 96.1q4.0 3.2 8.1 0" stroke="#f0dcae" stroke-width="2.7" fill="none"/></svg>';
 function sceneHTML(d){
   var xl=Number(d.xl);
   if(xl!==2&&xl!==3&&xl!==4)xl=1;
@@ -5657,7 +5660,7 @@ function sceneHTML(d){
       '<i class="'+(st?'sv':'')+'">'+(st?petArt(p.k,st,p):'<u>'+a[0]+'</u>')+'</i>'+(st?'<span class="psh"></span>':'')+'<em'+(bx?' class="bst" style="top:auto;bottom:'+(h-petNamePos(p.k,st,h).y+1).toFixed(1)+'px"':'')+'>'+(bx?'✨':'')+(p.aw?'覺醒':'')+esc(p.n)+'</em><span class="zz">💤</span></span>'}).join('');
   if(!d.h&&!d.fields&&!d.deco.length&&!(d.trees||[]).length&&!d.pets.length)o+='<p class="mi-empty">'+(d.mine?'這座島還是一片空地，先用 🪵 木材和 🪨 石頭蓋一間小屋吧！':'這座島還是一片空地')+'</p>';
   var sh=(d.ships||[]).filter(function(x){return x.k===d.shipCur})[0];
-  return o+'</div><div class="mi-dock" data-tip="dock"></div><div class="mi-ship" data-info="ship" data-sk="'+(d.shipCur||0)+'" role="button" aria-label="船的說明">'+shipSVG(d.shipCur||0)+'<em>'+esc(sh?sh.n:'小船')+'</em></div></div>';
+  return o+'</div><div class="mi-dock" data-tip="dock">'+DOCK_SVG+'</div><div class="mi-ship" data-info="ship" data-sk="'+(d.shipCur||0)+'" role="button" aria-label="船的說明">'+shipSVG(d.shipCur||0)+'<em>'+esc(sh?sh.n:'小船')+'</em></div></div>';
 }
 /* 🔍 放大：把小島畫面複製一份，用全螢幕看；雙指縮放、拖曳、點兩下放大／還原（不靠瀏覽器本身的縮放，每次都能用）
    放大畫面是「活的」：寵物位置每一格同步、小島重畫就重新複製；點寵物／果樹／菜田／木材／泡泡按鈕，會轉給下面真正的小島處理 */
@@ -6547,7 +6550,7 @@ function miTerr(xl){
   im.onload=function(){im.onload=null;if(im.decode)im.decode().then(done,done);else done()};
   im.onerror=function(){n.bad=true;setTimeout(function(){n.err=true},20000);show()};   /* 20 秒後才再試一次 */
   setTimeout(function(){if(!n.ok&&!n.bad){n.bad=true;show()}},15000);
-  im.src='island-terrain-lv'+xl+'.webp';
+  im.src='island-land-lv'+xl+'.webp';
   return n;
 }
 function miShape(sc){
@@ -7283,7 +7286,7 @@ function bnSet(list){
   var shown=list.length&&list[0].t>closedT?list:[];
   tx.innerHTML=(ann?'<i data-bnann>'+BN_NEW+'</i>':'')+shown.map(function(x){return '<i>'+bnLine(x)+' <small>'+bnAgo(x.t)+'</small></i>'}).join('');
   tx.style.setProperty('--d',Math.max(10,Math.min(60,(shown.length+(ann?2:0))*9))+'s');
-  el.hidden=false;bnPos();
+  el.hidden=false;
   /* 有新的喜報（不是自己抽的）就跳一次提示 */
   var top=list[0],seen=0;try{seen=+localStorage.getItem('aikb-bn-seen')||0}catch(e){}
   if(top.t>seen){try{localStorage.setItem('aikb-bn-seen',top.t)}catch(e){}
