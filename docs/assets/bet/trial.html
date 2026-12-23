@@ -351,6 +351,9 @@ function art(k,st,pet){return beastSVG(k,st==null?2:st,pet)}
 function partEl(b,p,none){return '<div class="part '+p+(none?' none':'')+'" aria-hidden="true"><div class="ghost">'+art(b.k,0)+'</div><div class="lit">'+art(b.k,0)+'</div></div>'}
 function nid(){return Math.random().toString(36).slice(2,12)+'-'+Date.now().toString(36)}
 function toast(t){if(API&&API.toast){API.toast(t);return}var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2200)}
+/* v296 餵一次要幾顆神獸果：看目前等級，數量由後台給 */
+function feedNeed(lv){return (((bt().max||{}).need)||[])[lv||1]||1}
+function feedTxt(lv,fed,mx){var n=feedNeed(lv),h=bt().fr||0;return lv>=10||fed>=mx?'🍑 餵神獸果 '+fed+'/'+mx:h<n?'🍑 要 '+n+' 顆，還差 '+(n-h)+' 顆':'🍑 餵神獸果 ×'+n+'（'+fed+'/'+mx+'）'}
 function bt(){return (D.p&&D.p.bt)||{sh:{},fr:0,pity:{},st:0,ft:0,sf:0,kinds:0,max:{shard:3,fruit:5,slot:3,feed:2,lv:10},forge:40,pityStep:20}}
 function sh(k,p){return (bt().sh||{})[k+'.'+p]||0}
 function rate(k){var b=bt();return Math.min(100,(b.forge||40)+(b.pityStep||20)*((b.pity||{})[k]||0))}
@@ -376,7 +379,7 @@ function header(){
   var r=B.filter(function(x){return PART.every(function(p){return sh(x.k,p[0])>0})}).length;$('t-forge').innerHTML='⛩️ 召喚'+(r?'<span class="dot">'+r+'</span>':'');
 }
 /* v93 餵神獸果：畫面先更新＋動畫，後台在背景確認；失敗就還原 */
-var FEEDING={};
+var FEEDING={},FCOST={};   /* FCOST：排隊中的每一次各扣幾顆 */
 function fxEl(cls,txt,x,y){var d=document.createElement('div');d.className='fx'+(cls?' '+cls:'');d.textContent=txt;d.style.left=(x-14)+'px';d.style.top=(y-14)+'px';document.body.appendChild(d);return d}
 function fxAnim(d,kf,ms,delay){var a=d.animate(kf,{duration:ms,delay:delay||0,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});a.onfinish=function(){d.remove()};return a}
 function sfx(k){try{if(API&&API.sfx)API.sfx(k)}catch(e){}}
@@ -387,7 +390,7 @@ var FEEDQ=Promise.resolve(),PDOWN=false,PLAST=0;
 document.addEventListener('pointerdown',function(){PDOWN=true;PLAST=Date.now()},true);
 ['pointerup','pointercancel'].forEach(function(n){document.addEventListener(n,function(){PDOWN=false;PLAST=Date.now()},true)});
 function feedN(){var n=0;for(var k in FEEDING)n+=FEEDING[k];return n}
-function feedAll(doPet,doFr){for(var k in FEEDING)if(FEEDING[k])feedDelta(k,FEEDING[k],doPet,doFr)}
+function feedAll(doPet,doFr){for(var k in FEEDING)if(FEEDING[k]){if(doPet)feedDelta(k,FEEDING[k]);if(doFr)(FCOST[k]||[]).forEach(function(c){bt().fr=(bt().fr||0)-c})}}
 /* 整頁重畫要等手指離開、沒有在餵的時候，不然按到一半按鈕被換掉，那一下會沒反應 */
 var feedT=0;function feedIdle(ms){clearTimeout(feedT);feedT=setTimeout(function(){if(feedN())return;if(PDOWN||Date.now()-PLAST<900){feedIdle(500);return}if(view==='dex')render();else header()},ms)}
 function feedPatch(){
@@ -397,19 +400,19 @@ function feedPatch(){
     c.querySelector('.hp b').textContent=h;c.querySelector('.hpbar i').style.width=Math.round(h/top*100)+'%';if(kv[1])kv[1].textContent='Lv '+lv+' / 10';if(kv[4])kv[4].textContent=heart(p,lv)+' 顆';
     c.querySelector('.affl span').innerHTML='親密度 <b>'+aff+'</b>'+(lv<10?'（下一級還差 '+(10-aff%10)+'）':'（已滿級）');
     c.querySelector('.affl .hpbar i').style.width=(lv>=10?100:(aff%10)*10)+'%';
-    btn.textContent='🍑 餵神獸果 '+fed+'/'+mx;btn.disabled=lv>=10||!b0.fr||fed>=mx||!!D.busy});
+    btn.textContent=feedTxt(lv,fed,mx);btn.disabled=lv>=10||(b0.fr||0)<feedNeed(lv)||fed>=mx||!!D.busy});
 }
-function feedDelta(id,n,doPet,doFr){var p=null;((D.isl&&D.isl.pets)||[]).forEach(function(q){if(q.id===id)p=q});if(doPet&&p){p.aff=(p.aff||0)+5*n;p.bfn=(p.bfn||0)+n;p.lv=Math.min(10,1+Math.floor(p.aff/10))}var b=bt();if(doFr&&b)b.fr=(b.fr||0)-n}
+function feedDelta(id,n){var p=null;((D.isl&&D.isl.pets)||[]).forEach(function(q){if(q.id===id)p=q});if(p){p.aff=(p.aff||0)+5*n;p.bfn=(p.bfn||0)+n;p.lv=Math.min(10,1+Math.floor(p.aff/10))}}
 function feedFast(id,btn){
   if(D.busy)return;
   var p=null;((D.isl&&D.isl.pets)||[]).forEach(function(q){if(q.id===id)p=q});var b=bt();
   if(p&&((p.bfn||0)>=((b.max||{}).feed||2)||(p.lv||1)>=10))return;
-  if(!p||!(b.fr>0))return;
+  var cost=p?feedNeed(p.lv||1):1;if(!p||(b.fr||0)<cost)return;
   var old={aff:p.aff||0,bfn:p.bfn||0,lv:p.lv||1,fr:b.fr},oldW=(old.lv>=10?100:(old.aff%10)*10);
   var card=cardOf(id),emo=card&&card.querySelector('.bhead .emo'),br=btn.getBoundingClientRect(),er=emo?emo.getBoundingClientRect():br;
   var ex=er.left+er.width/2,ey=er.top+er.height/2;
   /* 先更新數字 */
-  FEEDING[id]=(FEEDING[id]||0)+1;b.fr=old.fr-1;p.bfn=old.bfn+1;p.aff=old.aff+5;p.lv=Math.min(10,1+Math.floor(p.aff/10));var up=p.lv>old.lv;
+  FEEDING[id]=(FEEDING[id]||0)+1;(FCOST[id]=FCOST[id]||[]).push(cost);b.fr=old.fr-cost;p.bfn=old.bfn+1;p.aff=old.aff+5;p.lv=Math.min(10,1+Math.floor(p.aff/10));var up=p.lv>old.lv;
   sfx('tap');feedPatch();
   card=cardOf(id);emo=card&&card.querySelector('.bhead .emo');
   var bar=card&&card.querySelector('.affl .hpbar i');if(bar){var nw=bar.style.width,bs=bar._s=(bar._s||0)+1;bar.style.transition='none';bar.style.width=oldW+'%';void bar.offsetWidth;bar.style.transition='';setTimeout(function(){if(bar._s!==bs)return;bar.style.width=(up&&p.lv<10?100:parseFloat(nw))+'%';if(up&&p.lv<10)setTimeout(function(){if(bar._s!==bs)return;bar.style.transition='none';bar.style.width='0%';void bar.offsetWidth;bar.style.transition='';bar.style.width=nw},750)},200)}
@@ -427,10 +430,10 @@ function feedFast(id,btn){
     },450);
   },240);
   FEEDQ=FEEDQ.then(function(){return api({a:'bfeed',id:id})}).then(function(j){
-    FEEDING[id]--;var newP=!!(j&&j.island),newF=!!(j&&j.p&&j.p.bt),ok=!!(j&&j.ok);
-    if(newP)feedAll(true,false);else if(!ok)feedDelta(id,-1,true,false);
-    if(newF)feedAll(false,true);else if(!ok)feedDelta(id,-1,false,true);
-    if(!ok)toast('⚠️ 這次沒有餵成功：'+errMsg(j));
+    FEEDING[id]--;var fc=FCOST[id].shift()||1,newP=!!(j&&j.island),newF=!!(j&&j.p&&j.p.bt),ok=!!(j&&j.ok);
+    if(newP)feedAll(true,false);else if(!ok)feedDelta(id,-1);
+    if(newF)feedAll(false,true);else if(!ok)bt().fr=(bt().fr||0)+fc;
+    if(!ok)toast('⚠️ 這次沒有餵成功：'+(j&&j.err==='nobfruit'&&j.need?'神獸果不夠，這個等級一次要 '+j.need+' 顆':errMsg(j)));
     if(!ok)feedPatch();
     if(!feedN())feedIdle(2300);
   });
@@ -619,19 +622,19 @@ function vDex(){
   /* v237 收藏清單：一隻一格，只有「換上小島」（傳承取消；換資源只在商店島） */
   function clistHTML(b,cl){var cu=beasts()[b.k],on=!!cu;return (cl.length?'<details class="cfold" data-cf="'+b.k+'"'+(CFOPEN[b.k]?' open':'')+'><summary>🗃 收藏中（'+cl.length+' 隻）<small>・最高 IV '+Math.max.apply(null,cl.map(function(c){return c.iv}))+'</small><i>點開</i></summary><div class="clist"><p class="sub" style="margin:2px 0">'+(on?'換上小島＝兩隻互換，原本那隻回到收藏，都不會消失。':'小島上沒有'+b.n+'，挑一隻住進去。')+'</p>'+cl.map(function(c,i){var lv=1+Math.min(9,Math.floor((c.aff||0)/10));return '<div class="citem"><div class="ci-h">'+IslandBeasts.icon(b.k,c)+'<div><b>Lv '+lv+'・IV '+c.iv+'</b> '+(cu&&c.iv>(cu.iv||0)?'<span class="btag up">⬆️ IV 較高</span> ':'')+tags(c)+'<div class="stars">'+starHTML(stars(c.iv))+'</div></div></div><span class="sub">HP '+hp(b,c.iv,lv,c)+'・⚔️ 塔攻擊 '+atk(c)+'・❤️ 塔的心 '+heart(c,lv)+'</span><button class="btn ghost sm" type="button" data-sw="'+b.k+'" data-i="'+i+'" data-iv="'+c.iv+'" data-aff="'+(c.aff||0)+'"'+(D.busy?' disabled':'')+'>'+(on?'🔄 換上小島':'🏝️ 住進小島')+'</button></div>'}).join('')+'</div></details>':'')}
   function emptyCard(b){var cl=coll(b.k);return '<article class="bcard" style="--c:'+b.c+'"><div class="bhead"><div class="emo" style="opacity:.55">'+art(b.k,2)+'</div><div><b class="big">'+b.n+'</b><div class="sub">小島上沒有住'+b.n+'，可以從收藏挑一隻換上去</div></div></div>'+clistHTML(b,cl)+'</article>'}
-  $('view').innerHTML='<section class="box"><h2>📖 我的神獸</h2><p class="sub">每種神獸只有一隻住小島（預設戰力 HP 最高的），其他放收藏，隨時可以「🔄 換上小島」：兩隻互換，等級、覺醒、異色都留著，都不會消失。收藏裡的也可以送給好友，或到 🏪 商店島換資源。🍑 神獸果：<b>'+(b0.fr||0)+'</b> 顆，每隻每天最多餵 '+feedMax+' 顆。</p>'+
+  $('view').innerHTML='<section class="box"><h2>📖 我的神獸</h2><p class="sub">每種神獸只有一隻住小島（預設戰力 HP 最高的），其他放收藏，隨時可以「🔄 換上小島」：兩隻互換，等級、覺醒、異色都留著，都不會消失。收藏裡的也可以送給好友，或到 🏪 商店島換資源。🍑 神獸果：<b>'+(b0.fr||0)+'</b> 顆，每隻每天最多餵 '+feedMax+' 次，等級越高，一次要的越多（Lv1 是 1 顆，Lv9 是 '+feedNeed(9)+' 顆）。</p>'+
    (own.length?'<div class="cards">'+own.map(function(b){var x=beasts()[b.k];if(!x)return emptyCard(b);var lv=x.lv||1,h=hp(b,x.iv||0,lv,x),st=stars(x.iv||0),aff=x.aff||0,fed=x.bfn||0,cl=coll(b.k);
     return '<article class="bcard" style="--c:'+b.c+'"><div class="bhead"><div class="emo">'+art(b.k,lv>=5?3:lv>=3?2:1,x)+'</div><div><b class="big">'+b.n+'</b> '+tags(x)+'<div class="stars">'+starHTML(st)+'</div></div></div>'+
     '<div class="hp"><span>HP</span><b>'+h+'</b><span class="sub">最高 '+hp(b,31,10,TOPB)+'</span></div><div class="hpbar"><i style="width:'+Math.round(h/maxHp*100)+'%"></i></div>'+
     '<div class="kv"><span>屬性</span><b>'+b.el+'</b><span>等級</span><b>Lv '+lv+' / 10</b><span>個體值 IV</span><b>'+(x.iv||0)+' / 31</b><span>⚔️ 塔攻擊</span><b>'+atk(x)+' <span class="sub">簡單・普通・困難</span></b><span>❤️ 塔的心</span><b>'+heart(x,lv)+' 顆</b></div>'+
     '<div class="affl"><span>親密度 <b>'+aff+'</b>'+(lv<10?'（下一級還差 '+(10-aff%10)+'）':'（已滿級）')+'</span><div class="hpbar aff"><i style="width:'+(lv>=10?100:(aff%10)*10)+'%"></i></div></div>'+
-    '<div class="row"><button class="btn" type="button" data-feed="'+esc(x.id)+'"'+(lv>=10||!b0.fr||fed>=feedMax||D.busy?' disabled':'')+'>🍑 餵神獸果 '+fed+'/'+feedMax+'</button><button class="btn ghost" type="button" data-stash="'+esc(x.id)+'"'+(D.busy?' disabled':'')+'>📦 收進收藏</button></div>'+
+    '<div class="row"><button class="btn" type="button" data-feed="'+esc(x.id)+'"'+(lv>=10||(b0.fr||0)<feedNeed(lv)||fed>=feedMax||D.busy?' disabled':'')+'>'+feedTxt(lv,fed,feedMax)+'</button><button class="btn ghost" type="button" data-stash="'+esc(x.id)+'"'+(D.busy?' disabled':'')+'>📦 收進收藏</button></div>'+
     clistHTML(b,cl)+
     '</article>'}).join('')+'</div>'
    :'<div class="empty">還沒有神獸。<br>到「⚔️ 關卡」拿碎片召喚，或到扭蛋島試試手氣。</div>')+
    '<h2 style="margin-top:14px">各神獸 HP 範圍</h2><div class="tblw"><table class="tbl"><tr><th>神獸</th><th>Lv1 IV0</th><th>Lv1 IV31</th><th>Lv10 IV0</th><th>Lv10 IV31</th></tr>'+
    B.map(function(b){return '<tr><td>'+IslandBeasts.icon(b.k)+' '+b.n+'</td><td>'+hp(b,0,1)+'</td><td>'+hp(b,31,1)+'</td><td>'+hp(b,0,10)+'</td><td>'+hp(b,31,10)+'</td></tr>'}).join('')+'</table></div>'+
-   '<p class="sub">HP = 基礎 HP ×（1 + IV÷31×0.5）×（1 +（Lv−1）×0.15），覺醒再 ×1.3、異色再 +0.2（覺醒＋異色 ×1.5）。HP 是排行榜的戰力；⚔️ 塔攻擊是五行塔答對一題扣對手幾滴血；❤️ 塔的心是五行塔能答錯的量。親密度每 10 點升一級：小島上摸摸、餵食都會加，神獸果一顆 +5。</p></section>';
+   '<p class="sub">HP = 基礎 HP ×（1 + IV÷31×0.5）×（1 +（Lv−1）×0.15），覺醒再 ×1.3、異色再 +0.2（覺醒＋異色 ×1.5）。HP 是排行榜的戰力；⚔️ 塔攻擊是五行塔答對一題扣對手幾滴血；❤️ 塔的心是五行塔能答錯的量。親密度每 10 點升一級：小島上摸摸、餵食都會加，神獸果餵一次 +5。</p></section>';
   function act(q,ok){if(D.busy)return;D.busy=true;render();api(q).then(function(j){D.busy=false;if(!j.ok)toast('⚠️ '+errMsg(j));else if(ok)toast(ok(j));render()})}
   document.querySelectorAll('[data-feed]').forEach(function(x){x.onclick=function(){feedFast(x.dataset.feed,x)}});
   document.querySelectorAll('[data-stash]').forEach(function(x){x.onclick=function(){

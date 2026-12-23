@@ -4080,7 +4080,7 @@ function betXtra(bet,wait){var t=wait||0,one=function(f){setTimeout(f,t+1600);t+
   if(bet.xshard){xshToast(bet.xshard,t+1600);t+=2600}return t}
 function betStatus(k){var owner=COINS.get().code;COINS.api(k==='slot'?{a:'betstatus',sv:3}:{a:'betstatus'}).then(function(j){if(COINS.get().code===owner&&j&&j.ok&&j.betstats){if(Array.isArray(j.nx))sqTake(j);else BET.slot.left=Math.max(0,j.betstats.slot-sqList().length);BET.rps.left=j.betstats.rps;BET.rps.rs=j.betstats.rs||0;if(V.t===k)betDraw(k)}}).catch(function(){if(V.t===k)toast('⚠️ 暫時無法讀取今日次數')})}
 /* 畫面在 iframe（assets/bet/slot.html、rps.html）裡：拉霸機台、海盜船長猜拳。輸贏與派彩仍由伺服器決定，iframe 透過 window.AIKB_BET 呼叫這裡 */
-var BET_V='2026121701',GACHA_V='2026122004',TRIAL_V='2026122201';
+var BET_V='2026121701',GACHA_V='2026122301',TRIAL_V='2026122301';
 /* 扭蛋島：頁面在 assets/bet/gacha.html（iframe），結果由後台 gacha 決定；網路斷掉時同一個 id 重送，不會重複扣 */
 var GA={owner:null,left:null,bonus:0,log:[],pend:null,err:false};
 function gaKey(){return 'aikb-gacha-pend-'+(COINS.get().code||'')}
@@ -4398,7 +4398,7 @@ function renderTrial(){
   pBody.innerHTML='<div class="ph" style="--c:#34d399"><span class="ph-e">🐲</span><div><div class="p-kicker">BEAST TRIAL・神獸試煉島</div><h3 id="pTitle">神獸試煉島</h3><p>過關拿神獸碎片，湊齊頭、身、腳召喚五行神獸</p></div></div>'+
     '<iframe class="bet-f" id="trF" src="assets/bet/trial.html?v='+TRIAL_V+'" title="神獸試煉島" scrolling="no"></iframe>'+
     '<div class="p-sec"><h4>🏯 五行塔搬家了</h4><p class="mi-note">五行塔現在在旁邊的 <b>⛩️ 五行神殿島</b>，答題闖關、每週排行榜都在那裡。</p><button class="btn btn-primary btn-sm" type="button" data-gotemple>⛩️ 前往五行神殿島</button></div>'+
-    '<div class="p-sec"><h4>📖 規則</h4>'+moreBox('trial','💡 答 8 題，答對 5 題起掉碎片和 🍑・頭身腳湊齊就能召喚神獸','<p>⚔️ 指令快問快答 8 題：答對 5 題起有機會掉神獸碎片（5 題 30%、7 題 60%、全對 100%，每天最多 5 片），還送 🍑 神獸果（5 題 1 顆、全對 2 顆，每天最多 5 顆）。擁有的神獸種類愈多，題目愈難（5 種難度，同一種重複不算）。<br>🔮 同一隻神獸的頭、身、腳各一片就能召喚，成功率 40%，失敗一次 +20%，最多失敗 3 次必成功。<br>⭐ 每隻神獸有個體值 IV（0～31），HP 看 IV、等級、覺醒（×1.3）和異色（再 +0.2），是排行榜的戰力。每種一隻住小島，其他放收藏，隨時可以互換，等級、覺醒、異色都跟著各自的神獸，不會消失；也可以送好友，或到 🏪 商店島換資源（只有換資源才會失去牠）。<br>🍑 神獸果只有神獸能吃，親密度 +5，每隻每天 2 顆；也可以從扭蛋島（5%）、拉霸（每轉 8%，每天最多 3 顆）拿到。</p>')+'</div>';
+    '<div class="p-sec"><h4>📖 規則</h4>'+moreBox('trial','💡 答 8 題，答對 5 題起掉碎片和 🍑・頭身腳湊齊就能召喚神獸','<p>⚔️ 指令快問快答 8 題：答對 5 題起有機會掉神獸碎片（5 題 30%、7 題 60%、全對 100%，每天最多 5 片），還送 🍑 神獸果（5 題 1 顆、全對 2 顆，每天最多 5 顆）。擁有的神獸種類愈多，題目愈難（5 種難度，同一種重複不算）。<br>🔮 同一隻神獸的頭、身、腳各一片就能召喚，成功率 40%，失敗一次 +20%，最多失敗 3 次必成功。<br>⭐ 每隻神獸有個體值 IV（0～31），HP 看 IV、等級、覺醒（×1.3）和異色（再 +0.2），是排行榜的戰力。每種一隻住小島，其他放收藏，隨時可以互換，等級、覺醒、異色都跟著各自的神獸，不會消失；也可以送好友，或到 🏪 商店島換資源（只有換資源才會失去牠）。<br>🍑 神獸果只有神獸能吃，餵一次親密度 +5，每隻每天 2 次，等級越高一次要餵越多顆（1～10 顆）；也可以從扭蛋島（5%）、拉霸（每轉 8%，每天最多 3 顆）拿到。</p>')+'</div>';
   $('pStep').textContent='🐲 神獸試煉島';footSimple('← 回地圖','');pNext.hidden=true;
 }
 /* v150 五行神殿島：五行塔（答題戰鬥＋週榜）、CAD 總積分、神殿等級與覺醒說明 */

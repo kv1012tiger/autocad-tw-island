@@ -942,6 +942,7 @@ var BEAST_SELL = { wood: 66, stone: 66, iron: 66, dia: 6 };   // 重複的神獸
 var BEAST_SELL_IV = 2;   // v62：換資源依個體值加成，IV 每 1 點木、石、鐵各多 2
 /* v62 神獸試煉島：碎片（5 隻神獸 × 頭身腳）、合成、個體值 IV（0～31）、神獸果（只有神獸能吃，親密度 +5） */
 var BT_PARTS = ['head', 'body', 'foot'], BT_SHARD_DAY = 5, BT_FRUIT_DAY = 5, BT_FORGE = 40, BT_PITY = 20;
+var BT_FRUIT_NEED = [0, 1, 1, 2, 3, 4, 5, 6, 8, 10];   // v296 餵一次要幾顆神獸果（第幾格＝目前等級 Lv1～9），等級越高越多；練到滿級共 80 顆
 var BT_FRUIT_AFF = 5, BT_FEED_DAY = 2, BEAST_LV_MAX = 10, SLOT_FRUIT_P = 0.08, SLOT_FRUIT_DAY = 3, SLOT_SHARD_P = 0.10, SLOT_SHARD_DAY = 2, BT_GAP = 6 * 1000;   // v69：試煉兩場結算間隔 15→6 秒（8 題不可能 6 秒內答完）
 /* v107 拉霸七種圖案的機率（%）：🥥🦜🏴‍☠️💰💎 各 12、🍑 神獸果 15、🧩 碎片 25；舊網頁（沒送 sv:2）照舊五種等機率 */
 var SLOT_W = [12, 12, 12, 12, 12, 15, 25], SLOT_LUCK = 0.25, SLOT_RES_P = 0.5;   // v194 幸運補上機率；沒中獎時拿隨機資源的機率（中獎一定拿）
@@ -1037,7 +1038,7 @@ function btOf_(o) {
 function btPub_(o) {
   var b = btOf_(o), kinds = earnN_(b);
   return { sh: b.sh, fr: b.fr, pity: b.pity, st: num_(b.st), ft: num_(b.ft), sf: num_(b.sf), ss: num_(b.ss), kinds: kinds, earn: BEASTS.filter(function (k) { return b.earn[k]; }), ivFloor: ivFloor_(kinds + 1),
-    max: { shard: BT_SHARD_DAY, fruit: BT_FRUIT_DAY, slot: SLOT_FRUIT_DAY, slotShard: SLOT_SHARD_DAY, feed: BT_FEED_DAY, lv: BEAST_LV_MAX }, forge: BT_FORGE, pityStep: BT_PITY };
+    max: { shard: BT_SHARD_DAY, fruit: BT_FRUIT_DAY, slot: SLOT_FRUIT_DAY, slotShard: SLOT_SHARD_DAY, feed: BT_FEED_DAY, need: BT_FRUIT_NEED, lv: BEAST_LV_MAX }, forge: BT_FORGE, pityStep: BT_PITY };
 }
 /* 神獸收藏改成一隻一隻記（isle.bcol = {種類: [{iv, aff}]}），isle.bbag 的數量跟著同步；舊的只有數量，就補上固定的 IV */
 function bcolOf_(o) {
@@ -1855,16 +1856,17 @@ function handle_(q) {
       }
       r[C.isle]=JSON.stringify(fI); res.island=islePub_(r,true);
     } else if (a === 'bfeed') {
-      /* v62 餵神獸果：親密度 +5，每隻神獸每天最多 2 顆，Lv10 封頂 */
+      /* v62 餵神獸果：親密度 +5，每隻神獸每天最多 2 次，Lv10 封頂；v296 一次要的顆數看等級（BT_FRUIT_NEED） */
       var bI=isleOf_(r), bfb=btOf_(bI), bp=null;
       (bI.pets||[]).forEach(function(pp){if(pp.id===String(q.id||''))bp=pp});
       if (!bp||!isBeast_(bp.k)) return {ok:false,err:'bad',p:me};
-      if (bfb.fr<1) return {ok:false,err:'nobfruit',p:me};
       if (petLv_(bp)>=BEAST_LV_MAX) return {ok:false,err:'maxed',p:me};
+      var bfc=BT_FRUIT_NEED[petLv_(bp)]||1;
+      if (bfb.fr<bfc) return {ok:false,err:'nobfruit',need:bfc,p:me};
       if (num_(bp.bfd)!==day_()) { bp.bfd=day_(); bp.bfn=0; }
       if (num_(bp.bfn)>=BT_FEED_DAY) return {ok:false,err:'bfedmax',p:me};
-      bfb.fr--; bp.bfn=num_(bp.bfn)+1; bp.aff=num_(bp.aff)+BT_FRUIT_AFF;
-      r[C.isle]=JSON.stringify(bI); res.island=islePub_(r,true); res.bfed={id:bp.id,lv:petLv_(bp),aff:num_(bp.aff)};
+      bfb.fr-=bfc; bp.bfn=num_(bp.bfn)+1; bp.aff=num_(bp.aff)+BT_FRUIT_AFF;
+      r[C.isle]=JSON.stringify(bI); res.island=islePub_(r,true); res.bfed={id:bp.id,lv:petLv_(bp),aff:num_(bp.aff),cost:bfc};
     } else if (a === 'bswap') {
       /* v62 收藏裡的某一隻換上小島，原本在小島的那隻進收藏（IV、親密度各自跟著走） */
       var wI=isleOf_(r), wk=String(q.k||''), wcol=bcolOf_(wI), warr=wcol[wk]||[], wi=Math.floor(num_(q.i)), wp=null;
