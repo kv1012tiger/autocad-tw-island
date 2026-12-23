@@ -2943,7 +2943,7 @@ function rectBlob(x0,y0,x1,y1,seed,step){
   P.push(P[0]);return crPath(P)+'Z';
 }
 /* v300 討論島 2.5D：島有厚度、岩壁、沙灘、立體樹；電腦版橫排、手機版直排。全部用程式畫，不用圖片、不加動畫 */
-var ISO25={beginner:'a',cad2d:'b',cad3d:'c',advanced:'d'};
+var ISO25={beginner:'a',cad2d:'b',cad3d:'c',advanced:'d',memberb:'a',sponsora:'e',quiz:'b',f44:'d',videos:'a',courses:'d',realtime:'e',announce:'f',career:'c',plugins:'c'};
 var ISO_T={a:['#2f8f3c','#5cbf4c','#a9e36a'],b:['#1d6b3a','#2f9a4c','#7bd06a'],c:['#0f7d78','#22aa98','#8ff0d0'],d:['#254a7a','#3f78a6','#9fd0e6']};
 function isoRing(cx,cy,rx,ry,sd,step){
   var D=[],n=360,i,p=rx<ry||rx<240?5.6:4.2,q=2/p,a1=rnd(sd,1)*6.28,a2=rnd(sd,2)*6.28,L=0,P=[];
@@ -2971,6 +2971,12 @@ function isoTree(kd,C){
   }else if(kd==='c'){
     o+=tk(18,3.8);var x=mix(d,'#022c33',.35),y=mix(m,l,.5);
     [['0 -66 -15 -50 1 -42',l],['0 -66 1 -42 16 -51',m],['-15 -50 -21 -30 -7 -27',y],['-15 -50 -7 -27 1 -42',m],['1 -42 -7 -27 9 -25',mix(m,d,.45)],['1 -42 9 -25 16 -51',d],['16 -51 9 -25 21 -31',x],['-21 -30 -12 -15 -7 -27',m],['-7 -27 -12 -15 5 -12',d],['-7 -27 5 -12 9 -25',mix(d,x,.4)],['9 -25 5 -12 21 -31',x]].forEach(function(t){var q=t[0].split(' ');o+='<path d="M'+q[0]+' '+q[1]+'L'+q[2]+' '+q[3]+'L'+q[4]+' '+q[5]+'z" fill="'+t[1]+'" stroke="'+t[1]+'" stroke-width=".7" stroke-linejoin="round"/>'});
+  }else if(kd==='e'){   /* 圓葉秋樹 */
+    o+=tk(24,4);[[-13,-27,13],[13,-26,13],[0,-36,16],[-8,-47,11],[8,-46,12]].forEach(function(c,k){var X=c[0],Y=c[1],r=c[2];o+='<circle cx="'+X+'" cy="'+Y+'" r="'+r+'" fill="'+d+'"/><circle cx="'+(X-r*.18)+'" cy="'+(Y-r*.2)+'" r="'+r*.8+'" fill="'+m+'"/><circle cx="'+(X-r*.34)+'" cy="'+(Y-r*.42)+'" r="'+r*.4+'" fill="'+l+'"/>'});
+  }else if(kd==='f'){   /* 椰子樹 */
+    o+='<path d="M-4 1Q-3 -24 5 -44H9Q3 -22 4 1Q0 3.4 -4 1z" fill="#b98a52"/><path d="M1 2.4Q0 -22 7.6 -44H9Q3 -22 4 1z" fill="#7a5630"/><path d="M-3.4 -8l7 1.6M-2.4 -17l6.6 1.6M-.4 -26l6 1.6M2.4 -35l5 1.4" stroke="#7a5630" stroke-width="1.4"/>';
+    [['M7 -45Q-6 -62 -22 -50Q-26 -44 -24 -38Q-12 -50 7 -45z',d],['M7 -45Q22 -62 34 -46Q36 -40 33 -35Q24 -48 7 -45z',d],['M7 -45Q2 -66 -12 -64Q-19 -61 -21 -55Q-5 -58 7 -45z',m],['M7 -45Q14 -66 26 -61Q31 -57 32 -52Q18 -57 7 -45z',m],['M7 -45Q-8 -46 -15 -32Q-16 -26 -13 -22Q-6 -38 7 -45z',l],['M7 -45Q20 -44 24 -30Q24 -25 21 -21Q16 -37 7 -45z',m]].forEach(function(q){o+='<path d="'+q[0]+'" fill="'+q[1]+'"/>'});
+    o+='<circle cx="4" cy="-42" r="3.4" fill="#8a5a2c"/><circle cx="10" cy="-41" r="3.4" fill="#6b4220"/>';
   }else{
     o+='<path d="M-3 1Q-6 -14 0 -24Q4 -34 1 -48H5Q9 -34 5 -23Q1 -14 5 1Q1 3.6 -3 1z" fill="#8b6a55"/><path d="M2 2.6Q-2 -14 3 -24Q7 -34 4 -48H5Q9 -34 5 -23Q1 -14 5 1z" fill="#553c33"/><path d="M1 -22L-11 -29M4 -30L14 -36" stroke="#6d5142" stroke-width="2.4"/>';
     [[-10,-29,14,7],[13,-37,13,6.5],[0,-52,18,9]].forEach(function(e){var X=e[0],Y=e[1],a=e[2],b=e[3];
@@ -3000,8 +3006,51 @@ function isoProps(kd){
   }
   return [A,B];
 }
-function isoLayout(H,w){
-  var n=H.length,mob=w<700,P=[],i,r,c,mh=mob?Math.min(186,Math.round(w*.43)):Math.min(212,Math.round((w-90)/(w<900?3:4)*.9)),hw=Math.round(mh*.92),
+/* v301 另外 10 座論壇島：樹種、樹色和主題小物 */
+var ISO_C={memberb:['#5d3a9c','#8f63cf','#d3b4ff'],sponsora:['#b07a12','#e3b02c','#ffe88a'],quiz:['#5f8a16','#93bf2e','#dcf07a'],f44:['#a8511a','#e08536','#ffc684'],videos:['#b3487a','#ec86ae','#ffd0e0'],courses:['#5a3596','#8a62cc','#cdb2f5'],realtime:['#9c2f1f','#d95a38','#ffab7a'],announce:['#2f8a3e','#58b84a','#b8e86a'],career:['#234f94','#3f7cc4','#9cc8f5'],plugins:['#1f6f9c','#46a6d0','#b4e6fb']};
+function isoProps2(id){
+  var sh=function(a){return '<ellipse cx="6" cy="6" rx="'+a+'" ry="'+a*.36+'" fill="#06281a" opacity=".24"/>'},A='',B='',i,
+    pa=function(d,c,x){return '<path d="'+d+'" fill="'+c+'"'+(x||'')+'/>'},ln=function(d,c,w){return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>'},
+    cyl=function(x,y,r,h,t,l,q){return pa('M'+(x-r)+' '+(y-h)+'v'+h+'a'+r+' '+r*.45+' 0 0 0 '+2*r+' 0v-'+h+'z',l)+pa('M'+(x+r*.25)+' '+(y-h)+'v'+(h+r*.43)+'a'+r+' '+r*.45+' 0 0 0 '+r*.75+' -'+r*.43+'v-'+h+'z',q)+'<ellipse cx="'+x+'" cy="'+(y-h)+'" rx="'+r+'" ry="'+r*.45+'" fill="'+t+'"/>'};
+  if(id==='memberb'){   /* 寶箱、金鑰匙 */
+    A=sh(32)+isoBox(0,2,25,15,'#4a2a12','#b0713a','#7d4a22')+pa('M-25 -13Q-25 -27 -13 -33L12 -20.5Q0 -14 0 -.5z','#c98647')+pa('M-13 -33Q-1 -37 12 -31L25 -26Q26 -20 25 -13L0 -.5Q0 -14 12 -20.5z','#94592b')+ln('M-25 -13L0 -.5L25 -13M-13 1V-8M13 1V-8','#ffd257',3)+isoBox(1,2,4.5,8,'#fff0a8','#ffd257','#d99a1e');
+    B=sh(18)+cyl(0,3,14,7,'#f1ecff','#cfc3ea','#a193c8')+'<g stroke-linejoin="round"><circle cx="1.6" cy="-37" r="8.5" fill="none" stroke="#b87d12" stroke-width="5.5"/>'+ln('M1.6 -28V-6M2 -10h8M2 -17h6','#b87d12',5.5)+'<circle cx="0" cy="-38" r="8.5" fill="none" stroke="#ffd257" stroke-width="4.6"/>'+ln('M0 -29V-7M0 -11h8M0 -18h6','#ffd257',4.6)+'</g>';
+  }else if(id==='sponsora'){   /* 獎盃、金幣堆 */
+    A=sh(24)+isoBox(0,3,16,9,'#8a5a34','#6b4220','#4a2c12')+cyl(0,-8,7,3,'#ffe48a','#e6b033','#b9821a')+pa('M-3 -9V-20H3V-9z','#e6b033')+ln('M-13 -41Q-24 -40 -20 -31Q-17 -25 -9 -25M13 -41Q24 -40 20 -31Q17 -25 9 -25','#d99a1e',3.6)+pa('M-14 -44Q-14 -19 0 -18Q14 -19 14 -44z','#ffc93c')+pa('M4 -44H14Q14 -19 0 -18Q7 -26 4 -44z','#d9951f')+'<ellipse cx="0" cy="-44" rx="14" ry="4.6" fill="#fff0ae"/><ellipse cx="0" cy="-43.4" rx="10.5" ry="3" fill="#c98a1c"/>';
+    B=sh(28);[[-13,-2,5],[13,0,3],[1,6,4]].forEach(function(c){for(i=0;i<c[2];i++)B+=cyl(c[0],c[1]-i*4.4,11,4,'#ffe072','#e0a42a','#b57c16');B+='<ellipse cx="'+c[0]+'" cy="'+(c[1]-c[2]*4.4+.4)+'" rx="7" ry="3" fill="none" stroke="#c98a1c" stroke-width="1.4"/>'});
+  }else if(id==='quiz'){   /* 考卷板、大鉛筆 */
+    A=sh(24)+ln('M12 -8L20 4','#6b4220',4)+pa('M-19 0L-13 -45L17 -37L13 7z','#a56b34')+pa('M13 7L17 -37L20 -38L16.5 5.6z','#6b4220')+pa('M-15 -3L-10 -41L13.6 -34.6L10 3z','#fffdf2')+pa('M-5 -45L7 -42L6 -36.6L-6 -39.6z','#9fb0b8');
+    for(i=0;i<3;i++)A+=ln('M'+(-9.6-i*1.2)+' '+(-31+i*10)+'l2.4 3.4l4 -5',i===1?'#e2483d':'#2f9a4c',2.4)+ln('M'+(-.4-i*1.1)+' '+(-29.6+i*10)+'l9.6 2.5','#93a5ad',2.2);
+    B=sh(22)+'<g transform="translate(0 2) rotate(24)">'+pa('M-7 -13H0V-52H-7z','#ffd257')+pa('M0 -13H7V-52H0z','#e29a24')+pa('M-7 -13L0 3L7 -13z','#f6d9a8')+pa('M0 -13L0 3L7 -13z','#d9b27a')+pa('M-2.4 -2.6L0 3L2.4 -2.6z','#2c2c34')+pa('M-7 -52H7V-57H-7z','#b9c6cc')+pa('M-7 -57H7V-61Q0 -67 -7 -61z','#ff8fa3')+'</g>';
+  }else if(id==='f44'){   /* 長條圖、文件疊 */
+    A=sh(34)+isoBox(0,4,32,4,'#e9f1f3','#b9c8cd','#8ea1a8')+isoBox(-15,-6,8,14,'#ffd98a','#f0a63a','#c57a1f')+isoBox(0,-1,8,25,'#a5e8c0','#46b877','#2d8653')+isoBox(15,4,8,38,'#a9d4ff','#4a94e0','#2a68b0');
+    B=sh(28);for(i=0;i<4;i++)B+=isoBox((i%2?1.6:-1),3-i*5,21,4,i===3?'#ffffff':'#eef3f5',['#e2873a','#dfe7ea','#4a94e0','#e6edf0'][i],['#a85a1c','#b4c2c8','#2a68b0','#bac8ce'][i]);
+    B+=ln('M-9 -23.4l9 4.4M-4.6 -25.8l12 6M0 -28l9.4 4.6','#8ea1a8',1.7);
+  }else if(id==='videos'){   /* 攝影機、場記板 */
+    A=sh(26)+ln('M0 -24L-15 5M0 -24L15 6M0 -24L1 9','#33303f',3.4)+isoBox(0,-25,15,17,'#6d6a80','#4a475c','#2f2c3e')+pa('M-15 -36L-27 -36V-22L-15 -28z','#5b586e')+'<ellipse cx="-27" cy="-29" rx="4" ry="7.4" fill="#1d1b28"/><ellipse cx="-27.6" cy="-30" rx="2.2" ry="4.4" fill="#7fd3ff"/>'+cyl(-6,-46,8,5,'#8a87a0','#5b586e','#3a374a')+cyl(8,-41,7,5,'#8a87a0','#5b586e','#3a374a')+'<circle cx="8" cy="-27" r="2.2" fill="#ff4d5e"/>';
+    B=sh(24)+pa('M-21 -3L-19 -27L19 -20L18 6z','#33303f')+pa('M18 6L19 -20L22 -21.4L21 4z','#1d1b28')+ln('M-14 -12l27 5.4M-14.6 -5l27 5.4M-1 -21l-1.4 13','#d9d7e6',1.7)+'<g transform="translate(-20 -28) rotate(-9)">'+pa('M0 0H40V-8H0z','#fffdf6')+pa('M3 0L9 -8H16L10 0zM17 0L23 -8H30L24 0zM31 0L37 -8H40V-4L38 0z','#33303f')+'</g>';
+  }else if(id==='courses'){   /* 光碟桶、立著的光碟 */
+    A=sh(28)+cyl(0,4,24,4,'#4a4760','#3a374e','#26243a');for(i=0;i<6;i++)A+=cyl(0,-1-i*3.6,20,2.4,i%2?'#d9f1ff':'#ecdcff',i%2?'#8fc3e6':'#b79ae0',i%2?'#5f93b8':'#8767b8');
+    A+=pa('M0 -31L-15.6 -25.2A20 9 0 0 1 -2 -30.4zM0 -20L14 -15A20 9 0 0 1 4 -12.8z','#ffffff',' opacity=".75"')+'<ellipse cx="0" cy="-21.4" rx="6" ry="2.7" fill="#6b5a8c"/>'+cyl(0,-21,2.6,13,'#8a87a0','#5b586e','#3a374a');
+    B=sh(20)+pa('M-12 4L0 -3L12 4L0 10z','#4a4760')+'<ellipse cx="2.6" cy="-20" rx="19" ry="22.5" fill="#6f8fb0"/><ellipse cx="0" cy="-20.6" rx="19" ry="22.5" fill="#dcecf8"/>'+pa('M0 -20.6L-13 -37A19 22.5 0 0 1 -1 -43z','#ffc9e4')+pa('M0 -20.6L-1 -43A19 22.5 0 0 1 11 -39z','#fff3b0')+pa('M0 -20.6L13 -4A19 22.5 0 0 1 1 1.9z','#b8f0d2')+pa('M0 -20.6L19 -21A19 22.5 0 0 1 13 -4z','#a9cdfb')+'<ellipse cx="0" cy="-20.6" rx="6.4" ry="7.6" fill="#f7fbff" stroke="#9bb3c8" stroke-width="1.4"/><ellipse cx="0" cy="-20.6" rx="2.4" ry="3" fill="#4a4760"/>';
+  }else if(id==='realtime'){   /* 發射塔、報紙疊 */
+    A=sh(24)+ln('M-14 4L0 -50L14 6M-11 -8L10 -8M-8 -20L7.4 -20M-5 -32L4.6 -32M-11 -8L7.4 -20M10 -8L-8 -20M-8 -20L4.6 -32M7.4 -20L-5 -32','#b8402e',3)+ln('M-14 4L0 -50','#ff8f6b',2)+ln('M-8 -44A10 10 0 0 1 -8 -58M8 -44A10 10 0 0 0 8 -58M-14 -40A17 17 0 0 1 -14 -62M14 -40A17 17 0 0 0 14 -62','#fff3d0',2.6)+'<circle cx="0" cy="-51" r="4.4" fill="#ffd257"/>';
+    B=sh(28);for(i=0;i<4;i++)B+=isoBox(i%2?1.4:-.8,3-i*5,22,4,'#fbf7ea',i%2?'#e3dcc6':'#d6ceb4',i%2?'#b5ac90':'#a69c80');
+    B+=pa('M-9 -22.6L-1 -26.6L7 -22.6L-1 -18.6z','#d9593a')+ln('M2 -28l12 6M10.6 -19.6l3 -1.5M-14 -19.6l12 6M-10 -21.4l3 1.5','#8b8268',1.7)+ln('M-22 -12L0 -1L23 -12','#c0412c',2.4);
+  }else if(id==='announce'){   /* 公告欄、大聲公 */
+    A=sh(28)+pa('M-22 4V-34H-17V6zM17 8V-26H22V6z','#7a4b22')+pa('M-24 -9L-24 -37L24 -27V1z','#a56b34')+pa('M-20.6 -11.4V-33L20.6 -24.4V-2.8z','#e9c48c')+pa('M-28 -36L-24 -45L26 -34.6L28 -25z','#c0502f')+pa('M-24 -45L26 -34.6L27 -29.6L-26 -40.4z','#e87a4a')+pa('M-17 -29.6L-5 -27V-14L-17 -16.6z','#fffdf2')+pa('M-2 -26.4L8 -24.2V-13L-2 -15.2z','#ffe27a')+pa('M10.6 -23.4L18 -22V-7.6L10.6 -9.2z','#a9dcff')+'<g fill="#e2483d"><circle cx="-11" cy="-28" r="1.6"/><circle cx="3" cy="-25" r="1.6"/><circle cx="14" cy="-22.6" r="1.6"/></g>'+ln('M-14.6 -24l7 1.5M-14.6 -20.4l7 1.5','#9aa8ae',1.5);
+    B=sh(24)+pa('M2 -14L6 4H13L10 -13z','#8a5a1c')+pa('M-22 -40Q-8 -30 14 -29V-13Q-8 -12 -22 0z','#ffc93c')+pa('M-22 -16Q-6 -19 14 -20V-13Q-8 -12 -22 0z','#dd9420')+pa('M14 -29Q21 -28 21 -21Q21 -14 14 -13z','#e2483d')+'<ellipse cx="-22" cy="-20" rx="6.4" ry="20.4" fill="#fff0ae"/><ellipse cx="-22" cy="-20" rx="4" ry="15.5" fill="#a8660f"/>'+ln('M-34 -20h-6M-32.6 -31l-5 -3.4M-32.6 -9l-5 3.4','#fff3d0',3);
+  }else if(id==='career'){   /* 公事包、路標 */
+    A=sh(30)+isoBox(0,3,24,24,'#b87a42','#9a5f2c','#6d401a')+ln('M-7 -34V-41L7 -34V-27','#4a2c12',3.6)+ln('M-24 -10L0 2L24 -10','#4a2c12',2.4)+pa('M-14.6 -8.6l5 2.5v7l-5 -2.5zM9.6 -6l5 -2.5v7l-5 2.5z','#ffd257');
+    B=sh(18)+pa('M-3 4V-52H3V4Q0 6 -3 4z','#9a6838')+pa('M.6 5.4V-52H3V4z','#5f3c1d')+pa('M-5 -48H20L28 -41L20 -34H-5z','#ffd257')+pa('M-5 -34H20L28 -41V-38.6L20 -31.4H-5z','#b87d12')+pa('M5 -29H-19L-27 -22L-19 -15H5z','#7fc4ff')+pa('M5 -15H-19L-27 -22V-19.6L-19 -12.4H5z','#2f6fae')+ln('M2 -41h14','#8a5a1c',2.6)+ln('M-16 -22h14','#1d4f80',2.6);
+  }else{   /* 外掛工具島：工具箱、大扳手 */
+    A=sh(32)+isoBox(0,3,26,17,'#ff8a6b','#dd4a36','#a62f22')+ln('M-10 -30V-38L10 -28V-20','#3a4650',4)+isoBox(-1,5.4,5,7,'#fff0ae','#ffd257','#c98a1c')+ln('M-26 -7L0 6L26 -7','#7c1f16',1.8)+pa('M-19 -14L-1 -23L5 -20L-13 -11z','#ffb49c',' opacity=".6"');
+    B=sh(18)+cyl(0,3,14,6,'#dcecf4','#a9c2d0','#7a95a5')+'<g transform="translate(0 -4) rotate(14)">'+pa('M-2 0V-28Q-10 -33 -8 -43L-2 -38H6L11 -44Q14 -33 7 -28V0z','#64798a')+pa('M-5 0V-28Q-13 -33 -11 -43L-5 -38H3L8 -44Q11 -33 4 -28V0z','#c3d3dc')+pa('M0 -1V-27H4V-1z','#94a9b5')+'</g>';
+  }
+  return [A,B];
+}
+function isoLayout(H,w,mob){
+  var n=H.length,P=[],i,r,c,mh=n<3&&(!mob||n<2)?(mob?Math.min(240,Math.round(w*.56)):n<2?272:212):mob?Math.min(186,Math.round(w*.43)):Math.min(212,Math.round((w-90)/(w<900?3:4)*.9)),hw=Math.round(mh*.92),
     bh=function(u,v){return (u.main?1.093:.92)*v+70},y0=mob?34:40,rows=[],left=n;
   if(mob){if(n%2){rows.push(1);left--}while(left>0){rows.push(Math.min(2,left));left-=2}}
   else{var cols=Math.min(n,w<900?3:4);while(left>0){rows.push(Math.min(cols,left));left-=cols}}
@@ -3013,12 +3062,12 @@ function isoLayout(H,w){
   return {mob:mob,P:P,y0:y0,y1:Math.round(yb+(mob?92:86))};
 }
 function drawIso(){
-  var s=SCN,kd=ISO25[s.id],H=s.huts,w=land.clientWidth,Y=isoLayout(H,w),mob=Y.mob,P=Y.P,y0=Y.y0,y1=Y.y1,sd=s.si+3,D=mob?30:40,i,o,f=function(v){return v.toFixed(1)};
-  var g1=mix(s.g[0],'#5cbc3f',.4),g2=mix(s.g[1],'#359a32',.4),gl=mix(g1,'#ffffff',.22),C=ISO_T[kd],C2=C.map(function(x){return mix(x,g2,.35)});
+  var s=SCN,kd=ISO25[s.id],H=s.huts,w0=land.clientWidth,ph=w0<700,w=ph?w0:Math.min(w0,H.length<2?700:H.length<3?860:w0),ox=(w0-w)/2,Y=isoLayout(H,w,ph),mob=Y.mob,P=Y.P,y0=Y.y0,y1=Y.y1,sd=s.si+3,D=mob?30:40,i,o,f=function(v){return v.toFixed(1)};
+  var nw=ISO_C[s.id],g1=nw?mix(s.g[0],'#7ccc55',.68):mix(s.g[0],'#5cbc3f',.4),g2=nw?mix(s.g[1],'#359a32',.7):mix(s.g[1],'#359a32',.4),gl=mix(g1,'#ffffff',.22),C=nw||ISO_T[kd],C2=C.map(function(x){return mix(x,g2,.35)});
   var mg=mob?12:44,cx=w/2,sb=y1+D+(mob?34:42),h=Math.round(sb+(mob?118:104)),dx=Math.round(mob?w*.55:w*.74);
   var G=isoRing(cx,(y0+y1)/2,(w/2-mg)/.98,(y1-y0)/2,sd,30),gp=crPath(G)+'Z';
   var Q=isoRing(cx,(y0-12+sb)/2,(w/2-(mob?2:14))/.99,(sb-y0+12)/2,sd,40),sp=crPath(Q)+'Z',ip=crPath(isoRing(cx,(y0+y1)/2-2,w/2-mg-(mob?13:22),(y1-y0)/2-(mob?14:20),sd+1,34))+'Z';
-  o='<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><defs><path id="isS" d="'+sp+'"/><path id="isG" d="'+gp+'"/><g id="isA">'+isoTree(kd,C)+'</g><g id="isB">'+isoTree(kd,C2)+'</g><g id="isC">'+isoBush(C)+'</g>'+isoProps(kd).map(function(x,k){return '<g id="isP'+k+'">'+x+'</g>'}).join('')+'</defs>'+
+  o='<svg width="'+w0+'" height="'+h+'" viewBox="'+(-ox)+' 0 '+w0+' '+h+'" aria-hidden="true"><defs><path id="isS" d="'+sp+'"/><path id="isG" d="'+gp+'"/><g id="isA">'+isoTree(kd,C)+'</g><g id="isB">'+isoTree(kd,C2)+'</g><g id="isC">'+isoBush(C)+'</g>'+(nw?isoProps2(s.id):isoProps(kd)).map(function(x,k){return '<g id="isP'+k+'">'+x+'</g>'}).join('')+'</defs>'+
     '<use href="#isS" y="26" fill="#0a6f90" opacity=".35"/><use href="#isS" y="17" fill="#7fe6e4" stroke="#7fe6e4" stroke-width="'+(mob?14:26)+'" opacity=".5"/><use href="#isS" y="14" fill="none" stroke="#fff" stroke-width="5" opacity=".85"/><use href="#isS" y="11" fill="#b98a52"/><use href="#isS" fill="#f7e2ab"/><path d="'+sp+'" fill="none" stroke="#fff6d8" stroke-width="2.5"/>'+
     '<use href="#isG" y="'+(D+9)+'" x="5" fill="#8a6a34" opacity=".38"/><use href="#isG" y="'+D+'" fill="#7a5630"/><use href="#isG" y="'+D/2+'" fill="#7a5630"/>';
   /* 岩壁：沿著前緣一片一片，左亮右暗 */
@@ -3040,11 +3089,12 @@ function drawIso(){
     if(p.y<y0+40){y=p.y+22+q*16;T.push([x,y,z,k%3?'isA':'isB']);if(k%2)T.push([x+15,y+20+q*9,z*.9,k%4?'isB':'isA'])}
     else if(fr){if(k%2===0&&!hit(x,y,14,18))T.push([x,y,mob?.8:1.1,'isC'])}
     else{x+=(x<cx?1:-1)*rnd(sd,420+k)*(mob?12:34);if(q<.3){if(!hit(x,y,14,18))T.push([x,y,mob?.8:1.1,'isC'])}else if(!hit(x,y,mob?9:17,46*z))T.push([x,y,z,k%2?'isA':'isB'])}});
-  var B=[];(mob?[.24,.8,.38]:[.3,.56,.2,.88]).forEach(function(v){var x=w*v,y=0;R.forEach(function(p){if(p.y>y1-(mob?90:130)&&Math.abs(p.x-x)<(mob?24:30))y=y?Math.min(y,p.y):p.y});if(!y)return;y-=mob?8:14;if(B.length<2&&!hit(x,y,30,34))B.push([x,y,mob?.8:1.15,'isP'+B.length])});
-  T=T.filter(function(t){return !B.some(function(b){return Math.abs(b[0]-t[0])<(mob?34:52)&&Math.abs(b[1]-t[1])<34})}).concat(B);
+  var B=!mob&&H.length<2?[[w*.21,y1-66,1.45,'isP0'],[w*.84,y1-108,1.45,'isP1']]:[];(mob?(H.length<2?[.24,.8,.75,.7]:[.24,.8,.38]):[.3,.56,.2,.88]).forEach(function(v){var x=w*v,y=0;R.forEach(function(p){if(p.y>y1-(mob?90:130)&&Math.abs(p.x-x)<(mob?24:30))y=y?Math.min(y,p.y):p.y});if(!y)return;y-=mob?8:14;if(B.length<2&&!hit(x,y,30,34))B.push([x,y,(mob?.8:1.15)*(H.length<2?1.25:1),'isP'+B.length])});
+  T=T.filter(function(t){return !B.some(function(b){return Math.abs(b[0]-t[0])<(mob?34:H.length<2?62:52)&&Math.abs(b[1]-t[1])<(!mob&&H.length<2?68:34)})}).concat(B);
   T.sort(function(p,q){return p[1]-q[1]}).forEach(function(t){o+='<use href="#'+t[3]+'" transform="translate('+f(t[0])+' '+f(t[1])+') scale('+t[2].toFixed(2)+')"/>'});
   o+='</svg>';
-  return {svg:o,P:P,h:h,dx:dx,dy:sb-(mob?26:32),dw:mob?80:98,mob:mob};
+  if(ox)P.forEach(function(p){p.x+=ox});
+  return {svg:o,P:P,h:h,dx:dx+ox,dy:sb-(mob?26:32),dw:mob?80:98,mob:mob,w:w};
 }
 function drawScene(){
   var s=SCN;if(!s)return;if(ISO25[s.id]){paintScene(drawIso());return}
@@ -3068,7 +3118,7 @@ function paintScene(G){
   var list=s.res.concat(s.res),rs=list.map(function(r,k){
     var yy=Math.round(top*.6+(k+.5)*(h-top-240)/list.length),kind=r[1]==='f'?'f':'w';
     if(r[1]==='s')yy=h-52;
-    return '<span class="rs '+kind+'" style="top:'+yy+'px;--w:'+Math.round(w*1.05)+'px;--t:'+(15+k*3)+'s;--d:-'+(k*2.7).toFixed(1)+'s"><i><b>'+r[0]+'</b></i></span>';
+    return '<span class="rs '+kind+'" style="top:'+yy+'px;--w:'+Math.round((G.w||w)*1.05)+'px;--t:'+(15+k*3)+'s;--d:-'+(k*2.7).toFixed(1)+'s"><i><b>'+r[0]+'</b></i></span>';
   }).join('');
   var huts=H.map(function(u,k){
     var c=u.topics.length?u.topics.length+' 篇文章':'🚧 整理中';
