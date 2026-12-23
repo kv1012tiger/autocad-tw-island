@@ -104,6 +104,7 @@ h2{font-size:1.05rem;margin:0 0 8px;font-weight:900}
 .fx.lv{font:900 26px/1 system-ui,sans-serif;color:#fde047;text-shadow:0 2px 0 #92400e,0 0 14px #facc15;white-space:nowrap}
 .stars{color:var(--gold);letter-spacing:2px}
 .hp{display:flex;align-items:baseline;gap:6px}.hp b{font-size:1.9rem;color:var(--ok)}
+.feedn{display:flex;flex-direction:column;gap:2px;margin-top:5px;font-size:.88rem;line-height:1.5}.feedn:empty{display:none}.feedn b{color:#ffd166}
 .affl{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:3px}.hpbar.aff i{background:linear-gradient(90deg,#ff8fb1,#ffc1d6)}
 .hpbar{height:10px;border-radius:99px;background:var(--sea);overflow:hidden}.hpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#b6ff8a)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.84rem;color:var(--muted)}.kv b{color:var(--fg)}
@@ -353,7 +354,9 @@ function nid(){return Math.random().toString(36).slice(2,12)+'-'+Date.now().toSt
 function toast(t){if(API&&API.toast){API.toast(t);return}var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2200)}
 /* v296 餵一次要幾顆神獸果：看目前等級，數量由後台給 */
 function feedNeed(lv){return (((bt().max||{}).need)||[])[lv||1]||1}
-function feedTxt(lv,fed,mx){var n=feedNeed(lv),h=bt().fr||0;return lv>=10||fed>=mx?'🍑 餵神獸果 '+fed+'/'+mx:h<n?'🍑 要 '+n+' 顆，還差 '+(n-h)+' 顆':'🍑 餵神獸果 ×'+n+'（'+fed+'/'+mx+'）'}
+function feedTxt(lv,fed,mx){var n=feedNeed(lv),h=bt().fr||0;return lv>=10?'已滿級，不用再餵':fed>=mx?'今天餵完了，明天再餵':h<n?'🍑 還差 '+(n-h)+' 顆':'🍑 餵 '+n+' 顆'}
+/* v299 卡片上固定寫餵一次幾顆、一天幾次；滿級不顯示 */
+function feedInfo(lv,fed,mx){return lv>=10?'':'<span>🍑 餵一次 <b>'+feedNeed(lv)+' 顆</b>・一天可餵 <b>'+mx+' 次</b></span><span>今天已餵 <b>'+fed+'</b> 次・你有 <b>'+(bt().fr||0)+'</b> 顆</span>'}
 function bt(){return (D.p&&D.p.bt)||{sh:{},fr:0,pity:{},st:0,ft:0,sf:0,kinds:0,max:{shard:3,fruit:5,slot:3,feed:2,lv:10},forge:40,pityStep:20}}
 function sh(k,p){return (bt().sh||{})[k+'.'+p]||0}
 function rate(k){var b=bt();return Math.min(100,(b.forge||40)+(b.pityStep||20)*((b.pity||{})[k]||0))}
@@ -400,6 +403,7 @@ function feedPatch(){
     c.querySelector('.hp b').textContent=h;c.querySelector('.hpbar i').style.width=Math.round(h/top*100)+'%';if(kv[1])kv[1].textContent='Lv '+lv+' / 10';if(kv[4])kv[4].textContent=heart(p,lv)+' 顆';
     c.querySelector('.affl span').innerHTML='親密度 <b>'+aff+'</b>'+(lv<10?'（下一級還差 '+(10-aff%10)+'）':'（已滿級）');
     c.querySelector('.affl .hpbar i').style.width=(lv>=10?100:(aff%10)*10)+'%';
+    c.querySelector('.feedn').innerHTML=feedInfo(lv,fed,mx);
     btn.textContent=feedTxt(lv,fed,mx);btn.disabled=lv>=10||(b0.fr||0)<feedNeed(lv)||fed>=mx||!!D.busy});
 }
 function feedDelta(id,n){var p=null;((D.isl&&D.isl.pets)||[]).forEach(function(q){if(q.id===id)p=q});if(p){p.aff=(p.aff||0)+5*n;p.bfn=(p.bfn||0)+n;p.lv=Math.min(10,1+Math.floor(p.aff/10))}}
@@ -627,7 +631,7 @@ function vDex(){
     return '<article class="bcard" style="--c:'+b.c+'"><div class="bhead"><div class="emo">'+art(b.k,lv>=5?3:lv>=3?2:1,x)+'</div><div><b class="big">'+b.n+'</b> '+tags(x)+'<div class="stars">'+starHTML(st)+'</div></div></div>'+
     '<div class="hp"><span>HP</span><b>'+h+'</b><span class="sub">最高 '+hp(b,31,10,TOPB)+'</span></div><div class="hpbar"><i style="width:'+Math.round(h/maxHp*100)+'%"></i></div>'+
     '<div class="kv"><span>屬性</span><b>'+b.el+'</b><span>等級</span><b>Lv '+lv+' / 10</b><span>個體值 IV</span><b>'+(x.iv||0)+' / 31</b><span>⚔️ 塔攻擊</span><b>'+atk(x)+' <span class="sub">簡單・普通・困難</span></b><span>❤️ 塔的心</span><b>'+heart(x,lv)+' 顆</b></div>'+
-    '<div class="affl"><span>親密度 <b>'+aff+'</b>'+(lv<10?'（下一級還差 '+(10-aff%10)+'）':'（已滿級）')+'</span><div class="hpbar aff"><i style="width:'+(lv>=10?100:(aff%10)*10)+'%"></i></div></div>'+
+    '<div class="affl"><span>親密度 <b>'+aff+'</b>'+(lv<10?'（下一級還差 '+(10-aff%10)+'）':'（已滿級）')+'</span><div class="hpbar aff"><i style="width:'+(lv>=10?100:(aff%10)*10)+'%"></i></div><div class="feedn">'+feedInfo(lv,fed,feedMax)+'</div></div>'+
     '<div class="row"><button class="btn" type="button" data-feed="'+esc(x.id)+'"'+(lv>=10||(b0.fr||0)<feedNeed(lv)||fed>=feedMax||D.busy?' disabled':'')+'>'+feedTxt(lv,fed,feedMax)+'</button><button class="btn ghost" type="button" data-stash="'+esc(x.id)+'"'+(D.busy?' disabled':'')+'>📦 收進收藏</button></div>'+
     clistHTML(b,cl)+
     '</article>'}).join('')+'</div>'
