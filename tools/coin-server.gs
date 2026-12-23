@@ -1363,16 +1363,33 @@ var QUESTS = {
   msg1: { e: '📮', t: '在留言碼頭留言 1 次', chk: function (r) { return num_(r[C.msgN]) >= 1; } },
   water1: { e: '💧', t: '幫好友的菜園澆水 1 次', ok: function (r) { return list_(r[C.friends]).length >= 1; },
     chk: function (r, o) { return !!o.wd && o.wd.d === day_() && o.wd.f.length >= 1; } },
+  addf1: { e: '👥', t: '加 1 位新好友', ok: function (r) { return list_(r[C.friends]).length < FRIEND_MAX; },
+    chk: function (r, o) { return !!o.fa && o.fa.d === day_() && num_(o.fa.n) >= 1; } },
   gift1: { e: '🎁', t: '送好友一份禮物', ok: function (r) { return list_(r[C.friends]).length >= 1; }, chk: function (r) { return list_(r[C.gifts]).length >= 1; } },
   pat1: { e: '🐾', t: '摸摸小島上的寵物', ok: function (r, o) { return o.pets.length >= 1; },
     chk: function (r, o) { return o.pets.some(function (p) { return num_(p.pd) === day_(); }); } },
   visit2: { e: '🧭', t: '拜訪 2 座不同的島', chk: function (r, o) { return !!o.q && o.q.d === day_() && o.q.v.length >= 2; } },
   drop1: { e: '✨', t: '撿到 1 個漂流寶物', chk: function (r, o) { return !!o.dr && o.dr.d === day_() && (num_(o.dr.c) + num_(o.dr.g)) >= 1; } }
 };
-/* 每人每天從「做得到的任務」裡抽 3 個，抽好就存起來（當天不會變） */
+/* v294 好友里程碑：[好友人數, 💎]，每位船長各領一次 */
+var FR_MILE = [[1, 1], [5, 3], [10, 5]];
+/* v294 當天新加的好友（o.fa）；曾經移除過的（o.fx）再加回來不算，避免重複刷 */
+function frNew_(row, fid) {
+  var o = isleOf_(row);
+  if (Array.isArray(o.fx) && o.fx.indexOf(fid) >= 0) return;
+  o.fa = { d: day_(), n: (o.fa && o.fa.d === day_() ? num_(o.fa.n) : 0) + 1 };
+  row[C.isle] = JSON.stringify(o);
+}
+function frGone_(row, fid) {
+  var o = isleOf_(row); o.fx = Array.isArray(o.fx) ? o.fx : [];
+  if (o.fx.indexOf(fid) < 0) { o.fx.push(fid); o.fx = o.fx.slice(-200); row[C.isle] = JSON.stringify(o); }
+}
+/* 每人每天從「做得到的任務」裡抽 3 個，抽好就存起來（當天不會變）；v294 第 1 個固定跟好友有關，還沒有好友就是「加 1 位新好友」 */
 function pickQuests_(r, o) {
   var pool = Object.keys(QUESTS).filter(function (k) { return !QUESTS[k].ok || QUESTS[k].ok(r, o); });
   var rnd = rng_(hash_(String(r[C.code]) + '|' + day_() + '|q')), out = [];
+  var fq = pool.filter(function (k) { return k === 'addf1' || k === 'gift1' || k === 'water1'; });
+  if (fq.length) { out.push(fq[Math.floor(rnd() * fq.length)]); pool.splice(pool.indexOf(out[0]), 1); }
   while (out.length < QUEST_N && pool.length) out.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
   return out;
 }
@@ -1503,7 +1520,7 @@ function profile_(r) {
     qs: io.q && io.q.d === pd && Array.isArray(io.q.ids)
       ? io.q.ids.filter(function (id) { return QUESTS[id]; }).map(function (id) { return { id: id, e: QUESTS[id].e, t: QUESTS[id].t, ok: !!QUESTS[id].chk(r, io), got: io.q.done.indexOf(id) >= 0 }; })
       : [],
-    qDia: QUEST_DIA };
+    qDia: QUEST_DIA, fm: { l: FR_MILE, got: Array.isArray(io.fm) ? io.fm : [] } };
 }
 function pub_(r) { return { nick: plain_(r[C.nick]), av: plain_(r[C.av]), fid: String(r[C.fid] || '') }; }
 function resetDay_(r) {
@@ -2443,6 +2460,14 @@ function handle_(q) {
       if (oq.q.ids.length >= QUEST_N && oq.q.ids.every(function (x) { return oq.q.done.indexOf(x) >= 0; })) { var qbt = btOf_(oq), qsk = BEASTS[Math.floor(Math.random() * BEASTS.length)], qsp = partRoll_(); qbt.sh[qsk + '.' + qsp] = num_(qbt.sh[qsk + '.' + qsp]) + 1; res.qshard = { b: qsk, part: qsp, name: ANIMALS[qsk].name }; }   // v293 三個都完成送碎片
       r[C.isle] = JSON.stringify(oq);
       res.got = { t: 'q', k: qid };
+    } else if (a === 'fmclaim') {   // v294 領好友里程碑
+      var fmo = isleOf_(r), fmn = num_(q.n), fmr = FR_MILE.filter(function (x) { return x[0] === fmn; })[0];
+      fmo.fm = Array.isArray(fmo.fm) ? fmo.fm : [];
+      if (!fmr) return { ok: false, err: 'bad', p: me };
+      if (fmo.fm.indexOf(fmn) >= 0) return { ok: false, err: 'got', p: me };
+      if (list_(r[C.friends]).length < fmn) return { ok: false, err: 'notyet', p: me };
+      fmo.fm.push(fmn); r[C.isle] = JSON.stringify(fmo);
+      r[C.dia] = num_(r[C.dia]) + fmr[1]; r[C.tdia] = num_(r[C.tdia]) + fmr[1];
 
     /* ----- 公告 ----- */
     } else if (a === 'annread') {
@@ -2474,18 +2499,20 @@ function handle_(q) {
       var mine = list_(r[C.friends]), theirs = list_(rows[j][C.friends]), ofid = String(rows[j][C.fid]);
       if (mine.indexOf(ofid) < 0) {
         if (mine.length >= FRIEND_MAX) return { ok: false, err: 'fmax', p: me };
-        mine.push(ofid); r[C.friends] = mine.join(',');
+        mine.push(ofid); r[C.friends] = mine.join(','); frNew_(r, ofid);
       }
       if (theirs.indexOf(String(r[C.fid])) < 0 && theirs.length < FRIEND_MAX) {
-        theirs.push(String(r[C.fid])); rows[j][C.friends] = theirs.join(','); touched[j] = 1;
+        theirs.push(String(r[C.fid])); rows[j][C.friends] = theirs.join(','); frNew_(rows[j], String(r[C.fid])); touched[j] = 1;
       }
       res.added = pub_(rows[j]);
       res.friends = friendsOf_(rows, r);
     } else if (a === 'fdel') {
       var fid = String(q.fid || '').toUpperCase();
+      if (list_(r[C.friends]).indexOf(fid) >= 0) frGone_(r, fid);
       r[C.friends] = list_(r[C.friends]).filter(function (f) { return f !== fid; }).join(',');
       var jd = findFid_(rows, fid);
       if (jd >= 0) {
+        if (list_(rows[jd][C.friends]).indexOf(String(r[C.fid])) >= 0) frGone_(rows[jd], String(r[C.fid]));
         rows[jd][C.friends] = list_(rows[jd][C.friends]).filter(function (f) { return f !== String(r[C.fid]); }).join(',');
         touched[jd] = 1;
       }

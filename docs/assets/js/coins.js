@@ -49,12 +49,26 @@
     if (!e || !x || !x.got) return;
     x.got = false; P.dia -= e.c; P.tdia -= e.c; save(); emit({ t: 'p' });
   }
+  /* v294 好友里程碑：做法同今日任務，FP[人數]＝{c:鑽石, t:後台確認的時間} */
+  var FP = {};
+  function fpKeep() {
+    Object.keys(FP).forEach(function (n) {
+      var e = FP[n]; if (e.t && Date.now() - e.t > 60000) { delete FP[n]; return; }
+      if (P.fm && P.fm.got.indexOf(+n) < 0) { P.fm.got.push(+n); P.dia = (P.dia || 0) + e.c; P.tdia = (P.tdia || 0) + e.c; }
+    });
+  }
+  function fpUndo(n) {
+    var e = FP[n]; delete FP[n]; if (!e || !P.fm || P.fm.got.indexOf(n) < 0) return;
+    P.fm.got = P.fm.got.filter(function (x) { return x !== n; }); P.dia -= e.c; P.tdia -= e.c; save(); emit({ t: 'p' });
+  }
+  function fmReady() { return P.fm && P.fm.l ? P.fm.l.filter(function (x) { return (P.friends || 0) >= x[0] && P.fm.got.indexOf(x[0]) < 0; }).length : 0; }
   function apply(p) {
     if (!p) return;
     P.code = p.code; P.nick = p.nick; P.bal = p.bal; P.earned = p.earned; P.streak = p.streak; P.admin = !!p.admin; P.qa = p.qa || [];
-    ['av', 'fid', 'bag', 'dia', 'tres', 'tdia', 'today', 'grd', 'gLast', 'trades', 'tradeMax', 'swaps', 'swapMax', 'diaSells', 'diaSellMax', 'buys', 'buyMax', 'diaBuyMax', 'bbag', 'bsell', 'bsellIv', 'bcol', 'bhm', 'bt', 'bin', 'unread', 'friends', 'fl', 'veg', 'score', 'open', 'annSeen', 'ann', 'dr', 'drMax', 'qs', 'qDia', 'ship', 'cd', 'pg', 'starterGuide', 'gpend'].forEach(function (k) { if (p[k] !== undefined) P[k] = p[k]; });
+    ['av', 'fid', 'bag', 'dia', 'tres', 'tdia', 'today', 'grd', 'gLast', 'trades', 'tradeMax', 'swaps', 'swapMax', 'diaSells', 'diaSellMax', 'buys', 'buyMax', 'diaBuyMax', 'bbag', 'bsell', 'bsellIv', 'bcol', 'bhm', 'bt', 'bin', 'unread', 'friends', 'fl', 'veg', 'score', 'open', 'annSeen', 'ann', 'dr', 'drMax', 'qs', 'qDia', 'fm', 'ship', 'cd', 'pg', 'starterGuide', 'gpend'].forEach(function (k) { if (p[k] !== undefined) P[k] = p[k]; });
     if (p.cd !== undefined) P.cdT = Date.now();
     if (p.qs !== undefined) qpKeep();
+    if (p.fm !== undefined) fpKeep();
     save(); emit({ t: 'sync' });
   }
 
@@ -744,7 +758,17 @@
             qs.map(function (q) {
               return '<div class="cw-q' + (q.got ? ' got' : '') + '"><i>' + q.e + '</i><span>' + esc(q.t) + '</span>' +
                 (q.got ? '<em>✅ 已領</em>' : q.ok ? '<button class="cw-mini p" type="button" data-qclaim="' + esc(q.id) + '">領 ' + (P.qDia || 1) + ' 💎</button>' : '<em>進行中</em>') + '</div>';
-            }).join('') + '<small>每天 0 點換新的任務。去地圖上走走、採集、留言、拜訪，就會慢慢完成。</small></div>';
+            }).join('') + '<small>每天 0 點換新的任務。去地圖上走走、採集、留言、拜訪、加好友，就會慢慢完成。</small></div>';
+        }
+        /* v294 好友里程碑 */
+        function mileHTML() {
+          if (!P.fm || !P.fm.l) return '';
+          var n = P.friends || 0;
+          return '<div class="cw-sec"><h4>🏅 好友里程碑<small style="display:inline;margin-left:6px">每個領一次</small></h4>' + P.fm.l.map(function (x) {
+            var got = P.fm.got.indexOf(x[0]) >= 0;
+            return '<div class="cw-q' + (got ? ' got' : '') + '"><i>👥</i><span>' + (x[0] === 1 ? '第 1 位好友' : '好友滿 ' + x[0] + ' 位') + '</span>' +
+              (got ? '<em>✅ 已領</em>' : n >= x[0] ? '<button class="cw-mini p" type="button" data-fmile="' + x[0] + '">領 ' + x[1] + ' 💎</button>' : '<em>' + n + '/' + x[0] + '・💎' + x[1] + '</em>') + '</div>';
+          }).join('') + '</div>';
         }
         function paint() {
           var b = P.bag || {}, left = Math.max(0, (P.tradeMax || 3) - (P.trades || 0)), dleft = Math.max(0, (P.diaSellMax || 3) - (P.diaSells || 0));
@@ -766,6 +790,7 @@
           h += '<div class="cw-sec"><h4>🪪 我的海島編號</h4><div class="cw-fid"><b>#' + esc(P.fid || '……') + '</b>' + (P.fid ? '<button class="cw-mini" type="button" data-copyfid>複製</button>' : '') + '</div>' +
             '<small>把海島編號給朋友，對方在這裡輸入就能互加好友。登島碼是你的鑰匙，不要給別人。</small>' +
             '<div class="cw-add"><input class="cw-in" maxlength="6" placeholder="輸入好友的海島編號" autocapitalize="characters" data-fidin><button class="cw-mini p" type="button" data-fadd>加好友</button></div><div class="cw-err" data-ferr></div></div>';
+          h += mileHTML();
           h += '<div class="cw-sec"><h4>👥 好友' + (FR ? '（' + FR.length + '）' : '') + '</h4>' + friendsHTML() + '</div>';
           }
           if (TAB === 'msg') h += '<div class="cw-sec"><h4>✉️ 悄悄話' + (P.unread ? '<span class="cw-dot">' + P.unread + '</span>' : '') + '</h4>' + inboxHTML() + '</div>';
@@ -779,7 +804,7 @@
         /* v218 背包分頁、神獸寵物、寶石材料 */
         function tabsHTML() {
           var bn = (P.bin || []).length;
-          return '<div class="cw-tabs">' + [['res', '🧺 物資'], ['pet', '🐲 神獸寵物' + (bn ? '<span class="cw-dot">' + bn + '</span>' : '')], ['gem', '🔮 寶石材料'], ['fr', '👥 好友'], ['msg', '✉️ 悄悄話' + (P.unread ? '<span class="cw-dot">' + P.unread + '</span>' : '')]].map(function (x) {
+          return '<div class="cw-tabs">' + [['res', '🧺 物資'], ['pet', '🐲 神獸寵物' + (bn ? '<span class="cw-dot">' + bn + '</span>' : '')], ['gem', '🔮 寶石材料'], ['fr', '👥 好友' + (fmReady() ? '<span class="cw-dot">' + fmReady() + '</span>' : '')], ['msg', '✉️ 悄悄話' + (P.unread ? '<span class="cw-dot">' + P.unread + '</span>' : '')]].map(function (x) {
             return '<button type="button" data-tab="' + x[0] + '"' + (TAB === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>';
           }).join('') + '</div>';
         }
@@ -963,6 +988,15 @@
               if (QP[qid]) QP[qid].t = Date.now();
               if (j.qshard) toast('🧩 三個任務都完成，送你' + j.qshard.name + '碎片（' + ({ head: '頭', body: '身', foot: '腳' }[j.qshard.part] || '') + '）！'); paint();
             }).catch(function () { qpUndo(qid); netFail(); paint(); });
+          } else if (d.fmile) {   // v294 按下馬上算好，後台在背景確認
+            var fn = +d.fmile, fx = P.fm.l.filter(function (x) { return x[0] === fn; })[0];
+            if (!fx || P.fm.got.indexOf(fn) >= 0) return;
+            FP[fn] = { c: fx[1], t: 0 }; P.fm.got.push(fn); P.dia = (P.dia || 0) + fx[1]; P.tdia = (P.tdia || 0) + fx[1]; emit({ t: 'p' });
+            toast('🏅 好友里程碑達成！領到 💎' + fx[1]); paint();
+            api({ a: 'fmclaim', n: fn }).then(function (j) {
+              if (!j.ok) { if (j.err === 'got') delete FP[fn]; else fpUndo(fn); return fail(j); }
+              if (FP[fn]) FP[fn].t = Date.now();
+            }).catch(function () { fpUndo(fn); netFail(); paint(); });
           } else if (d.trade) {
             busy(t);
             api({ a: 'trade', k: d.trade }).then(function (j) {
@@ -1252,6 +1286,7 @@
 
   window.COINS = {
     get: function () { return P; },
+    fmReady: fmReady,
     setGuest: setGuest,
     on: function (f) { listeners.push(f); },
     earn: earn,

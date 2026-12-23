@@ -2034,6 +2034,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
         <li>玩指令遊戲，每款每天最多 8 枚</li>
         <li>看文章，每 2 篇有機會拿 1 枚，每天最多 6 枚</li>
         <li>今日任務 3 個，各送 💎1，全做完再送 🧩 神獸碎片</li>
+        <li>加好友送 💎：第 1 位 1 顆、滿 5 位 3 顆、滿 10 位 5 顆</li>
         <li>地圖上發亮的 🪙💎，點了就能撿</li>
       </ul>
       <h4>📦 用金幣</h4>
@@ -7626,7 +7627,7 @@ $('annBtn').addEventListener('click',function(){if(window.COINS&&COINS.ann)COINS
 /* 背包紅點（未讀悄悄話）、物資島背包、站長的待回覆留言 */
 var pendAsked=false;
 function socialPaint(w){
-  var d=$('bagDot'),qn=(w.qs||[]).filter(function(x){return x.ok&&!x.got}).length,bn=(w.unread||0)+qn;d.hidden=!(w.code&&bn);d.textContent=bn||'';
+  var d=$('bagDot'),qn=(w.qs||[]).filter(function(x){return x.ok&&!x.got}).length,bn=(w.unread||0)+qn+(w.code&&COINS.fmReady?COINS.fmReady():0);d.hidden=!(w.code&&bn);d.textContent=bn||'';
   if(V.t==='res')resBag();
   if(V.t==='msg'&&!$('mbText')&&w.code)msgForm();
   if(w.admin&&!pendAsked){pendAsked=true;COINS.call({a:'msgs',code:w.code}).then(function(j){if(j&&j.pending){markPending(j.pending);toast('📮 有 '+j.pending+' 則留言還沒回覆')}}).catch(function(){})}
