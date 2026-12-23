@@ -998,20 +998,21 @@ function xShard_(o, p) {
   o.xsh.n++; bt.sh[k + '.' + pp] = num_(bt.sh[k + '.' + pp]) + 1;
   return { b: k, part: pp, name: ANIMALS[k].name, el: ANIMALS[k].beast };
 }
-/* 採木材撿寶（站長 12/23 OK）：木材 ×3 照給，另外抽一次；前台在樹旁掉 🎁，點了才揭曉。遊戲裡不公布清單和機率 */
-var WOOD_DROP = [['', 40], ['fruit', 20], ['wood', 12], ['ore', 12], ['coin', 8], ['bfruit', 4], ['sand', 2.5], ['shard', 1], ['dia', 0.5]];
+/* 採木材撿寶（站長 12/23 OK）：木材 ×3 照給，另外抽一次；前台在樹旁掉 🎁，點了才揭曉。遊戲裡不公布清單和機率。
+   v295 改成少掉（30%）、一次給多：WOOD_DROP 是機率，WOOD_GIVE 是一次給的最少、最多 */
+var WOOD_DROP = [['', 70], ['fruit', 8], ['wood', 6], ['ore', 5], ['coin', 4], ['bfruit', 3], ['sand', 2], ['shard', 1.2], ['dia', 0.8]];
+var WOOD_GIVE = { fruit: [5, 8], wood: [8, 12], ore: [5, 8], coin: [3, 6], bfruit: [2, 3], sand: [2, 2], shard: [2, 2], dia: [1, 3] };
 function woodDrop_(o, r, out) {
   var x = Math.random() * 100, k = '', n = 1;
   for (var i = 0; i < WOOD_DROP.length; i++) { if (x < WOOD_DROP[i][1]) { k = WOOD_DROP[i][0]; break; } x -= WOOD_DROP[i][1]; }
   if (!k) return null;
+  n = rint_(WOOD_GIVE[k][0], WOOD_GIVE[k][1]);
   if (k === 'ore') k = Math.random() < 0.5 ? 'stone' : 'iron';
-  if (k === 'fruit' || k === 'stone' || k === 'iron') n = rint_(1, 2);
-  if (k === 'wood') n = 2;
   var g = { k: k, n: n };
   if (k === 'coin') out.add = num_(out.add) + n;
-  else if (k === 'bfruit') btOf_(o).fr++;
-  else if (k === 'sand') guOf_(o).sand++;
-  else if (k === 'shard') { var bt = btOf_(o), b = BEASTS[Math.floor(Math.random() * BEASTS.length)], pt = partRoll_(); bt.sh[b + '.' + pt] = num_(bt.sh[b + '.' + pt]) + 1; g.name = ANIMALS[b].name; g.part = pt; }
+  else if (k === 'bfruit') { var bf = btOf_(o); bf.fr = num_(bf.fr) + n; }
+  else if (k === 'sand') { var gs = guOf_(o); gs.sand = num_(gs.sand) + n; }
+  else if (k === 'shard') { var bt = btOf_(o), b = BEASTS[Math.floor(Math.random() * BEASTS.length)], pt = partRoll_(); bt.sh[b + '.' + pt] = num_(bt.sh[b + '.' + pt]) + n; g.name = ANIMALS[b].name; g.part = pt; }
   else r[BAG_COL[k]] = num_(r[BAG_COL[k]]) + n;
   return g;
 }
