@@ -271,6 +271,7 @@ var DIA_RATE = 10;                    // 1 顆鑽石換 5 枚金幣
 var TRADE_MAX = 3;                   // 物資賣金幣（含南瓜）每天最多 3 次
 var SWAP_DAY = 5;                    // 物資互換每天最多 5 次（2026-11-18 站長要求）
 var BUY_DAY = 5;                     // 金幣買物資：水果／鐵礦／木材／石頭每種每天最多 5 次（2026-11-18 站長要求）
+var BFX = { bfc: { coin: 10, n: 5 }, bfd: { dia: 1, n: 6 } }, BFX_DAY = 3;   // v297 商店島換神獸果：🪙10→5 顆、💎1→6 顆，各自每天最多 3 次（不能換回來）
 var DIA_BUY_DAY = 3;                 // 金幣買鑽石每天最多 3 次
 var DIA_SELL_DAY = 3;                // 鑽石換金幣每天最多 3 次（獨立計算，不再和物資賣金幣共用）
 var FRIEND_MAX = 50;
@@ -2158,14 +2159,19 @@ function handle_(q) {
     } else if (a === 'xbuy') {
       var xk = String(q.k || ''), xn = Math.max(1, Math.min(XCHG_MAX, Math.floor(num_(q.n) || 1)));
       var xcost = (xk === 'dia' ? DIA_BUY : BUY_COST) * xn;
-      if (xk !== 'dia' && !RES[xk]) return { ok: false, err: 'bad', p: me };
-      var bxo = isleOf_(r), bxd = xd_(bxo), bxm = xk === 'dia' ? DIA_BUY_DAY : BUY_DAY;
+      var bfx = BFX.hasOwnProperty(xk) ? BFX[xk] : null;   // v297 換神獸果
+      if (bfx) xcost = num_(bfx.coin) * xn;
+      if (xk !== 'dia' && !RES[xk] && !bfx) return { ok: false, err: 'bad', p: me };
+      var bxo = isleOf_(r), bxd = xd_(bxo), bxm = bfx ? BFX_DAY : xk === 'dia' ? DIA_BUY_DAY : BUY_DAY;
       if (num_(bxd.b[xk]) + xn > bxm) return { ok: false, err: 'buymax', p: me };
       if (num_(r[C.bal]) < xcost) return { ok: false, err: 'nocoin', p: me };
-      bxd.b[xk] = num_(bxd.b[xk]) + xn; r[C.isle] = JSON.stringify(bxo);
+      if (bfx && num_(r[C.dia]) < num_(bfx.dia) * xn) return { ok: false, err: 'few', p: me };
+      bxd.b[xk] = num_(bxd.b[xk]) + xn;
+      if (bfx) { var bxt = btOf_(bxo); bxt.fr = num_(bxt.fr) + bfx.n * xn; r[C.dia] = num_(r[C.dia]) - num_(bfx.dia) * xn; }
+      r[C.isle] = JSON.stringify(bxo);
       r[C.bal] = num_(r[C.bal]) - xcost;
       if (xk === 'dia') r[C.dia] = num_(r[C.dia]) + xn;
-      else r[RES[xk].col] = num_(r[RES[xk].col]) + BUY_N * xn;
+      else if (!bfx) r[RES[xk].col] = num_(r[RES[xk].col]) + BUY_N * xn;
     } else if (a === 'xswap') {
       var sf = String(q.f || ''), st2 = String(q.t || ''), sn = Math.max(1, Math.min(XCHG_MAX, Math.floor(num_(q.n) || 1)));
       if (!RES[sf] || !RES[st2] || sf === st2) return { ok: false, err: 'bad', p: me };

@@ -3898,9 +3898,11 @@ function shopRead(code){try{var v=JSON.parse(localStorage.getItem(shopKey(code))
 function shopStore(code,p){try{if(p&&p.length){localStorage.setItem(shopKey(code),JSON.stringify(p));return !!localStorage.getItem(shopKey(code))}localStorage.removeItem(shopKey(code));return true}catch(e){return false}}
 function shopShadow(){var w=COINS.get();SH.q.forEach(function(p){var v=shopPreview(p.q,w);if(v)w=v});return w}
 function shopTicket(){var a=new Uint32Array(4);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(var i=0;i<4;i++)a[i]=Math.floor(Math.random()*4294967296);return Array.from(a).map(function(x){return x.toString(36)}).join('-')+'-'+Date.now().toString(36)}
+var SH_BFX={bfc:{c:10,d:0,n:5},bfd:{c:0,d:1,n:6}},SH_BFXD=3;   /* v297 換神獸果：🪙10→5、💎1→6，各自每天 3 次（數字和後台 BFX 一致） */
 function shopPreview(q,w){
   var v=JSON.parse(JSON.stringify(w)),b=v.bag||{},n=Number(v.bal)||0;v.bag=b;
-  if(q.a==='xbuy'){var cost=q.k==='dia'?20:1,bys=v.buys=Object.assign({},v.buys||{});if(n<cost||(+bys[q.k]||0)>=(q.k==='dia'?(+v.diaBuyMax||3):(+v.buyMax||5)))return null;bys[q.k]=(+bys[q.k]||0)+1;v.bal=n-cost;if(q.k==='dia')v.dia=(+v.dia||0)+1;else b[q.k]=(+b[q.k]||0)+6}
+  if(q.a==='xbuy'&&SH_BFX[q.k]){var fx=SH_BFX[q.k],fb=v.buys=Object.assign({},v.buys||{});if(n<fx.c||(+v.dia||0)<fx.d||(+fb[q.k]||0)>=SH_BFXD)return null;fb[q.k]=(+fb[q.k]||0)+1;v.bal=n-fx.c;v.dia=(+v.dia||0)-fx.d;v.bt=v.bt||{};v.bt.fr=(+v.bt.fr||0)+fx.n}
+  else if(q.a==='xbuy'){var cost=q.k==='dia'?20:1,bys=v.buys=Object.assign({},v.buys||{});if(n<cost||(+bys[q.k]||0)>=(q.k==='dia'?(+v.diaBuyMax||3):(+v.buyMax||5)))return null;bys[q.k]=(+bys[q.k]||0)+1;v.bal=n-cost;if(q.k==='dia')v.dia=(+v.dia||0)+1;else b[q.k]=(+b[q.k]||0)+6}
   else if(q.a==='xswap'){if((+b[q.f]||0)<3||(+v.swaps||0)>=(+v.swapMax||5))return null;b[q.f]-=3;b[q.t]=(+b[q.t]||0)+2;v.swaps=(+v.swaps||0)+1}
   else if(q.a==='trade'){if(q.k==='dia'){if((+v.diaSells||0)>=(+v.diaSellMax||3)||(+v.dia||0)<1)return null;v.dia--;v.bal=n+10;v.diaSells=(+v.diaSells||0)+1}else{if((+v.trades||0)>=(+v.tradeMax||3)||(+b[q.k]||0)<10)return null;b[q.k]-=10;v.bal=n+1;v.trades=(+v.trades||0)+1}v.earned=(+v.earned||0)+(q.k==='dia'?10:1)}
   return v;
@@ -3957,7 +3959,7 @@ function renderLink(n){
 }
 pBody.addEventListener('click',function(e){var t=e.target.closest('[data-lgo]');if(!t||V.t!=='link')return;var k=+t.dataset.lgo;openPanel('link',k);placeBoat(LINK_SPOTS[k].si)});
 function renderShop(){
-  pBody.innerHTML='<div class="ph" style="--c:#fb923c"><span class="ph-e">🏪</span><div><div class="p-kicker">SHOP ISLAND・商店島</div><h3 id="pTitle">商店島</h3><p>買自己的船、用金幣換物資、鑽石換金幣</p></div></div><div id="shBox"></div>';
+  pBody.innerHTML='<div class="ph" style="--c:#fb923c"><span class="ph-e">🏪</span><div><div class="p-kicker">SHOP ISLAND・商店島</div><h3 id="pTitle">商店島</h3><p>買自己的船、用金幣換物資、鑽石換金幣、換神獸果</p></div></div><div id="shBox"></div>';
   $('pStep').textContent='🏪 商店島';
   footSimple('← 回地圖','');
   var code=COINS.get().code||'';if(SH.owner!==code){SH.owner=code;SH.q=code?shopRead(code):[];SH.busy=false} else if(!SH.q.length&&code)SH.q=shopRead(code);
@@ -3986,6 +3988,8 @@ function paintShop(){
   var bys=w.buys||{},bmx=w.buyMax||5,dbmx=w.diaBuyMax||3,bl=function(k){return Math.max(0,(k==='dia'?dbmx:bmx)-(+bys[k]||0))};
   o+='<div class="p-sec"><h4>🪙 金幣買東西</h4><div class="mi-seeds">'+RTYPE.map(function(x){var l=bl(x.rk);return '<button class="mb-b" type="button" data-xbuy="'+x.rk+'"'+((w.bal||0)<1||!l?' disabled':'')+'>🪙1 → '+x.it+'×6<small>'+x.item+'・今天剩 '+l+' 次</small></button>'}).join('')+
     '<button class="mb-b" type="button" data-xbuy="dia"'+((w.bal||0)<20||!bl('dia')?' disabled':'')+'>🪙20 → 💎1<small>鑽石・今天剩 '+bl('dia')+' 次</small></button></div><p class="mi-note">水果、鐵礦、木材、石頭每種每天最多買 '+bmx+' 次；鑽石每天最多買 '+dbmx+' 次。</p></div>';
+  /* v297 換神獸果 */
+  o+='<div class="p-sec"><h4>🍑 換神獸果<span class="sh-left">你有 '+((w.bt&&w.bt.fr)||0)+' 顆</span></h4><div class="mi-seeds">'+['bfc','bfd'].map(function(k){var x=SH_BFX[k],l=Math.max(0,SH_BFXD-(+bys[k]||0)),no=x.c?(w.bal||0)<x.c:(w.dia||0)<x.d;return '<button class="mb-b" type="button" data-xbuy="'+k+'"'+(no||!l?' disabled':'')+'>'+(x.c?'🪙'+x.c:'💎'+x.d)+' → 🍑×'+x.n+'<small>'+(l&&no?(x.c?'金幣不夠・':'鑽石不夠・'):'')+'今天剩 '+l+' 次</small></button>'}).join('')+'</div><p class="mi-note">兩種每天各換 '+SH_BFXD+' 次。神獸等級越高，餵一次要越多顆；換了就不能換回來。</p></div>';
   var opt=RTYPE.map(function(x){return '<option value="'+x.rk+'">'+x.it+' '+x.item+'</option>'}).join('');
   o+='<div class="p-sec"><h4>🔁 物資互換<span class="sh-left">今天還能換 '+sleft+' 次</span></h4><div class="sh-swap">3 個 <select id="shFrom">'+opt+'</select> 換 2 個 <select id="shTo">'+opt+'</select> <button class="btn btn-primary btn-sm" type="button" data-xswap'+(sleft?'':' disabled')+'>換</button></div><p class="mi-note">每天最多 '+(w.swapMax||5)+' 次。</p></div>';
   var left=Math.max(0,(w.tradeMax||3)-(w.trades||0));
@@ -4029,7 +4033,8 @@ pBody.addEventListener('click',function(e){
     if(!shopStore(owner,nq)){toast('⚠️ 無法安全保存交易，請確認瀏覽器允許儲存資料');return}
     SH.owner=owner;SH.q=nq;paintShop();shopSync();
     var IT={fruit:'🍎',iron:'🔩',wood:'🪵',stone:'🪨'};
-    if(q.a==='xbuy')tradeFx([['🪙',q.k==='dia'?20:1]],[[q.k==='dia'?'💎':IT[q.k],q.k==='dia'?1:6]],q.k==='dia');
+    if(q.a==='xbuy'&&SH_BFX[q.k]){var bx2=SH_BFX[q.k];tradeFx([bx2.c?['🪙',bx2.c]:['💎',bx2.d]],[['🍑',bx2.n]])}
+    else if(q.a==='xbuy')tradeFx([['🪙',q.k==='dia'?20:1]],[[q.k==='dia'?'💎':IT[q.k],q.k==='dia'?1:6]],q.k==='dia');
     else if(q.a==='xswap')tradeFx([[IT[q.f],3]],[[IT[q.t],2]],false);
     else tradeFx([[q.k==='dia'?'💎':IT[q.k],q.k==='dia'?1:10]],[['🪙',q.k==='dia'?10:1]],q.k==='dia');
     return;
