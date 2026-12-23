@@ -1160,7 +1160,7 @@ html:not(.hud-full) .hud:not(.mini){box-shadow:0 8px 24px rgba(0,30,50,.4)}
 .rs-stock .bar{height:9px;margin:6px auto 0;max-width:300px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden}
 .rs-stock .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#ffd166,var(--c))}
 .rs-snd{margin-top:10px;padding:6px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.5);background:rgba(0,0,0,.25);color:#fff;font-size:13.5px;font-weight:700;cursor:pointer}
-.rs-bag{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rs-bag span{white-space:nowrap;text-align:center;overflow:hidden;text-overflow:ellipsis;padding:6px 6px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);font-size:15px}.rs-bag b{color:var(--gold)}
+.rs-bag{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rs-bag span{white-space:nowrap;text-align:center;overflow:hidden;text-overflow:ellipsis;padding:5px 6px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);font-size:15px;line-height:1.35}.rs-bag b{color:var(--gold);font-variant-numeric:tabular-nums}.rs-bag small{display:block;font-size:12.5px;line-height:1.3;opacity:.85}   /* v298 名稱放第二行，數字到 6 位也不會切掉 */
 .yt{position:relative;display:block;width:100%;max-width:480px;aspect-ratio:16/9;margin:8px 0;padding:0;border:0;border-radius:12px;overflow:hidden;background:#000;cursor:pointer}.yt img{width:100%;height:100%;object-fit:cover;display:block}.yt span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:44px;border-radius:12px;background:#ff0033;color:#fff;font-size:22px;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 .yt-f{width:100%;max-width:480px;aspect-ratio:16/9;margin:8px 0;border-radius:12px;overflow:hidden;background:#000}.yt-f iframe{width:100%;height:100%;border:0;display:block}
 .mb-imgs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.mb-imgs .mb-img{margin:0}.mb-imgs .mb-img img{max-height:220px;width:100%;object-fit:cover}.mb-ed{color:var(--muted);font-size:12px;font-weight:400}
@@ -3492,7 +3492,7 @@ function rsDrop(toks,n){
 function resBag(){
   var el=$('rsBag'),w=COINS.get(),mini=$('rsMini');if(!el)return;
   if(mini){var cur=RESI[V.i]&&RESI[V.i].rk;mini.innerHTML=w.code?RTYPE.map(function(x){return '<span data-k="'+x.rk+'"'+(x.rk===cur?' class="hl"':'')+'>'+x.it+'<b>'+bagVal(x.rk)+'</b></span>'}).join('')+'<span data-k="dia">💎<b>'+bagVal('dia')+'</b></span><span data-k="gold"'+(cur==='gold'?' class="hl"':'')+'>🪙<b>'+bagVal('gold')+'</b></span>':''}
-  el.innerHTML=w.code?RTYPE.map(function(x){return '<span data-k="'+x.rk+'">'+x.it+' <b>'+bagVal(x.rk)+'</b> '+x.item+'</span>'}).join('')+'<span data-k="gold">🪙 <b>'+bagVal('gold')+'</b> 金幣</span><span data-k="dia">💎 <b>'+bagVal('dia')+'</b> 鑽石</span>':'<span>取個暱稱就能開始採集，物資會存進你的背包。</span>';
+  el.innerHTML=w.code?RTYPE.map(function(x){return '<span data-k="'+x.rk+'">'+x.it+' <b>'+bagVal(x.rk)+'</b><small>'+x.item+'</small></span>'}).join('')+'<span data-k="gold">🪙 <b>'+bagVal('gold')+'</b><small>金幣</small></span><span data-k="dia">💎 <b>'+bagVal('dia')+'</b><small>鑽石</small></span>':'<span>取個暱稱就能開始採集，物資會存進你的背包。</span>';
 }
 /* 現在能不能採：回傳原因文字，可以採就回傳空字串 */
 /* v108 後台給的 rest／fill 是「還剩幾毫秒」，收到時換成時間點 ru（休息到）／fu（補滿） */
@@ -3973,7 +3973,7 @@ function paintShop(){
   var w=SH.q.length?shopShadow():COINS.get();
   if(!w.code){box.innerHTML='<div class="mb-login"><p>取個暱稱登島，就能在商店買船、換物資。</p><button class="btn btn-primary btn-sm" type="button" data-shjoin>🏝️ 取暱稱・登島</button></div>';return}
   var sh=w.ship&&w.ship.own?w.ship:{cur:0,own:[0]},b=w.bag||{},o=SH.q.length&&!SH.busy?'<div class="sh-float" role="status">⚠️ 有 '+SH.q.length+' 筆還沒確認 <button class="btn btn-primary btn-sm" type="button" data-shop-retry>確認兌換</button></div>':'';   /* v168 正常確認時不浮出訊息，只有斷線要重按才顯示 */
-  o+='<div class="p-sec"><h4>我的錢包'+(SH.q.length&&SH.busy?'<span class="sh-left">🔄 儲存中 '+SH.q.length+' 筆</span>':'')+'</h4><div class="rs-bag"><span>🪙 <b>'+(w.bal||0)+'</b> 金幣</span>'+RTYPE.map(function(x){return '<span>'+x.it+' <b>'+(b[x.rk]||0)+'</b> '+x.item+'</span>'}).join('')+'<span>💎 <b>'+(w.dia||0)+'</b> 鑽石</span></div></div>';
+  o+='<div class="p-sec"><h4>我的錢包'+(SH.q.length&&SH.busy?'<span class="sh-left">🔄 儲存中 '+SH.q.length+' 筆</span>':'')+'</h4><div class="rs-bag"><span>🪙 <b>'+(w.bal||0)+'</b><small>金幣</small></span>'+RTYPE.map(function(x){return '<span>'+x.it+' <b>'+(b[x.rk]||0)+'</b><small>'+x.item+'</small></span>'}).join('')+'<span>💎 <b>'+(w.dia||0)+'</b><small>鑽石</small></span></div></div>';
   var dleft=Math.max(0,(w.diaSellMax||3)-(w.diaSells||0)),sleft=Math.max(0,(w.swapMax||5)-(w.swaps||0));
   o+='<div class="p-sec"><h4>💎 鑽石換金幣<span class="sh-left">今天還能換 '+dleft+' 次</span></h4><div class="mi-seeds"><button class="mb-b" type="button" data-sell="dia"'+((w.dia||0)<1||!dleft?' disabled':'')+'>💎1 → 🪙10<small>'+((w.dia||0)<1?'你還沒有鑽石':'找鸚鵡商人鑑定')+'</small></button></div><p class="mi-note">每天最多 '+(w.diaSellMax||3)+' 次。鑽石可以在物資島採集、看文章時撿到。</p></div>';
   /* v168 神獸換資源：收藏的每一隻分開列，低等的排前面，自己挑；換掉拿不回來，所以要點兩下 */
