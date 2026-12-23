@@ -998,6 +998,23 @@ function xShard_(o, p) {
   o.xsh.n++; bt.sh[k + '.' + pp] = num_(bt.sh[k + '.' + pp]) + 1;
   return { b: k, part: pp, name: ANIMALS[k].name, el: ANIMALS[k].beast };
 }
+/* 採木材撿寶（站長 12/23 OK）：木材 ×3 照給，另外抽一次；前台在樹旁掉 🎁，點了才揭曉。遊戲裡不公布清單和機率 */
+var WOOD_DROP = [['', 40], ['fruit', 20], ['wood', 12], ['ore', 12], ['coin', 8], ['bfruit', 4], ['sand', 2.5], ['shard', 1], ['dia', 0.5]];
+function woodDrop_(o, r, out) {
+  var x = Math.random() * 100, k = '', n = 1;
+  for (var i = 0; i < WOOD_DROP.length; i++) { if (x < WOOD_DROP[i][1]) { k = WOOD_DROP[i][0]; break; } x -= WOOD_DROP[i][1]; }
+  if (!k) return null;
+  if (k === 'ore') k = Math.random() < 0.5 ? 'stone' : 'iron';
+  if (k === 'fruit' || k === 'stone' || k === 'iron') n = rint_(1, 2);
+  if (k === 'wood') n = 2;
+  var g = { k: k, n: n };
+  if (k === 'coin') out.add = num_(out.add) + n;
+  else if (k === 'bfruit') btOf_(o).fr++;
+  else if (k === 'sand') guOf_(o).sand++;
+  else if (k === 'shard') { var bt = btOf_(o), b = BEASTS[Math.floor(Math.random() * BEASTS.length)], pt = partRoll_(); bt.sh[b + '.' + pt] = num_(bt.sh[b + '.' + pt]) + 1; g.name = ANIMALS[b].name; g.part = pt; }
+  else r[BAG_COL[k]] = num_(r[BAG_COL[k]]) + n;
+  return g;
+}
 function partRoll_() { var x = Math.random() * 100; return x < 20 ? 'head' : x < 60 ? 'body' : 'foot'; }   // 頭 20%、身 40%、腳 40%
 function ivRoll_() { return Math.floor(Math.random() * 32); }
 /* v78 試煉島召喚靠自己答題，IV 保底：難度 1 起 15、每升一級 +3（難度 5 起 27）；扭蛋維持 0～31 隨機 */
@@ -2197,6 +2214,7 @@ function handle_(q) {
       if (out.gift) res.gift = out.gift;
       if (out.got) res.got = out.got;
       if (out.xshard) res.xshard = out.xshard;   // v219 釣魚撿到碎片
+      if (out.drop) res.drop = out.drop;   // v292 採木材撿寶
       if (out.tw) res.tw = out.tw;
       if (out.bm) res.bm = out.bm;   // v238
       if (out.top) res.top = out.top;   // v267 剛練成頂級神獸
@@ -3482,6 +3500,7 @@ function isleAct_(a, q, r, me) {
     tree.ready=now+woodGrow_(String(r[C.fid] || r[C.code] || ''),wi,now);
     r[C.wood] = num_(r[C.wood]) + 3; r[C.tres] = num_(r[C.tres]) + 3;
     out.got = { k: 'wood', n: 3 }; out.log = ['砍樹', '木材×3'];
+    var wdp = woodDrop_(o, r, out); if (wdp) { out.drop = wdp; out.log[1] += '・撿寶 ' + wdp.k + '×' + wdp.n; }
   } else if (a === 'adopt') {
     var an = ANIMALS[String(q.k || '')], name = cleanNick_(q.name).slice(0, 8);
     if (!an || an.beast) return { err: 'bad' };
