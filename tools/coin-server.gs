@@ -1321,7 +1321,7 @@ function chestRoll_() {
   for (var i = 0; i < CHEST.length; i++) { x -= CHEST[i][3]; if (x < 0) return CHEST[i]; }
   return CHEST[0];
 }
-var QUEST_N = 3, QUEST_COIN = 1, QUEST_ALL_DIA = 1, STREAK_DIA = 3;  // 每天 3 個任務，每個 1 枚金幣；v109 三個都領完再送 💎1、連續登島每滿 7 天送 💎3
+var QUEST_N = 3, QUEST_DIA = 1, STREAK_DIA = 3;  // 每天 3 個任務；v293 每個送 💎1，三個都領完再送 🧩 隨機神獸碎片 1 片、連續登島每滿 7 天送 💎3
 /* 網站地圖上每座島的代號（和網頁的 ISLAND_KEYS 一致；新增島嶼時要一起加） */
 var DROP_SPOTS = [
   'home', 'mine', 'search', 'msg', 'qa-0', 'isle-beginner',
@@ -1503,7 +1503,7 @@ function profile_(r) {
     qs: io.q && io.q.d === pd && Array.isArray(io.q.ids)
       ? io.q.ids.filter(function (id) { return QUESTS[id]; }).map(function (id) { return { id: id, e: QUESTS[id].e, t: QUESTS[id].t, ok: !!QUESTS[id].chk(r, io), got: io.q.done.indexOf(id) >= 0 }; })
       : [],
-    qCoin: QUEST_COIN };
+    qDia: QUEST_DIA };
 }
 function pub_(r) { return { nick: plain_(r[C.nick]), av: plain_(r[C.av]), fid: String(r[C.fid] || '') }; }
 function resetDay_(r) {
@@ -2439,8 +2439,8 @@ function handle_(q) {
       if (oq.q.done.indexOf(qid) >= 0) return { ok: false, err: 'got', p: me };
       if (!QUESTS[qid].chk(r, oq)) return { ok: false, err: 'notyet', p: me };
       oq.q.done.push(qid);
-      res.add = QUEST_COIN;
-      if (oq.q.ids.length >= QUEST_N && oq.q.ids.every(function (x) { return oq.q.done.indexOf(x) >= 0; })) { r[C.dia] = num_(r[C.dia]) + QUEST_ALL_DIA; r[C.tdia] = num_(r[C.tdia]) + QUEST_ALL_DIA; res.qdia = QUEST_ALL_DIA; }   // v109 三個都完成
+      r[C.dia] = num_(r[C.dia]) + QUEST_DIA; r[C.tdia] = num_(r[C.tdia]) + QUEST_DIA; res.qdia = QUEST_DIA;   // v293 每個任務送鑽石
+      if (oq.q.ids.length >= QUEST_N && oq.q.ids.every(function (x) { return oq.q.done.indexOf(x) >= 0; })) { var qbt = btOf_(oq), qsk = BEASTS[Math.floor(Math.random() * BEASTS.length)], qsp = partRoll_(); qbt.sh[qsk + '.' + qsp] = num_(qbt.sh[qsk + '.' + qsp]) + 1; res.qshard = { b: qsk, part: qsp, name: ANIMALS[qsk].name }; }   // v293 三個都完成送碎片
       r[C.isle] = JSON.stringify(oq);
       res.got = { t: 'q', k: qid };
 
