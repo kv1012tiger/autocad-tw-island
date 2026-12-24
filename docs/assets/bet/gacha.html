@@ -281,7 +281,7 @@ function tapCap(){
 }
 /* v267 抽到 IV 比島上高的神獸：提醒可以換來練（資料由主頁算） */
 function ivUp(g){var el=$('pup'),u=g.k==='beast'&&API&&API.ivUp?API.ivUp(g):null;el.hidden=true;el.innerHTML='';$('pivn').hidden=g.k!=='beast'||g.iv==null;if(!u)return;
-  el.innerHTML=(u.up?'<b>⬆️ IV '+g.iv+'，比島上的 '+u.cur+' 高！</b><br>兩隻都練到最強：HP '+u.hp+' 比 '+u.hpCur+'<br>等級、覺醒、異色要重新練；原本那隻會留在收藏。':'')+(g.iv>=31?(u.up?'<br>':'')+'<span class="tp">👑 IV 31 滿分，可以練成頂級神獸！</span>':'')+(u.up?'<br><button type="button">🔄 換上小島</button>':'');el.hidden=false;
+  el.innerHTML=(u.up?'<b>⬆️ IV '+g.iv+'，比島上的 '+u.cur+' 高！</b><br>兩隻都練到最強：HP '+u.hp+' 比 '+u.hpCur+'<br>等級、覺醒、異色要重新練；原本那隻會留在收藏。':'')+(g.iv>=31?(u.up?'<br>':'')+'<span class="tp">👑 IV 31 頂級資質，可以練成頂級神獸！</span>':'')+(u.up?'<br><button type="button">🔄 換上小島</button>':'');el.hidden=false;
   var b=el.querySelector('button');if(b)b.onclick=function(e){e.stopPropagation();b.disabled=true;b.textContent='⏳ 更換中…';API.swap(g).then(function(ok){if(!b.isConnected)return;b.textContent=ok?'✅ 已換上小島':'🔄 換上小島';b.disabled=ok})}}
 function openCap(g){
   var cap=$('cap'),c=capCenter(),big=g.tier==='p'||g.tier==='y'||g.tier==='r';

@@ -4246,7 +4246,7 @@ function betXtra(bet,wait){var t=wait||0,one=function(f){setTimeout(f,t+1600);t+
   if(bet.xshard){xshToast(bet.xshard,t+1600);t+=2600}return t}
 function betStatus(k){var owner=COINS.get().code;COINS.api(k==='slot'?{a:'betstatus',sv:3}:{a:'betstatus'}).then(function(j){if(COINS.get().code===owner&&j&&j.ok&&j.betstats){if(Array.isArray(j.nx))sqTake(j);else BET.slot.left=Math.max(0,j.betstats.slot-sqList().length);BET.rps.left=j.betstats.rps;BET.rps.rs=j.betstats.rs||0;if(V.t===k)betDraw(k)}}).catch(function(){if(V.t===k)toast('⚠️ 暫時無法讀取今日次數')})}
 /* 畫面在 iframe（assets/bet/slot.html、rps.html）裡：拉霸機台、海盜船長猜拳。輸贏與派彩仍由伺服器決定，iframe 透過 window.AIKB_BET 呼叫這裡 */
-var BET_V='2026121701',GACHA_V='2026122301',TRIAL_V='2026122302';
+var BET_V='2026121701',GACHA_V='2026122401',TRIAL_V='2026122401';
 /* 扭蛋島：頁面在 assets/bet/gacha.html（iframe），結果由後台 gacha 決定；網路斷掉時同一個 id 重送，不會重複扣 */
 var GA={owner:null,left:null,bonus:0,log:[],pend:null,err:false};
 function gaKey(){return 'aikb-gacha-pend-'+(COINS.get().code||'')}
@@ -7484,7 +7484,7 @@ var BN_NEW_UNTIL=Date.UTC(2026,11,14),BN_NEW='🆕「📚 指令百科島」能�
 var BN={list:[],sig:null},BN_IC={dragon:'💧',phoenix:'🔥',qilin:'🌿',tiger:'✨',tortoise:'🪨'};
 function bnAgo(t){var m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'剛剛':m<60?m+' 分鐘前':Math.floor(m/60)+' 小時前'}
 function bnLine(x){if(x.b==='cw')return '船長 <b>'+esc(x.nick)+'</b> 在 📚 指令百科島'+(x.src==='cw1'?'拿下<b>第 1 名</b> 👑':'擠進<b>前 10 名</b> 🏆')+'！';   /* v116 */
-  if(x.iv>=31)return '🌟 船長 <b>'+esc(x.nick)+'</b> '+(x.src==='trial'?'在試煉島召喚出':x.src==='gacha'?'在扭蛋島抽到':x.src==='banqi'?'在暗棋島贏到':'得到')+' <b class="bn31">IV 31 滿分</b> '+beastIcon(x.b,x)+'<b>'+esc(x.name)+'</b>！天生資質最高';   /* v286 IV 31 特別喜報 */
+  if(x.iv>=31)return '🌟 船長 <b>'+esc(x.nick)+'</b> '+(x.src==='trial'?'在試煉島召喚出':x.src==='gacha'?'在扭蛋島抽到':x.src==='banqi'?'在暗棋島贏到':'得到')+' <b class="bn31">IV 31 頂級資質</b> '+beastIcon(x.b,x)+'<b>'+esc(x.name)+'</b>！';   /* v286 IV 31 特別喜報 */
   return '船長 <b>'+esc(x.nick)+'</b> '+(x.src==='trial'?'在試煉島召喚成功':x.src==='gacha'?'在扭蛋島抽到':x.src==='banqi'?'在暗棋島贏到':'得到')+' '+beastIcon(x.b,x)+'<b>'+esc(x.name)+'</b>！'}
 function bnSet(list){
   if(!Array.isArray(list))return;
@@ -7502,7 +7502,7 @@ function bnSet(list){
   var top=list[0],seen=0;try{seen=+localStorage.getItem('aikb-bn-seen')||0}catch(e){}
   if(top&&top.t>seen){try{localStorage.setItem('aikb-bn-seen',top.t)}catch(e){}
     var hi=list.filter(function(x){return x.iv>=31&&x.t>seen&&x.nick!==COINS.get().nick})[0];if(hi)top=hi;   /* v286 同時有好幾則新的，先說 IV 31 的 */
-    if(seen&&top.nick!==COINS.get().nick)toast(top.b==='cw'?'🎉 船長 '+top.nick+(top.src==='cw1'?' 拿下指令百科島第 1 名！':' 擠進指令百科島前 10 名！'):top.iv>=31?'🌟 船長 '+top.nick+(top.src==='trial'?' 召喚出':' 得到')+' IV 31 滿分'+(BN_IC[top.b]||'🐲')+top.name+'！':'🎉 船長 '+top.nick+' 抽到 '+(BN_IC[top.b]||'🐲')+top.name+'！')}
+    if(seen&&top.nick!==COINS.get().nick)toast(top.b==='cw'?'🎉 船長 '+top.nick+(top.src==='cw1'?' 拿下指令百科島第 1 名！':' 擠進指令百科島前 10 名！'):top.iv>=31?'🌟 船長 '+top.nick+(top.src==='trial'?' 召喚出':' 得到')+' IV 31 頂級資質'+(BN_IC[top.b]||'🐲')+top.name+'！':'🎉 船長 '+top.nick+' 抽到 '+(BN_IC[top.b]||'🐲')+top.name+'！')}
   if(V&&V.t==='gacha'&&$('bnList'))$('bnList').innerHTML=bnListHTML();
 }
 function bnListHTML(){return BN.list.length?BN.list.map(function(x){return '<div'+(x.iv>=31?' class="iv31">':'>🎉 ')+bnLine(x)+'<small>'+bnAgo(x.t)+'</small></div>'}).join(''):'<p>最近 24 小時還沒有人得到神獸，搶第一個！</p>'}
