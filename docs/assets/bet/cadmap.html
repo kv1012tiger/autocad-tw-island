@@ -1235,7 +1235,7 @@ LVS.forEach((l,i)=>{l.d=Math.floor(i/50)});
 const TH=[['座標與直線','#1f6690'],['矩形、圓、物件鎖點','#23755f'],['偏移、修剪、圓角','#9a5530'],['複製、鏡射、旋轉、陣列','#57539b'],['圖層與標註','#8a3f5f'],['圖塊','#2b7486'],['機械零件圖','#566570'],['建築平面圖','#3d7440'],['等角圖與 3D 觀念','#6b4f94'],['綜合出圖','#27466b']];
 const RD=['基礎','進階','挑戰'],dk=(h,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
 const ZN=RD.flatMap((r,k)=>TH.map(([t,h])=>[t,dk(h,[1,.8,.62][k]),r])),N=ZN.length*10;
-let FR=[];
+let FR=[],PN={};   /* PN：每一關還有幾位船長（不含好友和自己） */
 const SRC=[
  ['tw','🏯','五行塔',[[1,'參加','+1'],[2,'過 5 層','+1']]],
  ['tr','⚔️','神獸試煉',[[1,'參加','+1'],[2,'拿到 5 個碎片','+1']]],
@@ -1422,8 +1422,8 @@ function node(n){
 const SA=[[360,570],[346,484],[200,392],[50,446],[114,364],[48,276],[198,206],[274,194],[338,112],[300,84]],SB=[[250,572],[322,430],[146,400],[126,382],[38,306],[112,232],[144,222],[230,208],[278,150],[176,120]];
 const slot=(n,t)=>{const z=Math.floor((n-1)/10),p=t[(n-1)%10];return[z%2?W0-p[0]:p[0],zi(z)*ZH+p[1]]};
 function people(z){
-  const zn=n=>Math.floor((n-1)/10)===z,cn=Math.min(now(),LVS.length),by={};(M.guest?[]:FR).filter(f=>zn(f.n)).forEach(f=>(by[f.n]=by[f.n]||[]).push(f));let o='';
-  Object.keys(by).forEach(k=>{const l=by[k],[x,y]=slot(+k,+k===cn?SB:SA);o+=`<g class="fr" data-f="${k}" role="button" tabindex="0" aria-label="${l.map(f=>escT(f.nm)).join('、')}在第 ${k} 關" transform="translate(${x} ${y})">${l.slice(0,2).reverse().map((f,i,a)=>`<g transform="translate(${(a.length-1-i)*(x<pos(+k)[0]?-11:11)} 0)"><circle r="17" fill="#fff" stroke="#35c2a1" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19">${escT(f.a)}</text></g>`).join('')}<rect x="-27" y="-33" width="54" height="17" rx="8.500" fill="#0b2233"/><text y="-20.500" text-anchor="middle" font-size="11.500" font-weight="700" fill="#fff">${escT([...l[0].nm].slice(0,4).join(''))}${l.length>1?' +'+(l.length-1):''}</text></g>`});
+  const zn=n=>Math.floor((n-1)/10)===z,cn=Math.min(now(),LVS.length),by={};(M.guest?[]:FR).filter(f=>zn(f.n)).forEach(f=>(by[f.n]=by[f.n]||[]).push(f));if(!M.guest)Object.keys(PN).forEach(k=>{if(zn(+k)&&PN[k]>0)by[k]=by[k]||[]});let o='';
+  Object.keys(by).forEach(k=>{const l=by[k],[x,y]=slot(+k,+k===cn?SB:SA);o+=`<g class="fr" data-f="${k}" role="button" tabindex="0" aria-label="${l.length?l.map(f=>escT(f.nm)).join('、')+(PN[k]?`和其他 ${PN[k]} 位船長`:''):`${PN[k]} 位船長`}在第 ${k} 關" transform="translate(${x} ${y})">${(l.length?l:[{a:'👥'}]).slice(0,2).reverse().map((f,i,a)=>`<g transform="translate(${(a.length-1-i)*(x<pos(+k)[0]?-11:11)} 0)"><circle r="17" fill="#fff" stroke="#35c2a1" stroke-width="3"/><text y="7" text-anchor="middle" font-size="19">${escT(f.a)}</text></g>`).join('')}<rect x="-27" y="-33" width="54" height="17" rx="8.500" fill="#0b2233"/><text y="-20.500" text-anchor="middle" font-size="11.500" font-weight="700" fill="#fff">${l.length?escT([...l[0].nm].slice(0,4).join(''))+(l.length-1+(PN[k]||0)?' +'+(l.length-1+(PN[k]||0)):''):PN[k]+' 人'}</text></g>`});
   const w=walk||cn;if(!zn(w))return o;const [x,y]=slot(w,SA);
   return o+`<g class="me" transform="translate(${x} ${y})"><circle r="21" fill="#fff" stroke="#ffc933" stroke-width="4"/><text y="8" text-anchor="middle" font-size="22">${escT(me().av||'🧑‍✈️')}</text><rect x="-15" y="-36" width="30" height="16" rx="8" fill="#ffc933"/><text y="-24" text-anchor="middle" font-size="11.500" font-weight="900" fill="#3b2300">你</text></g>`}
 const locked=z=>z===fogZ||(!pv&&(now()<=z*10||z*10>=LVS.length));
@@ -1528,19 +1528,19 @@ function stage(n){
   sheet(`<p class="tag ${q?'q':lv.boss?'b':''}">${lv.boss?`👹 ${bossT(n)}・`:''}${q?'學科':'術科'}・${t[1]}</p><h3>第 ${n} 關${lv.boss?'　'+lv.boss:''}</h3>${ps?`<div class="st">${[1,2,3].map(i=>star(i<=ps,26)).join('')}</div>`:''}<p>${intro}</p>${lv.g==='draw'?`<div class="board pv">${G.draw.prev(d,lv.d)}</div>`:''}
    <p class="tm">⏱️ 限時 <b>${mmss(lv.s)}</b></p><h4>怎麼拿 3 顆星</h4><ul class="sr">${starT(lv,n).map(t=>`<li>${star(true,26)}<span>${t}</span></li>`).join('')}</ul><p class="sm">做到一項，就拿 1 顆星。</p>
    ${f.length?`<p class="fl">${f.map(x=>escT(x.a+' '+x.nm)).join('、')} 也在這一關</p>`:''}
-   ${btRow(n)}<div class="row"><button class="btn hot" type="button" data-x="go" data-n="${n}" ${team(n).length<btN(n)?'disabled':''}>${M.guest?ps?'再玩一次':'開始挑戰':ps?'再玩一次（不扣藍心）':'開始挑戰　💙 1'}</button>${q?'':`<button class="btn" type="button" data-x="pr" data-n="${n}">先練習</button>`}</div><p class="sm">${M.guest?'按開始才計時，沒過可以馬上再挑戰。':`按開始才計時，中途離開也算用掉一次。${q?'':'練習不扣藍心，也不算過關。'}`}</p>`)}
+   ${btRow(n)}<div class="row"><button class="btn hot" type="button" data-x="go" data-n="${n}" ${team(n).length<btN(n)?'disabled':''}>${M.guest?ps?'再玩一次':'開始挑戰':ps?n>GN?'再玩一次（不扣藍心）':'再玩一次':n>GN?'開始挑戰　💙 1':'開始挑戰'}</button>${q?'':`<button class="btn" type="button" data-x="pr" data-n="${n}">先練習</button>`}</div><p class="sm">${M.guest||n<=GN&&!ps?`按開始才計時，沒過可以馬上再挑戰。${M.guest?'':`前 ${GN} 關不扣藍心。`}`:ps?'按開始才計時。':`按開始才計時，中途離開也算用掉一次。${q?'':'練習不扣藍心，也不算過關。'}`}</p>`)}
 function heartS(msg){
   if(!M.guest&&!M.ready){toast('正在讀取藍心，請等一下');load();return}
   const h=M.h,n=hearts(),r=room(),q=MAX-h.st,s=k=>h.s[k]||0,em=(v,mx)=>`<em>${v} / ${mx}</em>`,go=k=>`<button class="btn" type="button" data-x="gt" data-k="${GOTO[k]}">去完成</button>`,ok=v=>v?'✓ ':'';
   const why=msg||(r?`今天還能再拿 <b>${r} 顆</b>。`:q?'今天能拿的都拿到了，明天再來。':`今天一開始就有 ${MAX} 顆，任務不會再給藍心，明天重新計算。`);
   sheet(`<h3>💙 你有 ${n} 顆</h3><p class="big">${why}</p>
    <p class="day"><span style="width:${n/MAX*100}%"></span><b>最多存 ${MAX} 顆，沒用完留到明天</b></p>
-   <h4>去哪裡拿藍心？</h4>
+   ${curN()<=GN?`<p class="sm">前 ${GN} 關不用藍心，先存著，第 ${GN+1} 關開始用。</p>`:''}<h4>去哪裡拿藍心？</h4>
    <ul class="src"><li class="on"><i>🎁</i><div><b>每天送</b><p>${h.lf?`昨天留下 ${h.lf} 顆，今天送 ${h.st-h.lf} 顆`:'今天的已經給你'}</p></div>${em(h.st-h.lf,FREE)}</li><li><i>⛏️</i><div><b>在線＋採集資源</b>${GA.map((x,i)=>`<p class="${s('ga')>i?'ok':''}">${ok(s('ga')>i)}${x[0]} 分鐘＋${x[1]} 次 <u>+1</u></p>`).join('')}${s('ga')<3?`<p class="pg">今天 ${h.on} 分鐘、${h.ga} 次</p>`:''}</div>${s('ga')>=3?em(3,3):go('ga')}</li>${src().map(([k,ic,nm,st])=>{const mx=st[st.length-1][0],v=s(k);return `<li><i>${ic}</i><div><b>${nm}</b>${st.map(x=>`<p class="${v>=x[0]?'ok':''}">${ok(v>=x[0])}${x[1]} <u>${x[2]}</u></p>`).join('')}</div>${v>=mx?em(v,mx):k!=='fr'?M.full&&k==='tw'?'<button class="btn" type="button" data-x="bg">看任務</button>':go(k):M.frp&&r?'<button class="btn hot" type="button" data-x="fr">領 1 顆</button>':em(0,1)}</li>`}).join('')}<li><i>🥚</i><div><b>扭蛋島</b><p class="${s('gc')?'ok':''}">${ok(s('gc'))}抽到藍心，一天最多 1 顆 <u>+1</u></p><p class="pg">每抽有 30% 機率，今天抽了 ${h.gn} 次</p></div>${s('gc')?em(1,1):go('gc')}</li></ul>
    ${M.fn?`<button class="btn wide" type="button" data-x="send" ${M.sent?'disabled':''}>${M.sent?'今天已經送給所有好友':`送給 ${M.fn} 位好友，每人 1 顆`}</button>
    <p class="sm">送好友不會少掉自己的藍心，每天一次。</p>`:'<button class="btn wide" type="button" data-x="bg">👥 加好友，每天互送藍心</button>'}`)}
 const WAY=[['🎁','每天送',3],['⛏️','採集',3],['🏯','五行塔',2],['⚔️','神獸試煉',2],['📖','指令百科',3],['🥚','扭蛋島',1],['👥','好友送',1]];
-function ruleS(){LC.intro=1;keepM();const g=M.guest;sheet(`<h3>怎麼玩</h3><ol class="how">${g?`<li><i>🆓</i><p><b>前 ${GN} 關免費玩</b>不用登入，沒過可以再來</p></li>`:'<li><i>💙</i><p><b>挑戰一次用 1 顆藍心</b>過不過都會扣</p></li>'}<li><i>⭐</i><p><b>每關最多 3 顆星</b>越快、步驟越少，星星越多</p></li><li><i>👹</i><p><b>每 10 關打小魔王</b>打贏拿寶箱，解鎖新的一區</p></li>${g?'<li><i>⚓</i><p><b>喜歡再加入</b>取個暱稱，進度和獎勵都給你</p></li>':''}</ol>${g?'':`<h4 class="wh">💙 去哪裡拿藍心？</h4><ul class="way">${WAY.map(w=>`<li><i>${w[0]}</i><span>${w[1]}</span><b>${w[2]}</b></li>`).join('')}</ul><p class="sm">數字是一天最多幾顆。最多存 ${MAX} 顆，沒用完留到明天。</p>`}<div class="row"><button class="btn hot" type="button" data-x="close">開始玩</button>${g?'':'<button class="btn" type="button" data-x="hs">看今天拿了幾顆</button>'}</div>`)}
+function ruleS(){LC.intro=1;keepM();const g=M.guest;sheet(`<h3>怎麼玩</h3><ol class="how">${g?`<li><i>🆓</i><p><b>前 ${GN} 關免費玩</b>不用登入，沒過可以再來</p></li>`:'<li><i>🆓</i><p><b>前 10 關不扣藍心</b>沒過可以馬上再來</p></li><li><i>💙</i><p><b>第 11 關起，一次用 1 顆</b>過不過都會扣</p></li>'}<li><i>⭐</i><p><b>每關最多 3 顆星</b>越快、步驟越少，星星越多</p></li><li><i>👹</i><p><b>每 10 關打小魔王</b>打贏拿寶箱，解鎖新的一區</p></li>${g?'<li><i>⚓</i><p><b>喜歡再加入</b>取個暱稱，進度和獎勵都給你</p></li>':''}</ol>${g?'':`<h4 class="wh">💙 去哪裡拿藍心？</h4><ul class="way">${WAY.map(w=>`<li><i>${w[0]}</i><span>${w[1]}</span><b>${w[2]}</b></li>`).join('')}</ul><p class="sm">數字是一天最多幾顆。最多存 ${MAX} 顆，沒用完留到明天。</p>`}<div class="row"><button class="btn hot" type="button" data-x="close">開始玩</button>${g?'':'<button class="btn" type="button" data-x="hs">看今天拿了幾顆</button>'}</div>`)}
 const FULL='今天的額度已經拿滿，這次沒有藍心';
 $('sheet').onclick=e=>{
   if(e.target===$('sheet')){closeS();return}
@@ -1568,7 +1568,7 @@ $('sheet').onclick=e=>{
   else if(x==='tg'){tgl(b.dataset.k);sndS()}
   else if(x==='jn'){S.tap();joinS()}
   else if(x==='hs'){S.tap();heartS()}};
-$('mp').onclick=e=>{const f=e.target.closest('[data-f]');if(f){const k=+f.dataset.f,l=FR.filter(x=>x.n===k);S.tap();sheet(`<h3>第 ${k} 關的好友</h3><p>${l.every(x=>x.dn)?'這裡的關卡全部過關了！':'目前闖到這一關。'}</p><ul class="src">${l.map(x=>`<li class="on"><b>${escT(x.a+' '+x.nm)}</b><button class="btn" type="button" data-x="fa" data-k="${FR.indexOf(x)}">🏅 看成就</button></li>`).join('')}</ul>`);return}const g=e.target.closest('[data-n]');if(g)stage(+g.dataset.n)};
+$('mp').onclick=e=>{const f=e.target.closest('[data-f]');if(f){const k=+f.dataset.f,l=FR.filter(x=>x.n===k);S.tap();sheet(`<h3>第 ${k} 關的${l.length?'好友':'船長'}</h3><p>${!l.length?`有 <b>${PN[k]||0} 位船長</b>目前闖到這一關。加好友就看得到名字。`:l.every(x=>x.dn)?'這裡的關卡全部過關了！':'目前闖到這一關。'}${l.length&&PN[k]?`另外還有 ${PN[k]} 位船長。`:''}</p><ul class="src">${l.map(x=>`<li class="on"><b>${escT(x.a+' '+x.nm)}</b><button class="btn" type="button" data-x="fa" data-k="${FR.indexOf(x)}">🏅 看成就</button></li>`).join('')}</ul>`);return}const g=e.target.closest('[data-n]');if(g)stage(+g.dataset.n)};
 $('mp').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('[data-n],[data-f]');if(g){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}}};
 $('mgo').onclick=()=>{if(!inMap(curN())){S.tap();goMap(mapOf(curN()))}else stage(now())};$('free').onclick=()=>{S.tap();nav('menu')};$('tomap').onclick=()=>{S.tap();nav('')};$('hb').onclick=()=>{S.tap();M.guest?joinS():heartS()};$('mnb').onclick=()=>{S.tap();menuS()};
 /* ---------- 成功動畫 ---------- */
@@ -1732,9 +1732,9 @@ function rankP(open){
   if(!d)h+=`<p class="mor">${RK.up?'讀取中…':'暫時讀不到，請等一下再打開'}</p>`;
   else{
     h+=d.top.length?`<ol class="rkl">${d.top.slice(0,RK.all?20:3).map((x,i)=>`<li class="${x.me?'me':''}"><i class="${i<3?'md':''}">${m[i]||x.rk}</i><div>${nm(x)}<p>${wk?`這週過 ${x.n} 關`:`闖到第 ${x.n} 關`}　⭐ ${x.st}</p></div><button class="btn" type="button" data-x="rka" data-k="${i}" aria-label="看${escT(x.nick)}的成就">🏅</button></li>`).join('')}</ol>${d.top.length>3?`<button class="btn wide" type="button" data-x="rkx">${RK.all?'只看前 3 名':`看前 ${d.top.length} 名`}</button>`:''}`:`<p class="mor">${wk?'這週還沒有人過新關卡，你來搶第一！':'還沒有人上榜'}</p>`;
-    h+=M.guest?'<p class="rkm">加入當船長，就能上榜</p><button class="btn hot wide" type="button" data-x="jo">⚓ 免費加入</button>':`<p class="rkm">📍 ${d.me?`我是第 ${d.me.rk} 名，${wk?`這週過 ${d.me.n} 關`:`闖到第 ${d.me.n} 關`}`:wk?'這週再過 1 關新的就上榜':'過第 1 關就上榜'}</p>`;
+    h+=M.guest?'<p class="rkm">加入當船長，就能上榜</p><button class="btn hot wide" type="button" data-x="jo">⚓ 免費加入</button>':`<p class="rkm">📍 ${d.me?`我是第 ${d.me.rk} 名，${wk?`這週過 ${d.me.n} 關`:`闖到第 ${d.me.n} 關`}`:wk?j.wk>2972&&curN()<=GN?`過第 ${GN+1} 關就上本週榜`:'這週再過 1 關新的就上榜':'過第 1 關就上榜'}</p>`;
     if(wk&&j.prev.length)h+=`<h4>🏛️ 上週名人堂</h4>${j.prev.map((x,i)=>`<p class="rkh">${['👑','🥈','🥉'][i]} <b>${escT(x.nick)}</b>　過 ${x.n} 關</p>`).join('')}`;
-    h+=`<p class="sm">${wk?'比這週過了幾關新的，同分比星星。每週一重新計算，冠軍登上名人堂 👑':'比闖到第幾關，同分比星星。'}</p>`}
+    h+=`<p class="sm">${wk?`比這週過了幾關新的，${j.wk>2972?`從第 ${GN+1} 關開始算，`:''}同分比星星。`+'每週一重新計算，冠軍登上名人堂 👑':'比闖到第幾關，同分比星星。'}</p>`}
   sheet(h);if(!open)$('shb').scrollTop=y}
 /* 好友的成就 */
 function FA(f){if(!PA)return;const am=rd('aikb-ach',{}),old=am[f.f],show=(j,k)=>{const st=stO(j.s);achS(k,{f:f.f,a:j.av||'🙂',nm:j.nick,n:j.s.length+1,st,sm:m=>{let v=0;for(let i=m*PQ+1;i<=m*PQ+PQ;i++)v+=st[i]||0;return v},ct:ctO(j.ct),d:j.ach})};
@@ -1758,7 +1758,7 @@ const day=()=>new Date(Date.now()+288e5).toISOString().slice(0,10);   /* 台灣�
 const qk=()=>'cadisle1q-'+own,ck=()=>'cadisle1c-'+own,nid=()=>'cm'+Date.now().toString(36)+Math.random().toString(36).slice(2,10).padEnd(8,'0');
 function push(o){pn++;Q.push(o);wr(qk(),{q:Q});run()}
 function adopt(c){M.hd=day();M.st=stO(c.s);M.h=c.h;M.ct=ctO(c.ct);M.gp=c.gp||{};M.aw=c.aw||M.aw;M.full=c.full;M.sent=c.sent}
-const save1=()=>wr(ck(),{d:M.hd,c:{s:stS(M.st),h:M.h,gp:M.gp,aw:M.aw,full:M.full,sent:M.sent},ct:M.ct,fr:FR,fn:M.fn,ach:ME});
+const save1=()=>wr(ck(),{d:M.hd,c:{s:stS(M.st),h:M.h,gp:M.gp,aw:M.aw,full:M.full,sent:M.sent},ct:M.ct,fr:FR,pn:PN,fn:M.fn,ach:ME});
 function paint(){hud();if($('map').hidden||walk)return;const c=curN();if(!inMap(c)&&c!==paint.c){setMap(mapOf(c));toNode(c)}else{drawMap();if(c!==paint.c)toNode(c)}paint.c=c;chips()}
 function run(){
   if(qr||!Q.length||!PA)return;const o=Q[0],w=own;qr=1;clearTimeout(qt);const again=ms=>{qr=0;qt=setTimeout(run,ms)};
@@ -1776,7 +1776,7 @@ function load(){
   if(M.guest||!PA||ld)return;if(Q.length)run();const w=own,n=pn;ld=1;
   (PA.pre&&PA.pre()||PA.api({a:'cmst'})).then(j=>{ld=0;if(w!==own)return;if(!j||!j.ok){if(j&&j.err==='nocode')boot(1);else setTimeout(load,6000);return}
     take(j,n===pn&&!Q.length);if(LC.gst&&!j.cm.s&&!Q.length)carry();else{if(LC.gst&&j.cm.s){LC.gst='';keepM()}paint();if(!$('map').hidden)gemAsk()}}).catch(()=>{ld=0;if(w===own)setTimeout(load,5000)})}
-function take(j,ok){FR=j.fr.map(f=>({dn:f.l>=LVS.length,n:Math.min(f.l+1,LVS.length),a:f.a||'🙂',nm:f.n,f:f.f}));M.fn=j.fn;M.frp=j.frp;ME=j.ach;M.at=Date.now();if(ok)adopt(j.cm);M.ready=1;save1();const g=!$('sheet').hidden&&$('shb').querySelector('.btr,.nob')&&$('shb').querySelector('[data-x="go"]');if(g)stage(+g.dataset.n)}
+function take(j,ok){PN=j.pn||{};FR=j.fr.map(f=>({dn:f.l>=LVS.length,n:Math.min(f.l+1,LVS.length),a:f.a||'🙂',nm:f.n,f:f.f}));M.fn=j.fn;M.frp=j.frp;ME=j.ach;M.at=Date.now();if(ok)adopt(j.cm);M.ready=1;save1();const g=!$('sheet').hidden&&$('shb').querySelector('.btr,.nob')&&$('shb').querySelector('[data-x="go"]');if(g)stage(+g.dataset.n)}
 /* 訪客玩過的關帶進帳號，獎勵補發一次 */
 function carry(){const g=LC.gst,w=own;PA.api({a:'cmjoin',s:g}).then(j=>{if(w!==own||!j||!j.ok)return;LC.gst='';keepM();adopt(j.cm);save1();const box=g.length>=GN;walk=box&&$('cel').hidden?GN:null;fogZ=walk?1:-1;
   const c=g.length-(box?1:0),go=()=>{home(walk);toast(`歡迎 ${capN(meN())}！${c?`補發 ${c} 關的獎勵`:''}`)};S.fan();if(box&&$('cel').hidden)chestS((c?[`前 ${c} 關的食材和建材`]:[]).concat(reward(GN,1,0)),go);else{walk=null;fogZ=-1;paint();toast(`前 ${g.length} 關的進度和獎勵都帶進來了`)}}).catch(()=>setTimeout(carry,6000))}
@@ -1784,9 +1784,9 @@ function carry(){const g=LC.gst,w=own;PA.api({a:'cmjoin',s:g}).then(j=>{if(w!==o
 function gemAsk(){const n=Object.keys(M.gp)[0];if(!n||Q.length||walk||!$('cel').hidden||!$('sheet').hidden)return;gemS(+n,x=>toast('拿到 '+x))}
 /* 打開這一頁、登島、換船長時跑一次 */
 function boot(){
-  const u=me();clearTimeout(qt);Q=[];qr=0;ld=0;ME=null;FR=[];M={guest:u.code?0:1,st:{},h:h0(),ct:{},gp:{},full:0,sent:0,fn:0,frp:0,ready:0,at:0};own=u.code?u.fid||'me':'';
+  const u=me();clearTimeout(qt);Q=[];qr=0;ld=0;ME=null;FR=[];PN={};M={guest:u.code?0:1,st:{},h:h0(),ct:{},gp:{},full:0,sent:0,fn:0,frp:0,ready:0,at:0};own=u.code?u.fid||'me':'';
   if(M.guest)M.st=stO(LC.gst);else{const c=rd(ck(),{});
-    if(c.raw){take(c.raw,1);M.hd=c.d}else if(c.c){adopt({...c.c,ct:{}});M.hd=c.d;M.ct=c.ct||{};FR=c.fr||[];M.fn=c.fn||0;ME=c.ach||null}
+    if(c.raw){take(c.raw,1);M.hd=c.d}else if(c.c){adopt({...c.c,ct:{}});M.hd=c.d;M.ct=c.ct||{};FR=c.fr||[];PN=c.pn||{};M.fn=c.fn||0;ME=c.ach||null}
     /* 有存進度就直接能玩；隔天先照規則補上今天的 3 顆藍心，再等後台核對 */
     if(c.raw||c.c){if(M.hd!==day()){const v=Math.min(MAX,M.h.n+FREE);M.h={...h0(),n:v,st:v,lf:M.h.n};M.sent=0;M.hd=day()}M.at=0;M.ready=LC.gst?0:1}
     Q=rd(qk(),{q:[]}).q}
@@ -1799,7 +1799,7 @@ let bkT=0;
 window.cmBack=()=>{
   if(!$('cel').hidden)return 1;if(!$('sheet').hidden){closeS();return 1}
   if(!$('win').hidden||!$('menu').hidden||(camp&&camp.pr)){home();return 1}
-  if(!$('game').hidden){if(camp&&!M.guest&&!camp.free&&Date.now()-bkT>2600){bkT=Date.now();toast('再按一次就離開，藍心不會退回');return 1}if(!camp){nav('menu');return 1}home();return 1}
+  if(!$('game').hidden){if(camp&&!M.guest&&!camp.free&&Date.now()-bkT>2600){bkT=Date.now();toast(camp.n>GN?'再按一次就離開，藍心不會退回':'再按一次就離開這一關');return 1}if(!camp){nav('menu');return 1}home();return 1}
   return 0};
 $('ex').onclick=()=>{S.tap();if(PA)PA.close();else location.href='../../'};
 if(PA)['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>PA.act(),{passive:true}));
@@ -1809,12 +1809,12 @@ function tgl(k){save[k]=save[k]?0:1;keep();sndT();wake();musSync();if(k==='novib
 let tk=0;
 function stopClock(){clearInterval(tk);tk=0}
 function begin(n,pr){
-  const lv=LVS[n-1],free=pr||M.st[n]||M.guest;if(!pr&&team(n).length<btN(n)){stage(n);return}
+  const lv=LVS[n-1],free=pr||M.st[n]||M.guest,pay=!free&&n>GN;if(!pr&&team(n).length<btN(n)){stage(n);return}
   if(!free&&!M.ready){toast('正在讀取藍心，請等一下');load();return}
-  if(!free&&hearts()<1){heartS(room()?`藍心用完了，今天還能再拿 <b>${room()} 顆</b>。`:'藍心用完了，今天能拿的也都拿到了，明天再來。');return}
+  if(pay&&hearts()<1){heartS(room()?`藍心用完了，今天還能再拿 <b>${room()} 顆</b>。`:'藍心用完了，今天能拿的也都拿到了，明天再來。');return}
   closeS();$('win').hidden=true;if(lv.boss&&!pr)bossS(n,()=>play(n,pr,free));else play(n,pr,free)}
 function play(n,pr,free){
-  const lv=LVS[n-1];const id=nid();if(!free){M.h={...M.h,n:M.h.n-1};push({a:'cmgo',n,id,at:Date.now()})}
+  const lv=LVS[n-1];const id=nid();if(!free){if(n>GN)M.h={...M.h,n:M.h.n-1};push({a:'cmgo',n,id,at:Date.now()})}
   camp={n,lv,pr:!!pr,over:false,id,t0:Date.now(),free:!!free,bt:pr?'':team(n).map(i=>PTN[i][0]).join('')};nav('play')}
 function clock(){
   const c=camp;stopClock();$('tmr').hidden=false;$('tmr').classList.toggle('pr',c.pr);$('blk').hidden=true;
@@ -1825,15 +1825,15 @@ function clock(){
   f();tk=setInterval(f,200)}
 function campEnd(h){$('winb').innerHTML=h;$('win').hidden=false;$('winb').querySelector('button').focus({preventScroll:true})}
 const btn=(k,t,hot)=>`<button class="btn ${hot?'hot':''}" type="button" data-cp="${k}">${t}</button>`;
-function campFail(t,html){const c=camp;if(!c||c.over)return;c.over=true;stopClock();mus('');S.bad();const n=hearts(),fr=M.st[c.n]||M.guest;campEnd(`<h3>${t}</h3>${html}${M.guest?'':`<p class="hl">💙 還有 ${n} 顆藍心</p>`}<div class="row">${btn('again',fr?'再挑戰':n?'再挑戰　💙 1':'去拿藍心',1)}${c.lv.g==='quiz'?'':btn('pr','先練習')}${btn('map','關卡地圖')}</div>`)}
+function campFail(t,html){const c=camp;if(!c||c.over)return;c.over=true;stopClock();mus('');S.bad();const n=hearts(),fr=M.st[c.n]||M.guest||c.n<=GN;campEnd(`<h3>${t}</h3>${html}${M.guest||c.n<=GN?'':`<p class="hl">💙 還有 ${n} 顆藍心</p>`}<div class="row">${btn('again',fr?'再挑戰':n?'再挑戰　💙 1':'去拿藍心',1)}${c.lv.g==='quiz'?'':btn('pr','先練習')}${btn('map','關卡地圖')}</div>`)}
 function campWin(st,title,html){
   const c=camp;if(c.over)return;c.over=true;stopClock();mus('');const g=M.guest;
-  if(c.pr||c.bad){S.win();campEnd(`<h3>練習完成</h3>${html}<div class="row">${btn('again',M.st[c.n]||g?'開始挑戰':'開始挑戰　💙 1',1)}${btn('pr','再練一次')}${btn('map','關卡地圖')}</div>`);return}
+  if(c.pr||c.bad){S.win();campEnd(`<h3>練習完成</h3>${html}<div class="row">${btn('again',M.st[c.n]||g||c.n<=GN?'開始挑戰':'開始挑戰　💙 1',1)}${btn('pr','再練一次')}${btn('map','關卡地圖')}</div>`);return}
   const left=(c.end-Date.now())/1000,qz=c.lv.g==='quiz',sr=[1,(qz?left>=QT(c.lv)[0]:st===3)?1:0,left>=(qz?QT(c.lv)[1]:c.lv.s/3)?1:0],s=sr[0]+sr[1]+sr[2],old=M.st[c.n]||0,last=c.n>=LVS.length;let pz=null,w=[];
   const big=c.lv.boss&&c.n%PQ===0;if(!g){const l=reward(c.n,!old,s===3&&old<3);if(c.lv.boss){if(!old)pz=l}else w=l}
   if(!old&&!last&&c.n===now()&&!(g&&c.n>=GN)){walk=c.n;if(c.n%10===0)fogZ=c.n/10}
   M.st[c.n]=Math.max(old,s);if(g){LC.gst=stS(M.st).slice(0,GN);keepM()}else if(s>old){if(big&&!old){certAdd(mapOf(c.n));M.gp[c.n]=1}if(c.free)push({a:'cmgo',n:c.n,id:c.id,at:c.t0});push({a:'cmend',n:c.n,id:c.id,ok:1,s});save1()}
-  const fin=()=>{if(camp!==c)return;campEnd(`<div class="st">${[1,2,3].map(i=>star(i<=s,44)).join('')}</div><h3>${c.lv.boss?`打敗${bossT(c.n)}！`:title}</h3>${html}<ul class="sr">${starT(c.lv).map((t,i)=>`<li class="${sr[i]?'':'no'}">${star(!!sr[i],22)}<span>${t}${i===2?`（剩 ${Math.max(0,Math.floor(left))} 秒）`:''}</span></li>`).join('')}</ul>${w.length||pz?`<div class="${pz?'chest':'got'}">${pz?'<b>🎁 魔王寶箱</b>':''}${w.concat(pz||[]).map(x=>`<span>${x}</span>`).join('')}</div>`:''}${g&&!old&&c.n===3?`<div class="inv"><p>加入後，進度會幫你保存</p>${btn('join','免費加入')}</div>`:''}<div class="row">${big&&!g?btn('cert','看闖關證明',1):''}${last?'':btn('next',M.st[c.n+1]||g?'下一關':'下一關　💙 1',big&&!g?0:1)}${btn('again','再玩一次')}${btn('map','關卡地圖',last&&!big)}</div>`)};
+  const fin=()=>{if(camp!==c)return;campEnd(`<div class="st">${[1,2,3].map(i=>star(i<=s,44)).join('')}</div><h3>${c.lv.boss?`打敗${bossT(c.n)}！`:title}</h3>${html}<ul class="sr">${starT(c.lv).map((t,i)=>`<li class="${sr[i]?'':'no'}">${star(!!sr[i],22)}<span>${t}${i===2?`（剩 ${Math.max(0,Math.floor(left))} 秒）`:''}</span></li>`).join('')}</ul>${w.length||pz?`<div class="${pz?'chest':'got'}">${pz?'<b>🎁 魔王寶箱</b>':''}${w.concat(pz||[]).map(x=>`<span>${x}</span>`).join('')}</div>`:''}${g&&!old&&c.n===3?`<div class="inv"><p>加入後，進度會幫你保存</p>${btn('join','免費加入')}</div>`:''}<div class="row">${big&&!g?btn('cert','看闖關證明',1):''}${last?'':btn('next',M.st[c.n+1]||g||c.n<GN?'下一關':'下一關　💙 1',big&&!g?0:1)}${btn('again','再玩一次')}${btn('map','關卡地圖',last&&!big)}</div>`)};
   cel(c.n,s,TY[c.lv.g][1],c.lv.boss,()=>{if(pz)chestS(pz,()=>big&&M.gp[c.n]?gemS(c.n,x=>{pz.push(x);fin()}):fin());else if(g&&c.lv.boss){joinS('chest');afterS=fin}else fin()})}
 function campGo(k){const c=camp;if(!c)return;const n=c.n;S.tap();if(k==='join'){joinS('three');return}if(k==='cert'){certS(mapOf(n),myCt(mapOf(n)));return}if(k==='again')begin(n);else if(k==='pr')begin(n,1);else{$('win').hidden=true;goN=k==='next'?n+1:0;nav('')}}
 let ww=innerWidth;addEventListener('resize',()=>{if(innerWidth!==ww){ww=innerWidth;if(!$('map').hidden){toNode(visN());chips()}}});

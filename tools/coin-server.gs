@@ -2867,6 +2867,11 @@ var CM_DF = ['入門', '基礎', '進階', '熟練', '專業', '大師'];
 function cmOf_(o) {
   var c = o.cm && typeof o.cm === 'object' && !Array.isArray(o.cm) ? o.cm : { s: '' }, d = day_(), h = c.h && typeof c.h === 'object' ? c.h : null;
   c.s = /^[1-3]+$/.test(String(c.s || '')) ? String(c.s) : '';
+  if (!c.fz) {   // v317 前 10 關改成不扣藍心：把之前在前 10 關用掉的補回來一次，手上最多 10 顆
+    var us = h ? Math.max(0, num_(h.st) + num_(h.got) - num_(h.n)) : 0, up = c.s.length - CM_GUEST;
+    if (us) h.n = Math.min(CM_MAX, num_(h.n) + (up < 0 ? us : c.gs ? 0 : Math.max(0, us - up)));
+    c.fz = 1;
+  }
   if (!h || h.d !== d) { var lf = h ? Math.min(CM_MAX, num_(h.n)) : 0, st = Math.min(CM_MAX, lf + CM_FREE); c.h = { d: d, n: st, st: st, lf: lf, got: 0, on: 0, ga: 0, gw: 0, gn: 0, f0: num_((o.tw || {}).fl), s: {} }; }
   c.rc = Array.isArray(c.rc) ? c.rc.slice(-6) : []; c.ct = c.ct && typeof c.ct === 'object' ? c.ct : {}; c.gp = c.gp && typeof c.gp === 'object' ? c.gp : {};
   o.cm = c; return c;
@@ -2903,7 +2908,7 @@ function cmFrDay_(rows, r, c) {
 /* v314 闖關排行榜：c.wk＝{w 哪一週, f 這週開始時過了幾關, t 最後過關時間}，c.wl＝上一次有過關的那週 {w,n,st,t} */
 function cmSt_(s) { var v = 0; for (var i = 0; i < s.length; i++) v += num_(s.charAt(i)); return v; }
 function cmWk_(c, w) {
-  var k = c.wk, f = k ? num_(k.f) : 0;
+  var k = c.wk, f = k ? num_(k.f) : 0; if (w > CM_W0) f = Math.max(f, CM_GUEST);   // v317 上線第二週起，本週榜從第 11 關開始算（第一週已經上榜的不動）
   if ((k ? num_(k.w) : CM_W0) === w) return c.s.length > f ? { n: c.s.length - f, st: cmSt_(c.s.slice(f)), t: k ? num_(k.t) : 0 } : null;
   return c.wl && num_(c.wl.w) === w ? c.wl : null;
 }
@@ -2966,7 +2971,10 @@ function cmState_(q) {   // 打開地圖：只讀、不排隊等鎖
   var rows = rows_(players_()), i = find_(rows, q.code); if (i < 0) return { ok: false, err: 'nocode' };
   var r = rows[i], o = isleOf_(r), c = cmOf_(o), pub = cmPub_(r, o);
   var fl = list_(r[C.friends]).map(function (f) { var j = findFid_(rows, f); if (j < 0) return null; var m = String(rows[j][C.isle] || '').match(/"cm":\{"s":"([1-3]+)"/); return m ? { f: f, n: plain_(rows[j][C.nick]), a: plain_(rows[j][C.av]), l: m[1].length } : null; }).filter(Boolean);
-  return { ok: true, cm: pub, fr: fl, fn: list_(r[C.friends]).length, frp: cmFrDay_(rows, r, c) ? 1 : 0, ach: cmAch_(r, o) };
+  /* v317 每一關目前有幾位船長（正要挑戰的那一關）：好友另外顯示名字，所以不算好友、自己和站長 */
+  var pn = {}, sk = {}; list_(r[C.friends]).forEach(function (f) { sk[f] = 1; });
+  rows.forEach(function (x, j) { if (j === i || !x[C.code] || !x[C.nick] || x[C.admin] === '是' || sk[String(x[C.fid])]) return; var m = String(x[C.isle] || '').match(/"cm":\{"s":"([1-3]+)"/); if (m) { var at = Math.min(CM_LV, m[1].length + 1); pn[at] = (pn[at] || 0) + 1; } });
+  return { ok: true, cm: pub, pn: pn, fr: fl, fn: list_(r[C.friends]).length, frp: cmFrDay_(rows, r, c) ? 1 : 0, ach: cmAch_(r, o) };
 }
 function cmFriend_(q) {   // 看別人的成就：跟參觀小島同一套規則（好友，或開放參觀的船長）
   var rows = rows_(players_()), i = find_(rows, q.code); if (i < 0) return { ok: false, err: 'nocode' };
@@ -3004,7 +3012,7 @@ function cmAct_(a, q, rows, r, res) {
     if (!(c.tk && c.tk.id === id) && !c.rc.some(function (x) { return x.id === id; })) {
       if (n > c.s.length + 1) return 'cmorder';
       if (n === c.s.length + 1 && cmAw_(o).filter(Boolean).length < Math.floor((n - 1) / CM_PQ)) return 'cmpet';
-      if (n === c.s.length + 1) { if (num_(h.n) < 1) return 'cmheart'; h.n--; }   // 新關卡：過不過都扣 1 顆；重玩過關的不扣
+      if (n === c.s.length + 1 && n > CM_GUEST) { if (num_(h.n) < 1) return 'cmheart'; h.n--; }   // 第 11 關起的新關卡：過不過都扣 1 顆；前 10 關和重玩過關的不扣
       var at = num_(q.at); c.tk = { id: id, n: n, t: at > now - 3600000 && at <= now ? at : now };
     }
   } else if (a === 'cmend') {
