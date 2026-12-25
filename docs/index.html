@@ -1895,7 +1895,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 
 <main>
 <button class="map-q" id="mapQ" type="button" aria-label="搜尋文章">🔍 搜尋</button>
-<button class="bnt" id="bnTick" type="button" hidden aria-label="喜報：船長抽到神獸，點我去扭蛋島"><span class="bnt-h">🎉 喜報</span><span class="bnt-w"><span class="bnt-t" id="bnText"></span></span><span class="bnt-x" id="bnClose" role="button" tabindex="0" aria-label="關閉喜報">✕</span></button>
+<button class="bnt" id="bnTick" type="button" hidden aria-label="喜報，點一則就去那座島"><span class="bnt-h">🎉 喜報</span><span class="bnt-w"><span class="bnt-t" id="bnText"></span></span><span class="bnt-x" id="bnClose" role="button" tabindex="0" aria-label="關閉喜報">✕</span></button>
 <section class="world" id="world" aria-label="論壇資源島地圖">
   <div class="map-size" id="mapSize"><div class="map" id="map">
     <svg class="islets" id="islets" aria-hidden="true"></svg>
@@ -2096,7 +2096,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 
 <script src="assets/js/beasts.js?v=dbeb7dbc"></script>
 <script src="assets/js/pets.js?v=76f5fb78"></script>
-<script src="assets/js/coins.js?v=3b8e8281"></script>
+<script src="assets/js/coins.js?v=85aad03d"></script>
 <script src="assets/bet/bgm.js?v=2026121602"></script>
 <script>
 (function(){
@@ -2765,7 +2765,8 @@ function layout(){
   /* v307 CAD 闖關島放在神獸試煉島旁邊：只跟旁邊的一座小資源島（或問答島）交換 */
   (function(){var i=SP.findIndex(function(s){return s.k==='cad'}),t=cells[SP.findIndex(function(s){return s.k==='trial'})];if(i<0||!t)return;var best=-1,bd=9;
     cells.forEach(function(c,j){var d=Math.abs(c[0]-t[0])+Math.abs(c[1]-t[1])*1.1,s=SP[j];if(j===i||!d||d>2.2||Math.abs(c[0]-t[0])>1||(s&&!/^(isle|res)$/.test(s.k)))return;if(c[0]>t[0])d-=.1;if(d<bd){bd=d;best=j}});
-    if(best>=0){var x=cells[i];cells[i]=cells[best];cells[best]=x}})();
+    if(best>=0){var x=cells[i];cells[i]=cells[best];cells[best]=x}
+    var q=SP.findIndex(function(s){return s.name==='大理石岸'});if(port&&q>=0&&cells[q]){var y=cells[i];cells[i]=cells[q];cells[q]=y}})();   /* v308 手機版：闖關島和大理石岸互換位置（電腦版的大理石岸在地圖角落，不換） */
   SP.forEach(function(s,i){var c=cells[i],jx=(rnd(i,5)-.5)*.3,jy=(rnd(i,6)-.5)*.26;s.x=Math.round(pad+(c[0]+.5+jx)*cw);s.y=Math.round(pad+(c[1]+.5+jy)*ch)});
   (function(){var w=SP.find(function(s){return s.k==='cmdwiki'}),h=SP[0];if(w&&h&&w.y<h.y)w.x=h.x})();   /* v120 指令百科島對齊蘋果爸小島正上方 */
   /* 同一排的兩座島靠太近（主島放大後燈塔、光圈會疊到旁邊的島）就左右推開，主島不動、兩座一般島各讓一半，多跑幾輪讓旁邊的島也順著讓開 */
@@ -4322,7 +4323,7 @@ window.AIKB_GACHA={
   setSfx:function(){}
 };
 /* v285 跑馬燈的位置改用 CSS：和「搜尋」「金幣」同一套 safe-area，固定在按鈕正下方（原本用 JS 量一次，狀態列出現後會疊到按鈕） */
-(function(){var b=$('bnTick');if(!b)return;b.addEventListener('click',function(e){if(e.target.closest('#bnClose')){e.stopPropagation();b.hidden=true;try{localStorage.setItem('aikb-bn-closed',(BN.list[0]||{}).t||Date.now());localStorage.setItem('aikb-bn-cm1','1')}catch(x){}return}if(e.target.closest('[data-bnann]'))visit(spotIdx('cad'));else location.hash='gacha'});})();
+(function(){var b=$('bnTick');if(!b)return;b.addEventListener('click',function(e){if(e.target.closest('#bnClose')){e.stopPropagation();b.hidden=true;try{localStorage.setItem('aikb-bn-closed',(BN.list[0]||{}).t||Date.now());localStorage.setItem('aikb-bn-cm1','1')}catch(x){}return}location.hash=bnTo(e)});})();
 function renderGacha(){
   var code=COINS.get().code||'';if(GA.owner!==code){GA.owner=code;GA.left=null;GA.log=[];GA.pend=null;GA.err=false}
   if(GA.left==null&&code)GA.left=gaLeftCached();
@@ -6375,6 +6376,7 @@ function paintMineRaw(){
   if(d.mine&&bmPend(d).length)o+='<div class="bm-top"><span>🏆 恭喜！有 '+bmPend(d).filter(function(k){return k!=='all'}).length+' 項建造滿級，獎勵等你領</span><button class="btn btn-primary btn-sm bm-go" type="button" data-bm="*">🎁 領獎</button></div>';   /* v238 */
   if(d.mine)o+=mineTop(d)+'<button class="btn btn-ghost btn-sm" type="button" data-guide-open>🧭 看新手教學</button>';
   if(!d.mine){
+    if(COINS.ach)o+='<div class="mi-top"><button class="btn btn-primary btn-sm" type="button" data-mach>🏅 看 '+esc(d.nick)+' 的成就</button></div>';   /* v308 */
     var growing=d.f.some(function(c){return c&&cropView(c).left>0});
     if(!d.friend)o+=strangerBox();else o+='<div class="p-sec"><h4>💧 幫忙澆水</h4><p class="mi-note">每天可以幫每位好友澆一次水：他的菜提早 1 小時長好，你也會拿到 1 個隨機物資。</p>'+
       (d.watered?'<button class="btn btn-ghost btn-sm" type="button" disabled>💧 今天已經澆過水了</button>':growing?'<button class="btn btn-primary btn-sm" type="button" data-mwater>💧 幫 '+esc(d.nick)+' 澆水</button>':'<button class="btn btn-ghost btn-sm" type="button" disabled>他的田裡現在沒有在長的菜</button>')+'</div>';
@@ -7108,6 +7110,7 @@ pBody.addEventListener('click',function(e){
       if(j.gift){var g=GIFT_I[j.gift.k]||['🎁',''],gf=j.gift,nm=pp0?pp0.n:'寵物';   /* v114 禮物加碼：數量、大豐收、額外驚喜 */
         setTimeout(function(){fxAt($('miBox')||t,gf.big?[g[0],g[0],g[0],'🎉','🎊','✨']:[g[0],g[0],'🎁','✨'],gf.big?6:4);if(gf.big)playSfx('chest')},100);
         toast((gf.big?'🎉 '+nm+' 今天特別開心，送你一大堆！':'💕 '+nm+' 送你')+' '+g[0]+' '+g[1]+' ×'+(gf.n||1)+(gf.dia?'，還有 💎 鑽石 ×1！':gf.bf?'，還有 🍑 神獸果 ×1！':'')+'！')}});return}
+  if(d.mach!=null){if(MI.fid&&COINS.ach)COINS.ach(MI.fid);return}
   if(d.mwater!=null){   /* 澆水：先顯示（水滴、按鈕變成已澆過），後台回來再補上拿到的禮物；失敗就恢復 */
     var wf=MI.fid,wd=MI.data;if(!wf||!wd||wd.watered)return;
     wd.watered=true;fxAt(t,['💧','💧','🌱','✨']);playSfx('flip');toast('💧 澆好水了！'+(wd.nick||'')+' 的菜會提早 1 小時長好');paintMine();
@@ -7596,6 +7599,12 @@ function msgNote(ma){
 var BN_NEW_UNTIL=Date.UTC(2027,0,9),BN_NEW='🏝️ 新小島誕生！CAD 闖關島開放了，點我出發';
 var BN={list:[],sig:null},BN_IC={dragon:'💧',phoenix:'🔥',qilin:'🌿',tiger:'✨',tortoise:'🪨'};
 function bnAgo(t){var m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'剛剛':m<60?m+' 分鐘前':Math.floor(m/60)+' 小時前'}
+/* v308 點喜報：點到哪一則就去哪一座島；點到空白或「喜報」兩字，新小島公告期間去闖關島，其他時候去離手指最近的那一則 */
+function bnTo(e){
+  var it=e.target.closest('[data-to]');if(it)return it.dataset.to;
+  var a=[].slice.call($('bnText').querySelectorAll('[data-to]'));if($('bnText').querySelector('[data-bnann]'))return 'cad';
+  var b=null,m=1e9;a.forEach(function(i){var r=i.getBoundingClientRect(),d=e.clientX<r.left?r.left-e.clientX:e.clientX>r.right?e.clientX-r.right:0;if(d<m){m=d;b=i}});return b?b.dataset.to:'gacha'}
+function bnIsle(x){return x.b==='cw'?'cmdwiki':x.src==='trial'?'trial':x.src==='banqi'?'banqi':'gacha'}
 function bnLine(x){if(x.b==='cw')return '船長 <b>'+esc(x.nick)+'</b> 在 📚 指令百科島'+(x.src==='cw1'?'拿下<b>第 1 名</b> 👑':'擠進<b>前 10 名</b> 🏆')+'！';   /* v116 */
   if(x.iv>=31)return '🌟 船長 <b>'+esc(x.nick)+'</b> '+(x.src==='trial'?'在試煉島召喚出':x.src==='gacha'?'在扭蛋島抽到':x.src==='banqi'?'在暗棋島贏到':'得到')+' <b class="bn31">IV 31 頂級資質</b> '+beastIcon(x.b,x)+'<b>'+esc(x.name)+'</b>！';   /* v286 IV 31 特別喜報 */
   return '船長 <b>'+esc(x.nick)+'</b> '+(x.src==='trial'?'在試煉島召喚成功':x.src==='gacha'?'在扭蛋島抽到':x.src==='banqi'?'在暗棋島贏到':'得到')+' '+beastIcon(x.b,x)+'<b>'+esc(x.name)+'</b>！'}
@@ -7608,7 +7617,7 @@ function bnSet(list){
   var ann=Date.now()<BN_NEW_UNTIL;try{if(localStorage.getItem('aikb-bn-cm1'))ann=false}catch(e){}   /* v83 新玩法公告：兩週內固定排在跑馬燈第一則，按 ✕ 就不再出現 */
   if(!ann&&(!list.length||list[0].t<=closedT)){el.hidden=true;return}   /* 船長按了 ✕：同一批喜報不再顯示，有更新的才出現 */
   var shown=list.length&&list[0].t>closedT?list.filter(function(x){return x.iv>=31}).concat(list.filter(function(x){return !(x.iv>=31)})):[];   /* v286 IV 31 的排最前面 */
-  tx.innerHTML=(ann?'<i data-bnann>'+BN_NEW+'</i>':'')+shown.map(function(x){return '<i'+(x.iv>=31?' class="iv31"':'')+'>'+bnLine(x)+' <small>'+bnAgo(x.t)+'</small></i>'}).join('');
+  tx.innerHTML=(ann?'<i data-bnann data-to="cad">'+BN_NEW+'</i>':'')+shown.map(function(x){return '<i data-to="'+bnIsle(x)+'"'+(x.iv>=31?' class="iv31"':'')+'>'+bnLine(x)+' <small>'+bnAgo(x.t)+'</small></i>'}).join('');
   tx.style.setProperty('--d',Math.max(10,Math.min(60,(shown.length+(ann?2:0))*9))+'s');
   el.hidden=false;
   /* 有新的喜報（不是自己抽的）就跳一次提示 */

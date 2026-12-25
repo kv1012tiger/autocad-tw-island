@@ -287,6 +287,7 @@
     '.cw-avs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 4px}' +
     '.cw-avs button{font-size:34px;line-height:1;padding:10px 0;border-radius:16px;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);cursor:pointer}' +
     '.cw-avs button.on{border-color:#ffd166;background:rgba(255,209,102,.22)}' +
+    '.cw-an{margin:0 0 8px!important;font-size:16px}.cw-an b{font-size:26px;color:#ffd166}.cw-at{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}.cw-at button,.cw-ag button{padding:8px 2px;border:1.5px solid rgba(255,209,102,.3);border-radius:12px;background:rgba(255,255,255,.06);color:#fff8e7;font:700 14px "Noto Sans TC",sans-serif;line-height:1.35;text-align:center;cursor:pointer}.cw-at i,.cw-ag i{display:block;font-style:normal;font-size:24px}.cw-at small,.cw-ag small{display:block;margin:0;font-size:13px;opacity:1}.cw-at .on{background:#ffd166;color:#3b2500}.cw-at .on small{color:#3b2500}.cw-ag{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.cw-ag b{display:block;font-size:14px}.cw-ag button:not(.ok){border-style:dashed}.cw-ag button:not(.ok) i{filter:grayscale(1);opacity:.55}.cw-ag .ok{background:rgba(255,209,102,.2);border-color:#ffd166}.cw-ag .sel{outline:3px solid #7fe0ff}.cw-ad{margin-top:10px;padding:12px;border-radius:12px;background:rgba(0,0,0,.25);text-align:left;font-size:16px}.cw-ad p{margin:4px 0!important;text-align:left}.cw-ad>button{display:block;margin:8px 0 0 auto;font-size:16px}.cw-as{display:block;margin-top:8px}.cw-aem{padding:14px;font-size:16px}' +
     '.cw-tabs{display:flex;gap:6px;justify-content:center;margin:6px 0 2px;flex-wrap:wrap}' +
     '.cw-tabs button{padding:7px 14px;border-radius:999px;border:1.5px solid rgba(255,209,102,.5);background:transparent;color:#fff8e7;font:800 14.5px "Noto Sans TC",sans-serif;cursor:pointer}' +
     '.cw-tabs button.on{background:#ffd166;color:#3a1a08;border-color:#ffd166}' +
@@ -751,12 +752,67 @@
   function frLoad() { if (FR_MEM && FR_MEM.c === P.code) return FR_MEM.l; try { var o = JSON.parse(localStorage.getItem('cw-fr') || 'null'); return o && P.code && o.c === P.code && Array.isArray(o.l) ? (FR_MEM = o).l : null; } catch (e) { return null; } }
   function frSave(l) { if (!Array.isArray(l) || !P.code) return; FR_MEM = { c: P.code, l: l }; try { localStorage.setItem('cw-fr', JSON.stringify(FR_MEM)); } catch (e) {} }
   function frFetch() { var c0 = P.code; return api({ a: 'friends' }).then(function (j) { if (j && j.ok && j.friends && P.code === c0) frSave(j.friends); return j; }); }
+  /* ---------- v308 成就：背包、好友名單、參觀小島都看得到；項目和 cadmap.html 的 achL、BMX、TWN、DF 相同，要一起改 ---------- */
+  var ACH_MEM = {}, ACH_DF = ['入門', '基礎', '進階', '熟練', '專業', '大師'],
+    ACH_PET = [['🐯', '金白虎'], ['🦌', '木麒麟'], ['🐲', '水靈龍'], ['🦅', '火鳳凰'], ['🐢', '土靈龜']],
+    ACH_TW = [[30, '銅級・初階'], [50, '銀級・中階'], [80, '金級・高階'], [90, '白金級・專家'], [100, '鑽石級・五行宗師']],
+    ACH_BD = [['🏠', '小屋', 16], ['🥕', '菜田', 3], ['🌳', '果樹', 6], ['⛲', '噴水池', 14], ['🗼', '瞭望塔', 14], ['🏝️', '擴地', 4], ['⛩️', '五行神殿', 3], ['🪚', '伐木場', 8], ['⛏️', '採石場', 8], ['⚒️', '鍛鐵爐', 8], ['📦', '倉庫', 10], ['🍳', '料理小屋', 5], ['🎣', '釣魚碼頭', 5], ['📐', '繪圖室', 8]];
+  function achList(j) {
+    var s = j.ach, ct = j.ct || {}, k = 0, n = String(j.s || '').length, c = [];
+    function I(ic, nm, q, v, mx, go, x) { return { ic: ic, nm: nm, q: q, v: Math.min(v, mx), mx: mx, ok: v >= mx, go: go, ct: x }; }
+    while (k < ACH_DF.length && ct[k]) { c.push(I('📜', ACH_DF[k], '打贏第 ' + (k + 1) * 50 + ' 關大魔王', 1, 1, 'cad', { t: ct[k].t, no: ct[k].no, st: String(j.s || '').substr(k * 50, 50).split('').reduce(function (a, b) { return a + Number(b); }, 0) })); k++; }
+    if (k < ACH_DF.length) c.push(I(k ? '❔' : '📜', k ? '？？？' : ACH_DF[0], '打贏第 ' + (k + 1) * 50 + ' 關大魔王', Math.max(0, n - k * 50), 50, 'cad'));
+    return [['📜', '證明', c],
+      ['🏯', '五行塔', ACH_TW.map(function (x) { return I('🏅', x[1], '五行塔打贏第 ' + x[0] + ' 層', s.tw, x[0], 'temple'); })],
+      ['✨', '神獸', [].concat.apply([], ACH_PET.map(function (x, i) { var p = s.pet[i]; return [I(x[0], x[1], '召喚到' + x[1], p[0], 1, 'trial'), I(x[0], x[1] + '覺醒', '把' + x[1] + '練到 Lv10，再覺醒', p[1], 1, 'mine'), I(x[0], '異色' + x[1], '用五行寶石幫' + x[1] + '萃煉', p[2], 1, 'mine'), I('👑', '頂級' + x[1], 'IV 31、Lv10、覺醒、異色都有', p[3] && p[2] ? 1 : 0, 1, 'mine')]; }))],
+      ['🏗️', '建造', ACH_BD.map(function (x, i) { return I(x[0], x[1], i === 1 ? '菜田開到 3 塊' : i === 2 ? '果樹種滿 6 棵' : x[1] + '蓋到 Lv' + x[2], s.bd[i], x[2], 'mine'); })],
+      ['👥', '好友', [1, 5, 10].map(function (x) { return I('🤝', x + ' 位好友', '加 ' + x + ' 位好友', s.fr, x, 'fr'); })]];
+  }
+  var ACH_GO = { cad: '去 CAD 闖關島', temple: '去五行神殿', trial: '去神獸試煉島', mine: '去我的小島', fr: '去加好友' };
+  /* host 放在哪裡都能用；st 記住選了哪一類、哪一項（背包會一直重畫），close 關掉外面的視窗，toFr 切到好友分頁 */
+  function achBox(host, fid, st, close, toFr) {
+    st.host = host;
+    var mine = String(fid) === String(P.fid);
+    function load() {
+      if (st.net) return; st.net = 1; st.err = '';
+      api({ a: 'cmach', fid: fid }).then(function (j) { if (j && j.ok) ACH_MEM[fid] = j; else st.err = j && j.err === 'closed' ? '這位船長沒有開放參觀，加好友才看得到。' : '暫時讀不到。'; }).catch(function () { st.err = '網路不穩，暫時讀不到。'; }).then(function () { if (st.host.isConnected) draw(); });
+    }
+    function draw() {
+      var h = st.host, j = ACH_MEM[fid];
+      if (!j) { h.innerHTML = st.err ? '<p class="cw-aem">' + st.err + '</p><button class="cw-mini p" type="button" data-ar>再試一次</button>' : '<p class="cw-aem">載入中…</p>'; return; }
+      var L = achList(j), n = 0, k = st.k || 0; L.forEach(function (x) { x[2].forEach(function (y) { if (y.ok) n++; }); });
+      var l = L[k][2], x = st.i >= 0 ? l[st.i] : null, v = l.map(function (y, i) { return { y: y, i: i }; }).filter(function (o) { return mine || o.y.ok; });
+      h.innerHTML = (mine ? '' : '<div class="cw-ic">' + av(j) + '</div><h3>' + esc(j.nick) + ' 的成就</h3>') + '<p class="cw-an"><b>' + n + '</b> 項已達成</p><div class="cw-at">' + L.map(function (a, i) {
+        return '<button type="button" data-ak="' + i + '" class="' + (i === k ? 'on' : '') + '" aria-pressed="' + (i === k) + '"><i>' + a[0] + '</i>' + a[1] + '<small>' + a[2].filter(function (y) { return y.ok; }).length + (mine && i ? ' / ' + a[2].length : '') + '</small></button>';
+      }).join('') + '</div>' + (v.length ? '<div class="cw-ag">' + v.map(function (o) {
+        return '<button type="button" data-ai="' + o.i + '" class="' + (o.y.ok ? 'ok' : '') + (o.i === st.i ? ' sel' : '') + '"><i>' + o.y.ic + '</i><b>' + o.y.nm + '</b><small>' + (o.y.ok ? '✓ 達成' : o.y.mx > 1 ? o.y.v + ' / ' + o.y.mx : '還沒') + '</small></button>';
+      }).join('') + '</div>' : '<p class="cw-aem">這一類還沒有達成的項目</p>') + (x ? '<div class="cw-ad" role="status"><b>' + x.ic + ' ' + x.nm + '</b><p>' + x.q + '</p>' +
+        (x.ct ? '<p>通過日期 ' + new Date(x.ct.t).toLocaleDateString('zh-TW') + '<br>證明編號 <b>' + esc(x.ct.no) + '</b><br>★ ' + x.ct.st + ' / 150</p>' : x.ok ? '<p>✓ 已達成</p>' : '<div class="cw-bar"><i style="width:' + x.v / x.mx * 100 + '%"></i></div><p>' + x.v + ' / ' + x.mx + '</p>') +
+        (mine && (!x.ok || x.ct) && (x.go === 'fr' ? toFr : window.AIKB_CAD) ? '<button class="cw-mini p" type="button" data-ag="' + x.go + '">' + (x.ct ? '去闖關島看證明' : ACH_GO[x.go]) + '</button>' : '') + '</div>' : '') +
+        (mine ? '<small class="cw-as">點一格看條件和進度。' + (k === 3 ? '每一項都要到最高級才算達成。' : '') + '</small>' : '');
+    }
+    host.onclick = function (e) {
+      e.stopPropagation(); var t = e.target.closest('button'); if (!t) return; var d = t.dataset;
+      if (d.ak != null) { st.k = +d.ak; st.i = -1; draw(); }
+      else if (d.ai != null) { st.i = st.i === +d.ai ? -1 : +d.ai; draw(); var a = st.host.querySelector('.cw-ad'); if (a) a.scrollIntoView({ block: 'center' }); }
+      else if (d.ar != null) { st.net = 0; load(); draw(); }
+      else if (d.ag === 'fr') toFr();
+      else if (d.ag) { close(); window.AIKB_CAD.go(d.ag); }
+    };
+    load(); draw();
+  }
+  function achOpen(fid) {   // 看別人的成就
+    if (!P.code) { joinAsk('visit', function (ok) { if (ok) achOpen(fid); }); return; }
+    modal('<div data-ah></div><div class="cw-row cw-fl"><button class="cw-b p" type="button" data-x>✕ 關閉</button></div>', function (ov, close) {
+      ov.querySelector('[data-x]').addEventListener('click', close); achBox(ov.querySelector('[data-ah]'), String(fid), { k: 0, i: -1 }, close);
+    });
+  }
   function bag(focus) {
     if (!P.code) { joinAsk('bag', function (ok) { if (ok) bag(focus); }); return; }
     modal('<div class="cw-ic">🎒</div><h3>' + av(P) + ' ' + esc(P.nick) + ' 的背包</h3><div data-box></div>' +
       '<div class="cw-row cw-fl"><button class="cw-b p" type="button" data-x>✕ 關閉</button></div>',
       function (ov, close) {
-        var TAB = focus === 'friends' ? 'fr' : focus === 'inbox' ? 'msg' : 'res', ISLE = null, ISLE_NET = 0;   /* v218 背包分頁；ISLE＝我的小島資料（神獸、寶石、結界砂） */
+        var ACS = { k: 0, i: -1 }, TAB = focus === 'friends' ? 'fr' : focus === 'ach' ? 'ach' : focus === 'inbox' ? 'msg' : 'res', ISLE = null, ISLE_NET = 0;   /* v218 背包分頁；ISLE＝我的小島資料（神獸、寶石、結界砂） */
         var box = ov.querySelector('[data-box]'), FR = frLoad(), INBOX = INBOX_MEM, inboxFail = false, open = {}, inPg = 0, rOpen = -1, PIMG = {}, NED = null;   /* v81 PIMG={key,arr} 多張圖；NED＝正在編輯的悄悄話 */
         ov.querySelector('[data-x]').addEventListener('click', close);
         function questHTML() {
@@ -803,9 +859,11 @@
           h += '<div class="cw-sec"><h4>👥 好友' + (FR ? '（' + FR.length + '）' : '') + '</h4>' + friendsHTML() + '</div>';
           }
           if (TAB === 'msg') h += '<div class="cw-sec"><h4>✉️ 悄悄話' + (P.unread ? '<span class="cw-dot">' + P.unread + '</span>' : '') + '</h4>' + inboxHTML() + '</div>';
+          if (TAB === 'ach') h = '<div class="cw-sec"><h4>🏅 我的成就</h4><div data-ah></div></div>';
           h = tabsHTML() + h;
           nedKeep(); var keep = ov.querySelector('[data-fidin]'), kv = keep ? keep.value : '', rk = ov.querySelector('[data-rt]'), rv = rk ? rk.value : '', nk = ov.querySelector('[data-nt]'), nkf = nk ? nk.dataset.nt : '', nv = nk ? nk.value : '';
           box.innerHTML = h;
+          if (TAB === 'ach') achBox(box.querySelector('[data-ah]'), String(P.fid || ''), ACS, close, function () { TAB = 'fr'; paint(); });
           if (kv) ov.querySelector('[data-fidin]').value = kv;
           var rk2 = ov.querySelector('[data-rt]'); if (rk2 && rv) rk2.value = rv;   // 重畫時保留正在打的回覆
           var nk2 = nkf && ov.querySelector('[data-nt="' + nkf + '"]'); if (nk2 && nv) nk2.value = nv;   // v80 也保留正在打的悄悄話（加圖片時會重畫）
@@ -813,7 +871,7 @@
         /* v218 背包分頁、神獸寵物、寶石材料 */
         function tabsHTML() {
           var bn = (P.bin || []).length;
-          return '<div class="cw-tabs">' + [['res', '🧺 物資'], ['pet', '🐲 神獸寵物' + (bn ? '<span class="cw-dot">' + bn + '</span>' : '')], ['gem', '🔮 寶石材料'], ['fr', '👥 好友' + (fmReady() ? '<span class="cw-dot">' + fmReady() + '</span>' : '')], ['msg', '✉️ 悄悄話' + (P.unread ? '<span class="cw-dot">' + P.unread + '</span>' : '')]].map(function (x) {
+          return '<div class="cw-tabs">' + [['res', '🧺 物資'], ['ach', '🏅 成就'], ['pet', '🐲 神獸寵物' + (bn ? '<span class="cw-dot">' + bn + '</span>' : '')], ['gem', '🔮 寶石材料'], ['fr', '👥 好友' + (fmReady() ? '<span class="cw-dot">' + fmReady() + '</span>' : '')], ['msg', '✉️ 悄悄話' + (P.unread ? '<span class="cw-dot">' + P.unread + '</span>' : '')]].map(function (x) {
             return '<button type="button" data-tab="' + x[0] + '"' + (TAB === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>';
           }).join('') + '</div>';
         }
@@ -907,6 +965,7 @@
               '<div class="d">🪙 ' + f.bal + '　' + bagLine(f.bag) + '　💎 ' + f.dia + (f.seen ? '・最近上島 ' + esc(f.seen) : '') + '</div>' +
               '<div class="k">' + (f.gifted ? '<span class="cw-mini" style="opacity:.6;cursor:default">🎁 今天送過了</span>' : '<button class="cw-mini" type="button" data-op="gift" data-f="' + esc(f.fid) + '">🎁 送禮</button>') +
               (window.ISLE_VISIT ? '<button class="cw-mini" type="button" data-visit="' + esc(f.fid) + '">🏝️ 參觀</button>' : '') +
+              '<button class="cw-mini" type="button" data-fach="' + esc(f.fid) + '">🏅 成就</button>' +
               '<button class="cw-mini" type="button" data-op="note" data-f="' + esc(f.fid) + '">✉️ 悄悄話</button><button class="cw-mini" type="button" data-fdel="' + esc(f.fid) + '" data-n="' + esc(f.nick) + '">移除</button></div>' +
               (o === 'gift' ? '<div class="k" style="margin-top:6px">' + RES_KEYS.map(function (k) { return '<button class="cw-mini p" type="button" data-gift="' + k + '" data-f="' + esc(f.fid) + '"' + '>' + RES[k][0] + ' 送 5 個</button>'; }).join('') + '</div><small>每天可以送每位好友 5 個物資（從你的背包扣）。</small>' + beastGiftHTML(f.fid) : '') +
               (o === 'note' ? '<textarea class="cw-ta" maxlength="300" placeholder="寫給 ' + esc(f.nick) + ' 的悄悄話（300 字內，可以貼網址）" data-nt="' + esc(f.fid) + '"></textarea>' + pimgHTML('f:' + f.fid) + '<button class="cw-mini p" type="button" data-send="' + esc(f.fid) + '">送出</button>' : '') +
@@ -1013,7 +1072,8 @@
               toast('🏪 換到 ' + j.add + ' 枚金幣！'); paint();
               if (window.TRADE_FX) { var tg = d.trade === 'dia' ? ['💎', 1] : d.trade === 'pumpkin' ? ['🎃', 5] : [RES[d.trade][0], 10]; window.TRADE_FX([tg], [['🪙', j.add]], d.trade === 'dia'); }
             }).catch(function () { netFail(); paint(); });
-          } else if (d.visit) { close(); window.ISLE_VISIT(d.visit, '', 'bag'); }   // 參觀頁會出現「🎒 返回我的背包」
+          } else if (d.fach) achOpen(d.fach);
+          else if (d.visit) { close(); window.ISLE_VISIT(d.visit, '', 'bag'); }   // 參觀頁會出現「🎒 返回我的背包」
           else if (d.giftpack != null) { close(); if (window.COINS && window.COINS.giftOpen) window.COINS.giftOpen(function () { bag(); }); }
           else if (d.copyfid != null) copy('#' + P.fid, '🪪 已複製海島編號 #' + P.fid);
           else if (d.fadd != null) {
@@ -1304,6 +1364,7 @@
     read: read,
     board: board,
     bag: bag,
+    ach: achOpen,
     ann: { open: annOpen, check: annCheck },
     avatar: pickAvatar,
     visit: visit,
