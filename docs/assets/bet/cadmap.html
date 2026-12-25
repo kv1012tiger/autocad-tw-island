@@ -1512,11 +1512,11 @@ const goalTxt={treasure:'一次就開對',draw:(d,lv)=>`${d.par} 步以內畫完
 /* 三顆星的條件，說明和結算共用 */
 const QT=lv=>lv.d?[15,28]:[20,35];   /* 學科拿第 2、3 顆星要剩幾秒 */
 const starT=lv=>{const q=lv.g==='quiz',g=goalTxt[lv.g];return[q?'3 題全對':'在時間內過關',q?`過關時還剩 ${QT(lv)[0]} 秒以上`:typeof g==='function'?g(defOf(lv),lv):g,`過關時還剩 ${q?QT(lv)[1]+' 秒':mmss(Math.ceil(lv.s/3))}以上`]};
-/* 第 51 關起要帶神獸：每 50 關多 1 隻，要 Lv10 而且覺醒，屬性不同 */
+/* 第 51 關起要帶神獸：每 50 關多 1 隻，有召喚到就能帶，不看等級，屬性不同 */
 const btN=n=>mapOf(n),btOk=()=>PTN.map((_,i)=>i).filter(i=>(M.aw||[])[i]);
 function team(n){const k=btN(n),ok=btOk();let t=(LC.bt||[]).filter(i=>ok.includes(i)).slice(-k);if(!k)return[];ok.forEach(i=>{if(t.length<k&&!t.includes(i))t.push(i)});return t}
 function btRow(n){const k=btN(n);if(!k)return'';if(!M.aw)return'<p class="nob">正在看你有哪些神獸…</p>';const ok=btOk(),t=team(n);
-  return `<h4>帶 ${k} 隻神獸一起闖關</h4><div class="btr">${PTN.map((p,i)=>`<button type="button" data-x="bt" data-i="${i}" data-n="${n}" class="${t.includes(i)?'on':''}" ${ok.includes(i)?'':'disabled'} aria-pressed="${t.includes(i)}"><i>${p[0]}</i><b>${p[1]}</b><small>${ok.includes(i)?t.includes(i)?'✓ 出戰':'可以帶':'還沒覺醒'}</small></button>`).join('')}</div>${ok.length<k?`<p class="nob">還差 ${k-ok.length} 隻。到「我的小島」把神獸練到 <b>Lv10</b>，再<b>覺醒</b>，就能帶牠來。</p><button class="btn wide" type="button" data-x="gt" data-k="mine">🏝️ 去我的小島</button>`:'<p class="sm">要 Lv10 而且覺醒的神獸。闖關不會受傷，也不會少掉。</p>'}`}
+  return `<h4>帶 ${k} 隻神獸一起闖關</h4><div class="btr">${PTN.map((p,i)=>`<button type="button" data-x="bt" data-i="${i}" data-n="${n}" class="${t.includes(i)?'on':''}" ${ok.includes(i)?'':'disabled'} aria-pressed="${t.includes(i)}"><i>${p[0]}</i><b>${p[1]}</b><small>${ok.includes(i)?t.includes(i)?'✓ 出戰':'可以帶':'還沒召喚'}</small></button>`).join('')}</div>${ok.length<k?`<p class="nob">還差 ${k-ok.length} 隻不同屬性的神獸。到<b>神獸試煉島</b>答題召喚，不用練等級就能帶牠來。</p><button class="btn wide" type="button" data-x="gt" data-k="trial">🐲 去神獸試煉島</button>`:'<p class="sm">召喚到的神獸都能帶，不限等級，屬性要不同。闖關不會受傷，也不會少掉。</p>'}`}
 function stage(n){
   const lv=LVS[n-1];
   if(!lv){toast('這一關還在準備中');return}
@@ -1768,7 +1768,7 @@ function run(){
     const e=j&&j.err;if(!e||e==='busy'){again(6000);return}
     if(e==='cmfast'&&(o.tr=(o.tr||0)+1)<5){again(12000);return}
     qr=0;Q=Q.filter(x=>x!==o&&!(o.id&&x.id===o.id));wr(qk(),{q:Q});if(e==='nocode'){boot(1);return}
-    if(camp&&camp.id===o.id&&!camp.over&&!camp.pr){camp.bad=1;toast(e==='cmheart'?'藍心已經用完，這次當作練習':e==='cmpet'?'覺醒的神獸不夠，這次當作練習':'進度和後台不一樣，這次當作練習')}else toast('進度重新同步好了');
+    if(camp&&camp.id===o.id&&!camp.over&&!camp.pr){camp.bad=1;toast(e==='cmheart'?'藍心已經用完，這次當作練習':e==='cmpet'?'神獸不夠，這次當作練習':'進度和後台不一樣，這次當作練習')}else toast('進度重新同步好了');
     M.at=0;Q.length?run():load()}).catch(()=>{if(w===own)again(5000);else qr=0})}
 addEventListener('online',()=>run());
 let ld=0;

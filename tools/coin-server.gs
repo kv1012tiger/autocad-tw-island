@@ -2957,10 +2957,10 @@ function cmAch_(r, o) {   // 我的成就：都從現有紀錄算出來，不另
   return { tw: Math.max(num_((o.tw || {}).top), num_((o.tw || {}).fl)), pet: ['tiger', 'qilin', 'dragon', 'phoenix', 'tortoise'].map(function (k) { return ['n', 'aw', 'sh', 'top'].map(function (v) { return o.cx[k + '.' + v] ? 1 : 0; }); }),
     bd: [num_(o.h), o.fields, o.trees.length, dl('fountain'), dl('tower'), o.xl, o.tl, f('lumber'), f('quarry'), f('forge'), f('depot'), f('kitchen'), f('fish'), f('studio')], fr: list_(r[C.friends]).length };
 }
-/* v312 第 51 關起要帶 Lv10 覺醒神獸，每 50 關多 1 隻、屬性不同；上陣中的和收藏裡的都算。回傳 5 種各有沒有（順序同成就） */
+/* v322 第 51 關起要帶神獸：每 50 關多 1 隻、屬性不同，有召喚到就算，不看等級和覺醒（v312 原本要 Lv10 覺醒）；上陣中的和收藏裡的都算。回傳 5 種各有沒有（順序同成就） */
 function cmAw_(o) {
   var col = bcolOf_(o);
-  return ['tiger', 'qilin', 'dragon', 'phoenix', 'tortoise'].map(function (k) { var f = function (x) { return x.aw && petLv_({ k: k, aff: x.aff }) >= BEAST_LV_MAX; }; return o.pets.some(function (p) { return p.k === k && f(p); }) || (col[k] || []).some(f) ? 1 : 0; });
+  return ['tiger', 'qilin', 'dragon', 'phoenix', 'tortoise'].map(function (k) { return o.pets.some(function (p) { return p.k === k; }) || (col[k] || []).length ? 1 : 0; });
 }
 function cmPub_(r, o) {
   var c = cmOf_(o), h = c.h;
