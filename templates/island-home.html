@@ -4383,10 +4383,20 @@ window.AIKB_TRIAL={
   sfx:function(k){playSfx(k)}   /* v93 餵神獸果音效（跟著島上的音效開關） */
 };
 /* v307 CAD 闖關島：頁面在 assets/bet/cadmap.html，蓋滿整個畫面；進度、藍心、獎勵、證明都由後台記 */
-var CAD_V='2026122501';
+var CAD_V='2026122502';
 function cadOff(){var f=$('cmF');if(f)f.remove();document.body.classList.remove('cm-full')}
+/* v309 這支手機還沒存過闖關進度：打開大海地圖就先讀好放著，第一次進島也不用等（每位船長每支手機只讀一次） */
+var CADPRE=null;
+function cadPre(){
+  var f=COINS.get().fid,k='cadisle1c-'+f;if(!COINS.get().code||!f||CADPRE&&CADPRE.f===f)return;
+  try{if(localStorage.getItem(k))return}catch(e){return}
+  var c=CADPRE={f:f,p:null};c.p=COINS.api({a:'cmst'});
+  c.p.then(function(j){c.p=null;if(!j||!j.ok){setTimeout(function(){if(CADPRE===c)CADPRE=null},60000);return}
+    try{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({d:new Date(Date.now()+288e5).toISOString().slice(0,10),raw:{fr:j.fr,fn:j.fn,frp:j.frp,ach:j.ach,cm:j.cm}}))}catch(e){}},function(){c.p=null;setTimeout(function(){if(CADPRE===c)CADPRE=null},60000)});
+}
 window.AIKB_CAD={
   me:function(){var w=COINS.get();return {code:w.code||'',fid:w.fid||'',nick:w.nick||'',av:w.av||''}},
+  pre:function(){var p=CADPRE&&CADPRE.f===COINS.get().fid&&CADPRE.p;return p||null},
   api:function(q){return COINS.api(q).then(function(j){if(j&&j.ok&&(q.a==='cmend'||q.a==='cmgem'||q.a==='cmjoin')&&MI.data&&!MI.fid)MI.at=0;return j})},
   login:function(f){COINS.need(f)},
   go:function(k){openSpot(spotIdx(k));if(k!=='mine')placeBoat(spotIdx(k),true)},
@@ -7921,7 +7931,7 @@ function socialPaint(w){
   if(V.t==='msg'&&!$('mbText')&&w.code)msgForm();
   if(w.admin&&!pendAsked){pendAsked=true;COINS.call({a:'msgs',code:w.code}).then(function(j){if(j&&j.pending){markPending(j.pending);toast('📮 有 '+j.pending+' 則留言還沒回覆')}}).catch(function(){})}
 }
-COINS.on(function(ev,w){socialPaint(w);resPre();gpPaint(w)});
+COINS.on(function(ev,w){socialPaint(w);resPre();cadPre();gpPaint(w)});
 socialPaint(COINS.get());
 COINS.on(function(ev,w){(w.qa||[]).forEach(function(k){var i=+String(k).slice(1);if(ISLES[i]&&!ST.c[i]){ST.c[i]=1;save()}});refresh();if(ev.t==='add'){var cb=$('candyBtn');cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump');if(w.earned>=5&&!ST.chest){ST.chest=1;save();setTimeout(function(){toast('🎁 累積拿滿 5 枚了！到背包花 5 枚金幣，就能領「提示詞禮物包」')},1400)}}});
 $('resetBtn').addEventListener('click',function(){if(!gAsk(this,'要清除這台裝置上的探險進度嗎？',{icon:'🗑️'}))return;ST={f:{},c:{},chest:0};save();refresh();toast('已清除進度，重新出發！')});

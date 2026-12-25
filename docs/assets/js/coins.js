@@ -753,6 +753,18 @@
   function frSave(l) { if (!Array.isArray(l) || !P.code) return; FR_MEM = { c: P.code, l: l }; try { localStorage.setItem('cw-fr', JSON.stringify(FR_MEM)); } catch (e) {} }
   function frFetch() { var c0 = P.code; return api({ a: 'friends' }).then(function (j) { if (j && j.ok && j.friends && P.code === c0) frSave(j.friends); return j; }); }
   /* ---------- v308 成就：背包、好友名單、參觀小島都看得到；項目和 cadmap.html 的 achL、BMX、TWN、DF 相同，要一起改 ---------- */
+  /* v309 看過的成就存在手機（和闖關島共用 aikb-ach，最多 12 位），打開先顯示上次的，後台在背後更新 */
+  function achGet(fid) { if (!ACH_MEM[fid]) try { var m = JSON.parse(localStorage.getItem('aikb-ach') || '{}')[fid]; if (m && m.j && m.j.ach) ACH_MEM[fid] = m.j; else if (fid === String(P.fid)) {   // 自己第一次看：先用闖關島已經讀好的那份
+      var c = JSON.parse(localStorage.getItem('cadisle1c-' + fid) || '{}'), w = c.raw, ct = {}, k;
+      if (w && w.ach) ACH_MEM[fid] = { nick: P.nick, av: P.av, s: w.cm.s, ct: w.cm.ct, ach: w.ach };
+      else if (c.c && c.ach) { for (k in c.ct || {}) ct[k] = { t: +new Date(c.ct[k].d), no: c.ct[k].no }; ACH_MEM[fid] = { nick: P.nick, av: P.av, s: c.c.s, ct: ct, ach: c.ach }; }
+    } } catch (e) {} return ACH_MEM[fid]; }
+  function achPut(fid, j) {
+    if (j) j = { nick: j.nick, av: j.av, s: j.s, ct: j.ct, ach: j.ach };
+    var old = JSON.stringify(ACH_MEM[fid]); if (j) ACH_MEM[fid] = j; else delete ACH_MEM[fid];
+    try { var m = JSON.parse(localStorage.getItem('aikb-ach') || '{}'); if (j) m[fid] = { t: Date.now(), j: j }; else delete m[fid]; Object.keys(m).sort(function (a, b) { return m[b].t - m[a].t; }).slice(12).forEach(function (k) { delete m[k]; }); localStorage.setItem('aikb-ach', JSON.stringify(m)); } catch (e) {}
+    return old !== JSON.stringify(ACH_MEM[fid]);
+  }
   var ACH_MEM = {}, ACH_DF = ['入門', '基礎', '進階', '熟練', '專業', '大師'],
     ACH_PET = [['🐯', '金白虎'], ['🦌', '木麒麟'], ['🐲', '水靈龍'], ['🦅', '火鳳凰'], ['🐢', '土靈龜']],
     ACH_TW = [[30, '銅級・初階'], [50, '銀級・中階'], [80, '金級・高階'], [90, '白金級・專家'], [100, '鑽石級・五行宗師']],
@@ -774,11 +786,11 @@
     st.host = host;
     var mine = String(fid) === String(P.fid);
     function load() {
-      if (st.net) return; st.net = 1; st.err = '';
-      api({ a: 'cmach', fid: fid }).then(function (j) { if (j && j.ok) ACH_MEM[fid] = j; else st.err = j && j.err === 'closed' ? '這位船長沒有開放參觀，加好友才看得到。' : '暫時讀不到。'; }).catch(function () { st.err = '網路不穩，暫時讀不到。'; }).then(function () { if (st.host.isConnected) draw(); });
+      if (st.net) return; st.net = 1; st.err = ''; var had = !!achGet(fid), chg = 0;
+      api({ a: 'cmach', fid: fid }).then(function (j) { if (j && j.ok) { chg = achPut(fid, j); return; } if (j && j.err === 'closed') { achPut(fid, null); had = false; } st.err = j && j.err === 'closed' ? '這位船長沒有開放參觀，加好友才看得到。' : '暫時讀不到。'; }).catch(function () { st.err = '網路不穩，暫時讀不到。'; }).then(function () { if (st.host.isConnected && (!had || chg)) draw(); });
     }
     function draw() {
-      var h = st.host, j = ACH_MEM[fid];
+      var h = st.host, j = achGet(fid);
       if (!j) { h.innerHTML = st.err ? '<p class="cw-aem">' + st.err + '</p><button class="cw-mini p" type="button" data-ar>再試一次</button>' : '<p class="cw-aem">載入中…</p>'; return; }
       var L = achList(j), n = 0, k = st.k || 0; L.forEach(function (x) { x[2].forEach(function (y) { if (y.ok) n++; }); });
       var l = L[k][2], x = st.i >= 0 ? l[st.i] : null, v = l.map(function (y, i) { return { y: y, i: i }; }).filter(function (o) { return mine || o.y.ok; });

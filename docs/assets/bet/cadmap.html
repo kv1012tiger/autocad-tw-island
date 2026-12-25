@@ -1475,8 +1475,13 @@ function achD(i){const x=achL(acW)[acK][2][i],W=acW;S.tap();if(x.ct!=null){const
   $('shb').querySelectorAll('.acg button').forEach(b=>b.classList.toggle('sel',+b.dataset.i===i));
   $('acd').innerHTML=`<div class="acb ${x.ok?'ok':''}"><b>${x.ic} ${x.nm}</b><p>${x.q}</p>${x.ok?'<p>✓ 已達成</p>':`<div class="day"><span style="width:${x.v/x.mx*100}%"></span><b>${x.v} / ${x.mx}</b></div>${x.go==='map'?'<button class="btn hot wide" type="button" data-x="close">去闖關</button>':W?'':`<button class="btn wide" type="button" data-x="${x.go==='船長背包'?'bg':'gt'}" data-k="${{五行神殿:'temple',神獸試煉:'trial',我的小島:'mine'}[x.go]||''}">去${x.go}</button>`}`}</div>`;$('acd').scrollIntoView({block:'nearest'})}
 /* 好友的成就 */
-function FA(f){if(!PA)return;sheet(`<h3>${escT(f.a+' '+f.nm)}的成就</h3><p class="mor">讀取中…</p>`);const mk=$('shb').firstChild;PA.api({a:'cmach',fid:f.f}).then(j=>{if($('shb').firstChild!==mk||$('sheet').hidden)return;if(!j||!j.ok){closeS();toast(j&&j.err==='closed'?'這位船長沒有開放參觀':'暫時讀不到，請再試一次');return}
-  const st=stO(j.s);achS(0,{a:j.av||'🙂',nm:j.nick,n:j.s.length+1,st,sm:m=>{let v=0;for(let i=m*PQ+1;i<=m*PQ+PQ;i++)v+=st[i]||0;return v},ct:ctO(j.ct),d:j.ach})}).catch(()=>toast('網路不穩，請再試一次'))}
+function FA(f){if(!PA)return;const am=rd('aikb-ach',{}),old=am[f.f],show=(j,k)=>{const st=stO(j.s);achS(k,{f:f.f,a:j.av||'🙂',nm:j.nick,n:j.s.length+1,st,sm:m=>{let v=0;for(let i=m*PQ+1;i<=m*PQ+PQ;i++)v+=st[i]||0;return v},ct:ctO(j.ct),d:j.ach})};
+  if(old)show(old.j,0);else sheet(`<h3>${escT(f.a+' '+f.nm)}的成就</h3><p class="mor">讀取中…</p>`);
+  const mk=$('shb').firstChild,here=()=>!$('sheet').hidden&&(old?acW&&acW.f===f.f&&!!$('shb').querySelector('.act'):$('shb').firstChild===mk);
+  PA.api({a:'cmach',fid:f.f}).then(j=>{if(!j||!j.ok){if(j&&j.err==='closed'&&old){delete am[f.f];wr('aikb-ach',am)}if(here()&&(!old||j&&j.err==='closed')){closeS();toast(j&&j.err==='closed'?'這位船長沒有開放參觀':'暫時讀不到，請再試一次')}return}
+    achPut(f.f,j);if(here()&&(!old||JSON.stringify(old.j)!==JSON.stringify(j)))show(j,old?acK:0)}).catch(()=>{if(!old&&here())toast('網路不穩，請再試一次')})}
+/* 看過的成就存在手機（和背包共用），下次先顯示，最多留 12 位 */
+function achPut(f,j){const m=rd('aikb-ach',{});m[f]={t:Date.now(),j:{nick:j.nick,av:j.av,s:j.s,ct:j.ct,ach:j.ach}};Object.keys(m).sort((a,b)=>m[b].t-m[a].t).slice(12).forEach(k=>delete m[k]);wr('aikb-ach',m)}
 function joinS(k){
   const n=Object.keys(M.st).length,box=M.st[GN];
   sheet(`${box?`<div class="lkc">${chestBig}</div>`:''}<h3>${box?'取個暱稱，就能打開寶箱':k==='more'?`第 ${GN+1} 關起是船長專屬`:'加入當船長'}</h3><p>免費加入，取個暱稱就好。${n?`<b>已經過的 ${n} 關會幫你留著</b>，獎勵也會補給你。`:''}</p>
@@ -1486,11 +1491,12 @@ const joinGo=()=>{if(PA)PA.login(()=>window.cmSync());else location.href='../../
 /* 回到地圖並重畫 */
 function home(w){pv=0;$('win').hidden=true;walk=w||null;fogZ=w?w/10:-1;goN=0;camp=null;HS='';route()}
 /* ---------- 和後台同步：先在畫面上完成，再照順序送出；斷線會自己重送，不會重複扣或重複給 ---------- */
-let Q=[],qr=0,qt=0,own='';
+let Q=[],qr=0,qt=0,own='',pn=0;   /* pn：送出幾次動作；讀進度的途中如果有新動作，就不用那份舊進度 */
+const day=()=>new Date(Date.now()+288e5).toISOString().slice(0,10);   /* 台灣日期 */
 const qk=()=>'cadisle1q-'+own,ck=()=>'cadisle1c-'+own,nid=()=>'cm'+Date.now().toString(36)+Math.random().toString(36).slice(2,10).padEnd(8,'0');
-function push(o){Q.push(o);wr(qk(),{q:Q});run()}
-function adopt(c){M.st=stO(c.s);M.h=c.h;M.ct=ctO(c.ct);M.gp=c.gp||{};M.full=c.full;M.sent=c.sent}
-const save1=()=>wr(ck(),{c:{s:stS(M.st),h:M.h,gp:M.gp,full:M.full,sent:M.sent},ct:M.ct,fr:FR,fn:M.fn,ach:ME});
+function push(o){pn++;Q.push(o);wr(qk(),{q:Q});run()}
+function adopt(c){M.hd=day();M.st=stO(c.s);M.h=c.h;M.ct=ctO(c.ct);M.gp=c.gp||{};M.full=c.full;M.sent=c.sent}
+const save1=()=>wr(ck(),{d:M.hd,c:{s:stS(M.st),h:M.h,gp:M.gp,full:M.full,sent:M.sent},ct:M.ct,fr:FR,fn:M.fn,ach:ME});
 function paint(){hud();if($('map').hidden||walk)return;const c=curN();if(!inMap(c)&&c!==paint.c){setMap(mapOf(c));toNode(c)}else{drawMap();if(c!==paint.c)toNode(c)}paint.c=c;chips()}
 function run(){
   if(qr||!Q.length||!PA)return;const o=Q[0],w=own;qr=1;clearTimeout(qt);const again=ms=>{qr=0;qt=setTimeout(run,ms)};
@@ -1505,10 +1511,10 @@ function run(){
 addEventListener('online',()=>run());
 let ld=0;
 function load(){
-  if(M.guest||!PA||ld)return;if(Q.length)run();const w=own;ld=1;
-  PA.api({a:'cmst'}).then(j=>{ld=0;if(w!==own)return;if(!j||!j.ok){if(j&&j.err==='nocode')boot(1);else setTimeout(load,6000);return}
-    FR=j.fr.map(f=>({dn:f.l>=LVS.length,n:Math.min(f.l+1,LVS.length),a:f.a||'🙂',nm:f.n,f:f.f}));M.fn=j.fn;M.frp=j.frp;ME=j.ach;M.at=Date.now();if(!Q.length)adopt(j.cm);M.ready=1;save1();
-    if(LC.gst&&!j.cm.s&&!Q.length)carry();else{if(LC.gst&&j.cm.s){LC.gst='';keepM()}paint();if(!$('map').hidden)gemAsk()}}).catch(()=>{ld=0;if(w===own)setTimeout(load,5000)})}
+  if(M.guest||!PA||ld)return;if(Q.length)run();const w=own,n=pn;ld=1;
+  (PA.pre&&PA.pre()||PA.api({a:'cmst'})).then(j=>{ld=0;if(w!==own)return;if(!j||!j.ok){if(j&&j.err==='nocode')boot(1);else setTimeout(load,6000);return}
+    take(j,n===pn&&!Q.length);if(LC.gst&&!j.cm.s&&!Q.length)carry();else{if(LC.gst&&j.cm.s){LC.gst='';keepM()}paint();if(!$('map').hidden)gemAsk()}}).catch(()=>{ld=0;if(w===own)setTimeout(load,5000)})}
+function take(j,ok){FR=j.fr.map(f=>({dn:f.l>=LVS.length,n:Math.min(f.l+1,LVS.length),a:f.a||'🙂',nm:f.n,f:f.f}));M.fn=j.fn;M.frp=j.frp;ME=j.ach;M.at=Date.now();if(ok)adopt(j.cm);M.ready=1;save1()}
 /* 訪客玩過的關帶進帳號，獎勵補發一次 */
 function carry(){const g=LC.gst,w=own;PA.api({a:'cmjoin',s:g}).then(j=>{if(w!==own||!j||!j.ok)return;LC.gst='';keepM();adopt(j.cm);save1();const box=g.length>=GN;walk=box&&$('cel').hidden?GN:null;fogZ=walk?1:-1;
   const c=g.length-(box?1:0),go=()=>{home(walk);toast(`歡迎 ${capN(meN())}！${c?`補發 ${c} 關的獎勵`:''}`)};S.fan();if(box&&$('cel').hidden)chestS((c?[`前 ${c} 關的食材和建材`]:[]).concat(reward(GN,1,0)),go);else{walk=null;fogZ=-1;paint();toast(`前 ${g.length} 關的進度和獎勵都帶進來了`)}}).catch(()=>setTimeout(carry,6000))}
@@ -1517,7 +1523,11 @@ function gemAsk(){const n=Object.keys(M.gp)[0];if(!n||Q.length||walk||!$('cel').
 /* 打開這一頁、登島、換船長時跑一次 */
 function boot(){
   const u=me();clearTimeout(qt);Q=[];qr=0;ld=0;ME=null;FR=[];M={guest:u.code?0:1,st:{},h:h0(),ct:{},gp:{},full:0,sent:0,fn:0,frp:0,ready:0,at:0};own=u.code?u.fid||'me':'';
-  if(M.guest)M.st=stO(LC.gst);else{const c=rd(ck(),{});if(c.c){adopt({...c.c,ct:{}});M.ct=c.ct||{};FR=c.fr||[];M.fn=c.fn||0;ME=c.ach||null}Q=rd(qk(),{q:[]}).q}
+  if(M.guest)M.st=stO(LC.gst);else{const c=rd(ck(),{});
+    if(c.raw){take(c.raw,1);M.hd=c.d}else if(c.c){adopt({...c.c,ct:{}});M.hd=c.d;M.ct=c.ct||{};FR=c.fr||[];M.fn=c.fn||0;ME=c.ach||null}
+    /* 有存進度就直接能玩；隔天先照規則補上今天的 3 顆藍心，再等後台核對 */
+    if(c.raw||c.c){if(M.hd!==day()){const v=Math.min(MAX,M.h.n+FREE);M.h={...h0(),n:v,st:v,lf:M.h.n};M.sent=0;M.hd=day()}M.at=0;M.ready=LC.gst?0:1}
+    Q=rd(qk(),{q:[]}).q}
   seen.clear();home();if(!M.guest)load()}
 window.cmSync=()=>{const u=me();if((u.code?u.fid||'me':'')!==own){afterS=null;celStop();boot()}};
 /* 手機的返回鍵：有開東西先關掉；都沒有就回 0，讓大海那一頁關掉整座島 */
