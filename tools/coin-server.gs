@@ -1654,6 +1654,9 @@ function handle_(q) {
   if (a === 'twtop') return twTop_(q);
   if (a === 'twgt') return twGuest_();   // v239 訪客試打五行塔第 1 層：只出題（不用登島、不寫試算表）
   if (a === 'twcv') return twcVerify_(q);   // v191 查驗技能認證編號：只讀   // v149 五行塔週榜：只讀
+  if (a === 'cmst') return q.open ? cmOpen_() : cmState_(q);   // v307 CAD 闖關島
+  if (a === 'cmach') return cmFriend_(q);
+  if (a === 'cmcv') return cmVerify_(q);
   if (a === 'cwtop') return cwTop_(q);   // v97 能力試煉排行榜：只讀
   if (a === 'cwgt') return cwGuestPaper_(q);   // v116 旅人試考：出題（不用登島、不寫試算表）
   if (a === 'cwgs') return cwGuestSubmit_(q);   // v116 旅人試考：交卷（成績不上榜）
@@ -1731,6 +1734,7 @@ function handle_(q) {
     if (!r[C.fid]) r[C.fid] = newFid_(rows);
     resetDay_(r);
     questSync_(r);
+    var cmDrew = 0;   // v307 這次真的抽了一顆扭蛋（重送不算）
     var touched = {}; // 一起被改到的其他玩家（加好友、送禮、悄悄話）
     giftSweep_(rows, i, touched);   // v78：過期的神獸贈禮退回
     var me = profile_(r);
@@ -1807,7 +1811,7 @@ function handle_(q) {
           r[C.bal]=num_(r[C.bal])-GACHA_COST;
           var gr=gachaGive_(r,gIsle,'gacha',GACHA_COST);
           if (gUseB) gIsle.gb=num_(gIsle.gb)-1; else ga.n=num_(ga.n)+1;
-          res.gacha=gr;
+          res.gacha=gr; cmDrew=1;
           ga.receipts.push({id:gid,result:gr,t:Date.now()});if(ga.receipts.length>50)ga.receipts=ga.receipts.slice(-50);
         }
       }
@@ -1931,6 +1935,8 @@ function handle_(q) {
       if (!kp||!isBeast_(kp.k)) return {ok:false,err:'bad',p:me};
       var kl=twLost_(kI,kp.k); kI.pets.splice(kx,1); colPut_(kI,kp.k,ivOf_(kp),kp.aff,kp); twKeep_(kI,kp.k,kl);
       r[C.isle]=JSON.stringify(kI); res.bstash={k:kp.k,name:ANIMALS[kp.k].name}; res.island=islePub_(r,true);
+    } else if (/^cm(go|end|gem|send|fr|join)$/.test(a)) {   // v307 CAD 闖關島
+      var cmE = cmAct_(a, q, rows, r, res); if (cmE) return { ok: false, err: cmE, p: me, cm: cmPub_(r, isleOf_(r)) };
     } else if (a === 'login' || a === 'me') {
       // 只回傳資料
     } else if (a === 'daily') {
@@ -2738,6 +2744,7 @@ function handle_(q) {
       try { var PG = guardsGet_(), pgn = Date.now(); if (Object.keys(PG).some(function (k) { return PG[k] && num_(PG[k].e) <= pgn; })) { guardSweep_(PG, rows, touched, pgn); guardsPut_(PG); }
         gpendV = guardPend_(isleOf_(r), PG, String(r[C.code]).toUpperCase(), pgn); } catch (e) {}
     }
+    try { cmTail_(r, a, q, res, cmDrew); if (/^cm/.test(a)) res.cm = cmPub_(r, isleOf_(r)); } catch (e) { console.error('cmTail', e && e.message); }   // v307 藍心
     if (res.add) { r[C.bal] = num_(r[C.bal]) + res.add; r[C.earned] = num_(r[C.earned]) + res.add; }
     if (!num_(q.idle)) r[C.seen] = new Date();   // v66：網頁閒置時的自動同步（idle=1）不算在線，有實際操作才算
     sh.getRange(i + 2, 1, 1, P_HEAD.length).setValues([r]);
@@ -2847,6 +2854,149 @@ function topLists_() {
   try { cache.put('top8', JSON.stringify(out), TOP_TTL); } catch (e) {}
   return out;
 }
+/* ---------- v307 CAD 闖關島：進度、藍心、獎勵、證明都由後台記；答題在網頁上進行，所以每關給得少 ---------- */
+var CM_LV = 50, CM_PQ = 50, CM_MAX = 10, CM_FREE = 3, CM_GUEST = 10;
+var CM_SRC = { ga: 3, tw: 2, tr: 2, cw: 3, gc: 1, fr: 1 };   // 藍心來源一天最多幾顆：採集、五行塔、試煉、指令百科、扭蛋、好友
+var CM_GA = [5, 10, 15], CM_GACHA_P = 0.3, CM_GAP = 150000, CM_GATHER = { gather: 1, chopwood: 1, harvest: 1, pick: 1, fish: 1 };
+var CM_FOOD = ['fruit', 'carrot', 'tomato', 'cabbage', 'corn', 'pumpkin'], CM_MAT = ['wood', 'stone', 'iron'];
+var CM_RWD = { food: [2, 2, 3, 3, 4, 4], mat: [3, 3, 4, 4, 5, 5], coin: [3, 3, 4, 4, 5, 5], dia: [1, 1, 2, 2, 3, 3], bdia: [3, 4, 5, 6, 8, 10], gem: [[2, 1], [2, 2], [3, 1], [3, 2], [4, 1], [5, 1]] };
+var CM_DF = ['入門', '基礎', '進階', '熟練', '專業', '大師'];
+/* o.cm：s＝每關的星星（"3213…"，長度就是過了幾關）、h＝今天的藍心（n 現在幾顆、st 今天一開始幾顆、got 今天又拿幾顆、s 各來源）、tk＝正在挑戰的那一關、rc＝最近的結算（重送用）、ct＝證明日期、gp＝還沒選屬性的寶石、cmsd＝哪天送過好友、fd＝收過哪天的好友藍心 */
+function cmOf_(o) {
+  var c = o.cm && typeof o.cm === 'object' && !Array.isArray(o.cm) ? o.cm : { s: '' }, d = day_(), h = c.h && typeof c.h === 'object' ? c.h : null;
+  c.s = /^[1-3]+$/.test(String(c.s || '')) ? String(c.s) : '';
+  if (!h || h.d !== d) { var lf = h ? Math.min(CM_MAX, num_(h.n)) : 0, st = Math.min(CM_MAX, lf + CM_FREE); c.h = { d: d, n: st, st: st, lf: lf, got: 0, on: 0, ga: 0, gw: 0, gn: 0, f0: num_((o.tw || {}).fl), s: {} }; }
+  c.rc = Array.isArray(c.rc) ? c.rc.slice(-6) : []; c.ct = c.ct && typeof c.ct === 'object' ? c.ct : {}; c.gp = c.gp && typeof c.gp === 'object' ? c.gp : {};
+  o.cm = c; return c;
+}
+function cmRoom_(h) { return Math.max(0, CM_MAX - num_(h.st) - num_(h.got)); }   // 今天還能拿幾顆：用掉不會補額度
+function cmTo_(c, k, t) {   // 把某個來源補到今天第 t 顆，回傳實際拿到幾顆
+  var h = c.h, w = Math.min(CM_SRC[k], t) - num_(h.s[k]); if (w <= 0) return 0;
+  h.s[k] = num_(h.s[k]) + w; var g = Math.min(w, cmRoom_(h)); h.got = num_(h.got) + g; h.n = num_(h.n) + g; return g;
+}
+function cmQAll_(r, o) { return !!o.q && o.q.d === day_() && Array.isArray(o.q.ids) && o.q.ids.length > 0 && o.q.ids.every(function (id) { return o.q.done.indexOf(id) >= 0 || (QUESTS[id] && QUESTS[id].chk(r, o)); }); }
+/* 每個寫入動作的最後跑一次：累計在線時間（兩次操作間隔 2 分半內才算），看這個動作有沒有賺到藍心 */
+function cmTail_(r, a, q, res, drew) {
+  if (num_(q.idle)) return;
+  var o = isleOf_(r), c = cmOf_(o), h = c.h, now = Date.now(), g = 0, k = '', add = function (x, t) { var v = cmTo_(c, x, t); if (v) { g += v; k = x; } };
+  var gap = now - num_(h.la); if (num_(h.la) && gap > 0 && gap <= CM_GAP) h.on = num_(h.on) + gap; h.la = now;
+  if (CM_GATHER[a]) {
+    h.ga = num_(h.ga) + 1; var had = num_(h.s.ga);
+    if (had < 3 && h.on >= CM_GA[had] * 60000 && h.ga >= CM_GA[had]) { h.gw = num_(h.gw) + 1; if (h.gw >= 5 || Math.random() < 0.34) { h.gw = 0; add('ga', had + 1); } }
+  }
+  if (a === 'twgo' || a === 'twq' || a === 'twa') { var up = num_((o.tw || {}).fl) - num_(h.f0); if (num_(h.f0) < TW_FLOORS) add('tw', up >= 5 ? 2 : 1); }
+  if (a === 'trial' && res.trial) add('tr', num_(btOf_(o).st) >= BT_SHARD_DAY ? 2 : 1);
+  if (a === 'gsubmit' && res.gres && res.gres.is === 'cmdwiki') { var cs = num_(res.gres.score); if (cs >= CW_PASS) add('cw', cs >= 20 ? 3 : 2); }
+  if (drew) { h.gn = num_(h.gn) + 1; if (!num_(h.s.gc) && Math.random() < CM_GACHA_P) add('gc', 1); }
+  if (num_(h.f0) >= TW_FLOORS && num_(h.s.tw) < 2 && cmQAll_(r, o)) add('tw', 2);   // 五行塔全破的船長：三個今日任務都完成就補 2 顆
+  if (g) res.cmh = { n: g, k: k, h: h.n };
+  r[C.isle] = JSON.stringify(o);
+}
+/* 好友送的藍心：好友只記「今天送過」，收的人自己領（一天最多 1 顆，昨天送的還能領） */
+function cmFrDay_(rows, r, c) {
+  var y = day_(-1), best = 0; if (num_(c.h.s.fr) || !cmRoom_(c.h)) return 0;
+  list_(r[C.friends]).forEach(function (f) { var j = findFid_(rows, f); if (j < 0) return; var m = String(rows[j][C.isle] || '').match(/"cmsd":(\d{8})/), d = m ? Number(m[1]) : 0; if (d >= y && d > num_(c.fd) && d > best) best = d; });
+  return best;
+}
+/* 每關固定的獎勵種類：用海島編號算出來，網頁也算得到，過關當下就能顯示 */
+function cmRw_(fid, n) { var h = hash_('cmr|' + fid + '|' + n); return { f: CM_FOOD[h % 6], m: CM_MAT[(h >>> 8) % 3] }; }
+function cmPay_(r, o, c, n, first, three, res) {
+  var d = Math.floor((n - 1) / CM_PQ), w = cmRw_(String(r[C.fid] || ''), n), gl = [];
+  var dia = function (v) { r[C.dia] = num_(r[C.dia]) + v; r[C.tdia] = num_(r[C.tdia]) + v; gl.push({ k: 'dia', n: v }); };
+  if (first) {
+    if (n % CM_PQ === 0) { dia(CM_RWD.bdia[d]); c.gp[n] = 1; }
+    else if (n % 10 === 0) { res.add = num_(res.add) + CM_RWD.coin[d]; gl.push({ k: 'coin', n: CM_RWD.coin[d] }); dia(CM_RWD.dia[d]); }
+    else { var fn = CM_RWD.food[d]; if (w.f === 'fruit') r[C.fruit] = num_(r[C.fruit]) + fn; else o.veg[w.f] = num_(o.veg[w.f]) + fn; gl.push({ k: w.f, n: fn }); }
+  }
+  if (three && n % 10) { r[BAG_COL[w.m]] = num_(r[BAG_COL[w.m]]) + CM_RWD.mat[d]; gl.push({ k: w.m, n: CM_RWD.mat[d], s3: 1 }); }
+  return gl;
+}
+function cmcId_(code, lv) { var h = hash_('cmc|' + String(code).toUpperCase() + '|' + lv).toString(36).toUpperCase(); while (h.length < 5) h = '0' + h; return 'CM' + lv + '-' + h.slice(-5); }
+function cmCt_(c, code) { var m = {}; Object.keys(c.ct).forEach(function (k) { m[k] = { t: num_(c.ct[k]), no: cmcId_(code, (Number(k) + 1) * CM_PQ) }; }); return m; }
+function cmAch_(r, o) {   // 我的成就：都從現有紀錄算出來，不另外存
+  var f = function (k) { return num_((o.fac[k] || {}).lv); }, dl = function (k) { return num_(o.dl[k]) || (o.deco.indexOf(k) >= 0 ? 1 : 0); };
+  return { tw: Math.max(num_((o.tw || {}).top), num_((o.tw || {}).fl)), pet: ['tiger', 'qilin', 'dragon', 'phoenix', 'tortoise'].map(function (k) { return ['n', 'aw', 'sh', 'top'].map(function (v) { return o.cx[k + '.' + v] ? 1 : 0; }); }),
+    bd: [num_(o.h), o.fields, o.trees.length, dl('fountain'), dl('tower'), o.xl, o.tl, f('lumber'), f('quarry'), f('forge'), f('depot'), f('kitchen'), f('fish'), f('studio')], fr: list_(r[C.friends]).length };
+}
+function cmPub_(r, o) {
+  var c = cmOf_(o), h = c.h;
+  return { s: c.s, lv: CM_LV, gp: c.gp, ct: cmCt_(c, r[C.code]), gs: c.gs ? 1 : 0, full: num_(h.f0) >= TW_FLOORS ? 1 : 0, sent: num_(c.cmsd) === day_() ? 1 : 0,
+    h: { n: h.n, st: h.st, lf: h.lf, got: h.got, on: Math.floor(num_(h.on) / 60000), ga: num_(h.ga), gn: num_(h.gn), s: h.s } };
+}
+function cmState_(q) {   // 打開地圖：只讀、不排隊等鎖
+  var rows = rows_(players_()), i = find_(rows, q.code); if (i < 0) return { ok: false, err: 'nocode' };
+  var r = rows[i], o = isleOf_(r), c = cmOf_(o), pub = cmPub_(r, o);
+  var fl = list_(r[C.friends]).map(function (f) { var j = findFid_(rows, f); if (j < 0) return null; var m = String(rows[j][C.isle] || '').match(/"cm":\{"s":"([1-3]+)"/); return m ? { f: f, n: plain_(rows[j][C.nick]), a: plain_(rows[j][C.av]), l: m[1].length } : null; }).filter(Boolean);
+  return { ok: true, cm: pub, fr: fl, fn: list_(r[C.friends]).length, frp: cmFrDay_(rows, r, c) ? 1 : 0, ach: cmAch_(r, o) };
+}
+function cmFriend_(q) {   // 看別人的成就：跟參觀小島同一套規則（好友，或開放參觀的船長）
+  var rows = rows_(players_()), i = find_(rows, q.code); if (i < 0) return { ok: false, err: 'nocode' };
+  var j = findFid_(rows, q.fid); if (j < 0) return { ok: false, err: 'nofid' };
+  var x = rows[j]; if (x[C.open] === '否' && j !== i && list_(rows[i][C.friends]).indexOf(String(x[C.fid])) < 0) return { ok: false, err: 'closed' };
+  var o = isleOf_(x), c = cmOf_(o); return { ok: true, nick: plain_(x[C.nick]), av: plain_(x[C.av]), s: c.s, ct: cmCt_(c, x[C.code]), ach: cmAch_(x, o) };
+}
+function cmVerify_(q) {   // 查驗闖關證明：只回暱稱、頭像、星星、日期
+  var id = String(q.id || '').toUpperCase().replace(/\s+/g, ''), m = id.match(/^CM(50|100|150|200|250|300)-([0-9A-Z]{5})$/); if (!m) return { ok: true, found: false, bad: 1 };
+  var ck = 'cmcv:' + id, hit = cget_(ck); if (hit) return hit;
+  var lv = num_(m[1]), k = lv / CM_PQ - 1, res = { ok: true, found: false, id: id };
+  rows_(players_()).some(function (r) {
+    if (!r[C.code] || cmcId_(r[C.code], lv) !== id) return false;
+    var c = cmOf_(isleOf_(r)), st = 0; if (c.ct[k]) { c.s.substr(k * CM_PQ, CM_PQ).split('').forEach(function (z) { st += num_(z); }); res = { ok: true, found: true, id: id, lv: lv, name: CM_DF[k], nick: plain_(r[C.nick]), av: plain_(r[C.av]), t: num_(c.ct[k]), st: st }; }
+    return true;
+  });
+  cput_(ck, res, res.found ? 21600 : 600); return res;
+}
+/* 新小島公告：網頁上線後由站方打開一次，只會貼一則 */
+function cmOpen_() {
+  var props = PropertiesService.getScriptProperties(); if (props.getProperty('annCm1')) return { ok: true, done: 1 };
+  var lock = LockService.getScriptLock(); if (!lock.tryLock(LOCK_WAIT)) return { ok: false, err: 'busy' };
+  try {
+    if (props.getProperty('annCm1')) return { ok: true, done: 1 };
+    var sh = sheet_('公告', A_HEAD), n = sh.getLastRow() - 1, id = (n > 0 ? num_(sh.getRange(n + 1, 1).getValue()) : 0) + 1;
+    sh.appendRow([id, new Date(), '新小島誕生：CAD 闖關島', '🆕 新小島誕生：CAD 闖關島！座標尋寶、畫圖、找碴，50 關等你挑戰。每 10 關打小魔王拿寶箱，打贏第 50 關大魔王，還有闖關證明。訪客也能免費玩前 10 關！', '蘋果爸', '', '']);
+    props.setProperty('annCm1', String(Date.now())); CacheService.getScriptCache().remove('anns'); return { ok: true, id: id };
+  } finally { lock.releaseLock(); }
+}
+/* 闖關島的寫入動作：開始、結算、選寶石、送藍心、收藍心、訪客加入帶進度 */
+function cmAct_(a, q, rows, r, res) {
+  var o = isleOf_(r), c = cmOf_(o), h = c.h, now = Date.now(), id = String(q.id || ''), n = Math.floor(num_(q.n)), okId = /^[A-Za-z0-9_-]{12,80}$/.test(id);
+  if (a === 'cmgo') {
+    if (!okId || n < 1 || n > CM_LV) return 'bad';
+    if (!(c.tk && c.tk.id === id) && !c.rc.some(function (x) { return x.id === id; })) {
+      if (n > c.s.length + 1) return 'cmorder';
+      if (n === c.s.length + 1) { if (num_(h.n) < 1) return 'cmheart'; h.n--; }   // 新關卡：過不過都扣 1 顆；重玩過關的不扣
+      var at = num_(q.at); c.tk = { id: id, n: n, t: at > now - 3600000 && at <= now ? at : now };
+    }
+  } else if (a === 'cmend') {
+    var old = c.rc.filter(function (x) { return x.id === id; })[0];
+    if (old) res.cmr = old.r;
+    else {
+      if (!okId || !c.tk || c.tk.id !== id || c.tk.n !== n) return 'cmtk';
+      var rr = { n: n, ok: 0, got: [] };
+      if (num_(q.ok)) {
+        if (now - c.tk.t < (n % CM_PQ === 0 ? 20000 : n % 10 === 0 ? 8000 : 3000)) return 'cmfast';
+        var st = Math.max(1, Math.min(3, Math.floor(num_(q.s)))), was = num_(c.s.charAt(n - 1)), first = n === c.s.length + 1;
+        if (!was && !first) return 'cmorder';
+        rr.ok = 1; rr.s = st; rr.first = first ? 1 : 0; rr.got = cmPay_(r, o, c, n, first, st === 3 && was < 3, res);
+        c.s = c.s.slice(0, n - 1) + Math.max(st, was) + c.s.slice(n);
+        if (first && n % CM_PQ === 0) c.ct[n / CM_PQ - 1] = now;
+        if (first && n % 10 === 0) sheet_('小島紀錄', L_HEAD).appendRow([new Date(), r[C.nick], r[C.code], 'CAD 闖關', '打贏第 ' + n + ' 關魔王']);
+      }
+      c.tk = null; c.rc.push({ id: id, r: rr }); res.cmr = rr;
+    }
+  } else if (a === 'cmgem') {
+    var el = String(q.el || ''); if (EL_KEYS.indexOf(el) < 0) return 'bad'; if (!c.gp[n]) return 'got';
+    var gm = CM_RWD.gem[Math.floor((n - 1) / CM_PQ)]; gemAdd_(o, el, gm[0], gm[1]); delete c.gp[n]; res.got = { k: 'gem', el: el, lv: gm[0], n: gm[1] };
+  } else if (a === 'cmsend') {
+    if (!list_(r[C.friends]).length) return 'nofid'; c.cmsd = day_();
+  } else if (a === 'cmfr') {
+    var fd = cmFrDay_(rows, r, c); if (fd) { c.fd = fd; res.cmh = { n: cmTo_(c, 'fr', 1), k: 'fr', h: h.n }; }
+  } else if (a === 'cmjoin') {   // 訪客玩過的前 10 關帶進帳號，獎勵補發一次（只有還沒過任何一關的船長可以帶）
+    var gs = String(q.s || ''); if (!/^[1-3]{1,10}$/.test(gs)) return 'bad';
+    if (!c.gs && !c.s) { var all = []; for (var i = 1; i <= gs.length; i++) all = all.concat(cmPay_(r, o, c, i, true, gs.charAt(i - 1) === '3', res)); c.s = gs; c.gs = 1; res.cmr = { join: gs.length, got: all }; }
+  } else return 'bad';
+  r[C.isle] = JSON.stringify(o); return '';
+}
 /* v191 查驗技能認證：輸入編號，找出是哪位船長（只回暱稱、頭像、層數、取得日期，不回傳登島碼）；結果快取 6 小時 */
 function twcVerify_(q) {
   var id = String(q.id || '').toUpperCase().replace(/\s+/g, ''), m = id.match(/^TW(30|50|80|90|100)-([0-9A-Z]{5})$/);

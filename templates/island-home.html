@@ -234,7 +234,7 @@ html.night .mi-dock{filter:brightness(.72)}
   background:linear-gradient(180deg,rgba(8,66,88,.985),rgba(3,38,54,.99));border-left:1px solid var(--line);box-shadow:-30px 0 80px rgba(0,0,0,.6);
   transform:translateX(104%);transition:transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s linear .5s;visibility:hidden}
 .panel.open{transform:none;visibility:visible;transition-delay:0s}
-body.bq-full #bqF{position:fixed!important;left:0;top:0;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none;z-index:2147483000;border:0;border-radius:0;margin:0}body.bq-full .panel{z-index:2147482000}
+#cmF{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:5000;border:0;background:#4fc0dc}body.bq-full #bqF{position:fixed!important;left:0;top:0;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none;z-index:2147483000;border:0;border-radius:0;margin:0}body.bq-full .panel{z-index:2147482000}
 .p-top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 0 22px;padding-top:calc(12px + env(safe-area-inset-top));font-size:12.5px;color:var(--dim);letter-spacing:.08em;font-weight:700}
 .p-close{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;font-size:22px;line-height:1}
 .p-close:hover{background:rgba(255,255,255,.14)}
@@ -2319,6 +2319,7 @@ LINK_SPOTS.forEach(function(L,k){L.k='link';L.n=k});
   for(var k=N-1;k>=0;k--){var at=Math.min(SP.length,4+Math.round((k+.5)*(B-4)/N));SP.splice(at,0,LINK_SPOTS[k])}
 })();
 SP.push({k:'banqi',e:'♟️',name:'暗棋島',sub:'海島暗棋・贏扭蛋次數',c:'#f59e0b',g:['#fcd34d','#92400e'],dc:['🀄','♟️','✨']});   /* v172 暗棋島：AutoCAD 暗棋 v2.3.1 的網頁版，放在最後一格，其他島位置不變 */
+SP.push({k:'cad',e:'🗺️',name:'CAD 闖關島',sub:'座標・畫圖・找碴・打魔王',c:'#22d3ee',g:['#a5f3fc','#0e7490'],st:{land:'#7ed66a',deep:'#3f8f3c',tree:'#1f6b34',leaf:'#b8f08a',n:5,glow:'#ffd84a'},dc:['⭐','💙','🎁']});   /* v307 CAD 闖關島：加在最後，其他島的位置不變 */
 SP.forEach(function(s,i){s.si=i});
 function pad(n){return (n<10?'0':'')+n}
 var ISLE_OF={};ISLES.forEach(function(s,i){s.rows.forEach(function(r){ISLE_OF[r]=i})});
@@ -2611,6 +2612,24 @@ function mailbox(x,y){
     '<path d="M'+(x+7)+' '+(y-24)+'v-6l5 2-5 2" fill="#ffd166" stroke="#7a4a00" stroke-width=".5"/>';
 }
 /* v119 天空之島底座：倒錐形岩石、垂掛水晶、側邊小瀑布、兩側雲朵 */
+/* v307 CAD 闖關島：攤開的藍圖、一格一格的關卡路、鉛筆、三角板、寶箱和旗子（2.5D） */
+function cadProps(I){
+  var g='<path d="M22 31L70 9l48 22-48 23z" fill="#0a3f58" opacity=".28" transform="translate(0 5)"/><path d="M22 30v3l48 23v-3z" fill="#b9d3dc"/><path d="M118 30v3L70 56v-3z" fill="#8fb2c0"/><path d="M22 30L70 8l48 22-48 23z" fill="#fff"/><path d="M27 30L70 10.500l43 19.500-43 20.500z" fill="#1769a0"/>';
+  for(var k=1;k<6;k++){var t=k/6;g+='<path d="M'+(27+43*t)+' '+(30-19.5*t)+'l43 19.5M'+(27+43*t)+' '+(30+20.5*t)+'l43 -20" stroke="#7fd0f2" stroke-width=".5" opacity=".6"/>'}
+  g+='<path d="M70 17l19 8.700-19 9-19-9z" fill="none" stroke="#fff" stroke-width="1.300"/><path d="M60 26l19 8.700M80 21l-19 9" stroke="#fff" stroke-width=".8"/><path d="M45 30l19 9M45 28.500v3M64 37.500v3" stroke="#ffd84a" stroke-width="1"/>';
+  I.push({y:30,h:g});
+  /* 關卡路：過了的是金色，下一關是紅色 */
+  var P=[[30,60],[43,66],[57,69],[71,68],[85,65],[98,60]];
+  I.push({y:58,h:'<path d="M30 60C43 68 57 71 71 69S92 64 98 59" fill="none" stroke="#7a4a22" stroke-width="5" stroke-linecap="round"/><path d="M30 59.500C43 67.500 57 70.500 71 68.500S92 63.500 98 58.500" fill="none" stroke="#e0a45c" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 1.500"/>'});
+  P.forEach(function(q,i){var on=i<4,a=on?['#ffd84a','#c97a0a']:i===4?['#ff7a4d','#a82a10']:['#7cc7f0','#1f6f9f'];I.push({y:q[1]+1,h:'<ellipse cx="'+q[0]+'" cy="'+(q[1]+1.8)+'" rx="5.400" ry="3.400" fill="'+a[1]+'"/><ellipse cx="'+q[0]+'" cy="'+q[1]+'" rx="5.400" ry="3.400" fill="'+a[0]+'" stroke="#fff" stroke-width=".8"/>'+(on?'<path d="M'+q[0]+' '+(q[1]-2.2)+'l.8 1.400 1.700.2-1.200 1 .3 1.600-1.600-.7-1.600.7.300-1.600-1.200-1 1.700-.2z" fill="#fff"/>':'')})});
+  /* 直立的鉛筆 */
+  I.push({y:46,h:'<ellipse cx="112" cy="46" rx="8" ry="3" fill="#0a3a1e" opacity=".3"/><path d="M107 13h4v28l1 4-5-4z" fill="#ffc933"/><path d="M111 13h5v28l-4 4-1-4z" fill="#e39a12"/><path d="M107 41l5 5 4-5z" fill="#f6dcb4"/><path d="M110.500 44.500l1.500 1.500 1.200-1.500z" fill="#26343d"/><path d="M107 9h9v4h-9z" fill="#c9d6dc"/><path d="M107 5.500c0-3 9-3 9 0V9h-9z" fill="#ff6b57"/>'});
+  /* 三角板 */
+  I.push({y:47,h:'<path d="M20 47V20l25 27z" fill="#7be3f5" fill-opacity=".82" stroke="#0e7490" stroke-width="1"/><path d="M25 42V32l10 10z" fill="#1c6f3a" fill-opacity=".55" stroke="#0e7490" stroke-width=".7"/><path d="M20 47v2.500h27L45 47z" fill="#0e7490"/><path d="M20 26h2M20 30h3M20 34h2M20 38h3M20 42h2" stroke="#0e7490" stroke-width=".7"/>'});
+  /* 終點寶箱和旗子 */
+  I.push({y:57,h:'<path d="M108 50h14v8h-14z" fill="#a4571f"/><path d="M108 50c0-7 14-7 14 0z" fill="#c9742e"/><path d="M108 49.500h14v1.600h-14zM110 45.500h1.600V58H110zM118.500 45.500h1.600V58h-1.600z" fill="#ffc93d"/><rect x="113.500" y="49" width="3" height="3.600" rx=".6" fill="#fff0b8" stroke="#8a4b12" stroke-width=".3"/>'});
+  I.push({y:56,h:'<path d="M104 58V36" stroke="#5a2f14" stroke-width="1.300"/><path d="M104 36l11 3.500-11 4z" fill="#ff4d3d"/><circle cx="104" cy="35.500" r="1.300" fill="#ffd84a"/>'});
+}
 function skyBase(){return '<defs><linearGradient id="cwRock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a7650"/><stop offset=".55" stop-color="#6b4a2c"/><stop offset="1" stop-color="#3b2716"/></linearGradient><linearGradient id="cwFall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0f2fe"/><stop offset="1" stop-color="#e0f2fe" stop-opacity="0"/></linearGradient></defs>'+
   '<path d="M10 58C14 76 32 90 48 98C58 108 66 122 72 130C78 120 88 106 100 96C116 86 128 74 130 58Z" fill="url(#cwRock)" stroke="#2b1c0f" stroke-width=".8"/>'+
   '<path d="M20 72Q48 80 72 78T122 70M34 88Q58 94 74 92T108 86M50 102Q64 106 76 104T96 100" fill="none" stroke="#3b2716" stroke-width="1" opacity=".55"/>'+
@@ -2648,6 +2667,7 @@ function isleSVG(s){
   if(s.k==='shop')shopProps(I);
   if(s.k==='trial')trialProps(I);
   if(s.k==='temple')templeProps(I);
+  if(s.k==='cad')cadProps(I);
   if(s.k==='link'){I.push({y:40,h:bigFlag(18,40,s.c)});I.push({y:44,h:isoHut(112,44,8,s.c)})}
   if(s.k==='mine'){I.push({y:40,h:isoHut(100,40,9,'#e76f51')});I.push({y:44,h:isoHut(40,44,7,'#2a9d8f')});I.push({y:50,h:'<rect x="60" y="46" width="22" height="8" rx="2" fill="#7a4a22"/><path d="M63 48v4M68 48v4M73 48v4M78 48v4" stroke="#4ade80" stroke-width="2"/>'})}
   if(s.k==='pets'){I.push({y:42,h:isoHut(98,42,9,'#fb7185')});I.push({y:46,h:'<path d="M38 46c-4-6 4-10 7-5 3-5 11-1 7 5l-7 6z" fill="#f43f5e" stroke="#9f1239" stroke-width=".7"/>'})}
@@ -2665,13 +2685,13 @@ function islandHTML(s){
   return '<span class="isle">'+isleSVG(s)+
     (s.k==='home'?'<span class="mini-orbit"><span class="tav"></span>'+ringHTML(false)+'</span>':'')+
     '<span class="dc dc1">'+s.dc[0]+'</span><span class="dc dc2">'+s.dc[1]+'</span><span class="dc dc3">'+s.dc[2]+'</span>'+
-    '<span class="ico">'+(s.major?majorIcon(s):s.k==='search'?oracleIcon():s.k==='trial'||s.k==='temple'?'':s.e)+'</span>'+resHTML(s)+'</span>'+(s.k==='cmdwiki'||s.k==='trial'||s.k==='temple'?'<span class="cwsh" aria-hidden="true"></span>':'');
+    '<span class="ico">'+(s.major?majorIcon(s):s.k==='search'?oracleIcon():s.k==='trial'||s.k==='temple'||s.k==='cad'?'':s.e)+'</span>'+resHTML(s)+'</span>'+(s.k==='cmdwiki'||s.k==='trial'||s.k==='temple'?'<span class="cwsh" aria-hidden="true"></span>':'');
 }
 SP.forEach(function(s,i){
   var b=document.createElement('button');b.type='button';
   var isl=s.k==='isle',frm=s.k==='forum',num=isl||frm;
   var cnt=isl?'💬 AI 問答・'+s.rows.length+' 則':frm?'📖 '+s.total+' 篇教學・'+(s.subs.length+1)+' 間小屋':s.k==='search'?'🔍 搜尋文章・🃏 抽塔羅牌':s.sub;
-  s.base=frm?220+9*Math.min(s.subs.length+1,10):isl?205:s.k==='home'?255:s.k==='search'?285:s.k==='res'?170:s.k==='msg'?215:s.k==='game'?225:s.k==='mine'?230:s.k==='pets'?320:s.k==='shop'||s.k==='link'||s.k==='trial'||s.k==='temple'||s.k==='cmdwiki'?340:235;   /* v90 指令百科島跟神獸試煉島一樣大；v116 指令百科島再大 25%、金色光環；v141 改回跟神獸試煉島一樣大（光環保留） */
+  s.base=frm?220+9*Math.min(s.subs.length+1,10):isl?205:s.k==='home'?255:s.k==='search'?285:s.k==='res'?170:s.k==='msg'?215:s.k==='game'?225:s.k==='mine'?230:s.k==='pets'?320:s.k==='shop'||s.k==='link'||s.k==='trial'||s.k==='temple'||s.k==='cad'||s.k==='cmdwiki'?340:235;   /* v90 指令百科島跟神獸試煉島一樣大；v116 指令百科島再大 25%、金色光環；v141 改回跟神獸試煉島一樣大（光環保留） */
   if(s.major)s.base=Math.round(s.base*1.4);
   if(s.member){var ref=FORUM.find(function(x){return x.id==='courses'});s.base=ref?Math.round((220+9*Math.min(ref.subs.length+1,10))*1.4):320;}
   b.className='spot'+(num?'':' sp')+(s.k==='home'?' home':'')+(s.k==='search'?' oracle':'')+(isl?' qai':'')+(frm?' fi':'')+(s.major?' major':'')+(s.k==='cmdwiki'?' cwk':'')+(s.k==='cmdwiki'||s.k==='trial'||s.k==='temple'?' sky':'');   /* v119 空中島：指令百科島、神獸試煉島 */
@@ -2742,6 +2762,10 @@ function layout(){
   ['memberb','sponsora'].forEach(function(id,k){var i=SP.findIndex(function(s){return s.id===id}),j=5+k;if(i>=0&&cells[j]){var temp=cells[i];cells[i]=cells[j];cells[j]=temp}});
   /* v120 指令百科島放在蘋果爸小島（第 0 格）正上方那一格：跟原本在那一格的島交換 */
   (function(){var i=SP.findIndex(function(s){return s.k==='cmdwiki'}),c0=cells[0],j=cells.findIndex(function(c){return c[0]===c0[0]&&c[1]===c0[1]-1});if(i>=0&&j>=0&&i!==j){var temp=cells[i];cells[i]=cells[j];cells[j]=temp}})();
+  /* v307 CAD 闖關島放在神獸試煉島旁邊：只跟旁邊的一座小資源島（或問答島）交換 */
+  (function(){var i=SP.findIndex(function(s){return s.k==='cad'}),t=cells[SP.findIndex(function(s){return s.k==='trial'})];if(i<0||!t)return;var best=-1,bd=9;
+    cells.forEach(function(c,j){var d=Math.abs(c[0]-t[0])+Math.abs(c[1]-t[1])*1.1,s=SP[j];if(j===i||!d||d>2.2||Math.abs(c[0]-t[0])>1||(s&&!/^(isle|res)$/.test(s.k)))return;if(c[0]>t[0])d-=.1;if(d<bd){bd=d;best=j}});
+    if(best>=0){var x=cells[i];cells[i]=cells[best];cells[best]=x}})();
   SP.forEach(function(s,i){var c=cells[i],jx=(rnd(i,5)-.5)*.3,jy=(rnd(i,6)-.5)*.26;s.x=Math.round(pad+(c[0]+.5+jx)*cw);s.y=Math.round(pad+(c[1]+.5+jy)*ch)});
   (function(){var w=SP.find(function(s){return s.k==='cmdwiki'}),h=SP[0];if(w&&h&&w.y<h.y)w.x=h.x})();   /* v120 指令百科島對齊蘋果爸小島正上方 */
   /* 同一排的兩座島靠太近（主島放大後燈塔、光圈會疊到旁邊的島）就左右推開，主島不動、兩座一般島各讓一半，多跑幾輪讓旁邊的島也順著讓開 */
@@ -3168,7 +3192,7 @@ function route(){
   if((m=h.match(/^qa-(\d+)$/))&&ISLES[+m[1]]){openPanel('isle',+m[1]);placeBoat(ISLES[+m[1]].si,true)}
   else if(h==='tarot'){openPanel('search',1);placeBoat(spotIdx('search'),true)}
   else if(h==='game-2'){openPanel('game',1);placeBoat(GAME_SPOTS[1].si,true)}
-  else if(h==='home'||h==='castle'||h==='search'||h==='dock'||h==='msg'||h==='game'||h==='mine'||h==='pets'||h==='shop'||h==='slot'||h==='rps'||h==='gacha'||h==='banqi'||h==='trial'||h==='temple'||h==='cmdwiki'){openPanel(h);placeBoat(spotIdx(h),true)}
+  else if(h==='home'||h==='castle'||h==='search'||h==='dock'||h==='msg'||h==='game'||h==='mine'||h==='pets'||h==='shop'||h==='slot'||h==='rps'||h==='gacha'||h==='banqi'||h==='trial'||h==='temple'||h==='cad'||h==='cmdwiki'){openPanel(h);placeBoat(spotIdx(h),true)}
   else if((m=h.match(/^res-(\d+)$/))&&RESI[+m[1]]){openPanel('res',+m[1]);placeBoat(RESI[+m[1]].si,true)}
   else if((m=h.match(/^link-(\d+)$/))&&LINK_SPOTS[+m[1]]){openPanel('link',+m[1]);placeBoat(LINK_SPOTS[+m[1]].si,true)}
   else if(!h&&panel.classList.contains('open'))closePanel();
@@ -3245,7 +3269,7 @@ FORUM.forEach(function(s,i){
   s.li=b;forumList.appendChild(b);
 });
 /* v80 清單裡的「特別島」：地圖很大，手機不好找，直接列出來 */
-(function(){var box=$('spList');['trial','temple','cmdwiki','gacha','banqi','mine','pets','shop','msg','slot','rps'].forEach(function(k){
+(function(){var box=$('spList');['cad','trial','temple','cmdwiki','gacha','banqi','mine','pets','shop','msg','slot','rps'].forEach(function(k){
   var s=SP.filter(function(x){return x.k===k})[0];if(!s)return;
   var b=document.createElement('button');b.type='button';b.className='card il';b.style.setProperty('--c',s.c);
   b.innerHTML='<span class="e">'+s.e+'</span><span><b>'+esc(s.name)+'</b><small>'+esc(s.sub)+'</small></span><span class="st">⛵ 前往</span>';
@@ -4298,7 +4322,7 @@ window.AIKB_GACHA={
   setSfx:function(){}
 };
 /* v285 跑馬燈的位置改用 CSS：和「搜尋」「金幣」同一套 safe-area，固定在按鈕正下方（原本用 JS 量一次，狀態列出現後會疊到按鈕） */
-(function(){var b=$('bnTick');if(!b)return;b.addEventListener('click',function(e){if(e.target.closest('#bnClose')){e.stopPropagation();b.hidden=true;try{localStorage.setItem('aikb-bn-closed',(BN.list[0]||{}).t||Date.now());localStorage.setItem('aikb-bn-new88','1')}catch(x){}return}location.hash=e.target.closest('[data-bnann]')?'msg':'gacha'});})();
+(function(){var b=$('bnTick');if(!b)return;b.addEventListener('click',function(e){if(e.target.closest('#bnClose')){e.stopPropagation();b.hidden=true;try{localStorage.setItem('aikb-bn-closed',(BN.list[0]||{}).t||Date.now());localStorage.setItem('aikb-bn-cm1','1')}catch(x){}return}if(e.target.closest('[data-bnann]'))visit(spotIdx('cad'));else location.hash='gacha'});})();
 function renderGacha(){
   var code=COINS.get().code||'';if(GA.owner!==code){GA.owner=code;GA.left=null;GA.log=[];GA.pend=null;GA.err=false}
   if(GA.left==null&&code)GA.left=gaLeftCached();
@@ -4357,6 +4381,29 @@ window.AIKB_TRIAL={
   want:'',go:function(k){openSpot(spotIdx(k))},   /* v237 */
   sfx:function(k){playSfx(k)}   /* v93 餵神獸果音效（跟著島上的音效開關） */
 };
+/* v307 CAD 闖關島：頁面在 assets/bet/cadmap.html，蓋滿整個畫面；進度、藍心、獎勵、證明都由後台記 */
+var CAD_V='2026122501';
+function cadOff(){var f=$('cmF');if(f)f.remove();document.body.classList.remove('cm-full')}
+window.AIKB_CAD={
+  me:function(){var w=COINS.get();return {code:w.code||'',fid:w.fid||'',nick:w.nick||'',av:w.av||''}},
+  api:function(q){return COINS.api(q).then(function(j){if(j&&j.ok&&(q.a==='cmend'||q.a==='cmgem'||q.a==='cmjoin')&&MI.data&&!MI.fid)MI.at=0;return j})},
+  login:function(f){COINS.need(f)},
+  go:function(k){openSpot(spotIdx(k));if(k!=='mine')placeBoat(spotIdx(k),true)},
+  bag:function(){COINS.bag()},
+  close:function(){closePanel()},
+  act:function(){LAST_ACT=Date.now()},
+  sound:function(){return !!SFX_ON}
+};
+function renderCad(){
+  pBody.innerHTML='<div class="ph" style="--c:#22d3ee"><span class="ph-e">🗺️</span><div><div class="p-kicker">CAD QUEST・CAD 闖關島</div><h3 id="pTitle">CAD 闖關島</h3><p>座標尋寶、畫圖、找碴，一關一關打魔王</p></div></div>';
+  $('pStep').textContent='🗺️ CAD 闖關島';footSimple('← 回地圖','');pNext.hidden=true;
+  if($('cmF'))return;var f=document.createElement('iframe');f.id='cmF';f.title='CAD 闖關島';f.src='assets/bet/cadmap.html?v='+CAD_V;document.body.appendChild(f);document.body.classList.add('cm-full');
+  f.addEventListener('load',function(){try{f.contentWindow.focus()}catch(e){}});
+}
+COINS.on(function(){var f=$('cmF');try{if(f&&f.contentWindow.cmSync)f.contentWindow.cmSync()}catch(e){}});
+/* 在別的島拿到藍心時提示一次（闖關島裡面自己會提示） */
+var CMH_T={ga:'採集時撿到',tw:'五行塔送你',tr:'神獸試煉送你',cw:'指令百科送你',gc:'扭蛋掉出'};
+(function(f){COINS.api=function(q,p,t){return f(q,p,t).then(function(j){if(j&&!/^cm/.test(String(q&&q.a||'')))[j].concat(j.rs||[]).forEach(function(x){if(x&&x.cmh)setTimeout(function(){toast('💙 '+(CMH_T[x.cmh.k]||'拿到')+' '+x.cmh.n+' 顆藍心，可以去 CAD 闖關島挑戰')},1800)});return j})}})(COINS.api);
 /* v88 指令百科島：第 15 座守護島，面板裡直接放守護框（題庫在後台私人檔） */
 /* v97 能力等級稱號：照最佳成績 */
 var CW_LV=[[20,'🏆','AutoCAD 大師'],[18,'💎','高手'],[15,'🥇','熟練'],[10,'🥈','進階'],[0,'🥉','新手']],CW={me:null};
@@ -5068,11 +5115,11 @@ function twcPaint(){var bx=$('twcBox');if(!bx||V.t!=='temple')return;var w=COINS
   if(!w.code)o+='<p class="mi-note">⚓ 登島後就能開始爬塔拿認證。</p>';else if(!d)o+='<p class="mi-note">載入中…</p>';else{var L=d.twcs||[],top=((d.tw||{}).top)||0;
     o+='<div class="twc-l">'+TWC_FL.map(function(fl){var c=L.filter(function(x){return x.fl===fl})[0],T=TWC_T[fl];return c?'<div class="twc-it t'+fl+'"><span class="twc-bd t'+fl+'">'+T[0]+' '+T[2]+'</span><span class="twc-tx"><b>第 '+fl+' 層・'+T[3]+'</b><small>'+twcDate(c.t)+' 取得・'+esc(c.id)+'</small></span><span class="twc-bs"><button class="btn btn-ghost btn-sm" type="button" data-twcview="'+fl+'">👁️ 查看</button>'+(twcPendL(d).indexOf(fl)>=0?'<button class="btn btn-primary btn-sm twc-claim" type="button" data-twcclaim="'+fl+'">🎁 領取</button>':'')+'<button class="btn btn-primary btn-sm" type="button" data-twcdl2="'+fl+'">⬇️ 下載</button></span></div>':
       '<div class="twc-it off"><span class="twc-bd t'+fl+'">'+T[0]+' '+T[2]+'</span><span class="twc-tx"><b>第 '+fl+' 層・'+T[3]+'</b><small>最高紀錄爬到第 '+fl+' 層解鎖（目前 '+top+' 層）</small></span></div>'}).join('')+'</div>'}
-  o+='<div class="twc-vf"><b>🔍 查驗認證</b><p class="mi-note">輸入證書上的認證編號（例如 TW80-7F3K2），確認是哪位船長、哪一天拿到的。</p><div class="twc-vr"><input id="twcIn" type="text" maxlength="12" placeholder="TW80-XXXXX" autocapitalize="characters" autocomplete="off"><button class="btn btn-primary btn-sm" type="button" data-twcv>查驗</button></div><p class="tw-st" id="twcRes"></p></div>';
+  o+='<div class="twc-vf"><b>🔍 查驗認證</b><p class="mi-note">輸入證書上的編號（例如 TW80-7F3K2，CAD 闖關證明是 CM50-7F3K2），確認是哪位船長、哪一天拿到的。</p><div class="twc-vr"><input id="twcIn" type="text" maxlength="12" placeholder="TW80-XXXXX" autocapitalize="characters" autocomplete="off"><button class="btn btn-primary btn-sm" type="button" data-twcv>查驗</button></div><p class="tw-st" id="twcRes"></p></div>';
   bx.innerHTML=o}
-function twcVerify(){var i=$('twcIn'),r=$('twcRes');if(!i||!r)return;var v=i.value.trim().toUpperCase().replace(/\s+/g,'');if(!/^TW(30|50|80|90|100)-[0-9A-Z]{5}$/.test(v)){r.textContent='⚠️ 編號格式是 TW＋層數－5 碼英數字，例如 TW80-7F3K2';return}
-  r.textContent='🔍 查驗中…';COINS.call({a:'twcv',id:v}).then(function(j){if(!j||!j.ok){r.textContent='⚠️ 暫時連不上，請稍後再試';return}
-    r.innerHTML=j.found?'✅ 真的！'+COINS.av(j)+' <b>'+esc(j.nick)+'</b> 在 '+twcDate(j.t)+' 取得 '+twcBadge(j.fl)+'（'+esc(j.name||'')+'）':'❌ 查不到這個編號，請確認有沒有打錯'}).catch(function(){r.textContent='⚠️ 暫時連不上，請稍後再試'})}
+function twcVerify(){var i=$('twcIn'),r=$('twcRes');if(!i||!r)return;var v=i.value.trim().toUpperCase().replace(/\s+/g,'');var cm=/^CM\d{2,3}-[0-9A-Z]{5}$/.test(v);if(!cm&&!/^TW(30|50|80|90|100)-[0-9A-Z]{5}$/.test(v)){r.textContent='⚠️ 編號格式是 TW 或 CM＋數字－5 碼英數字，例如 TW80-7F3K2、CM50-7F3K2';return}
+  r.textContent='🔍 查驗中…';COINS.call({a:cm?'cmcv':'twcv',id:v}).then(function(j){if(!j||!j.ok){r.textContent='⚠️ 暫時連不上，請稍後再試';return}
+    r.innerHTML=j.found?'✅ 真的！'+COINS.av(j)+' <b>'+esc(j.nick)+'</b> 在 '+twcDate(j.t)+' 取得 '+(cm?'🗺️ <b>CAD 闖關證明・'+esc(j.name||'')+'</b>（通過第 '+(j.lv-49)+'～'+j.lv+' 關，★ '+j.st+'）':twcBadge(j.fl)+'（'+esc(j.name||'')+'）'):'❌ 查不到這個編號，請確認有沒有打錯'}).catch(function(){r.textContent='⚠️ 暫時連不上，請稍後再試'})}
 document.addEventListener('click',function(e){var t=e.target.closest('[data-twcview],[data-twcdl2],[data-twcv],[data-twcshow],[data-twcclaim]');if(!t)return;
   if(t.dataset.twcclaim){twcClaim(t.dataset.twcclaim);return}
   if(t.dataset.twcview){twcView(t.dataset.twcview);return}
@@ -6274,7 +6321,7 @@ function ngBar(){
   o.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;playSfx('tap');
     if(b.dataset.nbn!=null&&nx){NG.at=k+1;ngOpen(true)}else{NG.at=0;ngBarOff();toast(NG_BYE)}});
   document.body.appendChild(o);
-  function sync(){o.hidden=!!window.__aicQuiz||(panel.classList.contains('open')&&/^(slot|rps|gacha|banqi)$/.test(V.t))}
+  function sync(){o.hidden=!!window.__aicQuiz||(panel.classList.contains('open')&&/^(slot|rps|gacha|banqi|cad)$/.test(V.t))}
   NGB={o:o,t:setInterval(sync,400)};
 }
 /* 新船長：等取名、登島碼、頭像、公告都關掉才出現 */
@@ -6283,7 +6330,7 @@ function guideMaybe(w){
   try{if(localStorage.getItem('aikb-ng')===w.code)return}catch(e){}
   NG.wait=w.code;var calm=0;
   (function chk(){var c=COINS.get();if(c.code!==NG.wait||c.starterGuide!==0||NG.ov)return;
-    calm=document.querySelector('#mission:not([hidden]),#menuBox:not([hidden]),#intro:not([hidden]),.cw-ov,.gc-ov,.gq-ov,.twx-ov')||document.hidden?0:calm+1;
+    calm=document.querySelector('#cmF,#mission:not([hidden]),#menuBox:not([hidden]),#intro:not([hidden]),.cw-ov,.gc-ov,.gq-ov,.twx-ov')||document.hidden?0:calm+1;
     if(calm>=3)ngOpen(false);else setTimeout(chk,400)})();
 }
 COINS.on(function(ev,w){guideMaybe(w)});
@@ -7546,7 +7593,7 @@ function msgNote(ma){
   if(ma>seen&&MSGA.toasted!==ma){MSGA.toasted=ma;toast('📮 留言碼頭有新留言，到地圖上點紅色「新留言」去看看')}
 }
 /* 喜報跑馬燈：船長在扭蛋島抽到、或在試煉島召喚出神獸（後台給最近 24 小時、最多 10 則；src 標明來源，舊資料沒有就寫「得到」） */
-var BN_NEW_UNTIL=Date.UTC(2026,11,14),BN_NEW='🆕「📚 指令百科島」能力試煉開放：AutoCAD 原廠 2D／3D 指令挑戰，答對就能放神獸守護 3 小時！👉 點我到留言碼頭看細節';
+var BN_NEW_UNTIL=Date.UTC(2027,0,9),BN_NEW='🏝️ 新小島誕生！CAD 闖關島開放了，點我出發';
 var BN={list:[],sig:null},BN_IC={dragon:'💧',phoenix:'🔥',qilin:'🌿',tiger:'✨',tortoise:'🪨'};
 function bnAgo(t){var m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'剛剛':m<60?m+' 分鐘前':Math.floor(m/60)+' 小時前'}
 function bnLine(x){if(x.b==='cw')return '船長 <b>'+esc(x.nick)+'</b> 在 📚 指令百科島'+(x.src==='cw1'?'拿下<b>第 1 名</b> 👑':'擠進<b>前 10 名</b> 🏆')+'！';   /* v116 */
@@ -7558,7 +7605,7 @@ function bnSet(list){
   if(sig===BN.sig)return;BN.sig=sig;BN.list=list;
   var el=$('bnTick'),tx=$('bnText');if(!el)return;
   var closedT=0;try{closedT=+localStorage.getItem('aikb-bn-closed')||0}catch(e){}
-  var ann=Date.now()<BN_NEW_UNTIL;try{if(localStorage.getItem('aikb-bn-new88'))ann=false}catch(e){}   /* v83 新玩法公告：兩週內固定排在跑馬燈第一則，按 ✕ 就不再出現 */
+  var ann=Date.now()<BN_NEW_UNTIL;try{if(localStorage.getItem('aikb-bn-cm1'))ann=false}catch(e){}   /* v83 新玩法公告：兩週內固定排在跑馬燈第一則，按 ✕ 就不再出現 */
   if(!ann&&(!list.length||list[0].t<=closedT)){el.hidden=true;return}   /* 船長按了 ✕：同一批喜報不再顯示，有更新的才出現 */
   var shown=list.length&&list[0].t>closedT?list.filter(function(x){return x.iv>=31}).concat(list.filter(function(x){return !(x.iv>=31)})):[];   /* v286 IV 31 的排最前面 */
   tx.innerHTML=(ann?'<i data-bnann>'+BN_NEW+'</i>':'')+shown.map(function(x){return '<i'+(x.iv>=31?' class="iv31"':'')+'>'+bnLine(x)+' <small>'+bnAgo(x.t)+'</small></i>'}).join('');
@@ -7738,25 +7785,26 @@ function applySync(code){
 }
 function actsHTML(){
   var s=null,h='',title='';
-  if(V.t==='isle')s=ISLES[V.i];else if(V.t==='home'||V.t==='castle'||V.t==='search'||V.t==='dock'||V.t==='msg'||V.t==='slot'||V.t==='rps'||V.t==='gacha'||V.t==='banqi'||V.t==='trial'||V.t==='temple'||V.t==='cmdwiki'||V.t==='pets'||V.t==='shop'||(V.t==='mine'&&!V.i))s=SP[spotIdx(V.t)];else if(V.t==='game')s=GAME_SPOTS[V.i]||GAME_SPOTS[0];else if(V.t==='res')s=RESI[V.i];else if(V.t==='link')s=LINK_SPOTS[V.i];else if(V.t==='session')s=SP[spotIdx('dock')];
+  if(V.t==='isle')s=ISLES[V.i];else if(V.t==='home'||V.t==='castle'||V.t==='search'||V.t==='dock'||V.t==='msg'||V.t==='slot'||V.t==='rps'||V.t==='gacha'||V.t==='banqi'||V.t==='trial'||V.t==='temple'||V.t==='cad'||V.t==='cmdwiki'||V.t==='pets'||V.t==='shop'||(V.t==='mine'&&!V.i))s=SP[spotIdx(V.t)];else if(V.t==='game')s=GAME_SPOTS[V.i]||GAME_SPOTS[0];else if(V.t==='res')s=RESI[V.i];else if(V.t==='link')s=LINK_SPOTS[V.i];else if(V.t==='session')s=SP[spotIdx('dock')];
   if(V.t==='hut'&&SCN){h=spotHash(SCN)+'/'+V.i;title=SCN.name+'・'+SCN.huts[V.i].name}
   else if(s){h=spotHash(s);title=s.name}
   if(!h)return '';
   return '<button class="act" type="button" data-share="'+esc(h)+'" data-title="'+esc(title)+'">🔗<span class="tx"> 分享</span></button>'+(s?'<button class="act" type="button" id="pFavBtn" data-fav="'+s.si+'"></button>':'');
 }
 function render(dir){
+  if(V.t!=='cad')cadOff();
   if(PW&&PW.sc)pwStop();
   pPrev.classList.remove('btn-primary');pPrev.classList.add('btn-ghost');pNext.hidden=false;
   panel.classList.toggle('ff',V.t==='isle'||V.t==='res'||V.t==='hut');
   panel.classList.toggle('isl-float',V.t==='mine');   /* v282 小島：上方列不顯示 */
-  if(V.t==='isle')renderIsle(V.i);else if(V.t==='hut')renderHut(V.i);else if(V.t==='home')renderHome();else if(V.t==='castle')renderCastle();else if(V.t==='dock')renderDock();else if(V.t==='session')renderSession(V.i);else if(V.t==='msg')renderMsg();else if(V.t==='res')renderRes(V.i);else if(V.t==='game')renderGame(V.i);else if(V.t==='slot'||V.t==='rps')renderBet(V.t);else if(V.t==='gacha')renderGacha();else if(V.t==='banqi')renderBanqi();else if(V.t==='trial')renderTrial();else if(V.t==='temple')renderTemple();else if(V.t==='cmdwiki')renderCmdwiki();else if(V.t==='shop')renderShop();else if(V.t==='link')renderLink(V.i);else if(V.t==='mine')renderMine(V.i===1?MI.visitFid:null);else if(V.t==='pets')renderPets();else if(V.t==='sail')renderSail();else if(V.t==='voyage')renderVoyage();
+  if(V.t==='isle')renderIsle(V.i);else if(V.t==='hut')renderHut(V.i);else if(V.t==='home')renderHome();else if(V.t==='castle')renderCastle();else if(V.t==='dock')renderDock();else if(V.t==='session')renderSession(V.i);else if(V.t==='msg')renderMsg();else if(V.t==='res')renderRes(V.i);else if(V.t==='game')renderGame(V.i);else if(V.t==='slot'||V.t==='rps')renderBet(V.t);else if(V.t==='gacha')renderGacha();else if(V.t==='banqi')renderBanqi();else if(V.t==='trial')renderTrial();else if(V.t==='temple')renderTemple();else if(V.t==='cad')renderCad();else if(V.t==='cmdwiki')renderCmdwiki();else if(V.t==='shop')renderShop();else if(V.t==='link')renderLink(V.i);else if(V.t==='mine')renderMine(V.i===1?MI.visitFid:null);else if(V.t==='pets')renderPets();else if(V.t==='sail')renderSail();else if(V.t==='voyage')renderVoyage();
   else if(V.t==='search')renderSearch();else if(V.t==='fav')renderFav();else if(V.t==='hist')renderHist();
   $('pActs').innerHTML=actsHTML();var pb=$('pFavBtn');if(pb)favBtn(pb,SP[+pb.dataset.fav]);
   pBody.scrollTop=0;
   pBody.style.setProperty('--dir',(dir||1)*24+'px');pBody.classList.remove('swap');void pBody.offsetWidth;pBody.classList.add('swap');
 }
 function openPanel(t,i,dir){
-  var wasBet=panel.classList.contains('open')&&(V.t==='slot'||V.t==='rps'||V.t==='gacha'||V.t==='banqi'),isBet=t==='slot'||t==='rps'||t==='gacha'||t==='banqi';
+  var wasBet=panel.classList.contains('open')&&(V.t==='slot'||V.t==='rps'||V.t==='gacha'||V.t==='banqi'||V.t==='cad'),isBet=t==='slot'||t==='rps'||t==='gacha'||t==='banqi'||t==='cad';
   V={t:t,i:i||0};render(dir);
   if(t==='res')gqzEnter();   /* v131 進物資島提醒＋先拿好下一題 */
   var vk=t==='isle'?['qa-'+V.i,ISLES[V.i].name]:t==='home'?['home','蘋果爸小島']:t==='castle'?['castle','AI課程城堡']:t==='dock'?['dock','報名碼頭']:t==='msg'?['msg','留言碼頭']:t==='game'?(V.i?['game-2','指令跑酷島']:['game','指令快打島']):t==='pets'?['pets','寵物島']:t==='res'?['res-'+RESI[V.i].n,RESI[V.i].name]:t==='link'?['link-'+V.i,LINK_SPOTS[V.i].name]:t==='shop'?['shop','商店島']:t==='search'?['search','占卜島']:null;
@@ -7776,10 +7824,10 @@ function closePanel(){
     MI.closed=true;clearTimeout(MI.paintLater);clearInterval(MI.timer);clearInterval(MI.hbT);pwStop();
   }
   setTimeout(function(){try{gpPaint(COINS.get())}catch(e){}},400);
-  var wasBet=panel.classList.contains('open')&&(V.t==='slot'||V.t==='rps'||V.t==='gacha'||V.t==='banqi');
+  var wasBet=panel.classList.contains('open')&&(V.t==='slot'||V.t==='rps'||V.t==='gacha'||V.t==='banqi'||V.t==='cad');cadOff();
   if(V.t==='banqi'){var bqf=$('bqF');try{if(bqf&&bqf.contentWindow&&bqf.contentWindow.bqLeave)bqf.contentWindow.bqLeave()}catch(e){}bqFull(false);if(bqf)bqf.remove()}   /* v172 關掉暗棋島就停止對局（押物資的局會存起來，下次打開接著下） */
   var hh=location.hash,mm=hh.match(/^(#isle-[^/]+)\/\d+$/);
-  if(/^#(qa-\d+|res-\d+|home|castle|search|tarot|dock|msg|game|slot|rps|banqi|mine|pets|shop)$/.test(hh))history.replaceState(history.state,'',location.pathname+location.search);
+  if(/^#(qa-\d+|res-\d+|home|castle|search|tarot|dock|msg|game|slot|rps|banqi|cad|mine|pets|shop)$/.test(hh))history.replaceState(history.state,'',location.pathname+location.search);
   else if(mm)history.replaceState(history.state,'',mm[1]);
   world.classList.remove('resting');panel.classList.remove('open');backdrop.classList.remove('open');panel.setAttribute('aria-hidden','true');document.documentElement.classList.remove('lock');
   if(opener&&opener.focus)opener.focus({preventScroll:true});
@@ -8002,7 +8050,7 @@ function bgmTick(a,t){
 }
 
 function bgmStart(){
-  if(!SFX_ON||BGM.on||RES_BGM||CW_BGM||GEM_BGM||(!reader.hidden&&reader.classList.contains('game'))||(panel.classList.contains('open')&&(V.t==='slot'||V.t==='rps'||V.t==='gacha'||V.t==='banqi')))return;var a=ac();if(!a)return;BGM.on=true;
+  if(!SFX_ON||BGM.on||RES_BGM||CW_BGM||GEM_BGM||(!reader.hidden&&reader.classList.contains('game'))||(panel.classList.contains('open')&&(V.t==='slot'||V.t==='rps'||V.t==='gacha'||V.t==='banqi'||V.t==='cad')))return;var a=ac();if(!a)return;BGM.on=true;
   BGM.master=a.createGain();BGM.master.gain.setValueAtTime(0,a.currentTime);BGM.master.gain.linearRampToValueAtTime(BGM_VOL,a.currentTime+2.5);BGM.master.connect(a.destination);
   try{bgmInit(a)}catch(e){}
   // 用音訊時鐘預排，長時間中斷後從下一拍續播，避免補播一串音符。
@@ -8047,7 +8095,7 @@ var HASH=location.hash.replace(/^#/,''),HASH_SP=-1,hm;
 if((hm=HASH.match(/^isle-([^/]+)/)))SP.forEach(function(s){if(s.k==='forum'&&s.id===decodeURIComponent(hm[1]))HASH_SP=s.si});
 else if((hm=HASH.match(/^qa-(\d+)$/))&&ISLES[+hm[1]])HASH_SP=ISLES[+hm[1]].si;
 else if(HASH==='game-2')HASH_SP=GAME_SPOTS[1].si;
-else if(HASH==='home'||HASH==='castle'||HASH==='search'||HASH==='dock'||HASH==='msg'||HASH==='game'||HASH==='slot'||HASH==='rps'||HASH==='gacha'||HASH==='banqi'||HASH==='trial'||HASH==='temple'||HASH==='cmdwiki'||HASH==='mine'||HASH==='pets'||HASH==='shop')HASH_SP=spotIdx(HASH);
+else if(HASH==='home'||HASH==='castle'||HASH==='search'||HASH==='dock'||HASH==='msg'||HASH==='game'||HASH==='slot'||HASH==='rps'||HASH==='gacha'||HASH==='banqi'||HASH==='trial'||HASH==='temple'||HASH==='cad'||HASH==='cmdwiki'||HASH==='mine'||HASH==='pets'||HASH==='shop')HASH_SP=spotIdx(HASH);
 else if(HASH==='tarot')HASH_SP=spotIdx('search');
 else if((hm=HASH.match(/^res-(\d+)$/))&&RESI[+hm[1]])HASH_SP=RESI[+hm[1]].si;
 else if((hm=HASH.match(/^link-(\d+)$/))&&LINK_SPOTS[+hm[1]])HASH_SP=LINK_SPOTS[+hm[1]].si;
@@ -8163,6 +8211,7 @@ function closeTopLayer(){
   if(!$('mission').hidden){closeMission();return 1}
   if(!$('chest').hidden){$('chest').hidden=true;return 1}
   if(!logEl.hidden){closeLog();return 1}
+  if(V.t==='cad'&&$('cmF')&&panel.classList.contains('open')){try{if($('cmF').contentWindow.cmBack())return 1}catch(e){}}   /* v307 闖關島裡先退一層，到關卡地圖才回大海 */
   if(SCN||panel.classList.contains('open')){if(panel.classList.contains('open'))closePanel();hideScene();return 2}
   if(menusOpen()){collapseMenus();return 1}
   return 0;
