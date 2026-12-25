@@ -4596,7 +4596,7 @@ var MICAT=[['build','🏗️ 建造'],['prod','🏭 生產'],['farm','🥕 菜�
 var MICAT_OF=[['🏗️','build'],['🏭','prod'],['🎣','prod'],['🍳','prod'],['📐','prod'],['🥕','farm'],['🌳','farm'],['🐾','pets'],['⛩️','beast'],['🌸','garden'],['👣','vis']];
 function miCatApply(box){
   var secs=[].slice.call(box.children).filter(function(e){return e.classList&&e.classList.contains('p-sec')}),first=null,has={},dot={};
-  secs.forEach(function(e){var h=e.querySelector('h4');if(!h)return;var t=h.textContent.trim(),c=null;MICAT_OF.some(function(m){if(t.indexOf(m[0])===0){c=m[1];return true}});if(!c)return;e.setAttribute('data-cat',c);has[c]=1;if(!first)first=e;if(e.querySelector('[data-harvest],[data-collect],[data-jobdone],[data-gclaim],[data-cx]'))dot[c]=1});
+  secs.forEach(function(e){var h=e.querySelector('h4');if(!h)return;var t=h.textContent.trim(),c=null;MICAT_OF.some(function(m){if(t.indexOf(m[0])===0){c=m[1];return true}});if(!c)return;e.setAttribute('data-cat',c);has[c]=1;if(!first)first=e;if(e.querySelector('[data-harvest],[data-collect],[data-jobdone],[data-gclaim],[data-cx],.wm [data-feed]'))dot[c]=1});
   if(!first)return;
   var cur=MI.cat;if(!cur){try{cur=localStorage.getItem('aikb-micat')}catch(x){}}if(!has[cur])cur='build';MI.cat=cur;
   var bar=document.createElement('div');bar.className='mi-cats';
@@ -6326,7 +6326,6 @@ function paintMineRaw(){
   if(d.mine&&d.starterTree)o+='<p class="mi-note">🌳 第一棵果樹免費，在下方「建造」點果樹即可種植。</p>';
   if(d.mine)o+='<p class="mi-note">👆 點果樹摘果、點成熟 🌲 採木材（每棵每天最多 2 次，有機會撿到寶物 🎁）、點寵物摸摸和餵食。</p>';
   if(d.mine&&bmPend(d).length)o+='<div class="bm-top"><span>🏆 恭喜！有 '+bmPend(d).filter(function(k){return k!=='all'}).length+' 項建造滿級，獎勵等你領</span><button class="btn btn-primary btn-sm bm-go" type="button" data-bm="*">🎁 領獎</button></div>';   /* v238 */
-  o+=wishHTML(d);   /* v303 今日菜單 */
   if(d.mine)o+=mineTop(d)+'<button class="btn btn-ghost btn-sm" type="button" data-guide-open>🧭 看新手教學</button>';
   if(!d.mine){
     var growing=d.f.some(function(c){return c&&cropView(c).left>0});
@@ -6442,7 +6441,7 @@ function paintMineRaw(){
   o+='<p class="mi-note">蔬菜庫存：'+VEG_KEYS.map(function(k){return VEGI[k][0]+' '+(d.veg[k]||0)}).join('　')+'・種子用 🍎 水果換（你有 '+fruit+' 個）・5 顆 🎃 可在 🎒 兌換所換 1 枚金幣</p></div>';
   /* 寵物 */
   var nPet=d.pets.filter(function(p){return !PV_BEAST[p.k]}).length,nOut=d.pets.filter(function(p){return !p.home}).length;
-  o+='<div class="p-sec"><h4>🐾 我的寵物（'+nPet+' / '+Math.min(d.h,8)+'）'+(d.pets.length>nPet?'＋神獸 '+(d.pets.length-nPet):'')+'</h4>';
+  o+='<div class="p-sec"><h4>🐾 我的寵物（'+nPet+' / '+Math.min(d.h,8)+'）'+(d.pets.length>nPet?'＋神獸 '+(d.pets.length-nPet):'')+'</h4>'+wishHTML(d);   /* v306 今日菜單放在寵物分頁最上面 */
   var bbg=COINS.get().bbag||{},bks=Object.keys(bbg).filter(function(k){return bbg[k]>0});
   if(bks.length)o+='<div class="mi-bbag">🐲 神獸收藏（重複抽到的）：'+bks.map(function(k){return beastIcon(k)+' '+(ANI[k]||['',k])[1]+' ×'+bbg[k]+(((COINS.get().bcol||{})[k]||[]).length?'（IV '+((COINS.get().bcol||{})[k]||[]).map(function(x){return x.iv}).join('、')+'）':'')}).join('、')+'<br><small>點島上的 ⛩️ 五行神殿可以換上小島；也可以在「👥 好友」裡送給船長好友（互送就是交換），或到 🏪 商店島換資源。</small></div>';
   if(d.pets.length)o+='<p class="mi-note">小島上現在有 '+nOut+' 隻。按「🏠 帶回家」可以先收起來，小島上就不會出現；想看的時候再「🏝️ 放出來」。按「✏️ 改名」可以幫牠換名字。</p>';
