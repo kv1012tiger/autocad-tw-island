@@ -5678,7 +5678,7 @@ function petArt(k,st,pet){
   return s;
 }
 
-var VEGI={carrot:['🥕','胡蘿蔔',1,'4 小時',4,20],cabbage:['🥬','高麗菜',2,'8 小時',6,35],pumpkin:['🎃','南瓜',3,'24 小時',4,60],tomato:['🍅','番茄',2,'6 小時',5,25,2],corn:['🌽','玉米',2,'12 小時',6,40,2]};   /* 最後一格＝小島幾級才能種 */
+var VEGI={carrot:['🥕','胡蘿蔔',1,'30 分鐘',4,20],cabbage:['🥬','高麗菜',2,'1 小時',6,35],pumpkin:['🎃','南瓜',3,'3 小時',4,60],tomato:['🍅','番茄',2,'45 分鐘',5,25,2],corn:['🌽','玉米',2,'1 小時 30 分',6,40,2]};   /* 最後一格＝小島幾級才能種 */
 var VEG_KEYS=['carrot','tomato','cabbage','corn','pumpkin'];
 var DECOI={tree:['🌳','果樹',5],fountain:['⛲','噴水池',10],tower:['🗼','瞭望塔',20]};
 var HOUSEI=['🚧','🛖','🏠','🏡','🏡','🏡','🏘️','🏘️','🏰','🏰','🏰','🏯','🏯','🏯','🏯','🏯','🏯'];
@@ -5968,7 +5968,8 @@ function sceneHTML(d){
   var gpn=d.mine&&d.gu?+d.gu.pend||0:0;   /* v134 守護獎勵：禮物包掛著氣球飄在小島天空，點了就領（不受神殿等級限制，指令百科島的守護也在這裡領） */
   if(gpn)o+='<button class="mi-gpk" type="button" data-gclaim aria-label="領守護禮物包（'+gpn+' 份）"><span class="gpk-b">🎈</span><span class="gpk-x">🎁</span><b>'+gpn+'</b><em>守護禮物包・點我領</em></button>';
   o+='<div class="mi-house lv'+d.h+'" data-info="house" role="button" aria-label="小屋說明"><span>'+houseArt(d.h)+'</span><em>'+(d.hb?'🔨 Lv'+d.hb.t+' <b class="mi-hbt" data-k="house">'+hbText(d)+'</b>':d.h?'小屋 Lv'+d.h:'空地')+'</em></div>';
-  o+='<div class="mi-fields">'+d.f.map(function(c,i){if(!c)return '<i class="mi-plot" data-tip="plot" data-tid="'+i+'"></i>';var cv=cropView(c);return '<i class="mi-plot'+(cv.ready?' ready':'')+'"'+(cv.ready&&d.mine?' data-harvest="'+i+'" role="button" aria-label="收成第 '+(i+1)+' 塊田"':' data-tip="plot" data-tid="'+i+'"')+'><b>'+cv.e+'</b></i>'}).join('')+(d.bb&&d.bb.field!=null?'<i class="mi-plot bld" data-tip="bld" data-tid="field"><b>🚧</b></i>':'')+'</div>';
+  var FP=d.f.map(function(c,i){if(!c)return '<i class="mi-plot" data-tip="plot" data-tid="'+i+'"></i>';var cv=cropView(c);return '<i class="mi-plot'+(cv.ready?' ready':'')+'"'+(cv.ready&&d.mine?' data-harvest="'+i+'" role="button" aria-label="收成第 '+(i+1)+' 塊田"':' data-tip="plot" data-tid="'+i+'"')+'><b>'+cv.e+'</b></i>'});if(d.bb&&d.bb.field!=null)FP.push('<i class="mi-plot bld" data-tip="bld" data-tid="field"><b>🚧</b></i>');
+  o+='<div class="mi-fields">'+FP.slice(0,4).join('')+'</div>'+(FP.length>4?'<div class="mi-fields mi-f2">'+FP.slice(4).join('')+'</div>':'');   /* v323 第 5、6 塊田另外放一組，才不會超出草地 */
   var dp={tower:[52,8],fountain:[14,54]},dl=d.dl||{};   /* 瞭望塔在小屋右上、噴水池在小屋正下方，都緊靠小屋 */
   d.deco.forEach(function(k){if(!dp[k])return;var lv=Math.min(14,dl[k]||1),pp=dp[k];o+='<span class="mi-deco'+(lv>=4?' hi':'')+'" data-dfx="'+k+'" data-lv="'+lv+'" role="button" aria-label="'+DECOI[k][1]+'" style="left:'+pp[0]+'%;top:'+pp[1]+'%;font-size:calc('+(40+(Math.min(lv,3)-1)*7+Math.max(0,Math.min(lv,10)-3)*1.5)*(k==='tower'?1.4375:1)+'px*var(--k,1))">'+(DECO_ART[k]||DECOI[k][0])+(lv>=6?'<i class="mi-spk" style="left:-8px;top:2px">✨</i>':'')+(lv>=7?'<i class="mi-spk b" style="right:-8px;top:30%">✨</i>':'')+(lv>=8?'<i class="mi-spk" style="left:30%;top:-14px;font-size:18px">👑</i>':'')+'<em class="mi-lv l'+lv+'">'+DECOI[k][1]+' Lv'+lv+'</em></span>'});
   Object.keys(d.fac||{}).forEach(function(k){var I=FACI[k],f=d.fac[k];if(!I||!f)return;var pp=FAC_POS[k],v=I[2]&&d.mine?facView(d,k):null;   /* v82 生產設施：有產出就點一下收 */
@@ -6435,7 +6436,7 @@ function paintMineRaw(){
   if(!d.mine){
     if(COINS.ach)o+='<div class="mi-top"><button class="btn btn-primary btn-sm" type="button" data-mach>🏅 看 '+esc(d.nick)+' 的成就</button></div>';   /* v308 */
     var growing=d.f.some(function(c){return c&&cropView(c).left>0});
-    if(!d.friend)o+=strangerBox();else o+='<div class="p-sec"><h4>💧 幫忙澆水</h4><p class="mi-note">每天可以幫每位好友澆一次水：他的菜提早 1 小時長好，你也會拿到 1 個隨機物資。</p>'+
+    if(!d.friend)o+=strangerBox();else o+='<div class="p-sec"><h4>💧 幫忙澆水</h4><p class="mi-note">每天可以幫每位好友澆一次水：他的菜會少等 25% 的時間，你也會拿到 1 個隨機物資。</p>'+
       (d.watered?'<button class="btn btn-ghost btn-sm" type="button" disabled>💧 今天已經澆過水了</button>':growing?'<button class="btn btn-primary btn-sm" type="button" data-mwater>💧 幫 '+esc(d.nick)+' 澆水</button>':'<button class="btn btn-ghost btn-sm" type="button" disabled>他的田裡現在沒有在長的菜</button>')+'</div>';
     if(d.pets.length)o+='<div class="p-sec"><h4>🐾 '+esc(d.nick)+' 的寵物</h4><div class="mi-pets">'+d.pets.map(function(p){var a=ANI[p.k]||['🐾',''];return '<button class="mi-pc" type="button" data-vpet="'+esc(p.id||'')+'" aria-label="看 '+esc(p.n)+' 的資料"><span class="mi-pe">'+petIcon(p)+'</span><div><b>'+esc(p.n)+'</b><small>'+a[1]+'・Lv'+p.lv+' '+(PV_BEAST[p.k]?'IV '+(p.iv||0)+(p.aw?' 👑':'')+(p.sh?' ✨':''):petTitle(p.lv))+'</small></div></button>'}).join('')+'</div></div>';
     miSwap(box,o);fitIslandItems();pwStart();return;
@@ -6446,7 +6447,12 @@ function paintMineRaw(){
   var HC=((R.houseCap||[0,10])[d.xl||1])||10;
   B.push(d.hb?{e:'🚧',n:'小屋 Lv'+d.hb.t+' 施工中',t:'還要 <b class="mi-hbt" data-k="house">'+hbText(d)+'</b> 才會完工',done:1}:d.h>=HC&&(d.xl||1)<4?{e:HOUSEI[d.h],n:'小屋 Lv'+d.h,t:'這塊地最高 Lv'+HC+'・🔒 擴地 Lv'+((d.xl||1)+1)+' 後可以升到 Lv'+(R.houseCap||[])[(d.xl||1)+1],done:1}:d.h<HC?{k:'house',e:HOUSEI[d.h+1],n:'小屋 Lv'+(d.h+1),t:'可以養 '+Math.min(d.h+1,8)+' 隻寵物・施工要 '+Math.round((R.houseMs[d.h+1])/60000)+' 分鐘',cost:R.house[d.h+1]}:{e:HOUSEI[d.h],n:'小屋 Lv'+d.h,t:'最多養 8 隻寵物',m:'house'});
   var FMS=R.fieldMs||[60000,120000,240000],DMS=R.decoMs||{tree:120000,fountain:300000,tower:600000};
-  B.push(d.bb&&d.bb.field!=null?{e:'🚧',n:'菜田 第 '+(d.fields+1)+' 塊 施工中',t:'還要 <b class="mi-hbt" data-k="field">'+bText(d,'field')+'</b> 才會完工',done:1}:d.fields<R.field.length?{k:'field',e:'🟫',n:'菜田 第 '+(d.fields+1)+' 塊',t:'可以多種一種菜・施工要 '+bmin(FMS[d.fields])+' 分鐘',cost:R.field[d.fields]}:{e:'🟫',n:'菜田 '+R.field.length+' 塊',t:'三塊田都開好了',m:'field'});
+  /* v323 菜田：3 塊就算滿級（建造大師），擴地後還能開到 6 塊 */
+  var FN=d.fields||0,FC=(R.fieldCap||[0,3,3,3,3])[d.xl||1]||3,FX=FN>=3?1:0;
+  if(FX)B.push({e:'🟫',n:'菜田 '+FN+' 塊',t:FN>=R.field.length?'每一塊田都開好了':'基本的三塊田都開好了',m:'field'});
+  if(d.bb&&d.bb.field!=null)B.push({e:'🚧',n:'菜田 第 '+(FN+1)+' 塊 施工中',t:'還要 <b class="mi-hbt" data-k="field">'+bText(d,'field')+'</b> 才會完工',done:1,x:FX});
+  else if(FN<FC)B.push({k:'field',e:'🟫',n:'菜田 第 '+(FN+1)+' 塊',t:'可以多種一種菜・施工要 '+bmin(FMS[FN])+' 分鐘',cost:R.field[FN],x:FX});
+  else if(R.fieldCap&&FN<R.field.length&&(d.xl||1)<4)B.push({e:'🟫',n:'菜田 第 '+(FN+1)+' 塊',t:'🔒 擴地 Lv'+((d.xl||1)+1)+' 後可以再開',done:1,x:1});
   /* 果樹：可以種很多棵（會自己長大、結果） */
   var nT=(d.trees||[]).length,TM=R.treeMax||6;
   B.push(d.bb&&d.bb.tree!=null?{e:'🚧',n:'果樹 第 '+(nT+1)+' 棵 施工中',t:'還要 <b class="mi-hbt" data-k="tree">'+bText(d,'tree')+'</b> 才會完工',done:1}:nT<TM?{k:'tree',e:'🌳',n:'果樹 第 '+(nT+1)+' 棵',t:'會自己長大、長出水果・島主分 +3～8・施工要 '+bmin(DMS.tree)+' 分鐘',cost:(R.treeCost||[])[nT]||R.deco.tree.cost}:{e:'🌳',n:'果樹 '+TM+' 棵',t:'果樹園種滿了',m:'tree'});
@@ -6478,8 +6484,8 @@ function paintMineRaw(){
     var tg=lv+1,desc=x.res?'每小時產 '+I[2]+' '+x.r[tg]+' 個・最多存 '+x.cap[tg]+' 個':k==='fish'?'每天可以釣 '+((R.fishDay||[])[tg]||0)+' 次':k==='kitchen'?'解鎖料理：'+Object.keys(R.dish||{}).filter(function(q){return R.dish[q].lv===tg}).map(function(q){return DISHI[q]+' '+R.dish[q].name}).join('、'):k==='studio'?'可以接「'+((R.jobs||[])[tg]||{}).name+'」案子（🪙'+((R.jobs||[])[tg]||{}).coin+(((R.jobs||[])[tg]||{}).dia?' 💎'+R.jobs[tg].dia:'')+'）':'生產設施的存放上限 +'+(R.depotPct*tg)+'%';
     B.push({k:k,e:I[0],n:lv?x.name+' Lv'+lv+' → Lv'+tg:x.name,t:desc+'・施工要 '+leftText(R.facMs[tg]),cost:x.cost[tg],bt:lv?'⬆️ 升級':'🔨 建造',lock:xl<x.xl?'🔒 擴地 Lv'+x.xl+' 後開放':''});
   });
-  var BMN=B.filter(function(b){return b.m}).length;
-  o+='<div class="p-sec" id="miBuild"><h4>🏗️ 建造 <span class="bm-n'+(BMN>=B.length?' all':'')+'">🏆 滿級 '+BMN+' / '+B.length+'</span></h4>'+bmBanner(d)+'<div class="mi-build">'+B.map(function(b){
+  var BMN=B.filter(function(b){return b.m}).length,BMT=B.filter(function(b){return !b.x}).length;
+  o+='<div class="p-sec" id="miBuild"><h4>🏗️ 建造 <span class="bm-n'+(BMN>=BMT?' all':'')+'">🏆 滿級 '+BMN+' / '+BMT+'</span></h4>'+bmBanner(d)+'<div class="mi-build">'+B.map(function(b){
     var rk0=b.e==='🚧'&&d.mine&&(/data-k="([^"]+)"/.exec(b.t)||[])[1];   /* v95 每張施工中卡片都能用鑽石立即完成 */
     if(b.m)return bmCard(d,b);
     return '<div class="mi-bd'+(b.done?' done':'')+'"><span class="mi-be">'+b.e+'</span><div><b>'+b.n+'</b><small>'+b.t+'</small>'+(rk0&&!RUSHED[rk0]?'<div style="margin-top:6px">'+rushBtn(d,rk0)+' '+(MI.fid?'':cxlBtn(rk0))+'</div>':'')+(b.cost&&b.lock?'<div class="mi-cost">'+costHTML(b.cost)+'</div><div class="mi-lock">'+b.lock+'</div>':b.cost?'<div class="mi-cost">'+costHTML(b.cost)+'</div>'+(costOK(b.cost)?'':'<div class="mi-miss">還缺：'+missText(missOf(b.cost))+'</div>')+'<button class="btn btn-primary btn-sm'+(costOK(b.cost)?'':' need')+'" type="button" data-build="'+b.k+'">'+(b.bt||'🔨 建造')+'</button>':'')+'</div></div>'}).join('')+'</div></div>';
@@ -6538,7 +6544,7 @@ function paintMineRaw(){
     return '<div class="mi-bd'+(has?' done':'')+'"><span class="mi-be">'+(GDI[g]||'🌸')+'</span><div><b>'+x.name+'</b><small>島主分 +'+x.pts+(has?'・已經擺好了':'')+'</small>'+(has?'':'<div class="mi-cost">'+costHTML(x.cost)+'</div>'+(costOK(x.cost)?'':'<div class="mi-miss">還缺：'+missText(missOf(x.cost))+'</div>')+'<button class="btn btn-primary btn-sm'+(costOK(x.cost)?'':' need')+'" type="button" data-build="g_'+g+'">🛒 擺上去</button>')+'</div></div>'}).join('')+'</div></div>';
   /* 菜園 */
   o+='<div class="p-sec"><h4>🥕 菜園</h4>';
-  if(!d.fields)o+='<p class="mi-note">還沒有菜田，到上面「建造」蓋第一塊田（🪵 5・🪨 5）。</p>';
+  if(!d.fields)o+='<p class="mi-note">還沒有菜田，到上面「建造」蓋第一塊田（🪵 3・🪨 2）。</p>';
   o+='<div class="mi-farm">'+d.f.map(function(c,i){
     if(!c)return '<div class="mi-fd"><b>第 '+(i+1)+' 塊田・空的</b><div class="mi-seeds">'+VEG_KEYS.map(function(k){var v=VEGI[k];if((d.xl||1)<(v[6]||0))return '<button class="mb-b" type="button" disabled>'+v[0]+' '+v[1]+'<small>🔒 小島 Lv'+v[6]+' 才能種</small></button>';return '<button class="mb-b" type="button" data-plant="'+k+'" data-i="'+i+'"'+(fruit<v[2]?' disabled':'')+'>'+v[0]+' 種'+v[1]+'<small>🍎'+v[2]+'・'+v[3]+'</small></button>'}).join('')+'</div></div>';
     var cv=cropView(c),v=VEGI[c.v];
@@ -6584,7 +6590,7 @@ function mineAct(q,btn,okFn){
   if(!MI_FAST.queue.length)MI_FAST.code=COINS.get().code;
   MI_FAST.queue.push({q:q,key:key,btn:btn,post:okFn,local:function(){}});MI.seq++;fastDrain();
 }
-var VEG_H={carrot:4,cabbage:8,pumpkin:24,tomato:6,corn:12};
+var VEG_H={carrot:.5,cabbage:1,pumpkin:3,tomato:.75,corn:1.5};
 /* 種菜、收成、餵食、摸寵物：畫面先更新、特效馬上出現，後台在背景確認（有差異就以後台為準；失敗會還原） */
 var MI_FAST={queue:[],running:false,code:''};
 function fastReplay(){if(MI_FAST.queue.length&&MI.data&&fastOwn()&&COINS.get().code===MI_FAST.code)MI_FAST.queue.forEach(function(x){x.local(MI.data,COINS.get())})}
@@ -6954,10 +6960,10 @@ var MI_SLOTS=[
   {house:[29.5,12.6],temple:[81,20],fields:[24,58],tower:[65,34.6],fountain:[46.9,57.5],mon:[83.2,54.2],depot:[66.6,57.5],quarry:[82,67.8],lumber:[24,69.8],
    fruit:[[16.7,34.1],[43,69],[60.5,69],[73.5,77],[73.5,84.3],[34,79.5]],wild:[[22.1,40.3],[85.7,37.3],[85.7,31.9],[19,79.5],[50,79],[58.9,87.5]],
    flower:[47,85.1],sunflower:[34.8,85.1],parasol:[22.5,87.4],statue:[51,13.4],flag:[51,8.7],mailbox:[57.5,3.6]},
-  {house:[27.5,11.3],temple:[81,16],fields:[73,47],tower:[55,27],fountain:[48.5,49],mon:[51,7.8],quarry:[79.5,27.3],depot:[23,55.5],kitchen:[43,62],lumber:[22,63.5],forge:[77,62],fish:[21,95.6],
+  {house:[27.5,11.3],temple:[81,16],fields:[73,47],fields2:[38,85.3],tower:[55,27],fountain:[48.5,49],mon:[51,7.8],quarry:[79.5,27.3],depot:[23,55.5],kitchen:[43,62],lumber:[22,63.5],forge:[77,62],fish:[21,95.6],
    fruit:[[16.7,26.9],[77,54.5],[20,45],[51,82],[68.1,80.9],[48,89.5]],wild:[[17,32],[20,50],[82.7,78.9],[72.7,85.7],[17,80.5],[62,89.6],[72.7,89.9]],
    flower:[62,55.5],sunflower:[57.5,3.3],parasol:[38,68],statue:[50,13],flag:[67.7,67.9],mailbox:[79.3,67.9]},
-  {house:[29,8.4],temple:[79,12.9],fields:[78,31.5],tower:[23,55.5],fountain:[26.8,39.5],mon:[53,17.2],depot:[47,38.5],kitchen:[42.5,46.4],quarry:[73,51.5],forge:[70,88],lumber:[58,73],studio:[64,80.5],fish:[21,96.4],
+  {house:[29,8.4],temple:[79,12.9],fields:[74.5,31.5],fields2:[78.5,76.2],tower:[23,55.5],fountain:[26.8,39.5],mon:[53,17.2],depot:[47,38.5],kitchen:[42.5,46.4],quarry:[73,51.5],forge:[70,88],lumber:[58,73],studio:[64,80.5],fish:[21,96.4],
    fruit:[[18,30],[25,46],[78,37.3],[77,57.5],[55.1,29.4],[76,73]],wild:[[84,18.6],[22.1,33.8],[79,45.5],[19,71],[16,81],[40,74],[44,88.5],[55,88.5]],
    flower:[62,58],sunflower:[57.8,60.8],parasol:[72,61.5],statue:[53.2,53.6],flag:[69,19],mailbox:[58.8,3.2]}
 ];
@@ -6995,6 +7001,7 @@ function fitIslandItems(){
     var d=el.dataset,k;
     if(el.matches('.mi-house'))return S.house;
     if(el.matches('.mi-temple'))return S.temple;
+    if(el.matches('.mi-f2'))return S.fields2||null;
     if(el.matches('.mi-fields'))return S.fields;
     if(el.matches('.mi-mon'))return S.mon;
     if(el.matches('.mi-fruit'))return S.fruit[(+d.ti||0)%6];
@@ -7003,7 +7010,7 @@ function fitIslandItems(){
     if(k==='tree')return S.fruit[sc.querySelectorAll('.mi-fruit').length%6];
     return S[k]||null;
   }
-  function keyOf(el){var d=el.dataset;return (el.matches('.bld')?'b:':'')+(el.matches('.mi-fruit')?'t'+d.ti:el.matches('.mi-wild')?'w'+d.wk:d.dfx||d.collect||d.info||d.tid||el.className.split(' ')[0])}
+  function keyOf(el){var d=el.dataset;return (el.matches('.bld')?'b:':'')+(el.matches('.mi-fruit')?'t'+d.ti:el.matches('.mi-wild')?'w'+d.wk:d.dfx||d.collect||d.info||d.tid||(el.matches('.mi-f2')?'mi-f2':el.className.split(' ')[0]))}
   function put(el,x,y){el.style.left=(x*100/W).toFixed(2)+'%';el.style.top=(y*100/H).toFixed(2)+'%'}
   function off(el){
     if(!edge){edge=document.createElement('div');edge.className='mi-layout-overflow';var t=document.createElement('strong');t.textContent='島邊設施與景物';edge.appendChild(t);(sc.closest('.mi-sea')||sc).insertAdjacentElement('afterend',edge)}
@@ -7170,7 +7177,7 @@ pBody.addEventListener('click',function(e){
   if(d.mach!=null){if(MI.fid&&COINS.ach)COINS.ach(MI.fid);return}
   if(d.mwater!=null){   /* 澆水：先顯示（水滴、按鈕變成已澆過），後台回來再補上拿到的禮物；失敗就恢復 */
     var wf=MI.fid,wd=MI.data;if(!wf||!wd||wd.watered)return;
-    wd.watered=true;fxAt(t,['💧','💧','🌱','✨']);playSfx('flip');toast('💧 澆好水了！'+(wd.nick||'')+' 的菜會提早 1 小時長好');paintMine();
+    wd.watered=true;fxAt(t,['💧','💧','🌱','✨']);playSfx('flip');toast('💧 澆好水了！'+(wd.nick||'')+' 的菜會更快長好');paintMine();
     var wback=function(msg){if(MI.fid===wf&&MI.data){MI.data.watered=false;if(V.t==='mine')paintMine()}toast(msg)};
     COINS.api({a:'water',fid:wf}).then(function(j){
       if(!j||!j.ok){if(j&&j.err==='watered')return;wback('⚠️ '+COINS.errText(j));return}

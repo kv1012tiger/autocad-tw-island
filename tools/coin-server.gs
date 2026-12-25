@@ -231,7 +231,7 @@ function islScale_(il, base, lv) {
 }
 var ISL_LEGACY = { fruit: 'r0', iron: 'r1', wood: 'r2', stone: 'r3' }; // 舊版網頁送的是種類名稱
 var HOUSE_MS = [0, 1, 5, 15, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360].map(function(m){return m*60000}); // Lv1～10 施工分鐘
-var FIELD_MS = [60 * 1000, 2 * 60 * 1000, 4 * 60 * 1000];      // 菜田第 1／2／3 塊：1、2、4 分鐘
+var FIELD_MS = [1, 2, 4, 8, 15, 30].map(function (m) { return m * 60000; });      // 菜田第 1～6 塊施工分鐘（v323 加第 4～6 塊）
 var DECO_MS = { tree: 2 * 60 * 1000, fountain: 5 * 60 * 1000, tower: 10 * 60 * 1000 }; // 果樹 2 分、噴水池 5 分、瞭望塔 10 分
 /* 商店島：船（0 號免費）、金幣換物資 */
 var SHIPS = [{ name: '小木帆船', cost: 0 }, { name: '彩旗帆船', cost: 8 }, { name: '海盜大帆船', cost: 25 },
@@ -287,7 +287,8 @@ var HOUSE = [null, { wood: 5, stone: 3 }, { wood: 10, stone: 8, iron: 3 }, { woo
   { wood: 210, stone: 135, iron: 65 },
   { wood: 270, stone: 170, iron: 80, dia: 1 }, { wood: 340, stone: 210, iron: 100, dia: 2 }, { wood: 420, stone: 260, iron: 125, dia: 3 },   // v85 Lv11～16（擴地後開放，要鑽石）
   { wood: 510, stone: 320, iron: 150, dia: 4 }, { wood: 610, stone: 380, iron: 180, dia: 5 }, { wood: 720, stone: 450, iron: 210, dia: 6 }];
-var FIELD = [{ wood: 3, stone: 2 }, { wood: 6, stone: 5 }, { wood: 12, stone: 8, iron: 3 }];
+var FIELD = [{ wood: 3, stone: 2 }, { wood: 6, stone: 5 }, { wood: 12, stone: 8, iron: 3 }, { wood: 20, stone: 15, iron: 8 }, { wood: 30, stone: 22, iron: 12 }, { wood: 45, stone: 35, iron: 18 }];
+var FIELD_CAP = [0, 3, 4, 5, 6], FIELD_BM = 3;   // v323 小島 Lv1～4 最多幾塊菜田；建造大師、成就維持 3 塊就算滿
 var DECO = {
   tree: { name: '果樹', cost: { fruit: 6, wood: 3 }, pts: 5 },
   fountain: { name: '噴水池', cost: { stone: 10, iron: 5 }, pts: 10 },
@@ -660,7 +661,7 @@ function bmDone_(o) {   // 已經滿級的項目（全部滿級時最後多一�
   var L = Object.keys(BM_PAY).filter(function (k) {
     if (k === 'all') return false;
     if (k === 'house') return o.h >= HOUSE_CAP[LAND_MAX];
-    if (k === 'field') return o.fields >= FIELD.length;
+    if (k === 'field') return o.fields >= FIELD_BM;
     if (k === 'tree') return o.trees.length >= TREE_MAX;
     if (k === 'land') return o.xl >= LAND_MAX;
     if (k === 'temple') return o.tl >= TEMPLE_MAX;
@@ -960,13 +961,13 @@ function treeNext_(t, now) {
   return ripe >= TREE_CAP ? 0 : treeFrom_(t) + (ripe + 1) * TREE_EVERY - now;
 }
 var VEG = {
-  carrot: { name: '胡蘿蔔', seed: 1, hours: 4, n: 4, food: 20 },
-  cabbage: { name: '高麗菜', seed: 2, hours: 8, n: 6, food: 35 },
-  pumpkin: { name: '南瓜', seed: 3, hours: 24, n: 4, food: 60 },
-  tomato: { name: '番茄', seed: 2, hours: 6, n: 5, food: 25, xl: 2 },   // v303 xl＝小島幾級才能種
-  corn: { name: '玉米', seed: 2, hours: 12, n: 6, food: 40, xl: 2 }
+  carrot: { name: '胡蘿蔔', seed: 1, hours: 0.5, n: 4, food: 20 },
+  cabbage: { name: '高麗菜', seed: 2, hours: 1, n: 6, food: 35 },
+  pumpkin: { name: '南瓜', seed: 3, hours: 3, n: 4, food: 60 },
+  tomato: { name: '番茄', seed: 2, hours: 0.75, n: 5, food: 25, xl: 2 },   // v303 xl＝小島幾級才能種
+  corn: { name: '玉米', seed: 2, hours: 1.5, n: 6, food: 40, xl: 2 }
 };
-var FRUIT_FOOD = 10, HUNGER_PER_DAY = 25, PUMPKIN_RATE = 5, WATER_BONUS = HOUR;
+var FRUIT_FOOD = 10, HUNGER_PER_DAY = 25, PUMPKIN_RATE = 5, WATER_PCT = 0.25;   // v323 澆水少等該作物 25% 的時間（原本固定 1 小時）
 var ANIMALS = {
   hamster: { name: '倉鼠', cost: 10 }, rabbit: { name: '兔兔', cost: 15 }, turtle: { name: '烏龜', cost: 15 },
   dog: { name: '狗狗', cost: 20 }, cat: { name: '貓貓', cost: 20 }, parrot: { name: '鸚鵡', cost: 25 },
@@ -2450,7 +2451,7 @@ function handle_(q) {
       var nowW = Date.now(), target = -1;
       fi.f.forEach(function (c, k) { if (target < 0 && c && cropLeft_(c, nowW) > 0) target = k; });
       if (target < 0) return { ok: false, err: 'nocrop', p: me };
-      fi.f[target].b = num_(fi.f[target].b) + WATER_BONUS;
+      fi.f[target].b = num_(fi.f[target].b) + Math.round(VEG[fi.f[target].v].hours * HOUR * WATER_PCT);
       mi.wd.f.push(String(rows[jw][C.fid]));
       var wk = RES_KEYS[Math.floor(Math.random() * RES_KEYS.length)];
       r[RES[wk].col] = num_(r[RES[wk].col]) + 1;
@@ -3434,7 +3435,7 @@ function islePub_(r, mine, viewer) {
     var cdm = cadOf_(o); out.cad = { p: num_(cdm.p), t: num_(cdm.t) };   // v150
     // v192 五行塔改組隊：每隻的心改在 out.tw.team
   }
-  if (mine) { out.open = r[C.open] !== '否'; out.vis = o.vis.map(function (x) { return { n: x.n, a: x.a, t: x.t, f: x.f }; }); out.veg = o.veg; out.rules = { house: HOUSE, houseMs: HOUSE_MS, fieldMs: FIELD_MS, decoMs: DECO_MS, field: FIELD, deco: DECO,
+  if (mine) { out.open = r[C.open] !== '否'; out.vis = o.vis.map(function (x) { return { n: x.n, a: x.a, t: x.t, f: x.f }; }); out.veg = o.veg; out.rules = { house: HOUSE, houseMs: HOUSE_MS, fieldMs: FIELD_MS, fieldCap: FIELD_CAP, decoMs: DECO_MS, field: FIELD, deco: DECO,
     up: UPC, upPts: FT_PTS, upMult: LV_MULT, treeMax: TREE_MAX, treeCost: Array.apply(null, Array(TREE_MAX)).map(function (x, n) { return o.starterTree && n===0 ? {} : treeCost_(n); }), treeGrow: TREE_GROW, treeEvery: TREE_EVERY, treeCap: TREE_CAP, veg: VEG, animals: ANIMALS, fruitFood: FRUIT_FOOD,
     guard: { ms: GUARD_MS, drop: GUARD_DROP_MS, drops: GUARD_DROPS, pass: GUARD_PASS, n: GQ_N, day: GT_DAY, cd: GUARD_CD, readMax: GUARD_READ_MAX, sandDay: SAND_DAY, sandIsles: SAND_ISLES, sandLv: SAND_LV, split: SPLIT, boards: Object.keys(qbank_()).filter(function (k) { return BOARD_NAME[k] && !NO_GUARD[k] && (qbank_()[k] || []).filter(function (qq) { return qq.n; }).length >= GQ_N; }) },
     fishDay: FISH_DAY, fishFood: FISH_FOOD, dish: DISH, cookN: COOK_N, wish: { aff: WISH_AFF, coin: WISH_COIN }, jobs: JOBS, jobDay: JOB_DAY, skill: SKILL, cxRow: CX_ROW, cxCol: CX_COL, cxAll: CX_ALL, cxTop: CX_TOP, cxTopAll: CX_TOPALL, awCost: AW_COST, twFloors: TW_FLOORS, tw: { cb: TW_CB, big: TW_BIG, sd: TW_SD, burn: TW_BURN, regen: TW_REGEN, wait: TW_WAIT, healDia: TW_HEAL_DIA, heart: TW_HEART, awHeart: TW_AW_HEART, atk: TW_ATK, hurt: TW_HURT, sec: TW_SEC, boss: TW_BOSS, prize: TW_PRIZE, retry: RETRY_DIA }, beastLvMax: BEAST_LV_MAX,
@@ -3526,6 +3527,7 @@ function isleAct_(a, q, r, me) {
     } else if (kind === 'field') {
       if (o.bb.field) return { err: 'building' };
       if (o.fields >= FIELD.length) return { err: 'maxed' };
+      if (o.fields >= FIELD_CAP[o.xl]) return { err: 'needland', need: o.xl + 1 };   // v323
       cost = FIELD[o.fields]; label = '菜田 第 ' + (o.fields + 1) + ' 塊（施工 ' + Math.round(FIELD_MS[o.fields] / 60000) + ' 分鐘）';
     } else if (DECO[kind]) {
       if (o.bb[kind]) return { err: 'building' };
