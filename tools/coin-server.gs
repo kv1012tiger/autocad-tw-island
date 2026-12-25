@@ -1610,7 +1610,7 @@ function timed_(q) {
 
 /* v158 我的小島連續動作一次送：照順序一個一個做（每個各自排鎖、各自檢查，規則跟單獨送完全一樣），遇到失敗就停。
    rs 只放做過的；沒做到的（失敗之後的、忙線的、超過時間的）前台會留在隊伍裡再送。 */
-var MULTI_ACT = ['plant', 'pick', 'collect', 'chopwood', 'harvest', 'feed', 'pethome', 'petname', 'pat', 'build', 'gdel', 'rush', 'fish', 'cook', 'job', 'jobdone', 'cxclaim', 'awaken', 'buysand', 'setopen', 'gshield', 'gclaim', 'adopt', 'xbuy', 'xswap', 'trade'];
+var MULTI_ACT = ['cancel', 'plant', 'pick', 'collect', 'chopwood', 'harvest', 'feed', 'pethome', 'petname', 'pat', 'build', 'gdel', 'rush', 'fish', 'cook', 'job', 'jobdone', 'cxclaim', 'awaken', 'buysand', 'setopen', 'gshield', 'gclaim', 'adopt', 'xbuy', 'xswap', 'trade'];
 var MULTI_MAX = 8, MULTI_MS = 6000, MULTI_ON = false;
 /* 斷線時瀏覽器會自己把同一個請求再送一次：同一批（同登島碼、同編號 id）只做一次，重送的等第一次做完、拿同一份結果 */
 function multi_(q) {
@@ -2276,7 +2276,7 @@ function handle_(q) {
     } else if (a === 'setopen') {
       r[C.open] = q.o ? '' : '否';
       res.island = islePub_(r, true);
-    } else if (a === 'build' || a === 'plant' || a === 'harvest' || a === 'pick' || a === 'moveitem' || a === 'chopwood' || a === 'adopt' || a === 'feed' || a === 'pat' || a === 'pethome' || a === 'petname' || a === 'collect' || a === 'fish' || a === 'cook' || a === 'job' || a === 'jobdone' || a === 'cxclaim' || a === 'twgo' || a === 'twq' || a === 'twa' || a === 'twquit' || a === 'tword' || a === 'twsel' || a === 'awaken' || a === 'gemx' || a === 'gemup' || a === 'gemref' || a === 'twpay' || a === 'bmpay' || a === 'rush' || a === 'diaretry' || a === 'buysand' || a === 'gdel') {
+    } else if (a === 'cancel' || a === 'build' || a === 'plant' || a === 'harvest' || a === 'pick' || a === 'moveitem' || a === 'chopwood' || a === 'adopt' || a === 'feed' || a === 'pat' || a === 'pethome' || a === 'petname' || a === 'collect' || a === 'fish' || a === 'cook' || a === 'job' || a === 'jobdone' || a === 'cxclaim' || a === 'twgo' || a === 'twq' || a === 'twa' || a === 'twquit' || a === 'tword' || a === 'twsel' || a === 'awaken' || a === 'gemx' || a === 'gemup' || a === 'gemref' || a === 'twpay' || a === 'bmpay' || a === 'rush' || a === 'diaretry' || a === 'buysand' || a === 'gdel') {
       var out = isleAct_(a, q, r, me);
       if (out.err) return { ok: false, err: out.err, miss: out.miss, need: out.need, p: me };
       if (out.add) res.add = out.add;
@@ -3066,7 +3066,7 @@ function isleOf_(r) {
   var nowB = Date.now(), bb = {};
   if (o.bb) Object.keys(o.bb).forEach(function (k) {
     var e = num_(o.bb[k] && o.bb[k].e);
-    if (e > nowB) { bb[k] = { e: e, t: num_(o.bb[k].t) }; return; } // 還在施工
+    if (e > nowB) { bb[k] = { e: e, t: num_(o.bb[k].t) }; if (o.bb[k].p) bb[k].p = o.bb[k].p; if (o.bb[k].st) bb[k].st = 1; return; } // 還在施工（v305 p＝當時扣的材料、st＝免費的第一棵果樹）
     if (k === 'land') { o.xl = Math.max(o.xl, Math.min(LAND_MAX, num_(o.bb[k].t))); return; }   // v82 擴地完工
     if (k === 'temple') { o.tl = Math.max(o.tl, Math.min(TEMPLE_MAX, num_(o.bb[k].t))); return; }
     if (FAC[k]) {   // v82 生產設施完工：原本存的數量保留，之後照新等級的速度生產
@@ -3149,6 +3149,14 @@ function isleScore_(o) {
 function cropLeft_(c, now) { return Math.max(0, num_(c.t) + VEG[c.v].hours * HOUR - num_(c.b) - now); }
 function fullNow_(p, now) { return Math.max(0, Math.min(100, Number(p.full) - HUNGER_PER_DAY * (now - num_(p.ft)) / DAY_MS)); }
 function petLv_(p) { var l = 1 + Math.floor(num_(p.aff) / 10); return isBeast_(p.k) ? Math.min(BEAST_LV_MAX, l) : l; }
+/* v305 取消時要退的材料：施工記在 p；更新前就開工的沒有記，照目標等級的價目表算 */
+function buildPaid_(o, k) {
+  var b = k === 'house' ? o.hb : o.bb[k]; if (!b) return {};
+  if (b.p) return b.p;
+  var t = num_(b.t);
+  return (k === 'house' ? HOUSE[t] : k === 'field' ? FIELD[o.fields] : k === 'tree' ? (o.trees.length ? treeCost_(o.trees.length) : {}) : k === 'land' ? LAND[t] : k === 'temple' ? TEMPLE[t] : FAC[k] ? facCost_(k, t) : (UPC[k] || [])[t]) || {};
+}
+function ckBack_(o) { var m = {}, nd = DISH[o.ck.d].need; Object.keys(nd).forEach(function (k) { m[k] = nd[k] * (num_(o.ck.n) || 1); }); return m; }
 function hasCost_(r, cost) { for (var k in cost) if (num_(r[BAG_COL[k]]) < cost[k]) return false; return true; }
 /* 看自己的小島（只讀，不寫回試算表、不佔用鎖）：登入小島時最常被呼叫，所以走最短的路 */
 function islandOwn_(q) {
@@ -3197,6 +3205,7 @@ function islePub_(r, mine, viewer) {
     fac: (function () { var m = {}; Object.keys(o.fac).forEach(function (k) { var f = o.fac[k], lv = num_(f.lv); if (!lv) return; m[k] = { lv: lv }; if (mine && FAC[k].res) { m[k].n = facStore_(o, k, now); m[k].cap = facCap_(o, k, lv); m[k].nx = facNext_(o, k, now); m[k].per = Math.round(facPer_(k, lv, o)); } }); return m; })(),
     ships: o.ship.own.map(function (id) { return { k: id, n: plain_(o.ship.names[id]) || SHIPS[id].name, d: SHIPS[id].name }; }), shipCur: o.ship.cur,
     bb: (function () { var m = {}; Object.keys(o.bb).forEach(function (k) { m[k] = Math.max(0, o.bb[k].e - now); }); return m; })(),
+    bp: mine ? (function () { var m = {}; Object.keys(o.bb).forEach(function (k) { m[k] = buildPaid_(o, k); }); if (o.hb) m.house = buildPaid_(o, 'house'); return m; })() : undefined,   // v305 取消會退回的材料
     hb: o.hb ? { t: num_(o.hb.t), left: Math.max(0, num_(o.hb.e) - now), total: HOUSE_MS[num_(o.hb.t)] || 0 } : null,
     f: o.f.map(function (c) { return c && VEG[c.v] ? { v: c.v, left: cropLeft_(c, now), total: VEG[c.v].hours * HOUR } : null; }),
     pets: o.pets.map(function (p) {
@@ -3359,12 +3368,13 @@ function isleAct_(a, q, r, me) {
     } else return { err: 'bad' };
     if (!hasCost_(r, cost)) return { err: 'few', miss: missCost_(r, cost) }; // 一併告訴網頁還缺什麼
     payCost_(r, cost);
-    if (kind === 'tree' && o.starterTree && !o.trees.length) o.starterTree=false;
-    if (kind === 'house') o.hb = { t: o.h + 1, e: now + HOUSE_MS[o.h + 1] };
-    else if (kind === 'field') o.bb.field = { e: now + FIELD_MS[o.fields] };
+    var stTree = kind === 'tree' && o.starterTree && !o.trees.length; if (stTree) o.starterTree=false;
+    if (kind === 'house') o.hb = { t: o.h + 1, e: now + HOUSE_MS[o.h + 1], p: cost };
+    else if (kind === 'field') o.bb.field = { e: now + FIELD_MS[o.fields], p: cost };
     else if (gk) { o.gd.push(gk); o.gds = o.gds.filter(function (g) { return g !== gk; }); }
-    else if (bms) o.bb[kind] = { e: now + bms, t: tgt };
-    else o.bb[kind] = { e: now + decoMs_(kind, tgt), t: tgt };
+    else if (bms) o.bb[kind] = { e: now + bms, t: tgt, p: cost };
+    else o.bb[kind] = { e: now + decoMs_(kind, tgt), t: tgt, p: cost };
+    if (stTree) o.bb.tree.st = 1;
     out.log = ['蓋', label + '（' + costText_(cost) + '）'];
   } else if (a === 'plant') {
     var fi = num_(q.i), v = String(q.v || '');
@@ -3547,6 +3557,23 @@ function isleAct_(a, q, r, me) {
     var rok = Math.random() * 100 < GEM_REF_P[rlv];
     if (rok) { rp.sh = 1; o.cx[rp.k + '.sh'] = 1; if (cxTop_(o, rp.k, rp)) out.top = rp.k; }
     out.got = { k: 'gemref', ok: rok ? 1 : 0, el: rel, lv: rlv, id: rp.id }; out.log = ['萃煉', ANIMALS[rp.k].name + ' Lv' + rlv + (rok ? ' 成功' : ' 失敗')];
+  } else if (a === 'cancel') {   // v305 取消施工、取消正在煮的料理：扣多少退多少，時間不保留
+    var ckd = String(q.k || '');
+    if (ckd === 'cook') {
+      if (!o.ck || (q.d && String(q.d) !== o.ck.d)) return { err: 'nocancel' };
+      var bk5 = ckBack_(o);
+      Object.keys(bk5).forEach(function (k) { needPay_(r, o, k, -bk5[k]); });
+      out.log = ['取消料理', DISH[o.ck.d].name + ' 退回 ' + Object.keys(bk5).map(function (k) { return k + '×' + bk5[k]; }).join(' ')];
+      o.ck = null;
+    } else {
+      if (ckd === 'house' ? !o.hb : !Object.prototype.hasOwnProperty.call(o.bb, ckd)) return { err: 'nocancel' };
+      var bk6 = buildPaid_(o, ckd), neg = {};
+      Object.keys(bk6).forEach(function (k) { neg[k] = -bk6[k]; });
+      payCost_(r, neg);
+      if (ckd === 'house') o.hb = null;
+      else { if (o.bb[ckd].st) o.starterTree = true; delete o.bb[ckd]; }
+      out.log = ['取消施工', ckd + ' 退回 ' + costText_(bk6)];
+    }
   } else if (a === 'rush') {   // v85 用 💎 1 立刻完成施工
     var rk2 = String(q.k || '');
     if (rk2 === 'house') { if (!o.hb || num_(o.hb.e) <= now) return { err: 'bad' }; }

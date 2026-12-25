@@ -1690,6 +1690,8 @@ body:has(.twc-aw) #fx{z-index:9700}.twc-claim{animation:twcBtn 1.1s ease-in-out 
 @media (prefers-reduced-motion:reduce){.bm-go,.bm-big,.bm-cf i{animation:none!important}}
 .btn.rush{background:linear-gradient(135deg,#22d3ee,#0284c7);color:#fff;border:0;font-weight:900;opacity:1;box-shadow:0 4px 14px rgba(14,165,233,.45)}
 .btn.rush.btn-primary{background:linear-gradient(135deg,#fbbf24,#f97316);box-shadow:0 4px 14px rgba(249,115,22,.5)}
+.btn.cxl{background:rgba(255,255,255,.08);color:#fecaca;border:1.5px solid rgba(252,165,165,.6);font-weight:800}.mi-wip .wr .cxl{margin-left:6px;padding:2px 8px;font-size:12px}.ck-now{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.ck-now .mi-note{margin:0}.ck-now .cxl{flex:none}
+.wgl{outline:3px solid #fde047!important;outline-offset:2px;box-shadow:0 0 0 7px rgba(253,224,71,.35)!important;border-radius:14px}
 .btn.gdel{background:rgba(255,255,255,.08);color:#fde68a;border:1.5px solid rgba(253,224,71,.6);font-weight:800;opacity:1}.btn.gdel.arm{background:#ef4444;color:#fff;border-color:#ef4444}
 .mi-be{flex:none;font-size:34px;line-height:1.1}.mi-bd.bst{align-items:center}.mi-bd.bst .mi-be{font-size:54px}.mi-bd.bst>div{flex:1;min-width:0}   /* v234 神獸覺醒清單：圖放大、不淡化 */
 .awk-st{display:block;font-size:14px;line-height:1.5}.awk-c{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.18);font-size:12.5px}.awk-c em{font-style:normal;font-weight:800;color:#6ee7b7;white-space:nowrap}
@@ -5636,7 +5638,7 @@ function wipHTML(d){
   });
   return '<div class="mi-wip"><h4>🚧 施工中・完工倒數</h4>'+rows.map(function(r){
     var pct=Math.max(0,Math.min(100,(1-bLeft(d,r[0])/r[3])*100));
-    return '<div class="wr"><span class="wn">'+r[1]+' '+esc(r[2])+'</span><b class="mi-hbt" data-k="'+r[0]+'">'+bText(d,r[0])+'</b>'+(d.mine&&!RUSHED[r[0]]?rushBtn(d,r[0]):'')+'<div class="wbar"><i class="mi-wb" data-k="'+r[0]+'" data-t="'+r[3]+'" style="width:'+pct.toFixed(1)+'%"></i></div></div>';
+    return '<div class="wr"><span class="wn">'+r[1]+' '+esc(r[2])+'</span><b class="mi-hbt" data-k="'+r[0]+'">'+bText(d,r[0])+'</b>'+(d.mine&&!RUSHED[r[0]]?rushBtn(d,r[0])+(MI.fid?'':cxlBtn(r[0])):'')+'<div class="wbar"><i class="mi-wb" data-k="'+r[0]+'" data-t="'+r[3]+'" style="width:'+pct.toFixed(1)+'%"></i></div></div>';
   }).join('')+'</div>';
 }
 /* 停泊的船：參觀別人的島（或看自己的島）會看到岸邊停著他買過的船和船名 */
@@ -5661,6 +5663,32 @@ function rushFast(k,t){   /* v158 併進小島動作隊伍：不用等前一個�
   if((w.dia||0)<c){toast('⚠️ 鑽石不夠，還缺 💎 '+(c-(w.dia||0)));return}
   RUSHED[k]=1;
   fastAct({a:'rush',k:k},t,function(dd,w2){w2.dia=Math.max(0,(w2.dia||0)-c)},function(){fxAt(t,['💎','🔨','✨','🎉','⭐']);playSfx('chest');toast('💎 施工完成！')});
+}
+/* v305 取消施工、取消正在煮的料理：材料全部退回（後台 cancel；d.bp＝當時扣的材料） */
+function cxlBtn(k){return '<button class="btn btn-sm cxl" type="button" data-cxl="'+k+'">✕ 取消</button>'}
+function cxlNm(d,k){var t=(d.bt&&d.bt[k])||1;return k==='house'?'小屋 Lv'+d.hb.t:k==='field'?'菜田 第 '+(d.fields+1)+' 塊':k==='tree'?'果樹 第 '+((d.trees||[]).length+1)+' 棵':bmNm(k)+' Lv'+t}
+function cxlAsk(k){   /* 用 gameConfirm 的回呼，不靠按鈕本身：視窗開著時小島重畫，按確定一樣有效 */
+  var d=MI.data;if(!d||MI.fid)return;
+  if(k==='cook'){
+    var c=d.ck,x=c&&((d.rules||{}).dish||{})[c.d];if(!x)return;
+    var ks=Object.keys(x.need),n=c.n||1;
+    window.gameConfirm('取消這鍋 '+DISHI[c.d]+' '+x.name+'？',function(){
+      var now=MI.data;if(!now||MI.fid||!now.ck||now.ck.d!==c.d){toast('⚠️ 已經煮好了，不能取消');return}
+      fastAct({a:'cancel',k:'cook',d:c.d},null,function(dd,w){if(!dd.ck)return;ks.forEach(function(m){needUse(dd,w,m,-x.need[m]*n)});dd.ck=null},function(){playSfx('tap');toast('↩️ 已取消，材料都退回了')});
+    },{icon:'🍳',yes:'取消這鍋',no:'繼續煮',sub:'材料全部退回：'+ks.map(function(m){return NEEDI[m][0]+' '+NEEDI[m][1]+' ×'+x.need[m]*n}).join('、')+'。已經煮的時間不保留。'});return}
+  if(RUSHED[k]||bLeft(d,k)<=0)return;
+  var p=(d.bp||{})[k]||{},has=Object.keys(p).length;
+  window.gameConfirm('取消建造 '+cxlNm(d,k)+'？',function(){
+    if(!MI.data||MI.fid)return;
+    if(RUSHED[k]||bLeft(MI.data,k)<=0){toast('⚠️ 已經完工了，不能取消');return}
+    fastAct({a:'cancel',k:k},null,function(dd,w){
+      if(k==='house'?!dd.hb:!(dd.bb&&dd.bb[k]!=null))return;
+      Object.keys(p).forEach(function(m){if(m==='dia')w.dia=(w.dia||0)+p[m];else if(w.bag)w.bag[m]=(w.bag[m]||0)+p[m]});
+      if(k==='house')dd.hb=null;else{delete dd.bb[k];if(dd.bt)delete dd.bt[k]}
+      if(k==='tree'&&!has&&dd.rules&&dd.rules.treeCost)dd.rules.treeCost[0]={};
+      if(dd.bp)delete dd.bp[k];
+    },function(){playSfx('tap');toast(has?'↩️ 已取消，材料都退回了':'↩️ 已取消建造')});
+  },{icon:'🚧',yes:'取消建造',no:'繼續蓋',sub:(has?'材料全部退回：'+Object.keys(p).map(function(m){return COSTI[m]+' '+COSTN[m]+' ×'+p[m]}).join('、'):'這次建造是免費的，之後一樣可以免費蓋')+'。已經過的施工時間不保留。'});
 }
 function bmin(ms){return Math.max(1,Math.round(ms/60000))}
 /* 施工倒數（小屋、菜田、裝飾）：每秒更新數字；任何一項時間到就重新讀一次小島（後台會把它蓋好） */
@@ -5733,7 +5761,7 @@ function foodNm(fd){var R=MI.data&&MI.data.rules||{};return fd==='fruit'?'水果
 function foodHave(fd){var d=MI.data;return fd==='fruit'?((COINS.get().bag||{}).fruit||0):fd==='fish'?d.fish||0:/^d_/.test(fd)?(d.dish||{})[fd.slice(2)]||0:(d.veg||{})[fd]||0}
 function wishGo(fd){var d=MI.data,k=/^d_/.test(fd)?'🍳':fd==='fish'?'🎣':fd==='fruit'?'🌳':'🥕',
   t=k==='🍳'?(d.ck&&d.ck.d===fd.slice(2)?'🔥 正在煮':'🍳 去煮'):k==='🎣'?'🎣 去釣魚':k==='🌳'?'🌳 去摘果':d.f.some(function(c){return c&&c.v===fd&&cropView(c).ready})?'🧺 去收成':d.f.some(function(c){return c&&c.v===fd})?'🌱 種植中':'🌱 去種';
-  return '<button class="wm-go" type="button" data-wgo="'+k+'">'+t+'</button>'}
+  return '<button class="wm-go" type="button" data-wgo="'+k+'|'+fd+'">'+t+'</button>'}
 function wishHTML(d){
   var W=(d.rules||{}).wish,L=(d.pets||[]).filter(function(p){return p.wk});if(!d.mine||!W||!L.length)return '';
   var n=L.filter(function(p){return p.wo}).length,nx={},sc=function(p){return p.wo?2:foodHave(p.wk)>0?0:1};
@@ -6260,8 +6288,13 @@ function guideMaybe(w){
 }
 COINS.on(function(ev,w){guideMaybe(w)});
 /* v112 在小島按建造／升級等卡片上的按鈕後，畫面重畫時讓剛才點的那張卡片留在原位置（上面的「施工中」清單多一列也不會跳到別張）；使用者自己捲動就不再對齊 */
-function wishJump(k){var c=k==='🥕'||k==='🌳'?'farm':'prod',b=document.querySelector('#miBox [data-micat="'+c+'"]');if(b)b.click();
-  setTimeout(function(){var h=[].filter.call(document.querySelectorAll('#miBox .p-sec h4'),function(x){return x.textContent.trim().indexOf(k)===0})[0];if(h)h.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})},60)}
+function wishJump(v){var a=v.split('|'),k=a[0],fd=a[1]||'',c=k==='🥕'||k==='🌳'?'farm':'prod',b=document.querySelector('#miBox [data-micat="'+c+'"]');if(b)b.click();
+  setTimeout(function(){var q=function(x){return document.querySelector('#miBox '+x)},el=null,gl=null;   /* v305 直接跳到那一道料理／那塊田，外框亮一下 */
+    if(k==='🍳')el=gl=q('[data-dish="'+fd.slice(2)+'"]');
+    else if(k==='🥕'){el=q('.mi-fd[data-crop="'+fd+'"].rdy')||q('.mi-fd[data-crop="'+fd+'"]');gl=el;if(!el){gl=q('[data-plant="'+fd+'"]:not(:disabled)')||q('[data-plant="'+fd+'"]');el=gl&&gl.closest('.mi-fd');if(!el)toast('🌱 田都種滿了，先收成才能種新的')}}
+    if(!el)el=[].filter.call(document.querySelectorAll('#miBox .p-sec h4'),function(x){return x.textContent.trim().indexOf(k)===0})[0];
+    if(!el)return;var go=function(){el.scrollIntoView({behavior:'instant',block:gl?'center':'start'})};go();setTimeout(function(){if(el.isConnected)go()},120);
+    [].forEach.call(document.querySelectorAll('.wgl'),function(x){x.classList.remove('wgl')});if(gl){gl.classList.add('wgl');setTimeout(function(){gl.classList.remove('wgl')},3600)}},60)}
 var MI_ANC=null;
 pBody.addEventListener('click',function(e){if(V.t!=='mine')return;var b=e.target.closest&&e.target.closest('button'),c=b&&b.closest('.mi-bd'),box=$('miBox');if(!c||!box||!box.contains(c))return;var t=((c.querySelector('b')||{}).textContent||'').trim();MI_ANC={k:t.split(/\s/)[0],top:c.getBoundingClientRect().top,u:Date.now()+4000}},true);
 ['wheel','touchstart'].forEach(function(ev){pBody.addEventListener(ev,function(){MI_ANC=null},{passive:true})});
@@ -6277,7 +6310,7 @@ function miSwap(box,o){
   if(!n){box.innerHTML=o;return}
   t=document.createElement('div');t.innerHTML=o;ns=t.querySelector('.mi-sea');nc=ns&&ns.querySelector('.mi-scene');
   if(!nc||(nc.className.match(/\bxl\d/)||[])[0]!==(sc.className.match(/\bxl\d/)||[])[0]){box.innerHTML=o;return}
-  nc.querySelectorAll('.mi-pet').forEach(function(e){var k=keep[e.dataset.pid];if(k&&k.dataset.sig===e.dataset.sig){var wa=k.querySelector('.wsh'),wb=e.querySelector('.wsh');if(wa&&wb&&(wa.textContent!==wb.textContent||wa.hidden!==wb.hidden)){wa.textContent=wb.textContent;wa.hidden=wb.hidden}e.remove();k._keep=1}});
+  nc.querySelectorAll('.mi-pet').forEach(function(e){var k=keep[e.dataset.pid];if(k&&k.dataset.sig===e.dataset.sig){var wa=k.querySelector('.wsh'),wb=e.querySelector('.wsh');if(wa&&wb&&(wa.textContent!==wb.textContent||wa.hidden!==wb.hidden)){wa.textContent=wb.textContent;wa.hidden=wb.hidden}else if(wb&&!wa){var em5=k.querySelector('em');if(em5)em5.appendChild(wb)}e.remove();k._keep=1}});
   [].slice.call(sc.childNodes).forEach(function(e){if(e._keep)e._keep=0;else if(!(e.classList&&(e.classList.contains('pbub')||e.classList.contains('ptrail'))))e.remove()});
   while(nc.lastChild)sc.insertBefore(nc.lastChild,sc.firstChild);
   [].slice.call(sea.childNodes).forEach(function(e){if(e!==sc)e.remove()});
@@ -6344,7 +6377,7 @@ function paintMineRaw(){
   o+='<div class="p-sec" id="miBuild"><h4>🏗️ 建造 <span class="bm-n'+(BMN>=B.length?' all':'')+'">🏆 滿級 '+BMN+' / '+B.length+'</span></h4>'+bmBanner(d)+'<div class="mi-build">'+B.map(function(b){
     var rk0=b.e==='🚧'&&d.mine&&(/data-k="([^"]+)"/.exec(b.t)||[])[1];   /* v95 每張施工中卡片都能用鑽石立即完成 */
     if(b.m)return bmCard(d,b);
-    return '<div class="mi-bd'+(b.done?' done':'')+'"><span class="mi-be">'+b.e+'</span><div><b>'+b.n+'</b><small>'+b.t+'</small>'+(rk0&&!RUSHED[rk0]?'<div style="margin-top:6px">'+rushBtn(d,rk0)+'</div>':'')+(b.cost&&b.lock?'<div class="mi-cost">'+costHTML(b.cost)+'</div><div class="mi-lock">'+b.lock+'</div>':b.cost?'<div class="mi-cost">'+costHTML(b.cost)+'</div>'+(costOK(b.cost)?'':'<div class="mi-miss">還缺：'+missText(missOf(b.cost))+'</div>')+'<button class="btn btn-primary btn-sm'+(costOK(b.cost)?'':' need')+'" type="button" data-build="'+b.k+'">'+(b.bt||'🔨 建造')+'</button>':'')+'</div></div>'}).join('')+'</div></div>';
+    return '<div class="mi-bd'+(b.done?' done':'')+'"><span class="mi-be">'+b.e+'</span><div><b>'+b.n+'</b><small>'+b.t+'</small>'+(rk0&&!RUSHED[rk0]?'<div style="margin-top:6px">'+rushBtn(d,rk0)+' '+(MI.fid?'':cxlBtn(rk0))+'</div>':'')+(b.cost&&b.lock?'<div class="mi-cost">'+costHTML(b.cost)+'</div><div class="mi-lock">'+b.lock+'</div>':b.cost?'<div class="mi-cost">'+costHTML(b.cost)+'</div>'+(costOK(b.cost)?'':'<div class="mi-miss">還缺：'+missText(missOf(b.cost))+'</div>')+'<button class="btn btn-primary btn-sm'+(costOK(b.cost)?'':' need')+'" type="button" data-build="'+b.k+'">'+(b.bt||'🔨 建造')+'</button>':'')+'</div></div>'}).join('')+'</div></div>';
   /* v82 生產設施：存量、下一個多久、收 */
   var PF=Object.keys(d.fac||{}).filter(function(k){return FACI[k]&&FACI[k][2]&&d.fac[k].n!=null});
   if(PF.length)o+='<div class="p-sec"><h4>🏭 生產設施</h4><div class="mi-orch">'+PF.map(function(k){var v=facView(d,k),I=FACI[k];
@@ -6357,9 +6390,10 @@ function paintMineRaw(){
       (fleft?'<div class="fz-bar"><i class="fz-hit"></i><span class="fz-m" id="fzM" style="animation-delay:-'+fzPhase()+'ms">🐟</span></div><button class="btn btn-primary btn-sm" type="button" data-fish>🎣 拉竿</button>':'<button class="btn btn-ghost btn-sm" type="button" disabled>今天釣完了，明天再來</button>')+'<p id="fzR" role="status" class="fz-r'+(fzWait()?' wait':'')+'">'+fzText()+'</p></div>'}
   /* v83 料理小屋 */
   if(F2.kitchen){var kl=F2.kitchen.lv,RD=R.dish||{},ck=d.ck,ckl=ck?Math.max(0,ck.left-(Date.now()-MI.at)):0;
-    o+='<div class="p-sec"><h4>🍳 料理小屋 Lv'+kl+'</h4>'+(ck?'<p class="mi-note">正在煮 '+DISHI[ck.d]+' '+esc(RD[ck.d].name)+'・'+(ckl>0?'還要 '+leftText(ckl):'快好了')+'</p><div class="ck-bar"><i style="width:'+Math.max(0,Math.min(100,(1-ckl/ck.total)*100)).toFixed(0)+'%"></i></div>':'')+
+    o+='<div class="p-sec"><h4>🍳 料理小屋 Lv'+kl+'</h4>'+(ck?'<div class="ck-now"><p class="mi-note">正在煮 '+DISHI[ck.d]+' '+esc(RD[ck.d].name)+'・'+(ckl>0?'還要 '+leftText(ckl):'快好了')+'</p>'+(d.mine&&!MI.fid&&ckl>0?cxlBtn('cook'):'')+'</div><div class="ck-bar"><i style="width:'+Math.max(0,Math.min(100,(1-ckl/ck.total)*100)).toFixed(0)+'%"></i></div>':'')+
       '<div class="mi-build">'+Object.keys(RD).map(function(k){var x=RD[k],lock=kl<x.lv,need=Object.keys(x.need).map(function(n){return (NEEDI[n]||['',''])[0]+' '+x.need[n]*(R.cookN||1)}).join(' ');
-        return '<div class="mi-bd'+(lock?' done':'')+'"><span class="mi-be">'+DISHI[k]+'</span><div><b>'+x.name+'（有 '+((d.dish||{})[k]||0)+' 份）</b><small>一鍋 '+(R.cookN||1)+' 份・飽足度 +'+x.food+(x.beast?'・只有神獸能吃':'')+'・煮 '+x.min+' 分鐘</small><div class="mi-cost">'+need+'</div>'+(lock?'<div class="mi-lock">🔒 料理小屋 Lv'+x.lv+' 解鎖</div>':'<button class="btn btn-primary btn-sm" type="button" data-cook="'+k+'"'+(ck?' disabled':'')+'>'+(!ck?'🍳 開始煮':ck.d===k?'🔥 正在煮':'⏳ 等這鍋煮好')+'</button>')+'</div></div>'}).join('')+
+        var dl=Object.keys(x.need).filter(function(n){var h=needHas(d,COINS.get(),n);return h!=null&&h<x.need[n]*(R.cookN||1)});
+        return '<div class="mi-bd'+(lock?' done':'')+'" data-dish="'+k+'"><span class="mi-be">'+DISHI[k]+'</span><div><b>'+x.name+'（有 '+((d.dish||{})[k]||0)+' 份）</b><small>一鍋 '+(R.cookN||1)+' 份・飽足度 +'+x.food+(x.beast?'・只有神獸能吃':'')+'・煮 '+x.min+' 分鐘</small><div class="mi-cost">'+need+'</div>'+(!lock&&dl.length?'<div class="mi-miss">還缺：'+dl.map(function(n){return NEEDI[n][0]+' '+NEEDI[n][1]+' ×'+(x.need[n]*(R.cookN||1)-needHas(d,COINS.get(),n))}).join('、')+'</div>':'')+(lock?'<div class="mi-lock">🔒 料理小屋 Lv'+x.lv+' 解鎖</div>':'<button class="btn btn-primary btn-sm" type="button" data-cook="'+k+'"'+(ck?' disabled':'')+'>'+(!ck?'🍳 開始煮':ck.d===k?'🔥 正在煮':'⏳ 等這鍋煮好')+'</button>')+'</div></div>'}).join('')+
       '</div><p class="mi-note">一次煮一鍋（'+(R.cookN||1)+' 份），煮好自動放進料理庫存。寵物指定要吃料理時，餵對親密度 +3。</p></div>'}
   /* v83 CAD 繪圖工作室 */
   if(F2.studio){var sl=F2.studio.lv,JB=R.jobs||[],jb=d.job,jl=jb?Math.max(0,jb.left-(Date.now()-MI.at)):0,jday=R.jobDay||3;
@@ -6403,7 +6437,7 @@ function paintMineRaw(){
   o+='<div class="mi-farm">'+d.f.map(function(c,i){
     if(!c)return '<div class="mi-fd"><b>第 '+(i+1)+' 塊田・空的</b><div class="mi-seeds">'+VEG_KEYS.map(function(k){var v=VEGI[k];if((d.xl||1)<(v[6]||0))return '<button class="mb-b" type="button" disabled>'+v[0]+' '+v[1]+'<small>🔒 小島 Lv'+v[6]+' 才能種</small></button>';return '<button class="mb-b" type="button" data-plant="'+k+'" data-i="'+i+'"'+(fruit<v[2]?' disabled':'')+'>'+v[0]+' 種'+v[1]+'<small>🍎'+v[2]+'・'+v[3]+'</small></button>'}).join('')+'</div></div>';
     var cv=cropView(c),v=VEGI[c.v];
-    return '<div class="mi-fd"><b>第 '+(i+1)+' 塊田・'+v[0]+' '+v[1]+'</b>'+(cv.ready?'<button class="btn btn-primary btn-sm" type="button" data-harvest="'+i+'">🧺 收成 '+v[0]+'×'+v[4]+'</button>':'<div class="bar"><i style="width:'+(cv.p*100).toFixed(0)+'%"></i></div><small>還要 '+leftText(cv.left)+'</small>')+'</div>';
+    return '<div class="mi-fd'+(cv.ready?' rdy':'')+'" data-crop="'+c.v+'"><b>第 '+(i+1)+' 塊田・'+v[0]+' '+v[1]+'</b>'+(cv.ready?'<button class="btn btn-primary btn-sm" type="button" data-harvest="'+i+'">🧺 收成 '+v[0]+'×'+v[4]+'</button>':'<div class="bar"><i style="width:'+(cv.p*100).toFixed(0)+'%"></i></div><small>還要 '+leftText(cv.left)+'</small>')+'</div>';
   }).join('')+'</div>';
   o+='<p class="mi-note">蔬菜庫存：'+VEG_KEYS.map(function(k){return VEGI[k][0]+' '+(d.veg[k]||0)}).join('　')+'・種子用 🍎 水果換（你有 '+fruit+' 個）・5 顆 🎃 可在 🎒 兌換所換 1 枚金幣</p></div>';
   /* 寵物 */
@@ -6485,7 +6519,7 @@ function fastDrain(){
     done.forEach(function(x){if(x[0].key&&x[0].post)x[0].post(x[1])});
     if(done.length&&fastOwn()&&MI.data)fastPaint();
     done.forEach(function(x){if(!x[0].key&&x[0].post)x[0].post(x[1])});
-    if(bad&&!bad.key){fastStop('⚠️ 這次沒有成功：'+COINS.errText(rs[i]));return}
+    if(bad&&!bad.key){fastStop(rs[i].err==='nocancel'?'⚠️ 已經完成了，不能取消':'⚠️ 這次沒有成功：'+COINS.errText(rs[i]));return}
     if(bad){toast('⚠️ '+COINS.errText(rs[i]));if(bad.btn)bad.btn.disabled=false}   /* 釣魚、煮菜這類沒有先改畫面：只放掉這一個，其他照跑 */
     if(MI_FAST.queue.length)fastDrain();else if((bad||!MI.data)&&V.t==='mine'&&!MI.fid)loadMine();
   }).catch(function(e){
@@ -6715,8 +6749,8 @@ function buildFast(kind,t){
   fastAct({a:'build',k:kind},t,function(d,w){
     var left=ms+(Date.now()-MI.at);
     for(var k in cost){if(k==='dia')w.dia=Math.max(0,(w.dia||0)-cost[k]);else if(w.bag)w.bag[k]=Math.max(0,(w.bag[k]||0)-cost[k])}
-    if(kind==='house'){d.hb={t:lv,left:left,total:ms};return}
-    d.bb=d.bb||{};d.bb[kind]=left;if(lv!=null){d.bt=d.bt||{};d.bt[kind]=lv}
+    if(kind==='house'){d.bp=d.bp||{};d.bp[kind]=cost;d.hb={t:lv,left:left,total:ms};return}
+    d.bp=d.bp||{};d.bp[kind]=cost;d.bb=d.bb||{};d.bb[kind]=left;if(lv!=null){d.bt=d.bt||{};d.bt[kind]=lv}
   },function(){fxAt(t,['🔨','✨','🎉','⭐']);playSfx('chest');toast('🔨 開始施工！'+(ms>=3600000?'約 '+Math.round(ms/3600000)+' 小時後完工':ms>=60000?'約 '+Math.round(ms/60000)+' 分鐘後完工':''))});
 }
 /* v238 建造滿級：金框徽章、領獎、慶祝（後台 bmpay 記錄已領，不會重複發） */
@@ -6948,6 +6982,7 @@ pBody.addEventListener('click',function(e){
   if(t.dataset.gdel){var gk2=t.dataset.gdel;
     if(t.dataset.arm!=='1'){armSet('gdel:'+gk2);t.dataset.arm='1';t.innerHTML='確定撤除？';t.classList.add('arm');return}
     ARM.k='';t.dataset.arm='';gardenDel(gk2,t);return}
+  if(t.dataset.cxl){cxlAsk(t.dataset.cxl);return}
   if(t.dataset.rush){var rk=t.dataset.rush;if(!MI.data)return;
     if(t.dataset.arm!=='1'){armSet('rush:'+rk);t.dataset.arm='1';t.innerHTML='確定花 💎'+rushCost(MI.data,rk)+'？';t.classList.add('btn-primary');t.classList.remove('btn-ghost');return}
     ARM.k='';t.dataset.arm='';rushFast(rk,t);return}
