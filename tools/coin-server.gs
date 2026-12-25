@@ -2857,7 +2857,7 @@ function topLists_() {
   return out;
 }
 /* ---------- v307 CAD 闖關島：進度、藍心、獎勵、證明都由後台記；答題在網頁上進行，所以每關給得少 ---------- */
-var CM_LV = 100, CM_PQ = 50, CM_MAX = 10, CM_FREE = 3, CM_GUEST = 10;
+var CM_LV = 300, CM_PQ = 50, CM_MAX = 10, CM_FREE = 3, CM_GUEST = 10;
 var CM_SRC = { ga: 3, tw: 2, tr: 2, cw: 3, gc: 1, fr: 1 };   // 藍心來源一天最多幾顆：採集、五行塔、試煉、指令百科、扭蛋、好友
 var CM_GA = [5, 10, 15], CM_GACHA_P = 0.3, CM_GAP = 150000, CM_GATHER = { gather: 1, chopwood: 1, harvest: 1, pick: 1, fish: 1 };
 var CM_FOOD = ['fruit', 'carrot', 'tomato', 'cabbage', 'corn', 'pumpkin'], CM_MAT = ['wood', 'stone', 'iron'];
