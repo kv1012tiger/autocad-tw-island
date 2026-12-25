@@ -87,8 +87,8 @@ function render(k,st,opt={},size=0,mini=false){
  if(!mini&&st>=2){
    const marks={dragon:P('M0 -4 Q6 3 0 4 Q-6 3 0 -4','#5be3ff'),phoenix:P('M0 -5 Q7 4 0 4 Q-5 4 -2 -2 L0 0Z','#ff9832')+E(0,2,1.5,2,'#fff299'),qilin:E(0,0,3,3,pink)+E(0,0,1,1,'white'),tiger:P('M0 -4L3 0L0 4L-3 0Z',gold),tortoise:P('M-3 0L0 -3L4 0L1 3L-3 2Z','#c79974')};
    fx=[[7,12],[30,7],[78,48],[12,55]].map(([x,y],i)=>at(x,y,G('bfx',k==='qilin'&&i%2?E(0,0,3,3,i===1?'#ffff84':'#a1f99f'):marks[k]))).join('');
-   if(st===3)fx+=star(79,9)+star(3,33);
-   if(aw)fx+=star(19,4)+star(69,54)+star(81,37)+star(23,60);
+   if(st===3)fx+='<g class="awsp">'+star(79,9)+star(3,33)+'</g>';
+   if(aw)fx+='<g class="awsp">'+star(19,4)+star(69,54)+star(81,37)+star(23,60)+'</g>';
  }
  const glow=aw?'#ffb20a':halo;
  const style=mini?'':(aw||sh||st===3?' style="filter:drop-shadow(0 0 '+(aw?5:3)+'px '+glow+')"':'');
