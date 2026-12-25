@@ -361,8 +361,11 @@ function skillPct_(o, el) {
 var FISH_DAY = [0, 3, 4, 5, 6, 7], FISH_FOOD = 45;
 /* v83 料理小屋：用水果、蔬菜、魚、神獸果做料理，給寵物吃（飽足度比生的高，部分加親密度） */
 var DISH = { pie: { name: '蘋果派', lv: 1, need: { fruit: 5 }, min: 20, food: 50 }, salad: { name: '田園沙拉', lv: 2, need: { carrot: 2, cabbage: 1 }, min: 30, food: 70 },
-  soup: { name: '南瓜濃湯', lv: 3, need: { pumpkin: 1, carrot: 1 }, min: 45, food: 90 }, grill: { name: '烤魚', lv: 4, need: { fish: 2 }, min: 40, food: 100, aff: 1 },
-  feast: { name: '神獸大餐', lv: 5, need: { bfruit: 1, fish: 1, pumpkin: 1 }, min: 60, food: 100, aff: 3, beast: 1 } };
+  soup: { name: '南瓜濃湯', lv: 3, need: { pumpkin: 1, carrot: 1 }, min: 45, food: 90 }, grill: { name: '烤魚', lv: 4, need: { fish: 2 }, min: 40, food: 100, xl: 4 },
+  feast: { name: '神獸大餐', lv: 5, need: { bfruit: 1, fish: 1, pumpkin: 1 }, min: 60, food: 100, beast: 1, xl: 4 },
+  csoup: { name: '玉米濃湯', lv: 3, need: { corn: 2, carrot: 1 }, min: 45, food: 80, xl: 4 }, tfish: { name: '番茄魚湯', lv: 4, need: { tomato: 2, fish: 1 }, min: 40, food: 90, xl: 4 },
+  curry: { name: '蔬菜咖哩', lv: 5, need: { carrot: 1, cabbage: 1, tomato: 1, corn: 1 }, min: 60, food: 100, xl: 4 } };   // v303 xl＝小島幾級起才會被寵物指定（沒寫＝3）
+var COOK_N = 3;   // v303 一鍋煮 3 份，材料也是 3 倍
 function needHave_(r, o, k) { return k === 'fruit' ? num_(r[C.fruit]) : k === 'fish' ? num_(o.fish) : k === 'bfruit' ? num_(btOf_(o).fr) : num_(o.veg[k]); }
 function needPay_(r, o, k, n) { if (k === 'fruit') r[C.fruit] = num_(r[C.fruit]) - n; else if (k === 'fish') o.fish = num_(o.fish) - n; else if (k === 'bfruit') btOf_(o).fr -= n; else o.veg[k] = num_(o.veg[k]) - n; }
 /* v83 CAD 繪圖工作室：接設計案，時間到交稿拿金幣（高級案子有鑽石）；每天最多 JOB_DAY 件 */
@@ -906,7 +909,45 @@ function beastKinds_(o) { var m = {}; (o.pets || []).forEach(function (p) { if (
 /* v237 v114 的親密度傳承（INHERIT_RATE）已取消 */
 /* v114 摸寵物送的禮物：一般寵物 3～6 個物資（10% 改送 2 枚金幣）、神獸 6～12 個（15% 改送 3 枚）；親密度每 10 點多 1 個（最多 +5）；10% 大豐收 ×3；另外一般 3% 送 🍑、神獸 5% 送 💎 */
 var PAT_GIFT = { pet: { lo: 3, hi: 6, cp: 0.10, cn: 2, xp: 0.03 }, beast: { lo: 6, hi: 12, cp: 0.15, cn: 3, xp: 0.05 } }, PAT_BIG_P = 0.10, PAT_BIG_X = 3;
-var FEED_AFF_DAY = 2; // 餵食也會加親密度：每隻寵物每天最多 +2
+/* v303 每隻寵物、神獸每天指定一種食物：餵對了吃飽、加親密度；餵別的只加飽足度。全部餵對當天再送金幣 */
+var WISH_AFF = { raw: 2, dish: 3 }, WISH_COIN = 5, WISH_DISH_MAX = 5;   // WISH_DISH_MAX＝一天最多幾隻指定料理，免得煮不完
+/* 替 map 裡還沒有指定的寵物挑食物：只挑船長現在做得出來的，先挑今天還沒有人要的，也不和 avoid（前一天）一樣 */
+function wishFill_(o, day, map, avoid) {
+  var need = o.pets.filter(function (p) { return p && p.id && !map[p.id]; });
+  if (!need.length) return map;
+  var farm = o.fields >= 1, kl = num_((o.fac.kitchen || {}).lv), fl = num_((o.fac.fish || {}).lv), fcap = Math.floor(FISH_DAY[Math.min(fl, 5)] * 0.7);
+  var can = { fruit: 1 }, cnt = {}, nd = 0, fish = 0;
+  if (farm) Object.keys(VEG).forEach(function (k) { if (o.xl >= num_(VEG[k].xl)) can[k] = 1; });
+  if (fl) can.fish = 1;
+  var raw = Object.keys(can), dish = Object.keys(DISH).filter(function (k) { return kl >= DISH[k].lv && o.xl >= (DISH[k].xl || 3) && Object.keys(DISH[k].need).every(function (n) { return n === 'bfruit' || can[n]; }); });
+  function fishOf(f) { return f === 'fish' ? 1 : /^d_/.test(f) ? num_(DISH[f.slice(2)].need.fish) : 0; }
+  function add(f) { cnt[f] = num_(cnt[f]) + 1; fish += fishOf(f); if (/^d_/.test(f)) nd++; }
+  Object.keys(map).forEach(function (id) { add(map[id]); });
+  need.sort(function (a, b) { return hash_('wo|' + day + '|' + a.id) - hash_('wo|' + day + '|' + b.id); });
+  need.forEach(function (p) {
+    var rnd = rng_(hash_('wish|' + day + '|' + p.id)), lv = petLv_(p), bst = isBeast_(p.k), roll = rnd(), last = avoid && avoid[p.id], ds = [];
+    if (nd < WISH_DISH_MAX && (lv >= 5 ? roll < 0.7 : lv >= 3 && roll < 0.4)) ds = dish.filter(function (k) {
+      if (DISH[k].beast && (!bst || cnt['d_' + k]) || num_(cnt['d_' + k]) >= 2) return false;   // 同一道料理一天最多兩隻要
+      return (lv >= 5 || !DISH[k].xl) && 'd_' + k !== last && fish + num_(DISH[k].need.fish) <= fcap;
+    }).map(function (k) { return 'd_' + k; });
+    var c = ds.length ? ds : raw.filter(function (k) { return k !== last && (k !== 'fish' || fish + 1 <= fcap); });
+    if (!c.length) c = ['fruit'];
+    var lo = Math.min.apply(null, c.map(function (k) { return num_(cnt[k]); }));
+    c = c.filter(function (k) { return num_(cnt[k]) === lo; });
+    var f = c[Math.floor(rnd() * c.length)]; map[p.id] = f; add(f);
+  });
+  return map;
+}
+/* o.wish＝{ d 今天, m 今天指定的, nx 明天要的, ok 今天餵對的, all 全餵對的金幣領過了 }；明天的先排好，船長才來得及種 */
+function wishOf_(o) {
+  var td = day_(), w = o.wish && typeof o.wish === 'object' ? o.wish : {}, ids = {};
+  if (w.d !== td) w = { d: td, m: w.d === day_(-1) && w.nx ? w.nx : {}, nx: {}, ok: {}, all: 0 };
+  o.pets.forEach(function (p) { ids[p.id] = 1; });
+  ['m', 'nx', 'ok'].forEach(function (k) { w[k] = w[k] && typeof w[k] === 'object' ? w[k] : {}; Object.keys(w[k]).forEach(function (id) { if (!ids[id]) delete w[k][id]; }); });
+  wishFill_(o, td, w.m, null); wishFill_(o, day_(1), w.nx, w.m);
+  o.wish = w;
+  return w;
+}
 function decoMs_(kind, tgt) { return kind === 'tree' ? DECO_MS.tree : Math.round(DECO_MS[kind] * LV_MULT[tgt - 1]); }
 function treeStage_(t, now) { var age = now - num_(t.p); return age < TREE_GROW[0] ? 0 : age < TREE_GROW[1] ? 1 : 2; }
 function treeFrom_(t) { return Math.max(num_(t.lp), num_(t.p) + TREE_GROW[1]); }
@@ -919,9 +960,11 @@ function treeNext_(t, now) {
   return ripe >= TREE_CAP ? 0 : treeFrom_(t) + (ripe + 1) * TREE_EVERY - now;
 }
 var VEG = {
-  carrot: { name: '胡蘿蔔', seed: 1, hours: 4, n: 2, food: 20 },
-  cabbage: { name: '高麗菜', seed: 2, hours: 8, n: 3, food: 35 },
-  pumpkin: { name: '南瓜', seed: 3, hours: 24, n: 2, food: 60 }
+  carrot: { name: '胡蘿蔔', seed: 1, hours: 4, n: 4, food: 20 },
+  cabbage: { name: '高麗菜', seed: 2, hours: 8, n: 6, food: 35 },
+  pumpkin: { name: '南瓜', seed: 3, hours: 24, n: 4, food: 60 },
+  tomato: { name: '番茄', seed: 2, hours: 6, n: 5, food: 25, xl: 2 },   // v303 xl＝小島幾級才能種
+  corn: { name: '玉米', seed: 2, hours: 12, n: 6, food: 40, xl: 2 }
 };
 var FRUIT_FOOD = 10, HUNGER_PER_DAY = 25, PUMPKIN_RATE = 5, WATER_BONUS = HOUR;
 var ANIMALS = {
@@ -2244,7 +2287,7 @@ function handle_(q) {
       if (out.tw) res.tw = out.tw;
       if (out.bm) res.bm = out.bm;   // v238
       if (out.top) res.top = out.top;   // v267 剛練成頂級神獸
-      if (out.dishAff) res.dishAff = out.dishAff;
+      if (out.wish) res.wish = out.wish;   // v303 餵對今天指定的食物
       if (out.log) sheet_('小島紀錄', L_HEAD).appendRow([new Date(), r[C.nick], r[C.code], out.log[0], out.log[1]]);
       res.island = islePub_(r, true);
     } else if (a === 'tarotsync') {
@@ -3076,7 +3119,7 @@ function isleOf_(r) {
   o.layout = o.layout && typeof o.layout === 'object' && !Array.isArray(o.layout) ? o.layout : {};
   o.fish = num_(o.fish); o.dish = o.dish && typeof o.dish === 'object' ? o.dish : {};   // v83
   Object.keys(o.dish).forEach(function (k) { if (!DISH[k]) delete o.dish[k]; else o.dish[k] = num_(o.dish[k]); });
-  if (o.ck && DISH[o.ck.d] && num_(o.ck.e) <= nowI) { o.dish[o.ck.d] = num_(o.dish[o.ck.d]) + 1; o.ck = null; }   // 料理煮好了，自動放進料理庫存
+  if (o.ck && DISH[o.ck.d] && num_(o.ck.e) <= nowI) { o.dish[o.ck.d] = num_(o.dish[o.ck.d]) + (num_(o.ck.n) || 1); o.ck = null; }   // 料理煮好了，自動放進料理庫存
   if (!o.ck || !DISH[o.ck.d]) o.ck = null;
   if (o.job && !JOBS[num_(o.job.j)]) o.job = null;
   o.cx = o.cx && typeof o.cx === 'object' ? o.cx : {}; o.cxc = o.cxc && typeof o.cxc === 'object' ? o.cxc : {};
@@ -3139,6 +3182,7 @@ var COST_NAME = { fruit: '水果', iron: '鐵礦', wood: '木材', stone: '石�
 function costText_(cost) { return Object.keys(cost).map(function (k) { return COST_NAME[k] + '×' + cost[k]; }).join(' '); }
 function islePub_(r, mine, viewer) {
   var o = isleOf_(r), now = Date.now(), wd = viewer && viewer.wd && viewer.wd.d === day_() ? viewer.wd.f : [];
+  var ws = mine ? wishOf_(o) : null;   // v303 指定的食物只給島主自己看
   var out = {
     nick: plain_(r[C.nick]), av: plain_(r[C.av]), fid: String(r[C.fid] || ''), mine: !!mine,
     starterGuide:o.starterGuide, starterTree:!!o.starterTree, h: o.h, fields: o.fields, deco: o.deco, dl: o.dl, score: isleScore_(o), layout: o.layout, wild: o.woodSlots.map(function(t){var span=Math.max(1,num_(t.ready)-num_(t.start)), phase=now>=num_(t.ready)?2:now>=num_(t.start)+span/2?1:0;return {id:String(t.id),x:t.x,y:t.y,stage:phase,left:Math.max(0,num_(t.ready)-now),count:num_(t.day)===day_()?num_(t.count):0};}), wildNext: (function(){var next=null;o.woodSlots.forEach(function(t){var st=num_(t.start),en=num_(t.ready),half=st+(en-st)/2,n=now<half?half-now:now<en?en-now:null;if(n!=null&&(next==null||n<next))next=n;if(num_(t.day)===day_()&&num_(t.count)>=2){var reset=86400000-((now+8*3600000)%86400000);if(next==null||reset<next)next=reset;}});return next;})(),
@@ -3152,7 +3196,7 @@ function islePub_(r, mine, viewer) {
     hb: o.hb ? { t: num_(o.hb.t), left: Math.max(0, num_(o.hb.e) - now), total: HOUSE_MS[num_(o.hb.t)] || 0 } : null,
     f: o.f.map(function (c) { return c && VEG[c.v] ? { v: c.v, left: cropLeft_(c, now), total: VEG[c.v].hours * HOUR } : null; }),
     pets: o.pets.map(function (p) {
-      return { aw: p.aw ? 1 : 0, sh: p.sh ? 1 : 0, id: p.id, k: p.k, n: p.n, full: Math.round(fullNow_(p, now)), aff: num_(p.aff), lv: petLv_(p), patted: num_(p.pd) === day_(), fa: num_(p.fd) === day_() ? num_(p.fa) : 0, home: num_(p.home) ? 1 : 0, iv: isBeast_(p.k) ? ivOf_(p) : undefined, bfn: isBeast_(p.k) && num_(p.bfd) === day_() ? num_(p.bfn) : 0, beast: isBeast_(p.k) ? ANIMALS[p.k].beast : '' };
+      return { aw: p.aw ? 1 : 0, sh: p.sh ? 1 : 0, id: p.id, k: p.k, n: p.n, full: Math.round(fullNow_(p, now)), aff: num_(p.aff), lv: petLv_(p), patted: num_(p.pd) === day_(), wk: ws ? ws.m[p.id] : undefined, wn: ws ? ws.nx[p.id] : undefined, wo: ws && ws.ok[p.id] ? 1 : 0, home: num_(p.home) ? 1 : 0, iv: isBeast_(p.k) ? ivOf_(p) : undefined, bfn: isBeast_(p.k) && num_(p.bfd) === day_() ? num_(p.bfn) : 0, beast: isBeast_(p.k) ? ANIMALS[p.k].beast : '' };
     })
   };
   out.twc = twcTop_(o);   // v191 技能認證最高等級（參觀的人也看得到）
@@ -3165,7 +3209,7 @@ function islePub_(r, mine, viewer) {
   if (mine) { var pg = gemOf_(o); out.gem = { g: pg.g, n: pg.n }; out.twp = o.twp || {}; }   // v201 五行寶石、已發的認證資源
   if (mine) {   // v83
     var twp = twOf_(o), tdy = day_();   // v149
-    out.fish = o.fish; out.dish = o.dish; out.ck = o.ck ? { d: o.ck.d, left: Math.max(0, num_(o.ck.e) - now), total: Math.max(1, num_(o.ck.e) - num_(o.ck.s || o.ck.e - 60000)) } : null;
+    out.fish = o.fish; out.dish = o.dish; out.ck = o.ck ? { d: o.ck.d, n: num_(o.ck.n) || 1, left: Math.max(0, num_(o.ck.e) - now), total: Math.max(1, num_(o.ck.e) - num_(o.ck.s || o.ck.e - 60000)) } : null;
     out.job = o.job ? { j: num_(o.job.j), left: Math.max(0, num_(o.job.e) - now), total: Math.max(1, num_(o.job.e) - num_(o.job.s || o.job.e - 60000)) } : null;
     out.jd = o.jd && o.jd.d === tdy ? num_(o.jd.n) : 0; out.fs = o.fs && o.fs.d === tdy ? num_(o.fs.n) : 0;
     out.cx = o.cx; out.cxc = o.cxc; out.bfr = num_(btOf_(o).fr); out.bsh = btOf_(o).sh;
@@ -3180,7 +3224,7 @@ function islePub_(r, mine, viewer) {
   if (mine) { out.open = r[C.open] !== '否'; out.vis = o.vis.map(function (x) { return { n: x.n, a: x.a, t: x.t, f: x.f }; }); out.veg = o.veg; out.rules = { house: HOUSE, houseMs: HOUSE_MS, fieldMs: FIELD_MS, decoMs: DECO_MS, field: FIELD, deco: DECO,
     up: UPC, upPts: FT_PTS, upMult: LV_MULT, treeMax: TREE_MAX, treeCost: Array.apply(null, Array(TREE_MAX)).map(function (x, n) { return o.starterTree && n===0 ? {} : treeCost_(n); }), treeGrow: TREE_GROW, treeEvery: TREE_EVERY, treeCap: TREE_CAP, veg: VEG, animals: ANIMALS, fruitFood: FRUIT_FOOD,
     guard: { ms: GUARD_MS, drop: GUARD_DROP_MS, drops: GUARD_DROPS, pass: GUARD_PASS, n: GQ_N, day: GT_DAY, cd: GUARD_CD, readMax: GUARD_READ_MAX, sandDay: SAND_DAY, sandIsles: SAND_ISLES, sandLv: SAND_LV, split: SPLIT, boards: Object.keys(qbank_()).filter(function (k) { return BOARD_NAME[k] && !NO_GUARD[k] && (qbank_()[k] || []).filter(function (qq) { return qq.n; }).length >= GQ_N; }) },
-    fishDay: FISH_DAY, fishFood: FISH_FOOD, dish: DISH, jobs: JOBS, jobDay: JOB_DAY, skill: SKILL, cxRow: CX_ROW, cxCol: CX_COL, cxAll: CX_ALL, cxTop: CX_TOP, cxTopAll: CX_TOPALL, awCost: AW_COST, twFloors: TW_FLOORS, tw: { cb: TW_CB, big: TW_BIG, sd: TW_SD, burn: TW_BURN, regen: TW_REGEN, wait: TW_WAIT, healDia: TW_HEAL_DIA, heart: TW_HEART, awHeart: TW_AW_HEART, atk: TW_ATK, hurt: TW_HURT, sec: TW_SEC, boss: TW_BOSS, prize: TW_PRIZE, retry: RETRY_DIA }, beastLvMax: BEAST_LV_MAX,
+    fishDay: FISH_DAY, fishFood: FISH_FOOD, dish: DISH, cookN: COOK_N, wish: { aff: WISH_AFF, coin: WISH_COIN }, jobs: JOBS, jobDay: JOB_DAY, skill: SKILL, cxRow: CX_ROW, cxCol: CX_COL, cxAll: CX_ALL, cxTop: CX_TOP, cxTopAll: CX_TOPALL, awCost: AW_COST, twFloors: TW_FLOORS, tw: { cb: TW_CB, big: TW_BIG, sd: TW_SD, burn: TW_BURN, regen: TW_REGEN, wait: TW_WAIT, healDia: TW_HEAL_DIA, heart: TW_HEART, awHeart: TW_AW_HEART, atk: TW_ATK, hurt: TW_HURT, sec: TW_SEC, boss: TW_BOSS, prize: TW_PRIZE, retry: RETRY_DIA }, beastLvMax: BEAST_LV_MAX,
     land: LAND, landMs: LAND_MS, landShip: LAND_SHIP, templeShip: TEMPLE_SHIP, shipNames: SHIPS.map(function (x) { return x.name; }), houseCap: HOUSE_CAP, decoCap: DECO_CAP, rushDia: RUSH_DIA, rushMax: RUSH_MAX, rushBigMin: RUSH_BIG_MIN, retryDia: RETRY_DIA, sandDia: SAND_DIA, bm: BM_PAY, gem: { sand: GEM_SAND, dia: GEM_DIA, day: GEM_DAY, max: GEM_MAX, roll: GEM_ROLL, ref: GEM_REF_P }, temple: TEMPLE, templeNeed: TEMPLE_NEED, templeMs: TEMPLE_MS, templeOpen: TEMPLE_OPEN, garden: GARDEN, facMs: FAC_MS, depotPct: DEPOT_PCT,
     fac: (function () { var m = {}; Object.keys(FAC).forEach(function (k) { var x = FAC[k], c = [null]; for (var l = 1; l <= x.max; l++) c.push(facCost_(k, l)); m[k] = { name: x.name, res: x.res || '', xl: x.xl, max: x.max, cost: c, r: x.r || null, cap: x.cap || null }; }); return m; })() }; }
   else out.watered = wd.indexOf(out.fid) >= 0;
@@ -3321,6 +3365,7 @@ function isleAct_(a, q, r, me) {
   } else if (a === 'plant') {
     var fi = num_(q.i), v = String(q.v || '');
     if (!VEG[v] || fi >= o.fields) return { err: 'bad' };
+    if (o.xl < num_(VEG[v].xl)) return { err: 'needland' };
     if (o.f[fi]) return { err: 'planted' };   // v105 原本是 busy，會被前台當成伺服器忙線
     if (num_(r[C.fruit]) < VEG[v].seed) return { err: 'few' };
     r[C.fruit] = num_(r[C.fruit]) - VEG[v].seed;
@@ -3376,11 +3421,11 @@ function isleAct_(a, q, r, me) {
     if (kl < dd.lv) return { err: 'needlv' };
     if (o.ck) return { err: 'cooking' };
     var nk = Object.keys(dd.need), lack = {};
-    nk.forEach(function (k) { var h = needHave_(r, o, k); if (h < dd.need[k]) lack[k] = dd.need[k] - h; });
+    nk.forEach(function (k) { var h = needHave_(r, o, k); var nn = dd.need[k] * COOK_N; if (h < nn) lack[k] = nn - h; });
     if (Object.keys(lack).length) return { err: 'few', miss: lack };
-    nk.forEach(function (k) { needPay_(r, o, k, dd.need[k]); });
-    o.ck = { d: String(q.d), e: now + Math.round(dd.min * 60000 * (1 - skillPct_(o, 'fire'))), s: now };
-    out.log = ['料理', dd.name];
+    nk.forEach(function (k) { needPay_(r, o, k, dd.need[k] * COOK_N); });
+    o.ck = { d: String(q.d), n: COOK_N, e: now + Math.round(dd.min * 60000 * (1 - skillPct_(o, 'fire'))), s: now };
+    out.log = ['料理', dd.name + '×' + COOK_N];
   } else if (a === 'job') {   // v83 接設計案
     var sl = num_((o.fac.studio || {}).lv), jj = num_(q.j), jb = JOBS[jj];
     if (!sl || !jb) return { err: 'bad' };
@@ -3567,19 +3612,21 @@ function isleAct_(a, q, r, me) {
     if (!pet) return { err: 'bad' };
     var full = fullNow_(pet, now);
     if (a === 'feed') {
-      var food = String(q.food || ''), plus;
-      if (full >= 100) return { err: 'petfull' };
+      var food = String(q.food || ''), plus, ws = wishOf_(o), hit = ws.m[pet.id] === food && !ws.ok[pet.id];   // v303 餵的是不是今天指定的
+      if (full >= 100 && !hit) return { err: 'petfull' };
       if (food === 'fruit') { if (num_(r[C.fruit]) < 1) return { err: 'few' }; r[C.fruit] = num_(r[C.fruit]) - 1; plus = FRUIT_FOOD; }
       else if (VEG[food]) { if (o.veg[food] < 1) return { err: 'few' }; o.veg[food]--; plus = VEG[food].food; }
       else if (food === 'fish') { if (num_(o.fish) < 1) return { err: 'few' }; o.fish--; plus = FISH_FOOD; }   // v83
       else if (/^d_/.test(food) && DISH[food.slice(2)]) {
         var dk = food.slice(2); if (DISH[dk].beast && !isBeast_(pet.k)) return { err: 'beastonly' };
-        if (num_(o.dish[dk]) < 1) return { err: 'few' }; o.dish[dk]--; plus = DISH[dk].food; if (DISH[dk].aff) { pet.aff = num_(pet.aff) + DISH[dk].aff; out.dishAff = DISH[dk].aff; }
+        if (num_(o.dish[dk]) < 1) return { err: 'few' }; o.dish[dk]--; plus = DISH[dk].food;
       }
       else return { err: 'bad' };
-      pet.full = Math.min(100, full + plus); pet.ft = now;
-      if (num_(pet.fd) !== day_()) { pet.fd = day_(); pet.fa = 0; }
-      if (num_(pet.fa) < FEED_AFF_DAY) { pet.fa = num_(pet.fa) + 1; pet.aff = num_(pet.aff) + 1; out.aff = 1; }
+      pet.full = hit ? 100 : Math.min(100, full + plus); pet.ft = now;
+      if (hit) {
+        ws.ok[pet.id] = 1; out.aff = /^d_/.test(food) ? WISH_AFF.dish : WISH_AFF.raw; pet.aff = num_(pet.aff) + out.aff; out.wish = { f: food, aff: out.aff };
+        if (!ws.all && o.pets.every(function (p) { return ws.ok[p.id]; })) { ws.all = 1; out.add = WISH_COIN; out.wish.all = WISH_COIN; out.log = ['今日菜單', '全部餵對 🪙' + WISH_COIN]; }
+      }
     } else {
       if (num_(pet.pd) === day_()) return { err: 'patted' };
       pet.pd = day_(); pet.aff = num_(pet.aff) + 1;

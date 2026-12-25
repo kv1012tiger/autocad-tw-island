@@ -777,7 +777,7 @@
           h = questHTML() + '' + '<div class="cw-sec"><h4>🧺 我的物資</h4><div class="cw-bag">' +
             RES_KEYS.map(function (k) { return '<div><i>' + RES[k][0] + '</i><b>' + (b[k] || 0) + '</b><small>' + RES[k][1] + '</small></div>'; }).join('') +
             '<div><i>💎</i><b>' + (P.dia || 0) + '</b><small>鑽石</small></div></div>' +
-            '<small style="margin-top:6px">🥕 ' + ((P.veg || {}).carrot || 0) + '　🥬 ' + ((P.veg || {}).cabbage || 0) + '　🎃 ' + ((P.veg || {}).pumpkin || 0) + '（菜園收成，用來餵寵物）</small>' +
+            '<small style="margin-top:6px">🥕 ' + ((P.veg || {}).carrot || 0) + '　🥬 ' + ((P.veg || {}).cabbage || 0) + '　🎃 ' + ((P.veg || {}).pumpkin || 0) + '　🍅 ' + ((P.veg || {}).tomato || 0) + '　🌽 ' + ((P.veg || {}).corn || 0) + '（菜園收成，用來餵寵物、做料理）</small>' +
             '<small>累計採集 ' + (P.tres || 0) + ' 個物資、撿到 ' + (P.tdia || 0) + ' 顆鑽石。去地圖上的礦山島、森林島、採石島採集；水果可以在扭蛋島抽、商店島買。</small></div>';
           h += '<div class="cw-sec"><h4>🏪 兌換所<small style="display:inline;margin-left:6px">物資今天還能換 ' + left + ' 次・💎 還能換 ' + dleft + ' 次</small></h4><div class="cw-trade">' +
             RES_KEYS.map(function (k) { return '<button type="button" data-trade="' + k + '"' + (left && (b[k] || 0) >= 10 ? '' : ' disabled') + '>10 ' + RES[k][0] + ' → 1 🪙</button>'; }).join('') +
