@@ -62,6 +62,14 @@
     P.fm.got = P.fm.got.filter(function (x) { return x !== n; }); P.dia -= e.c; P.tdia -= e.c; save(); emit({ t: 'p' });
   }
   function fmReady() { return P.fm && P.fm.l ? P.fm.l.filter(function (x) { return (P.friends || 0) >= x[0] && P.fm.got.indexOf(x[0]) < 0; }).length : 0; }
+  /* v319 漂流寶物：點下去先加到畫面，後台回覆時拿掉暫加的，改用後台的數字 */
+  var DP = {};
+  function dpBump(t, n) { if (t === 'd') { P.dia = (P.dia || 0) + n; P.tdia = (P.tdia || 0) + n; } else { P.bal = (P.bal || 0) + n; P.earned = (P.earned || 0) + n; } }
+  function dropAdd(id, t) { DP[id] = { t: t, code: P.code }; dpBump(t, 1); save(); emit(t === 'd' ? { t: 'p' } : { t: 'add', n: 1 }); }
+  function dropDone(id) { var e = DP[id]; delete DP[id]; if (e && e.code === P.code) { dpBump(e.t, -1); return true; } return false; }
+  function dropUndo(id) { if (dropDone(id)) { save(); emit({ t: 'p' }); } }
+  function dropN(t) { return Object.keys(DP).filter(function (k) { return DP[k].t === t && DP[k].code === P.code; }).length; }
+  function dpKeep() { Object.keys(DP).forEach(function (k) { if (DP[k].code === P.code) dpBump(DP[k].t, 1); }); }
   function apply(p) {
     if (!p) return;
     P.code = p.code; P.nick = p.nick; P.bal = p.bal; P.earned = p.earned; P.streak = p.streak; P.admin = !!p.admin; P.qa = p.qa || [];
@@ -69,6 +77,7 @@
     if (p.cd !== undefined) P.cdT = Date.now();
     if (p.qs !== undefined) qpKeep();
     if (p.fm !== undefined) fpKeep();
+    dpKeep();
     save(); emit({ t: 'sync' });
   }
 
@@ -91,9 +100,10 @@
       /* v75：伺服器排不到寫入鎖（busy）時什麼都還沒寫入，等一下自動再送一次 */
       if (j && !j.ok && j.err === 'busy' && !busyTry) { toast('⏳ 伺服器忙線，自動再試一次…'); return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return api(o, post, true); }); }
       if (P.code !== requestedCode) return j;
+      if (o.a === 'drop') { if (j && j.p) delete DP[o.s + ':' + o.k]; else dropUndo(o.s + ':' + o.k); }
       if (j && j.p) apply(j.p);
       if (j && !j.ok && j.err === 'nocode') { logout(); toast('請重新登島'); }
-      if (j && j.add) emit({ t: 'add', n: j.add });
+      if (j && j.add && o.a !== 'drop') emit({ t: 'add', n: j.add });
       return j;
     });
   }
@@ -1367,7 +1377,7 @@
 
   window.COINS = {
     get: function () { return P; },
-    fmReady: fmReady,
+    fmReady: fmReady, dropAdd: dropAdd, dropUndo: dropUndo, dropN: dropN,
     setGuest: setGuest,
     on: function (f) { listeners.push(f); },
     earn: earn,

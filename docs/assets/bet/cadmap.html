@@ -106,10 +106,10 @@ header button{min-width:44px;height:44px;padding:0 12px;border-radius:22px;backg
 .found li>b:first-child{display:block}
 /* 闖關地圖 */
 #map{position:relative;max-width:520px;margin:0 auto;background:linear-gradient(#ffd9a8 50%,#35d0d4 50%);padding:0}
-#ft svg{display:block;width:100%}
+#ft{overflow:hidden}#ft svg{display:block;width:100%;overflow:visible}
 .zn{aspect-ratio:390/640;overflow:hidden}
-#nx svg{display:block;width:100%}#nx .sil{filter:brightness(0);opacity:.42}#nx text{font-family:inherit}
-.zn svg{width:100%;height:100%;user-select:none;-webkit-user-select:none}
+#nx{overflow:hidden}#nx svg{display:block;width:100%;overflow:visible}#nx .sil{filter:brightness(0);opacity:.42}#nx text{font-family:inherit}
+.zn svg{width:100%;height:100%;overflow:visible;user-select:none;-webkit-user-select:none}
 .zn text{font-family:inherit}
 .nd,.fr{cursor:pointer;outline:none}.nd.lk{cursor:default}
 .nd:focus-visible circle,.nd:focus-visible polygon{stroke:#ffd766}
@@ -1430,7 +1430,7 @@ const locked=z=>z===fogZ||(!pv&&(now()<=z*10||z*10>=LVS.length));
 const AUR=(y,o)=>`<g fill="none" stroke-linecap="round" opacity="${o}"><path d="M-20 ${y+150}C70 ${y+60} 140 ${y+230} 230 ${y+130}S350 ${y+80} 420 ${y+150}" stroke="#5cf0b0" stroke-width="34"/><path d="M-20 ${y+200}C90 ${y+110} 150 ${y+270} 250 ${y+180}S360 ${y+140} 420 ${y+200}" stroke="#58c8ff" stroke-width="20"/><path d="M-20 ${y+440}C80 ${y+350} 150 ${y+520} 240 ${y+430}S350 ${y+370} 420 ${y+430}" stroke="#b58bff" stroke-width="30"/><path d="M-20 ${y+480}C80 ${y+400} 160 ${y+560} 250 ${y+474}S360 ${y+420} 420 ${y+474}" stroke="#5cf0b0" stroke-width="16"/></g>`;
 const LIT={hut:12,hutB:12,mhut:12,mill:16,light:56,igloo:10,tent:10,works:18,castle:20};
 function scene(z){
-  const T=TM[Math.floor(z/5)],i=z%5,y=zi(z)*ZH,mx=p=>z%2?W0-p:p,nm=ZN[z][0],ready=z*10<LVS.length,lk=locked(z);let o=`<linearGradient id="sea${z}" x1="0" y1="1" x2="0" y2="0"><stop stop-color="${T.sea[i]}"/><stop offset="1" stop-color="${T.sea[i+1]}"/></linearGradient><rect y="${y}" width="${W0}" height="${ZH}" fill="url(#sea${z})"/><rect y="${y}" width="${W0}" height="${ZH}" fill="url(#grd)"/>`;
+  const T=TM[Math.floor(z/5)],i=z%5,y=zi(z)*ZH,mx=p=>z%2?W0-p:p,nm=ZN[z][0],ready=z*10<LVS.length,lk=locked(z);let o=`<linearGradient id="sea${z}" x1="0" y1="1" x2="0" y2="0"><stop stop-color="${T.sea[i]}"/><stop offset="1" stop-color="${T.sea[i+1]}"/></linearGradient><rect y="${y-2}" width="${W0}" height="${ZH+4}" fill="url(#sea${z})"/><rect y="${y}" width="${W0}" height="${ZH}" fill="url(#grd)"/>`;
   if(T.sky&&i>=T.sky-1)o+=AUR(y,.2+.1*(i-T.sky+1));
   for(let k=0;k<26;k++){const a=(Math.sin(z*37+k*12.9898)*43758.5453)%1,b=(Math.sin(z*11+k*78.233)*24634.6345)%1;o+=MARK[T.mark](R2(Math.abs(a)*W0),R2(y+12+Math.abs(b)*(ZH-24)),k)}
   if(T.rv)o+=`<g transform="translate(${z%2?W0:0} ${y}) scale(${z%2?-1:1} 1)" fill="none"><path d="${RV}" stroke="${T.rv[0]}" stroke-width="74"/><path d="${RV}" stroke="${T.rv[1]}" stroke-width="60"/><path d="${RV}" stroke="${T.rv[2]}" stroke-width="5" stroke-dasharray="26 22" stroke-linecap="round" opacity=".9" transform="translate(-14 0)"/><path d="${RV}" stroke="${T.rv[2]}" stroke-width="4" stroke-dasharray="14 34" stroke-linecap="round" opacity=".8" transform="translate(13 9)"/></g>`;
@@ -1441,9 +1441,9 @@ function scene(z){
   const B=[238,72];
   o+=T.dp[i].map(([k,x,yy,s=1,...a])=>[yy,`<g transform="translate(${mx(x)} ${y+yy})${k==='ship'?'':` scale(${s})`}">${O[k](...(k==='ship'?[s===1?1.9:s]:a))}</g>`]).concat([[B[1],`<g transform="translate(${mx(B[0])} ${y+B[1]}) scale(.72)">${O.castle(...T.cs[i])}</g>`]]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).join('');
   o+=road(z);
-  if(lk)o+=`<g class="fog"><rect y="${y}" width="${W0}" height="${ZH}" fill="${z%5&&!locked(z-1)?'url(#fg)':'#d9f1fa'}" opacity=".46"/>${FOG.map(([a,b,s])=>`<g transform="translate(${mx(a)} ${y+b}) scale(${s})">${O.cloud(.92)}</g>`).join('')}</g>`;
+  if(lk)o+=`<g class="fog"><rect y="${y-2}" width="${W0}" height="${ZH+4}" fill="${z%5&&!locked(z-1)?'url(#fg)':'#d9f1fa'}" opacity=".46"/>${FOG.map(([a,b,s])=>`<g transform="translate(${mx(a)} ${y+b}) scale(${s})">${O.cloud(.92)}</g>`).join('')}</g>`;
   /* v316 晚上：蓋一層夜色，房子亮燈；關卡、頭像和區名牌在上面，保持清楚 */
-  o+=`<g class="nt"><rect y="${y}" width="${W0}" height="${ZH}" fill="#04123c" opacity=".56"/>${lk?'':T.dp[i].filter(q=>LIT[q[0]]).concat([['castle',B[0],B[1],1]]).map(q=>`<circle cx="${mx(q[1])}" cy="${y+q[2]-LIT[q[0]]*(q[3]||1)}" r="${q[0]==='castle'?46:34}" fill="url(#nl)"/>`).join('')}</g>`;
+  o+=`<g class="nt"><rect y="${y-2}" width="${W0}" height="${ZH+4}" fill="#04123c" opacity=".56"/>${lk?'':T.dp[i].filter(q=>LIT[q[0]]).concat([['castle',B[0],B[1],1]]).map(q=>`<circle cx="${mx(q[1])}" cy="${y+q[2]-LIT[q[0]]*(q[3]||1)}" r="${q[0]==='castle'?46:34}" fill="url(#nl)"/>`).join('')}</g>`;
   const bx=z%2?198:16;
   return o+`<g transform="translate(${bx} ${y+512})"><rect x="4" y="6" width="176" height="76" rx="4" fill="#04364a" opacity=".25"/><rect width="176" height="76" rx="3" fill="#fffdf4" stroke="#0b2233" stroke-width="2.500"/><path d="M0 25H176M0 55H176M62 0V25" stroke="#0b2233" stroke-width="1.300"/><g fill="#0b2233"><text x="8" y="18" font-size="13" font-weight="900">第 ${z+1} 區</text><text x="70" y="18" font-size="12.500" font-weight="700">第 ${z*10+1}～${z*10+10} 關</text><text x="8" y="46" font-size="${nm.length>9?14.5:18}" font-weight="900">${nm}</text><text x="8" y="70" font-size="12" font-weight="700" fill="${lk?'#8a4b12':'#0b6b52'}">${!ready?'籌備中':lk?`${z===fogZ?'👇 等你蓋章解鎖':`🔒 打贏第 ${z*10} 關解鎖`}`:'⛵ 可以玩'}</text></g></g>`}
 /* 海上是木橋，上了島變成步道；走過的路段是金色 */
@@ -1464,11 +1464,11 @@ const rvS=(x,x2,y,y2)=>{const r=TM[mi].rv,d=`M${x} ${y}C${x} ${(y+y2)/2} ${x2} $
 function drawNx(){
   const e=$('nx'),bx=pos(mi*PQ+PQ)[0],b=mi*PQ+PQ,m=mi+1,last=m>=MAPS.length,c=NXC[m],s=TM[mi].sea[5],z4=mi*5+4;
   $('map').style.background=`linear-gradient(${c[0]} 50%,${TM[mi].sea[0]} 50%)`;
-  e.innerHTML=`<svg viewBox="0 0 390 450" role="img" aria-label="前面還有新世界"><linearGradient id="nxs" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c[0]}"/><stop offset=".5" stop-color="${c[1]}"/><stop offset="1" stop-color="${locked(mi*5+4)?mixc(s,'#d9f1fa',.46):s}"/></linearGradient><rect width="390" height="451" fill="url(#nxs)"/><circle cx="195" cy="196" r="92" fill="#fff3cf" opacity="${m===4?.18:.5}"/><circle cx="195" cy="196" r="62" fill="#fff9e6" opacity="${m===4?.35:.7}"/>
+  e.innerHTML=`<svg viewBox="0 0 390 450" role="img" aria-label="前面還有新世界"><linearGradient id="nxs" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${c[0]}"/><stop offset=".5" stop-color="${c[1]}"/><stop offset="1" stop-color="${locked(mi*5+4)?mixc(s,'#d9f1fa',.46):s}"/></linearGradient><rect y="-2" width="390" height="455" fill="url(#nxs)"/><circle cx="195" cy="196" r="92" fill="#fff3cf" opacity="${m===4?.18:.5}"/><circle cx="195" cy="196" r="62" fill="#fff9e6" opacity="${m===4?.35:.7}"/>
    ${last?'':`<g class="sil"><path d="M0 262C70 236 130 262 195 248S320 240 390 262V296H0z"/>${SIL[m]()}</g>`}${rvS(z4%2?240:150,z4%2?250:140,452,320)}${plank(`M${bx} 452C${bx} 410 ${bx>195?200:190} 400 195 330`)}
-   ${[[20,268,1.3],[372,266,1.3],[100,262,1.1],[290,262,1.15],[196,256,1.2],[18,372,1.1],[374,372,1.1]].map(q=>`<g transform="translate(${q[0]} ${q[1]}) scale(${q[2]})">${O.cloud(1)}</g>`).join('')}<rect class="nt" width="390" height="451" fill="#04123c" opacity=".56"/><rect x="14" y="264" width="362" height="102" rx="46" fill="#d3e9f4"/><rect x="14" y="260" width="362" height="98" rx="44" fill="#fff"/>
+   ${[[20,268,1.3],[372,266,1.3],[100,262,1.1],[290,262,1.15],[196,256,1.2],[18,372,1.1],[374,372,1.1]].map(q=>`<g transform="translate(${q[0]} ${q[1]}) scale(${q[2]})">${O.cloud(1)}</g>`).join('')}<rect class="nt" y="-2" width="390" height="455" fill="#04123c" opacity=".56"/><rect x="14" y="264" width="362" height="102" rx="46" fill="#d3e9f4"/><rect x="14" y="260" width="362" height="98" rx="44" fill="#fff"/>
    <text x="195" y="306" text-anchor="middle" font-size="27" font-weight="900" fill="#0b2233">前面還有新世界…</text><text x="195" y="336" text-anchor="middle" font-size="17" font-weight="700" fill="#5b3f8f">${last?'敬請期待':`🔒 打贏第 ${b} 關大魔王，才看得到`}</text></svg>`;
-  const fx=mi*5%2?150:240;$('ft').innerHTML=`<svg viewBox="0 0 390 96" aria-hidden="true"><rect width="390" height="96" fill="${TM[mi].sea[0]}"/>${rvS(fx,fx,-2,98)}<rect class="nt" width="390" height="96" fill="#04123c" opacity=".56"/></svg>`}
+  const fx=mi*5%2?150:240;$('ft').innerHTML=`<svg viewBox="0 0 390 96" aria-hidden="true"><rect y="-2" width="390" height="100" fill="${TM[mi].sea[0]}"/>${rvS(fx,fx,-2,98)}<rect class="nt" y="-2" width="390" height="100" fill="#04123c" opacity=".56"/></svg>`}
 function hud(){const g=M.guest,n=now();$('hb').innerHTML=g?'👀 免費加入':`💙 <b id="hh">${hearts()}</b>`;$('hb').setAttribute('aria-label',g?'訪客，免費加入':`藍心 ${hearts()} 顆，看怎麼拿`);$('hs').textContent=Object.values(M.st).reduce((a,b)=>a+b,0);const full=n>LVS.length,far=!inMap(curN());if(far){$('mgo').textContent=`↩ 回到第 ${curN()} 關`;$('mgo').disabled=false;return}$('mgo').textContent=g&&n>GN?'🎁 加入，打開寶箱':full?'新關卡準備中…':!g&&!M.ready?'讀取進度中…':'挑戰第 '+n+' 關';$('mgo').disabled=full||(!g&&!M.ready)}
 const curN=()=>Math.min(now(),LVS.length),visN=()=>inMap(curN())?curN():mi*PQ+1;
 const seen=new Set();
