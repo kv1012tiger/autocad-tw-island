@@ -4443,7 +4443,7 @@ var CMH_T={ga:'採集時撿到',tw:'五行塔送你',tr:'神獸試煉送你',cw:
 (function(f){COINS.api=function(q,p,t){return f(q,p,t).then(function(j){if(j&&!/^cm/.test(String(q&&q.a||'')))[j].concat(j.rs||[]).forEach(function(x){if(x&&x.cmh)setTimeout(function(){toast('💙 '+(CMH_T[x.cmh.k]||'拿到')+' '+x.cmh.n+' 顆藍心，可以去 CAD 闖關島挑戰')},1800)});return j})}})(COINS.api);
 /* v88 指令百科島：第 15 座守護島，面板裡直接放守護框（題庫在後台私人檔） */
 /* v97 能力等級稱號：照最佳成績 */
-var CW_LV=[[20,'🏆','AutoCAD 大師'],[18,'💎','高手'],[15,'🥇','熟練'],[10,'🥈','進階'],[0,'🥉','新手']],CW={me:null};
+var CW_LV=[[20,'🏆','AutoCAD 大師'],[18,'💎','高手'],[15,'🥇','熟練'],[10,'🥈','進階'],[0,'🥉','新手']],CW={me:null,tab:'wk'};
 function cwTitle(b){for(var i=0;i<CW_LV.length;i++)if(b>=CW_LV[i][0])return CW_LV[i];return CW_LV[CW_LV.length-1]}
 function cwNext(b){for(var i=CW_LV.length-1;i>=0;i--)if(CW_LV[i][0]>b)return CW_LV[i];return null}
 function cwSec(ms){return (Math.round(ms/100)/10)+' 秒'}
@@ -4453,7 +4453,7 @@ function cwLoad(){var box=$('cwRank');if(!box)return Promise.resolve(null);
 function cwPaint(j0){var b=$('cwRank');if(!b)return;if(j0)CW.data=j0;var J=CW.data;if(!J)return;var wk=CW.tab==='wk',j=wk?(J.wk||{top:[],total:0}):J,M=['🥇','🥈','🥉'];
   var row=function(o){var t=cwTitle(o.b);return '<div class="cw-r'+(o.me?' me':'')+'"><span class="cw-n">'+(o.rk<=3?M[o.rk-1]:o.rk)+'</span><span class="cw-a">'+COINS.av(o)+'</span><span class="cw-nm"><b>'+esc(o.nick)+(o.me?'（你）':'')+'</b><small>'+t[1]+' '+t[2]+'・考過 '+o.n+' 次</small></span><span class="cw-s">'+o.b+' / 20<small>'+cwSec(o.ms)+'</small></span></div>'};
   var pod=function(o,c){if(!o)return '<div class="'+c+'" style="opacity:.35"><span class="md">'+(c==='p1'?'🥇':c==='p2'?'🥈':'🥉')+'</span><small>等你來拿</small></div>';var t=cwTitle(o.b);return '<div class="'+c+'">'+(c==='p1'?'<span class="cr">👑</span>':'')+'<span class="md">'+M[o.rk-1]+'</span>'+COINS.av(o)+'<b>'+esc(o.nick)+(o.me?'（你）':'')+'</b><small>'+t[1]+' '+t[2]+'</small><small>'+o.b+' / 20</small><small>'+cwSec(o.ms)+'</small></div>'};
-  var T=j.top||[],o='<div class="cw-tabs"><button type="button" data-cwtab="all" class="'+(wk?'':'on')+'">🏆 總榜</button><button type="button" data-cwtab="wk" class="'+(wk?'on':'')+'">📅 本週榜</button></div>';
+  var T=j.top||[],o='<div class="cw-tabs"><button type="button" data-cwtab="wk" class="'+(wk?'on':'')+'">📅 本週榜</button><button type="button" data-cwtab="all" class="'+(wk?'':'on')+'">🏆 總榜</button></div>';
   if(wk)o+=moreBox('cw-wk','💡 每週一 0 點重新開始，前 10 名發 💎 🪙 🍑','<p class="mi-note" style="margin:0">每週一 0 點重新開始，這週大家同一個起跑點！<br>🎁 前 10 名每週一發獎（最佳成績要通過）：🥇 💎5 🪙30 🍑3・🥈 💎3 🪙20 🍑2・🥉 💎2 🪙15 🍑1・第 4～10 名 🪙10＋🪵🪨🔩 各 20</p>');
   o+=T.length?'<div class="cw-pod">'+pod(T[1],'p2')+pod(T[0],'p1')+pod(T[2],'p3')+'</div>'+(T.length>3?'<div class="cw-list">'+T.slice(3).map(row).join('')+'</div>':''):'<p class="mi-note">'+(wk?'這週還沒有人挑戰，搶第一個！':'還沒有人上榜，快來當第一個！')+'</p>';
   var me=j.me;
