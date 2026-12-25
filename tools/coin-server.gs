@@ -2811,7 +2811,11 @@ function topLists_() {
   out.voy = voy.sort(function (p, q) { return q.score - p.score; }).slice(0, VOY_KEEP);
   // 登島船長總人數：所有有暱稱的一般玩家（不含站長帳號），不是只算排行榜前 20 名
   out.n = rows.filter(function (r) { return r[C.nick] && r[C.admin] !== '是'; }).length;
-  out.on = rows.filter(function (r) { return r[C.nick] && r[C.admin] !== '是' && r[C.seen] && nowT - new Date(r[C.seen]).getTime() < ONLINE_WIN; }).length;
+  var onR = rows.filter(function (r) { return r[C.nick] && r[C.admin] !== '是' && r[C.seen] && nowT - new Date(r[C.seen]).getTime() < ONLINE_WIN; });
+  out.on = onR.length;
+  /* v304 排行榜「在線」分頁：全部在線的船長（不只上榜的），剛操作過的在前 */
+  out.onl = onR.sort(function (x, y) { return new Date(y[C.seen]).getTime() - new Date(x[C.seen]).getTime(); }).slice(0, 100)
+    .map(function (r) { return { c: String(r[C.code]).toUpperCase(), nick: plain_(r[C.nick]), av: plain_(r[C.av]), fid: String(r[C.fid] || '') }; });
     /* v97 能力試煉榜（指令百科島）：最高分在前，同分比用時 */
   out.cw = rows.map(function (r, x) { return { r: r, w: isl[x].cwr }; })
     .filter(function (o) { return o.r[C.nick] && o.r[C.admin] !== '是' && o.w && num_(o.w.n) > 0 && num_(o.w.b) >= 0; })
@@ -2965,7 +2969,7 @@ function top_(q) {
   var lists = topLists_(), code = String(q.code || '').toUpperCase();
   function pub(list) { return list.map(function (o) { var x = {}; for (var k in o) if (k !== 'c') x[k] = o[k]; x.me = !!code && o.c === code; return x; }); }
   function twv(list) { return list.map(function (o) { var x = {}; for (var k in o) if (k !== 't') x[k] = o[k]; x.v = o.up != null ? o.up : o.fl; return x; }); }
-  if (q.k === 'all') return { ok: true, n: lists.n, on: lists.on || 0, all: { coin: pub(lists.coin), res: pub(lists.res), dia: pub(lists.dia), isle: pub(lists.isle || []), beast: pub(lists.beast || []), tw: pub(twv((lists.tw || []).slice(0, 20))), twp: pub(twv(lists.twp || [])), cad: pub((lists.cad || []).slice(0, 20)), cadt: pub(lists.cadt || []), cadp: pub(lists.cadp || []) }, cadme: (function () { var L = lists.cad || []; for (var i = 0; i < L.length; i++) if (code && L[i].c === code) return { rk: i + 1, p: L[i].v }; return null; })() };   // v149 五行塔週榜（v＝層數）
+  if (q.k === 'all') return { ok: true, n: lists.n, on: lists.on || 0, all: { onl: lists.onl ? pub(lists.onl) : undefined, coin: pub(lists.coin), res: pub(lists.res), dia: pub(lists.dia), isle: pub(lists.isle || []), beast: pub(lists.beast || []), tw: pub(twv((lists.tw || []).slice(0, 20))), twp: pub(twv(lists.twp || [])), cad: pub((lists.cad || []).slice(0, 20)), cadt: pub(lists.cadt || []), cadp: pub(lists.cadp || []) }, cadme: (function () { var L = lists.cad || []; for (var i = 0; i < L.length; i++) if (code && L[i].c === code) return { rk: i + 1, p: L[i].v }; return null; })() };   // v149 五行塔週榜（v＝層數）
   var k = q.k === 'res' || q.k === 'dia' ? q.k : 'coin';
   return { ok: true, k: k, n: lists.n, on: lists.on || 0, top: pub(lists[k]) };
 }
