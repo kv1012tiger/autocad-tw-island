@@ -402,7 +402,7 @@ html.night .mi-dock{filter:brightness(.72)}
 .intro-go{margin-top:26px;font-size:20px;padding:18px 34px}
 /* v244 入口按鈕第二行小字：說明船長、旅人差在哪 */
 .intro-box .intro-go,.intro-box .intro-guest{display:block;width:100%;max-width:400px;margin-left:auto;margin-right:auto;white-space:normal;line-height:1.4;text-align:center}
-.intro-go{padding:14px 18px}.intro-go small,.intro-guest small{display:block;margin-top:3px;font-size:15px;font-weight:600;line-height:1.5}
+.intro-go{padding:14px 18px}.intro-go small,.intro-guest small{display:block;text-wrap:balance;margin-top:3px;font-size:15px;font-weight:600;line-height:1.5}
 .intro-guest{display:block;margin:12px auto 0;padding:12px 18px;font-size:16px;background:#105b70;color:#fff;border:2px solid #8bded3}.intro-guest[hidden]{display:none}
 .intro-mute{display:block;margin:18px auto 0;padding:6px 12px;background:none;border:0;color:var(--muted);font-size:15px;text-decoration:underline;cursor:pointer}
 .intro-back{display:inline-block;margin-top:10px;font-size:14px;color:var(--dim)}
@@ -2086,8 +2086,8 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
     <div class="intro-art" aria-hidden="true"><span class="ia-core"></span><span class="ia-pk"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 6v50" stroke="#4a2a12" stroke-width="3"/><path d="M40 8l18 5-18 5z" fill="#e11d2e"/><path d="M42 20c14 2 22 11 22 28H42z" fill="#20222c" stroke="#0b0c10" stroke-width="1.5"/><path d="M38 20c-14 2-22 11-22 28h22z" fill="#2c2f3b" stroke="#0b0c10" stroke-width="1.5"/><g fill="#fff"><circle cx="53" cy="33" r="5"/><rect x="50.6" y="36.5" width="4.8" height="4" rx="1"/></g><g fill="#20222c"><circle cx="51.2" cy="32.6" r="1.3"/><circle cx="54.8" cy="32.6" r="1.3"/></g><path d="M46 42l14 3M60 42l-14 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M8 52h64l-8 17a5 5 0 0 1-4.5 3h-39a5 5 0 0 1-4.5-3z" fill="#8a5527" stroke="#3b2210" stroke-width="2"/><path d="M12 59h56" stroke="#5f3816" stroke-width="2"/><circle cx="26" cy="64" r="2.4" fill="#2a1a0c"/><circle cx="40" cy="64" r="2.4" fill="#2a1a0c"/><circle cx="54" cy="64" r="2.4" fill="#2a1a0c"/></svg></span><span class="ia-bat">🦜</span></div>
     <h2 class="intro-title" id="introT"><span class="grad-fire">論壇</span> <span class="grad">資源島</span></h2>
     <p class="intro-sub">蘋果爸的 AutoCAD 教學大島群</p>
-    <button class="btn btn-primary intro-go" id="introGo" type="button">⚓ 船長登島探險<small>每天領金幣、蓋小島、下載附件，邊玩邊學 CAD</small></button>
-    <button class="btn intro-guest" id="introGuest" type="button">🧭 旅人逛資源島<small>免登入直接玩，進度不會保存</small></button>
+    <button class="btn btn-primary intro-go" id="introGo" type="button">⚓ 船長登島探險<small>挑戰 CAD 闖關島、蓋小島、下載資源、爬文長知識</small></button>
+    <button class="btn intro-guest" id="introGuest" type="button">🧭 訪客免登入試玩<small>CAD 闖關島前 10 關免費玩</small></button>
     
   </div>
 </div>
@@ -4384,7 +4384,7 @@ window.AIKB_TRIAL={
 };
 /* v307 CAD 闖關島：頁面在 assets/bet/cadmap.html，蓋滿整個畫面；進度、藍心、獎勵、證明都由後台記 */
 var CAD_V='2026122502';
-function cadOff(){var f=$('cmF');if(f)f.remove();document.body.classList.remove('cm-full')}
+function cadOff(){var f=$('cmF');if(f){f.remove();if(!COINS.get().code)setTimeout(gstHello,900)}document.body.classList.remove('cm-full')}
 /* v309 這支手機還沒存過闖關進度：打開大海地圖就先讀好放著，第一次進島也不用等（每位船長每支手機只讀一次） */
 var CADPRE=null;
 function cadPre(){
@@ -8131,14 +8131,14 @@ mission.addEventListener('click',function(e){if(e.target===mission)closeMission(
 function startCoins(choice){COINS.start({ask:choice!=='guest',forceAsk:choice==='join',done:function(){if(choice==='guest')setTimeout(gstHello,600)}})}
 /* v244 訪客進站提醒：這台裝置只出現一次，不擋畫面 */
 function gstHello(){
-  if(COINS.get().code||$('gstBar'))return;try{if(localStorage.getItem('aikb-gst')==='1')return;localStorage.setItem('aikb-gst','1')}catch(e){}
+  if(COINS.get().code||$('gstBar')||$('cmF'))return;try{if(localStorage.getItem('aikb-gst')==='1')return;localStorage.setItem('aikb-gst','1')}catch(e){}
   clearTimeout(gbT);gbClose();
   var o=document.createElement('div');o.className='gst';o.id='gstBar';o.setAttribute('role','status');
   o.innerHTML='🧭 可以直接玩，進度不會保存，喜歡再加入<br><button class="btn btn-primary btn-sm" type="button" data-gj>⚓ 加入當船長</button> <button class="btn btn-ghost btn-sm" type="button" data-gng>🧭 新手教學</button><button class="gst-x" type="button" aria-label="關閉提醒">✕</button>';
   o.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;o.remove();if(b.dataset.gj!=null)COINS.need(function(){});else if(b.dataset.gng!=null)ngOpen(true)});
   document.body.appendChild(o);setTimeout(function(){o.remove()},15000);
 }
-if(seen)setTimeout(startCoins,700);
+if(seen)setTimeout(function(){startCoins(HASH==='cad'&&!COINS.get().code?'guest':'')},700);   /* v310 用 #cad 網址進來的訪客不問暱稱，直接玩 */
 function closeIntro(withSound,choice){
   try{sessionStorage.setItem('aikb-intro','1')}catch(e){}
   SFX_ON=withSound;try{sessionStorage.setItem('aic-sfx',withSound?'on':'off')}catch(e){}
@@ -8148,7 +8148,7 @@ function closeIntro(withSound,choice){
   setTimeout(function(){intro.hidden=true;gpPaint(COINS.get())},650);setTimeout(function(){startCoins(choice)},800);
 }
 $('introGo').addEventListener('click',function(){COINS.setGuest(false);closeIntro(SFX_ON,'join')});
-$('introGuest').addEventListener('click',function(){COINS.setGuest(true);try{sessionStorage.setItem('cw-asked','1')}catch(e){}closeIntro(SFX_ON,'guest')});
+$('introGuest').addEventListener('click',function(){COINS.setGuest(true);try{sessionStorage.setItem('cw-asked','1')}catch(e){}closeIntro(SFX_ON,'guest');location.hash='cad'});   /* v310 訪客直接進闖關島 */
 
 var rzT;
 window.addEventListener('resize',function(){clearTimeout(rzT);rzT=setTimeout(function(){layout();drawScene()},120)});
