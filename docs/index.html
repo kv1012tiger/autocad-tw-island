@@ -4390,7 +4390,7 @@ window.AIKB_TRIAL={
   sfx:function(k){playSfx(k)}   /* v93 餵神獸果音效（跟著島上的音效開關） */
 };
 /* v307 CAD 闖關島：頁面在 assets/bet/cadmap.html，蓋滿整個畫面；進度、藍心、獎勵、證明都由後台記 */
-var CAD_V='2026122505';
+var CAD_V='2026122506';
 function cadOff(){var f=$('cmF');if(f){f.remove();if(!COINS.get().code)setTimeout(gstHello,900)}document.body.classList.remove('cm-full')}
 /* v309 這支手機還沒存過闖關進度：打開大海地圖就先讀好放著，第一次進島也不用等（每位船長每支手機只讀一次） */
 var CADPRE=null;
@@ -4412,7 +4412,8 @@ window.AIKB_CAD={
   top:function(){return COINS.get().code?COINS.api({a:'cmtop'}):COINS.call({a:'cmtop'})},   /* v314 闖關排行榜：訪客也能看 */
   fav:function(t){var s=SP[spotIdx('cad')];if(t)toggleFav(s);return isFav(s)},
   act:function(){LAST_ACT=Date.now()},
-  sound:function(){return !!SFX_ON}
+  sound:function(){return !!SFX_ON},
+  night:function(){return document.documentElement.classList.contains('night')}
 };
 function renderCad(){
   pBody.innerHTML='<div class="ph" style="--c:#22d3ee"><span class="ph-e">🗺️</span><div><div class="p-kicker">CAD QUEST・CAD 闖關島</div><h3 id="pTitle">CAD 闖關島</h3><p>座標尋寶、畫圖、找碴，一關一關打魔王</p></div></div>';
@@ -8318,6 +8319,7 @@ function twNow(){var d=new Date(Date.now()+8*3600000);return {h:d.getUTCHours()}
 function dnTick(){
   var fn=(location.search.match(/[?&]night=(\d)/)||[])[1],night=fn!=null?fn==='1':(function(h){return h<6||h>=18})(twNow().h);
   if(night===DN.night)return;DN.night=night;document.documentElement.classList.toggle('night',night);
+  var f=$('cmF');if(f&&f.contentWindow&&f.contentWindow.cmNight)f.contentWindow.cmNight();   /* v316 闖關島開著時跟著換日夜 */
 }
 dnTick();setInterval(dnTick,60000);
 
