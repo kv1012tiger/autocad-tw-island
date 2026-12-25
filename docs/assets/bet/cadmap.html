@@ -117,7 +117,7 @@ header button{min-width:44px;height:44px;padding:0 12px;border-radius:22px;backg
 .fog{transition:opacity 1.1s}.fog.off{opacity:0}
 /* 浮在地圖上的按鈕 */
 .hud{position:fixed;z-index:3;top:8px;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:flex;align-items:center;gap:7px;padding:0 10px;color:#fff;white-space:nowrap;pointer-events:none}
-.hud>*,#ex,#bk,#acb{pointer-events:auto;height:46px;padding:0 14px;border-radius:23px;background:#0b2233e0;color:#fff;font-weight:800;font-size:18px;line-height:46px;box-shadow:0 3px 10px #04243866}
+.hud>*,#ex,#bk,#rs button{pointer-events:auto;height:46px;padding:0 14px;border-radius:23px;background:#0b2233e0;color:#fff;font-weight:800;font-size:18px;line-height:46px;box-shadow:0 3px 10px #04243866}
 .hud #hb{font-size:21px;padding:0 6px 0 12px;display:flex;align-items:center}.hud #hb small{font-size:15px;color:#a9e2ff;margin:3px 8px 0 1px}.hud #hb i{font-style:normal;font-size:15px;color:#a9e2ff;margin:0 8px}.hud #hb b{margin-left:5px}.hud #hb u{text-decoration:none;width:34px;height:34px;line-height:34px;border-radius:50%;background:var(--hot);color:#2b0a00;font-size:18px;text-align:center}
 .hud #sn{margin-left:auto}.hud #sn,.hud #rul{width:46px;padding:0;font-size:21px;text-align:center}
 #rw{position:fixed;z-index:3;top:62px;left:max(10px,calc(50% - 250px));display:flex;gap:7px;pointer-events:none}#ex,#bk{font-size:16px;height:42px;line-height:42px;border-radius:21px;padding:0 12px;white-space:nowrap}
@@ -128,7 +128,8 @@ header button{min-width:44px;height:44px;padding:0 12px;border-radius:22px;backg
 .bar .btn:disabled{opacity:1;background:#d3f2df}
 .chip{position:fixed;z-index:3;height:42px;padding:0 14px;border-radius:21px;background:#e8fff7;color:#0b4d3b;font-weight:800;font-size:15px;white-space:nowrap;box-shadow:0 3px 8px #0004;right:max(10px,calc(50% - 250px))}
 .chip.up{top:112px}
-#acb{position:fixed;z-index:3;top:62px;right:max(10px,calc(50% - 250px));width:46px;padding:0;font-size:23px;text-align:center}.chip.dn{bottom:86px}
+#rs{position:fixed;z-index:3;top:62px;right:max(10px,calc(50% - 250px));display:grid;grid-template-columns:46px 46px;gap:7px;pointer-events:none}#rs button{width:46px;padding:0;font-size:23px;text-align:center}#fvb{grid-column:2;color:#ffd86b}#fvb.on{background:#ffb81f}
+.act.two{grid-template-columns:1fr 1fr}.act.two button{padding:11px 4px;font-size:18px}.rkl{list-style:none;margin:0 0 10px;padding:0}.rkl li{display:flex;align-items:center;gap:8px;padding:9px 6px;border-bottom:1px solid #dbe6ea}.rkl .me{background:#fff1cc;border-radius:12px}.rkl i{flex:none;width:38px;font-style:normal;font-weight:800;font-size:19px;text-align:center}.rkl .md{font-size:27px}.rkl div{flex:1;min-width:0}.rkl b{display:block;font-size:19px;line-height:1.3;overflow-wrap:anywhere}#shb .rkl p{margin:0;font-size:16px;color:#36505e}.rkl .btn{flex:none;width:50px;padding:0;font-size:22px}#shb .rkm{margin:10px 0;padding:11px 14px;border-radius:14px;background:#e6f0f4;font-weight:700}#shb .rkh{margin:4px 0;font-size:17px;line-height:1.5}.chip.dn{bottom:86px}
 #toast{position:fixed;z-index:12;left:50%;top:76px;transform:translateX(-50%);margin:0;max-width:92vw;padding:10px 18px;border-radius:12px;background:#0b2233;color:#fff;font-weight:700;box-shadow:0 4px 14px #0006}
 #sheet{position:fixed;inset:0;z-index:10;display:grid;place-items:end center;background:#06293b99}
 #shb{position:relative;width:100%;max-width:520px;max-height:88vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:20px 18px 22px}
@@ -231,7 +232,7 @@ header .ib{flex:none;width:44px;padding:0;font-size:20px;position:relative}.ib.o
 <body>
 <main id="map" hidden>
   <div class="hud"><button id="hb" type="button"></button><span aria-label="星星總數">⭐ <b id="hs"></b></span><button id="sn" type="button" aria-label="聲音設定">🔊</button><button id="rul" type="button" aria-label="怎麼玩">？</button></div>
-  <div id="rw"><button id="ex" type="button">← 回地圖</button><button id="bk" type="button" aria-label="地圖冊"></button></div><button id="acb" type="button" aria-label="我的成就">🏅</button>
+  <div id="rw"><button id="ex" type="button">← 回地圖</button><button id="bk" type="button" aria-label="地圖冊"></button></div><div id="rs"><button id="rkb" type="button" aria-label="闖關排行榜">🏆</button><button id="acb" type="button" aria-label="我的成就">🏅</button><button id="fvb" type="button" aria-label="收藏這座島" aria-pressed="false" hidden>☆</button></div>
   <div id="nx"></div>
   <div id="mp"></div>
   <div id="ft"></div>
@@ -1556,13 +1557,16 @@ $('sheet').onclick=e=>{
   else if(x==='mp'){S.tap();closeS();goMap(+b.dataset.m)}
   else if(x==='nx'){S.tap();toast(`打贏第 ${b.dataset.m*PQ} 關大魔王，才看得到`)}
   else if(x==='bk'){S.tap();bookS()}
+  else if(x==='rkt'){S.tap();RK.tab=b.dataset.k;RK.all=0;rankP()}
+  else if(x==='rkx'){S.tap();RK.all=!RK.all;rankP()}
+  else if(x==='rka'){const f=RK.L[+b.dataset.k];S.tap();f.me?achS(0,null):M.guest?joinS():FA({f:f.fid,a:f.av||'🙂',nm:f.nick})}
   else if(x==='send'){M.sent=1;push({a:'cmsend'});S.ok();const y=$('shb').scrollTop;heartS();$('shb').scrollTop=y;toast('藍心送出去了！')}
   else if(x==='tg'){tgl(b.dataset.k);sndS()}
   else if(x==='jn'){S.tap();joinS()}
   else if(x==='hs'){S.tap();heartS()}};
 $('mp').onclick=e=>{const f=e.target.closest('[data-f]');if(f){const k=+f.dataset.f,l=FR.filter(x=>x.n===k);S.tap();sheet(`<h3>第 ${k} 關的好友</h3><p>${l.every(x=>x.dn)?'這裡的關卡全部過關了！':'目前闖到這一關。'}</p><ul class="src">${l.map(x=>`<li class="on"><b>${escT(x.a+' '+x.nm)}</b><button class="btn" type="button" data-x="fa" data-k="${FR.indexOf(x)}">🏅 看成就</button></li>`).join('')}</ul>`);return}const g=e.target.closest('[data-n]');if(g)stage(+g.dataset.n)};
 $('mp').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('[data-n],[data-f]');if(g){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}}};
-$('mgo').onclick=()=>{if(!inMap(curN())){S.tap();goMap(mapOf(curN()))}else stage(now())};$('rul').onclick=()=>{S.tap();ruleS()};$('free').onclick=()=>{S.tap();nav('menu')};$('tomap').onclick=()=>{S.tap();nav('')};$('hb').onclick=()=>{S.tap();M.guest?joinS():heartS()};$('sn').onclick=()=>{S.tap();sndS()};$('bk').onclick=()=>{S.tap();bookS()};$('acb').onclick=()=>{S.tap();M.guest?joinS():achS(0,null)};
+$('mgo').onclick=()=>{if(!inMap(curN())){S.tap();goMap(mapOf(curN()))}else stage(now())};$('rul').onclick=()=>{S.tap();ruleS()};$('free').onclick=()=>{S.tap();nav('menu')};$('tomap').onclick=()=>{S.tap();nav('')};$('hb').onclick=()=>{S.tap();M.guest?joinS():heartS()};$('sn').onclick=()=>{S.tap();sndS()};$('bk').onclick=()=>{S.tap();bookS()};$('rkb').onclick=()=>{S.tap();rankS()};$('fvb').onclick=()=>{S.tap();const on=PA.fav(1);favP();toast(on?'⭐ 已收藏，大海地圖上會發光':'已取消收藏')};$('acb').onclick=()=>{S.tap();M.guest?joinS():achS(0,null)};
 /* ---------- 成功動畫 ---------- */
 let celT=[],celC=null;
 function celStop(){celT.forEach(clearTimeout);celT=[];if(celC){celC();celC=null}$('cel').hidden=true;$('cel').innerHTML='';$('cel').onclick=null}
@@ -1702,6 +1706,23 @@ function achS(k,w){
 function achD(i){const x=achL(acW)[acK][2][i],W=acW;S.tap();if(x.ct!=null){const m=x.ct;certS(m,W?{...W.ct[m],nick:W.nm,st:W.sm(m)}:myCt(m),1);return}
   $('shb').querySelectorAll('.acg button').forEach(b=>b.classList.toggle('sel',+b.dataset.i===i));
   $('acd').innerHTML=`<div class="acb ${x.ok?'ok':''}"><b>${x.ic} ${x.nm}</b><p>${x.q}</p>${x.ok?'<p>✓ 已達成</p>':`<div class="day"><span style="width:${x.v/x.mx*100}%"></span><b>${x.v} / ${x.mx}</b></div>${x.go==='map'?'<button class="btn hot wide" type="button" data-x="close">去闖關</button>':W?'':`<button class="btn wide" type="button" data-x="${x.go==='船長背包'?'bg':'gt'}" data-k="${{五行神殿:'temple',神獸試煉:'trial',我的小島:'mine'}[x.go]||''}">去${x.go}</button>`}`}</div>`;$('acd').scrollIntoView({block:'nearest'})}
+/* ---------- 排行榜：先顯示手機上次存的，再換新；冠軍只有 👑 ---------- */
+const RK={tab:'w',all:0,j:null,L:[],up:0};
+const favP=()=>{const b=$('fvb');b.hidden=!PA||!PA.fav;if(b.hidden)return;const on=PA.fav();b.textContent=on?'⭐':'☆';b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)};
+function rankS(){
+  const o=rd('aikb-cmtop',{});RK.all=0;RK.j=o.j&&o.o===own?o.j:null;RK.up=1;rankP(1);if(!PA||!PA.top){RK.up=0;return}
+  const w=own,end=()=>{RK.up=0;if(!$('sheet').hidden&&$('shb').querySelector('.rkt'))rankP()};
+  PA.top().then(j=>{if(w!==own){if(!$('sheet').hidden&&$('shb').querySelector('.rkt'))rankS();return}if(j&&j.ok){RK.j=j;wr('aikb-cmtop',{o:own,j})}else RK.er=1;end()}).catch(()=>{RK.er=1;end()});RK.er=0}
+function rankP(open){
+  const j=RK.j,wk=RK.tab==='w',d=j&&(wk?j.w:j.a),y=$('shb').scrollTop,m=['🥇','🥈','🥉'],nm=x=>`<b>${escT((x.av||'🙂')+' '+x.nick)}</b>`;RK.L=d?d.top:[];
+  let h=`<h3>🏆 闖關排行榜</h3><div class="act two rkt"><button type="button" data-x="rkt" data-k="w" class="${wk?'on':''}" aria-pressed="${wk}">本週</button><button type="button" data-x="rkt" data-k="a" class="${wk?'':'on'}" aria-pressed="${!wk}">總榜</button></div>`;
+  if(!d)h+=`<p class="mor">${RK.up?'讀取中…':'暫時讀不到，請等一下再打開'}</p>`;
+  else{
+    h+=d.top.length?`<ol class="rkl">${d.top.slice(0,RK.all?20:3).map((x,i)=>`<li class="${x.me?'me':''}"><i class="${i<3?'md':''}">${m[i]||x.rk}</i><div>${nm(x)}<p>${wk?`這週過 ${x.n} 關`:`闖到第 ${x.n} 關`}　⭐ ${x.st}</p></div><button class="btn" type="button" data-x="rka" data-k="${i}" aria-label="看${escT(x.nick)}的成就">🏅</button></li>`).join('')}</ol>${d.top.length>3?`<button class="btn wide" type="button" data-x="rkx">${RK.all?'只看前 3 名':`看前 ${d.top.length} 名`}</button>`:''}`:`<p class="mor">${wk?'這週還沒有人過新關卡，你來搶第一！':'還沒有人上榜'}</p>`;
+    h+=M.guest?'<p class="rkm">加入當船長，就能上榜</p><button class="btn hot wide" type="button" data-x="jo">⚓ 免費加入</button>':`<p class="rkm">📍 ${d.me?`我是第 ${d.me.rk} 名，${wk?`這週過 ${d.me.n} 關`:`闖到第 ${d.me.n} 關`}`:wk?'這週再過 1 關新的就上榜':'過第 1 關就上榜'}</p>`;
+    if(wk&&j.prev.length)h+=`<h4>🏛️ 上週名人堂</h4>${j.prev.map((x,i)=>`<p class="rkh">${['👑','🥈','🥉'][i]} <b>${escT(x.nick)}</b>　過 ${x.n} 關</p>`).join('')}`;
+    h+=`<p class="sm">${wk?'比這週過了幾關新的，同分比星星。每週一重新計算，冠軍登上名人堂 👑':'比闖到第幾關，同分比星星。'}</p>`}
+  sheet(h);if(!open)$('shb').scrollTop=y}
 /* 好友的成就 */
 function FA(f){if(!PA)return;const am=rd('aikb-ach',{}),old=am[f.f],show=(j,k)=>{const st=stO(j.s);achS(k,{f:f.f,a:j.av||'🙂',nm:j.nick,n:j.s.length+1,st,sm:m=>{let v=0;for(let i=m*PQ+1;i<=m*PQ+PQ;i++)v+=st[i]||0;return v},ct:ctO(j.ct),d:j.ach})};
   if(old)show(old.j,0);else sheet(`<h3>${escT(f.a+' '+f.nm)}的成就</h3><p class="mor">讀取中…</p>`);
@@ -1757,6 +1778,7 @@ function boot(){
     if(c.raw||c.c){if(M.hd!==day()){const v=Math.min(MAX,M.h.n+FREE);M.h={...h0(),n:v,st:v,lf:M.h.n};M.sent=0;M.hd=day()}M.at=0;M.ready=LC.gst?0:1}
     Q=rd(qk(),{q:[]}).q}
   seen.clear();home();if(!M.guest)load()}
+favP();
 window.cmSync=()=>{const u=me();if((u.code?u.fid||'me':'')!==own){afterS=null;celStop();boot()}};
 /* 手機的返回鍵：有開東西先關掉；都沒有就回 0，讓大海那一頁關掉整座島 */
 let bkT=0;

@@ -4388,7 +4388,7 @@ window.AIKB_TRIAL={
   sfx:function(k){playSfx(k)}   /* v93 餵神獸果音效（跟著島上的音效開關） */
 };
 /* v307 CAD 闖關島：頁面在 assets/bet/cadmap.html，蓋滿整個畫面；進度、藍心、獎勵、證明都由後台記 */
-var CAD_V='2026122503';
+var CAD_V='2026122504';
 function cadOff(){var f=$('cmF');if(f){f.remove();if(!COINS.get().code)setTimeout(gstHello,900)}document.body.classList.remove('cm-full')}
 /* v309 這支手機還沒存過闖關進度：打開大海地圖就先讀好放著，第一次進島也不用等（每位船長每支手機只讀一次） */
 var CADPRE=null;
@@ -4407,6 +4407,8 @@ window.AIKB_CAD={
   go:function(k){openSpot(spotIdx(k));if(k!=='mine')placeBoat(spotIdx(k),true)},
   bag:function(){COINS.bag()},
   close:function(){closePanel()},
+  top:function(){return COINS.get().code?COINS.api({a:'cmtop'}):COINS.call({a:'cmtop'})},   /* v314 闖關排行榜：訪客也能看 */
+  fav:function(t){var s=SP[spotIdx('cad')];if(t)toggleFav(s);return isFav(s)},
   act:function(){LAST_ACT=Date.now()},
   sound:function(){return !!SFX_ON}
 };
