@@ -1409,8 +1409,9 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .spot.sky .cw-cloud{animation:cwCl 9s ease-in-out infinite alternate}@keyframes cwCl{to{transform:translateX(6px)}}.spot.sky .cw-fall{animation:cwFl .8s linear infinite}@keyframes cwFl{to{stroke-dashoffset:-14}}
 @media (prefers-reduced-motion:reduce){.spot.sky .isle,.spot.sky .cwsh,.spot.sky .cw-cloud,.spot.sky .cw-fall{animation:none}}
 .spot.cwk{z-index:3}.spot.cwk .isle{filter:drop-shadow(0 0 14px rgba(253,224,71,.9)) drop-shadow(0 0 32px rgba(96,165,250,.65))}
-.spot.cwk .tag{font-size:24px;padding:5px 16px;border:3px solid #fef3c7;background:linear-gradient(180deg,#fde68a,#3b82f6);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);box-shadow:0 0 0 3px #1d4ed8,0 0 22px rgba(253,224,71,.85),0 8px 20px rgba(0,0,0,.5)}
-.spot.cwk .tag::before{content:"🏆 "}.spot.cwk .cnt{font-size:16px;font-weight:800;color:#fde68a}
+/* v315 特別任務島（指令百科、神獸試煉、五行神殿、CAD 闖關）：同一種名牌，前面的圖示放在 data-e */
+.spot.qst .tag{font-size:24px;padding:5px 16px;border:3px solid #fef3c7;background:linear-gradient(180deg,#fde68a,#3b82f6);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);box-shadow:0 0 0 3px #1d4ed8,0 0 22px rgba(253,224,71,.85),0 8px 20px rgba(0,0,0,.5)}
+.spot.qst .tag::before{content:attr(data-e);margin-right:6px}.spot.cwk .cnt{font-size:16px;font-weight:800;color:#fde68a}
 #cwRank .cw-tabs{display:flex;gap:6px;margin:8px 0}#cwRank .cw-tabs button{flex:1;padding:6px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;font-weight:700;cursor:pointer}#cwRank .cw-tabs button.on{background:#fde047;color:#1e293b;border-color:#fde047}
 #cwRank .cw-pod{display:flex;align-items:stretch;justify-content:center;gap:8px;margin:38px 0 6px}   /* v230 三張底部對齊、用上邊距做階梯：第 1 名一定最高、第 3 名一定最矮，不受文字長短影響 */
 #cwRank .cw-pod>div{flex:1;max-width:130px;text-align:center;border-radius:14px 14px 4px 4px;padding:8px 4px 10px;color:#1e293b;position:relative}
@@ -2692,6 +2693,7 @@ function islandHTML(s){
     '<span class="dc dc1">'+s.dc[0]+'</span><span class="dc dc2">'+s.dc[1]+'</span><span class="dc dc3">'+s.dc[2]+'</span>'+
     '<span class="ico">'+(s.major?majorIcon(s):s.k==='search'?oracleIcon():s.k==='trial'||s.k==='temple'||s.k==='cad'?'':s.e)+'</span>'+resHTML(s)+'</span>'+(s.k==='cmdwiki'||s.k==='trial'||s.k==='temple'?'<span class="cwsh" aria-hidden="true"></span>':'');
 }
+var QST={cmdwiki:'🏆',trial:'🐲',temple:'⛩️',cad:'🗺️'};   /* v315 特別任務島名牌的圖示 */
 SP.forEach(function(s,i){
   var b=document.createElement('button');b.type='button';
   var isl=s.k==='isle',frm=s.k==='forum',num=isl||frm;
@@ -2699,10 +2701,10 @@ SP.forEach(function(s,i){
   s.base=frm?220+9*Math.min(s.subs.length+1,10):isl?205:s.k==='home'?255:s.k==='search'?285:s.k==='res'?170:s.k==='msg'?215:s.k==='game'?225:s.k==='mine'?230:s.k==='pets'?320:s.k==='shop'||s.k==='link'||s.k==='trial'||s.k==='temple'||s.k==='cad'||s.k==='cmdwiki'?340:235;   /* v90 指令百科島跟神獸試煉島一樣大；v116 指令百科島再大 25%、金色光環；v141 改回跟神獸試煉島一樣大（光環保留） */
   if(s.major)s.base=Math.round(s.base*1.4);
   if(s.member){var ref=FORUM.find(function(x){return x.id==='courses'});s.base=ref?Math.round((220+9*Math.min(ref.subs.length+1,10))*1.4):320;}
-  b.className='spot'+(num?'':' sp')+(s.k==='home'?' home':'')+(s.k==='search'?' oracle':'')+(isl?' qai':'')+(frm?' fi':'')+(s.major?' major':'')+(s.k==='cmdwiki'?' cwk':'')+(s.k==='cmdwiki'||s.k==='trial'||s.k==='temple'?' sky':'');   /* v119 空中島：指令百科島、神獸試煉島 */
+  b.className='spot'+(num?'':' sp')+(s.k==='home'?' home':'')+(s.k==='search'?' oracle':'')+(isl?' qai':'')+(frm?' fi':'')+(s.major?' major':'')+(s.k==='cmdwiki'?' cwk':'')+(QST[s.k]?' qst':'')+(s.k==='cmdwiki'||s.k==='trial'||s.k==='temple'?' sky':'');   /* v119 空中島：指令百科島、神獸試煉島 */
   b.style.setProperty('--c',s.c);
   b.innerHTML=islandHTML(s)+'<span class="badge">🪙</span>'+(s.k==='search'?'<span class="tbadge">🃏</span>':'')+
-    '<span class="tag">'+esc(s.name)+'</span>'+
+    '<span class="tag"'+(QST[s.k]?' data-e="'+QST[s.k]+'"':'')+'>'+esc(s.name)+'</span>'+
     '<span class="cnt">'+esc(cnt)+'</span>';
   b.setAttribute('aria-label',s.name+'：'+cnt);
   b.addEventListener('click',function(){var db=b.querySelector('.dbadge');if(db&&!db.hidden&&COINS.get().code)claimDrop(db.dataset.dk,db);var cb=b.querySelector('.chestb');if(cb&&!cb.hidden&&COINS.get().code){claimChest(cb,function(){visit(i)});return}visit(i)});   /* 島上有寶箱：先開箱拿資源，再照常進島 */   /* 島上有漂流金幣／鑽石：點島進去時順便領走（旅人不跳登島視窗） */
@@ -4388,7 +4390,7 @@ window.AIKB_TRIAL={
   sfx:function(k){playSfx(k)}   /* v93 餵神獸果音效（跟著島上的音效開關） */
 };
 /* v307 CAD 闖關島：頁面在 assets/bet/cadmap.html，蓋滿整個畫面；進度、藍心、獎勵、證明都由後台記 */
-var CAD_V='2026122504';
+var CAD_V='2026122505';
 function cadOff(){var f=$('cmF');if(f){f.remove();if(!COINS.get().code)setTimeout(gstHello,900)}document.body.classList.remove('cm-full')}
 /* v309 這支手機還沒存過闖關進度：打開大海地圖就先讀好放著，第一次進島也不用等（每位船長每支手機只讀一次） */
 var CADPRE=null;
