@@ -2855,7 +2855,7 @@ function topLists_() {
   return out;
 }
 /* ---------- v307 CAD 闖關島：進度、藍心、獎勵、證明都由後台記；答題在網頁上進行，所以每關給得少 ---------- */
-var CM_LV = 50, CM_PQ = 50, CM_MAX = 10, CM_FREE = 3, CM_GUEST = 10;
+var CM_LV = 100, CM_PQ = 50, CM_MAX = 10, CM_FREE = 3, CM_GUEST = 10;
 var CM_SRC = { ga: 3, tw: 2, tr: 2, cw: 3, gc: 1, fr: 1 };   // 藍心來源一天最多幾顆：採集、五行塔、試煉、指令百科、扭蛋、好友
 var CM_GA = [5, 10, 15], CM_GACHA_P = 0.3, CM_GAP = 150000, CM_GATHER = { gather: 1, chopwood: 1, harvest: 1, pick: 1, fish: 1 };
 var CM_FOOD = ['fruit', 'carrot', 'tomato', 'cabbage', 'corn', 'pumpkin'], CM_MAT = ['wood', 'stone', 'iron'];
@@ -2918,9 +2918,14 @@ function cmAch_(r, o) {   // 我的成就：都從現有紀錄算出來，不另
   return { tw: Math.max(num_((o.tw || {}).top), num_((o.tw || {}).fl)), pet: ['tiger', 'qilin', 'dragon', 'phoenix', 'tortoise'].map(function (k) { return ['n', 'aw', 'sh', 'top'].map(function (v) { return o.cx[k + '.' + v] ? 1 : 0; }); }),
     bd: [num_(o.h), o.fields, o.trees.length, dl('fountain'), dl('tower'), o.xl, o.tl, f('lumber'), f('quarry'), f('forge'), f('depot'), f('kitchen'), f('fish'), f('studio')], fr: list_(r[C.friends]).length };
 }
+/* v312 第 51 關起要帶 Lv10 覺醒神獸，每 50 關多 1 隻、屬性不同；上陣中的和收藏裡的都算。回傳 5 種各有沒有（順序同成就） */
+function cmAw_(o) {
+  var col = bcolOf_(o);
+  return ['tiger', 'qilin', 'dragon', 'phoenix', 'tortoise'].map(function (k) { var f = function (x) { return x.aw && petLv_({ k: k, aff: x.aff }) >= BEAST_LV_MAX; }; return o.pets.some(function (p) { return p.k === k && f(p); }) || (col[k] || []).some(f) ? 1 : 0; });
+}
 function cmPub_(r, o) {
   var c = cmOf_(o), h = c.h;
-  return { s: c.s, lv: CM_LV, gp: c.gp, ct: cmCt_(c, r[C.code]), gs: c.gs ? 1 : 0, full: num_(h.f0) >= TW_FLOORS ? 1 : 0, sent: num_(c.cmsd) === day_() ? 1 : 0,
+  return { s: c.s, lv: CM_LV, aw: cmAw_(o), gp: c.gp, ct: cmCt_(c, r[C.code]), gs: c.gs ? 1 : 0, full: num_(h.f0) >= TW_FLOORS ? 1 : 0, sent: num_(c.cmsd) === day_() ? 1 : 0,
     h: { n: h.n, st: h.st, lf: h.lf, got: h.got, on: Math.floor(num_(h.on) / 60000), ga: num_(h.ga), gn: num_(h.gn), s: h.s } };
 }
 function cmState_(q) {   // 打開地圖：只讀、不排隊等鎖
@@ -2964,6 +2969,7 @@ function cmAct_(a, q, rows, r, res) {
     if (!okId || n < 1 || n > CM_LV) return 'bad';
     if (!(c.tk && c.tk.id === id) && !c.rc.some(function (x) { return x.id === id; })) {
       if (n > c.s.length + 1) return 'cmorder';
+      if (n === c.s.length + 1 && cmAw_(o).filter(Boolean).length < Math.floor((n - 1) / CM_PQ)) return 'cmpet';
       if (n === c.s.length + 1) { if (num_(h.n) < 1) return 'cmheart'; h.n--; }   // 新關卡：過不過都扣 1 顆；重玩過關的不扣
       var at = num_(q.at); c.tk = { id: id, n: n, t: at > now - 3600000 && at <= now ? at : now };
     }
