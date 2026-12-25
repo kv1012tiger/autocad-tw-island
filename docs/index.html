@@ -402,8 +402,11 @@ html.night .mi-dock{filter:brightness(.72)}
 .intro-go{margin-top:26px;font-size:20px;padding:18px 34px}
 /* v244 入口按鈕第二行小字：說明船長、旅人差在哪 */
 .intro-box .intro-go,.intro-box .intro-guest{display:block;width:100%;max-width:400px;margin-left:auto;margin-right:auto;white-space:normal;line-height:1.4;text-align:center}
-.intro-go{padding:14px 18px}.intro-go small,.intro-guest small{display:block;text-wrap:balance;margin-top:3px;font-size:15px;font-weight:600;line-height:1.5}
+.intro-go{padding:14px 18px}.intro-go small,.intro-guest small{display:block;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere;margin-top:3px;font-size:15px;font-weight:600;line-height:1.5}
 .intro-guest{display:block;margin:12px auto 0;padding:12px 18px;font-size:16px;background:#105b70;color:#fff;border:2px solid #8bded3}.intro-guest[hidden]{display:none}
+.intro-how{margin-top:12px;padding:10px 26px;font-size:17px;background:rgba(2,20,32,.45);color:#fff;border:1.5px solid rgba(255,255,255,.45)}
+/* v311 玩法總覽：入口的「玩法說明」和選單的遊戲規則共用 HOW */
+.how{list-style:none;margin:6px 0 10px;padding:0!important;text-align:left}.how li{display:flex;gap:10px;align-items:center;margin:0 0 6px!important;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.09);line-height:1.4;font-size:15.5px;word-break:keep-all;overflow-wrap:anywhere}.how li>i{flex:none;width:32px;font-style:normal;font-size:27px;line-height:1;text-align:center}.how b{display:block;color:#ffd166;font-size:17px}.how-c{display:grid;gap:8px;grid-template-columns:1fr 1fr}.how-c .cw-b{margin:0;padding-left:6px;padding-right:6px}#howOv .cw-box{padding:12px 12px 10px;max-height:94vh;max-height:94dvh}#howOv h3{margin:0 0 4px}
 .intro-mute{display:block;margin:18px auto 0;padding:6px 12px;background:none;border:0;color:var(--muted);font-size:15px;text-decoration:underline;cursor:pointer}
 .intro-back{display:inline-block;margin-top:10px;font-size:14px;color:var(--dim)}
 
@@ -2042,6 +2045,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
   <div class="card help-box">
     <div class="help-head"><span>📖</span><h3 id="missionT">遊戲規則</h3></div>
     <div class="help-body" id="helpBody">
+      <ul class="how" id="helpHow"></ul>
       <h4>🪙 賺金幣</h4>
       <ul>
         <li>每天登島 3 枚，連續登島最多 5 枚</li>
@@ -2088,6 +2092,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
     <p class="intro-sub">蘋果爸的 AutoCAD 教學大島群</p>
     <button class="btn btn-primary intro-go" id="introGo" type="button">⚓ 船長登島探險<small>挑戰 CAD 闖關島、蓋小島、下載資源、爬文長知識</small></button>
     <button class="btn intro-guest" id="introGuest" type="button">🧭 訪客免登入試玩<small>CAD 闖關島前 10 關免費玩</small></button>
+    <button class="btn intro-how" id="introHow" type="button">📖 玩法說明</button>
     
   </div>
 </div>
@@ -6289,9 +6294,26 @@ function pwStart(){
   if(petObserver)petObserver.observe(PW.sc);
   pwTick(performance.now());
 }
-/* v249 新手教學 6 步（v244 是 4 步）：學 CAD → 建小島 → 賺金幣 → 召喚神獸 → 守護 → 五行塔，每步可「帶我去」。用 cw-ov 當外框，返回鍵、公告排隊、頭像提醒都會自動認得 */
+/* v311 一頁看懂資源島：入口「玩法說明」和選單「遊戲規則」最上面都用這份 */
+var HOW=[
+ ['🗺️','CAD 闖關島','座標、畫圖、找碴，一關一關打魔王'],
+ ['📚','學 CAD','看教學文章、下載資源，到指令百科測實力'],
+ ['🏝️','我的小島','採集資源、蓋房子、種菜、養寵物'],
+ ['🐲','神獸','答題召喚，再去守護島嶼、挑戰五行塔'],
+ ['🎮','小遊戲','指令快打、指令跑酷、扭蛋、暗棋'],
+ ['🎒','三種資源','🪙&nbsp;金幣下載附件、💎&nbsp;鑽石換材料、💙&nbsp;藍心闖關']];
+function howHtml(){return HOW.map(function(x){return '<li><i>'+x[0]+'</i><span><b>'+x[1]+'</b>'+x[2]+'</span></li>'}).join('')}
+function howOpen(){
+  if($('howOv'))return;var o=document.createElement('div');o.className='cw-ov';o.id='howOv';
+  o.innerHTML='<div class="cw-box" role="dialog" aria-modal="true" aria-labelledby="howT"><h3 id="howT">📖 資源島怎麼玩</h3><ul class="how">'+howHtml()+'</ul><div class="how-c"><button class="cw-b p" type="button" data-hw="introGo">⚓ 船長登島</button><button class="cw-b" type="button" data-hw="introGuest">🧭 訪客試玩</button></div><p style="margin:6px 0 0"><button class="cw-link" type="button" data-x>關閉</button></p></div>';
+  o.addEventListener('click',function(e){var b=e.target.closest('button');if(!b&&e.target!==o)return;playSfx('tap');o.remove();if(b&&b.dataset.hw)$(b.dataset.hw).click();else $('introHow').focus({preventScroll:true})});
+  document.body.appendChild(o);o.querySelector('.cw-b').focus({preventScroll:true});
+}
+$('introHow').addEventListener('click',howOpen);$('helpHow').innerHTML=howHtml();
+/* v249 新手教學（v311 加 CAD 闖關，共 7 步）：學 CAD → CAD 闖關 → 建小島 → 賺金幣 → 召喚神獸 → 守護 → 五行塔，每步可「帶我去」。用 cw-ov 當外框，返回鍵、公告排隊、頭像提醒都會自動認得 */
 var NG={k:0,ov:null,wait:'',replay:false,at:0},NG_S=[
  ['📖','學 CAD','到教學島看文章，學 CAD 知識和技巧，還能拿金幣','isle-beginner','初階入門島'],
+ ['🗺️','CAD 闖關','座標、畫圖、找碴，每 10 關打一次小魔王拿寶箱。闖關要用藍心，每天送 3 顆','cad',' CAD 闖關島'],
  ['🏝️','建小島','加入就送小屋、菜田和木材樹。到物資島採資源來升級，再種菜、用金幣領養寵物','mine','我的小島'],
  ['🎮','玩遊戲賺金幣','玩指令快打、指令跑酷，邊玩邊記指令。一般附件下載一次 2 枚金幣','game','指令快打島'],
  ['🐲','召喚神獸','到神獸試煉島答 CAD 題拿碎片，湊齊頭、身、腳就能召喚','trial','神獸試煉島'],
