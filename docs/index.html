@@ -147,13 +147,18 @@ h1,h2,h3,h4{margin:0;line-height:1.25}
 .route .r2{fill:none;stroke:rgba(255,209,102,.55);stroke-width:3;stroke-dasharray:2 12;stroke-linecap:round;animation:dash 2.4s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-28}}
 .mdeco{position:absolute;font-size:26px;pointer-events:none;animation:float 5s ease-in-out infinite;opacity:.85;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
-.night-tint{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 2s;background:radial-gradient(ellipse at 50% 40%,rgba(10,25,70,.55),rgba(3,8,30,.82))}
 /* 晚上（台灣時間 18:00～06:00）：海面變暗、每座島燈火通明 */
-html.night .world{background:#06142e}
-html.night .night-tint{opacity:1}
+/* v320 夜色直接畫進海面（以前另外蓋一大張，縮放時會晚一步出現而閃亮）；還沒畫好的地方露出同樣的海色 */
+html.night .world{background:#0c3a68}
+html.night .map{background:radial-gradient(ellipse at 50% 40%,rgba(10,25,70,.55),rgba(3,8,30,.82)),radial-gradient(38% 30% at 30% 30%,rgba(86,205,235,.55),transparent 70%),radial-gradient(42% 34% at 72% 62%,rgba(86,205,235,.5),transparent 70%),radial-gradient(34% 26% at 62% 18%,rgba(40,130,205,.6),transparent 70%),linear-gradient(160deg,#1b8fd0,#0f6fb4 55%,#1b86c6)}
+html.night :is(.islets,.route){opacity:.36}
+html.night .map::before{opacity:.12}
 html.night .spot .isl{filter:brightness(.88) saturate(.9) drop-shadow(0 0 10px rgba(255,170,60,.75))}
-html.night .spot .isle::before{content:"";position:absolute;left:-14%;right:-14%;top:4%;bottom:-14%;z-index:-1;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(255,185,70,.55),rgba(255,150,50,.3) 50%,transparent 72%);animation:ntGlow 4s ease-in-out infinite alternate}
-html.night .spot .isle::after{content:"";position:absolute;inset:8% 8% 14%;z-index:3;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle at 18% 50%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 30% 34%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 42% 58%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 50% 28%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 58% 46%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 68% 62%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 74% 34%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 84% 52%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 36% 72%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 62% 76%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 26% 64%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 48% 42%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px);animation:ntTw 2.6s ease-in-out infinite alternate}
+html.night .spot .isle::before{content:"";position:absolute;left:-14%;right:-14%;top:4%;bottom:-14%;z-index:-1;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(255,185,70,.55),rgba(255,150,50,.3) 50%,transparent 72%)}
+html.night .spot .isle::after{content:"";position:absolute;inset:8% 8% 14%;z-index:3;pointer-events:none;background:radial-gradient(circle at 18% 50%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 30% 34%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 42% 58%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 50% 28%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 58% 46%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 68% 62%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 74% 34%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 84% 52%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 36% 72%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 62% 76%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 26% 64%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px),radial-gradient(circle at 48% 42%,#fff6d0 0 2.4px,rgba(255,196,80,.85) 3.4px,rgba(255,170,60,.35) 6px,transparent 11px)}
+/* v320 只有畫面裡的島光暈才閃動；看不見的島連圖層都不留（只暫停的話，手機還是要替每座島各留兩層） */
+html.night .map:not(.far) .spot.awake .isle::before{animation:ntGlow 4s ease-in-out infinite alternate}
+html.night .map:not(.far) .spot.awake .isle::after{animation:ntTw 2.6s ease-in-out infinite alternate}
 @keyframes ntGlow{to{opacity:.7}}
 @keyframes ntTw{0%{opacity:.75}50%{opacity:1}100%{opacity:.85}}
 html.night .spot .tag{box-shadow:0 0 12px rgba(255,190,90,.55)}
@@ -580,20 +585,24 @@ body{overflow:hidden;background:#1581bd}
 .bnt-x{flex:none;display:grid;place-items:center;width:24px;height:24px;margin-left:2px;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;font-size:13px;font-weight:800;line-height:1;cursor:pointer}
 .bnt{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top));z-index:60;transform:translateX(-50%);width:min(92vw,520px);display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;background:linear-gradient(90deg,rgba(76,29,149,.92),rgba(124,45,18,.9));border:1px solid rgba(255,215,0,.75);box-shadow:0 4px 16px rgba(0,0,0,.35),0 0 14px rgba(255,200,60,.35);color:#fff;font-size:13.5px;font-weight:700;cursor:pointer;overflow:hidden}
 .bnt[hidden]{display:none}
-.bnt-h{flex:none;padding:2px 8px;border-radius:999px;background:#ffd54f;color:#5b2100;font-size:12px;font-weight:900;animation:bntGlow 1.6s ease-in-out infinite}
+.bnt-h{flex:none;padding:2px 8px;border-radius:999px;background:#ffd54f;color:#5b2100;font-size:12px;font-weight:900;position:relative}.bnt-h::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 10px #ffd54f;opacity:0;pointer-events:none;animation:bntGlow 1.6s ease-in-out infinite}
 .bnt-w{flex:1;min-width:0;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent);mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent)}
 .bnt-t{display:inline-block;padding-left:100%;animation:bntRun var(--d,14s) linear infinite}
 .bnt-t i{font-style:normal;margin-right:36px}
 .bnt-t b{color:#ffe082}
 .bnt-t .iv31{color:#ffd54f;font-weight:900}.bnt-t .iv31 b{color:#fff3c4}.bn31{padding:1px 7px;border-radius:999px;background:linear-gradient(90deg,#ffd54f,#ff9d2e);color:#5b2100!important}
 @keyframes bntRun{to{transform:translateX(-100%)}}
-@keyframes bntGlow{50%{box-shadow:0 0 10px #ffd54f}}
+@keyframes bntGlow{50%{opacity:1}}
 .bn-list{display:grid;gap:6px}.bn-list div{padding:8px 12px;border-radius:12px;background:rgba(255,215,0,.12);border:1px solid rgba(255,215,0,.35);font-size:14px}.bn-list small{opacity:.7;margin-left:6px}.bn-list .iv31{background:rgba(255,193,7,.26);border:2px solid #ffd54f;font-weight:700}
 @media (prefers-reduced-motion:reduce){.bnt-t{animation-duration:calc(var(--d,14s) * 2)}}
 .world.drag{cursor:grabbing;user-select:none}
 .map{margin:0;max-width:none;border:0;border-radius:0;box-shadow:none;background:radial-gradient(38% 30% at 30% 30%,rgba(86,205,235,.55),transparent 70%),radial-gradient(42% 34% at 72% 62%,rgba(86,205,235,.5),transparent 70%),radial-gradient(34% 26% at 62% 18%,rgba(40,130,205,.6),transparent 70%),linear-gradient(160deg,#1b8fd0,#0f6fb4 55%,#1b86c6)}
 .map-size{position:relative;flex:none;margin:auto;overflow:hidden;transform-origin:0 0}
 .map{transform-origin:0 0}
+/* v320 圖層一直留著，放開手指時沿用舊畫面到新畫面好；縮小看全圖時光暈、裝飾固定不動，少掉幾十個圖層 */
+.map-size{will-change:transform}
+.map.far .mdeco,:is(.spot:not(.awake),.map.far .spot) :is(.isle,.badge,.rbadge,.dbadge,.chestb,.rip,.dc,.cw-fall,.cw-cloud,.cwsh,.tp-spk,.tp-aura,.tp-orb),:is(.spot:not(.awake),.map.far .spot) :is(.dbadge,.chestb)::after{animation:none!important}
+.world.zooming .spot.awake .isle::before,.world.zooming .spot.awake .isle::after,.world.zooming .cw-fall{animation-play-state:paused}
 /* 縮放時藏起小動畫，減少顯示卡圖層；畫面外的島不畫裝飾 */
 .world.zooming .rs,.world.zooming .mdeco,.world.zooming .spot.fav::before,.world.zooming .spot.next .isle::after{visibility:hidden;animation-play-state:paused}
 .spot:not(.awake) .dc{visibility:hidden}
@@ -1904,7 +1913,6 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
   <div class="map-size" id="mapSize"><div class="map" id="map">
     <svg class="islets" id="islets" aria-hidden="true"></svg>
     <svg class="route" id="route" aria-hidden="true"><path class="r1" id="r1"/><path class="r2" id="r2"/></svg>
-    <div class="night-tint" aria-hidden="true"></div>
     <div id="spots"></div>
     <div class="boat" id="boat" aria-hidden="true"><span><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 6v50" stroke="#4a2a12" stroke-width="3"/><path d="M40 8l18 5-18 5z" fill="#e11d2e"/><path d="M42 20c14 2 22 11 22 28H42z" fill="#20222c" stroke="#0b0c10" stroke-width="1.5"/><path d="M38 20c-14 2-22 11-22 28h22z" fill="#2c2f3b" stroke="#0b0c10" stroke-width="1.5"/><g fill="#fff"><circle cx="53" cy="33" r="5"/><rect x="50.6" y="36.5" width="4.8" height="4" rx="1"/></g><g fill="#20222c"><circle cx="51.2" cy="32.6" r="1.3"/><circle cx="54.8" cy="32.6" r="1.3"/></g><path d="M46 42l14 3M60 42l-14 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M8 52h64l-8 17a5 5 0 0 1-4.5 3h-39a5 5 0 0 1-4.5-3z" fill="#8a5527" stroke="#3b2210" stroke-width="2"/><path d="M12 59h56" stroke="#5f3816" stroke-width="2"/><circle cx="26" cy="64" r="2.4" fill="#2a1a0c"/><circle cx="40" cy="64" r="2.4" fill="#2a1a0c"/><circle cx="54" cy="64" r="2.4" fill="#2a1a0c"/></svg></span></div>
   </div></div>
@@ -2811,7 +2819,7 @@ function applyZoom(){
   Z=clampZ(Z);
   map.style.transform='scale('+Z.toFixed(4)+')';
   mapSize.style.width=Math.round(G.w*Z)+'px';mapSize.style.height=Math.round(G.h*Z)+'px';
-  map.style.setProperty('--tk',Math.max(1,TKN/(baseFont*Z)).toFixed(3));
+  var tk=Math.max(1,TKN/(baseFont*Z)).toFixed(3);if(tk!==applyZoom.tk)map.style.setProperty('--tk',applyZoom.tk=tk);   /* 沒變就不重設，免得整張地圖重算 */
   map.classList.toggle('far',Z<.62);
 }
 function mapPoint(cx,cy){var r=world.getBoundingClientRect(),px=cx-r.left,py=cy-r.top;return {x:(world.scrollLeft+px-mapSize.offsetLeft)/Z,y:(world.scrollTop+py-mapSize.offsetTop)/Z}}
@@ -2825,7 +2833,7 @@ function zoomBegin(){
   if(zg)return zg;
   var r=world.getBoundingClientRect();
   zg={x0:r.left+mapSize.offsetLeft,y0:r.top+mapSize.offsetTop,vx:r.left,vy:r.top,vw:world.clientWidth,vh:world.clientHeight,zv:Z,tz:Z,tx:0,ty:0,pt:null,cx:0,cy:0};
-  mapSize.style.willChange='transform';world.classList.add('zooming');
+  world.classList.add('zooming');
   return zg;
 }
 function visualPoint(g,cx,cy){return {x:(cx-g.x0+world.scrollLeft-g.tx)/g.zv,y:(cy-g.y0+world.scrollTop-g.ty)/g.zv}}
@@ -2845,7 +2853,7 @@ function zoomPaint(){
 function zoomEnd(){
   var g=zg;if(!g)return;
   zg=null;cancelAnimationFrame(zRaf);zRaf=0;clearTimeout(wheelT);
-  mapSize.style.transform='';mapSize.style.willChange='';
+  mapSize.style.transform='';
   world.classList.remove('zooming');
   if(g.pt)zoomTo(g.zv,g.pt,g.cx,g.cy);
   if(hasIO)SP.forEach(function(s){s.el.classList.toggle('awake',!!s.el._vis)});
