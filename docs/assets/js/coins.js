@@ -83,22 +83,30 @@
 
   /* ---------- 呼叫試算表（長文字用 POST） ---------- */
   var READ_ONLY = { guards: 1, glog: 1, me: 1, login: 1, island: 1, isles: 1, top: 1, msgs: 1, mimg: 1, visitors: 1, visall: 1, friends: 1, anns: 1, voyage: 1, drops: 1, isl: 1, unread: 1 };
-  function call(o, post, retried) {
+  /* v328：伺服器排不到寫入鎖（busy）時什麼都還沒寫入，在背後最多再送 4 次；閒置時的自動同步只再送 1 次、也不提示 */
+  var BUSY_WAIT = [1500, 3000, 6000, 10000], busyTip = 0;
+  function call(o, post, n) {
+    n = n || 0;
+    return send(o, post).then(function (j) {
+      if (!j || j.ok || j.err !== 'busy' || n >= (o.idle ? 1 : BUSY_WAIT.length)) return j;
+      if (!o.idle && Date.now() - busyTip > 30000) { busyTip = Date.now(); toast('⏳ 後台有點塞車，正在幫你重送…'); }
+      return new Promise(function (ok) { setTimeout(ok, BUSY_WAIT[n] + Math.random() * 800); }).then(function () { return call(o, post, n + 1); });
+    });
+  }
+  function send(o, post, retried) {
     var req = post ? fetch(API, { method: 'POST', body: JSON.stringify(o), cache: 'no-store' })
       : fetch(API + '?q=' + encodeURIComponent(JSON.stringify(o)), { cache: 'no-store' });
     return req.then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
       .catch(function (e) {
         // 只讀的查詢偶爾遇到 Google 忙線，等一下自動再試一次
         if (retried || !READ_ONLY[o.a]) throw e;
-        return new Promise(function (ok) { setTimeout(ok, 900); }).then(function () { return call(o, post, true); });
+        return new Promise(function (ok) { setTimeout(ok, 900); }).then(function () { return send(o, post, true); });
       });
   }
   /* 帶登島碼呼叫，自動更新錢包；登島碼失效就登出 */
-  function api(o, post, busyTry) {
+  function api(o, post) {
     var requestedCode = P.code; o.code = requestedCode;
     return call(o, post).then(function (j) {
-      /* v75：伺服器排不到寫入鎖（busy）時什麼都還沒寫入，等一下自動再送一次 */
-      if (j && !j.ok && j.err === 'busy' && !busyTry) { toast('⏳ 伺服器忙線，自動再試一次…'); return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return api(o, post, true); }); }
       if (P.code !== requestedCode) return j;
       if (o.a === 'drop') { if (j && j.p) delete DP[o.s + ':' + o.k]; else dropUndo(o.s + ':' + o.k); }
       if (j && j.p) apply(j.p);

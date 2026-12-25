@@ -1597,13 +1597,13 @@ function doPost(e) {
 var SLOW_MS = 8000, SLOW_HEAD = ['時間', '動作', '總共(ms)', '等寫入鎖(ms)', '讀玩家表(ms)', '佔住鎖(ms)', '結果', '佔住後台的動作'];
 var PERF_ = null;
 function timed_(q) {
-  var t0 = Date.now(); PERF_ = null;
+  var t0 = Date.now(); PERF_ = null; PROBE_ = 0; PROBE_MS_ = 0;
   var res = q.a === 'multi' ? multi_(q) : handle_(q), ms = Date.now() - t0;
   if (ms >= SLOW_MS) {
     try {
       var pf = PERF_ || {};
       sheet_('慢動作紀錄', SLOW_HEAD).appendRow([new Date(), String(q.a || ''), ms, pf.wait == null ? '' : pf.wait, pf.read == null ? '' : pf.read, pf.run == null ? '' : pf.run,
-        pf.st ? (pf.st === 'busy' ? '忙線（沒排到）' : res && res.ok === false ? '失敗：' + String(res.err || '') : '完成') : '只讀（沒有排隊）', pf.who || '']);
+        pf.st ? (pf.st === 'busy' ? '忙線（沒排到）' : res && res.ok === false ? '失敗：' + String(res.err || '') : '完成') : '只讀（沒有排隊）', (pf.who || '') + (PROBE_MS_ >= 1000 ? '｜排隊前試讀 ' + PROBE_MS_ + 'ms' : '')]);
     } catch (e) {}
   }
   return res;
@@ -1686,6 +1686,7 @@ function handle_(q) {
     return { ok: true, unread: num_(uRows[ui][C.unread]) };
   }
   if (a === 'island' && q.fid) { var fv = islandVisit_(q); if (fv) return fv; } // 參觀別人的島：同樣只讀（訪客紀錄由前台另外送 a:'isvisit'）
+  probe_();
   var lock = LockService.getScriptLock(), lk0 = Date.now();
   /* v75：排不到寫入鎖就回 busy（什麼都還沒寫，前台可以放心自動重試），不再丟例外變成「網路不穩」 */
   if (!lock.tryLock(LOCK_WAIT)) { logAct_(a, 'busy', Date.now() - lk0, 0); lockWho_(); return { ok: false, err: 'busy' }; }
@@ -2758,6 +2759,14 @@ function handle_(q) {
     lock.releaseLock();
     logAct_(a, 'ok', lk1 - lk0, Date.now() - lk1);   // v75：執行紀錄裡看得到每次寫入是哪個動作、等鎖與執行各花多久
   }
+}
+/* v328 拿寫入鎖之前先試讀一格：Google 試算表沒回應時，卡住的只有這個請求，不會佔著鎖擋住別人。
+   故意讀「邀請碼」表而不是玩家表：玩家表一定要拿到鎖以後才讀，免得用到舊資料。同一次執行只試一次 */
+var PROBE_ = 0, PROBE_MS_ = 0;
+function probe_() {
+  if (PROBE_) return; PROBE_ = 1; var t = Date.now();
+  try { var sh = ss_().getSheetByName('邀請碼'); if (sh) sh.getRange(1, 1).getValue(); } catch (e) {}
+  PROBE_MS_ = Date.now() - t;
 }
 /* v105 排不到鎖時，查出目前佔住寫入鎖的動作和已經佔了幾秒，寫進慢動作紀錄 */
 function lockWho_() { var w = cget_('lockwho'); if (w && PERF_) PERF_.who = String(w[0]) + '（已佔 ' + Math.round((Date.now() - num_(w[1])) / 1000) + ' 秒）'; }
