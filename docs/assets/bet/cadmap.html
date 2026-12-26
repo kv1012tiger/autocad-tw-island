@@ -2315,9 +2315,9 @@ function stage(n){
   S.tap();const d=defOf(lv),q=lv.g==='quiz',t=TY[lv.g],ps=M.st[n],f=M.guest?[]:FR.filter(x=>x.n===n);
   const intro=q?`<b>${NQ(lv)} 題全對才過</b>，考「${ZN[Math.floor((n-1)/10)][0]}」。有文字題、看圖題，還有要自己點或自己輸入的題目。答錯就換題。`:lv.g==='memory'?'把指令縮寫和用途配成一對。':lv.g==='layer'?'圖上的線還沒分圖層，把每一條放進<b>正確的圖層</b>。':lv.g==='order'?`排出操作順序：${d.g}。`:lv.g==='chain'?`<b>${CN(lv)}段連著打</b>，中間不休息：`+lv.t+'。':lv.g==='spot'?`找出圖上 <b>${d.err.length} 個錯誤</b>。`:d.q;
   sheet(`<p class="tag ${q?'q':lv.boss?'b':''}">${lv.boss?`👹 ${bossT(n)}・`:''}${q?'學科':'術科'}・${t[1]}</p><h3>第 ${n} 關${lv.boss?'　'+lv.boss:''}</h3>${ps?`<div class="st">${[1,2,3].map(i=>star(i<=ps,26)).join('')}</div>`:''}<p>${intro}</p>${lv.g==='draw'?`<div class="board pv">${G.draw.prev(d,lv.d&&lv.d!==3)}</div>${lv.d>2?'<p class="sm">這張地圖挑戰時<b>沒有描圖</b>，要看尺寸自己畫。「先練習」可以打開描圖。</p>':''}`:''}
-   <p class="tm">⏱️ 限時 <b>${mmss(lv.s)}</b></p><h4>怎麼拿 3 顆星</h4><ul class="sr">${starT(lv,n).map(t=>`<li>${star(true,26)}<span>${t}</span></li>`).join('')}</ul><p class="sm">做到一項，就拿 1 顆星。</p>
+   <p class="tm">⏱️ 限時 <b>${mmss(lv.s)}</b></p><h4>怎麼拿 3 顆星</h4><ul class="sr">${starT(lv,n).map(t=>`<li>${star(true,26)}<span>${t}</span></li>`).join('')}</ul><p class="sm">做到一項，就拿 1 顆星。</p>${prD(n)&&ps!==3?'<p class="nob">今天練習過，最多 2 顆星。明天不練習直接挑戰，就能拿 3 顆。</p>':''}
    ${f.length?`<p class="fl">${f.map(x=>escT(x.a+' '+x.nm)).join('、')} 也在這一關</p>`:''}
-   ${btRow(n)}<div class="row"><button class="btn hot" type="button" data-x="go" data-n="${n}" ${team(n).length<btN(n)?'disabled':''}>${M.guest?ps?'再玩一次':'開始挑戰':ps?n>GN?'再玩一次（不扣藍心）':'再玩一次':n>GN?'開始挑戰　💙 1':'開始挑戰'}</button>${q?'':`<button class="btn" type="button" data-x="pr" data-n="${n}">先練習</button>`}</div><p class="sm">${M.guest||n<=GN&&!ps?`按開始才計時，沒過可以馬上再挑戰。${M.guest?'':`前 ${GN} 關不扣藍心。`}`:ps?'按開始才計時。':`按開始才計時，中途離開也算用掉一次。${q?'':'練習不扣藍心，也不算過關。'}`}</p>`)}
+   ${btRow(n)}<div class="row"><button class="btn hot" type="button" data-x="go" data-n="${n}" ${team(n).length<btN(n)?'disabled':''}>${M.guest?ps?'再玩一次':'開始挑戰':ps?n>GN?'再玩一次（不扣藍心）':'再玩一次':n>GN?'開始挑戰　💙 1':'開始挑戰'}</button>${q?'':`<button class="btn" type="button" data-x="pr" data-n="${n}">先練習</button>`}</div><p class="sm">${M.guest||n<=GN&&!ps?`按開始才計時，沒過可以馬上再挑戰。${M.guest?'':`前 ${GN} 關不扣藍心。`}`:ps?'按開始才計時。':`按開始才計時，中途離開也算用掉一次。${q?'':'練習不扣藍心，也不算過關；練習過，當天最多 2 顆星。'}`}</p>`)}
 function heartS(msg){
   if(!M.guest&&!M.ready){toast('正在讀取藍心，請等一下');load();return}
   const h=M.h,n=hearts(),r=room(),q=MAX-h.st,s=k=>h.s[k]||0,em=(v,mx)=>`<em>${v} / ${mx}</em>`,go=k=>`<button class="btn" type="button" data-x="gt" data-k="${GOTO[k]}">去完成</button>`,ok=v=>v?'✓ ':'';
@@ -2329,14 +2329,15 @@ function heartS(msg){
    ${M.fn?`<button class="btn wide" type="button" data-x="send" ${M.sent?'disabled':''}>${M.sent?'今天已經送給所有好友':`送給 ${M.fn} 位好友，每人 1 顆`}</button>
    <p class="sm">送好友不會少掉自己的藍心，每天一次。</p>`:'<button class="btn wide" type="button" data-x="bg">👥 加好友，每天互送藍心</button>'}`)}
 const WAY=[['🎁','每天送',3],['⛏️','採集',3],['🏯','五行塔',2],['⚔️','神獸試煉',2],['📖','指令百科',3],['🥚','扭蛋島',1],['👥','好友送',1]];
-function ruleS(){LC.intro=1;keepM();const g=M.guest;sheet(`<h3>怎麼玩</h3><ol class="how">${g?`<li><i>🆓</i><p><b>前 ${GN} 關免費玩</b>不用登入，沒過可以再來</p></li>`:'<li><i>🆓</i><p><b>前 10 關不扣藍心</b>沒過可以馬上再來</p></li><li><i>💙</i><p><b>第 11 關起，一次用 1 顆</b>過不過都會扣</p></li>'}<li><i>⭐</i><p><b>每關最多 3 顆星</b>越快、步驟越少，星星越多</p></li><li><i>👹</i><p><b>每 10 關打小魔王</b>打贏拿寶箱，解鎖新的一區</p></li>${g?'<li><i>⚓</i><p><b>喜歡再加入</b>取個暱稱，進度和獎勵都給你</p></li>':''}</ol>${g?'':`<h4 class="wh">💙 去哪裡拿藍心？</h4><ul class="way">${WAY.map(w=>`<li><i>${w[0]}</i><span>${w[1]}</span><b>${w[2]}</b></li>`).join('')}</ul><p class="sm">數字是一天最多幾顆。最多存 ${MAX} 顆，沒用完留到明天。</p>`}<div class="row"><button class="btn hot" type="button" data-x="close">開始玩</button>${g?'':'<button class="btn" type="button" data-x="hs">看今天拿了幾顆</button>'}</div>`)}
+function ruleS(){LC.intro=1;keepM();const g=M.guest;sheet(`<h3>怎麼玩</h3><ol class="how">${g?`<li><i>🆓</i><p><b>前 ${GN} 關免費玩</b>不用登入，沒過可以再來</p></li>`:'<li><i>🆓</i><p><b>前 10 關不扣藍心</b>沒過可以馬上再來</p></li><li><i>💙</i><p><b>第 11 關起，一次用 1 顆</b>過不過都會扣</p></li>'}<li><i>⭐</i><p><b>每關最多 3 顆星</b>越快、步驟越少，星星越多。先練習過，當天最多 2 顆</p></li><li><i>👹</i><p><b>每 10 關打小魔王</b>打贏拿寶箱，解鎖新的一區</p></li>${g?'<li><i>⚓</i><p><b>喜歡再加入</b>取個暱稱，進度和獎勵都給你</p></li>':''}</ol>${g?'':`<h4 class="wh">💙 去哪裡拿藍心？</h4><ul class="way">${WAY.map(w=>`<li><i>${w[0]}</i><span>${w[1]}</span><b>${w[2]}</b></li>`).join('')}</ul><p class="sm">數字是一天最多幾顆。最多存 ${MAX} 顆，沒用完留到明天。</p>`}<div class="row"><button class="btn hot" type="button" data-x="close">開始玩</button>${g?'':'<button class="btn" type="button" data-x="hs">看今天拿了幾顆</button>'}</div>`)}
 const FULL='今天的額度已經拿滿，這次沒有藍心';
 $('sheet').onclick=e=>{
   if(e.target===$('sheet')){closeS();return}
   const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
   if(x==='close')closeS();
   else if(x==='go')begin(+b.dataset.n);
-  else if(x==='pr')begin(+b.dataset.n,1);
+  else if(x==='pr')prS(+b.dataset.n);
+  else if(x==='prgo')begin(+b.dataset.n,1);
   else if(x==='bt'){const n=+b.dataset.n,i=+b.dataset.i,t=team(n);if(!t.includes(i))LC.bt=t.concat([i]).slice(-btN(n));keepM();const y=$('shb').scrollTop;stage(n);$('shb').scrollTop=y}
   else if(x==='gt'){S.tap();PA&&PA.go(b.dataset.k)}
   else if(x==='bg'){S.tap();PA&&PA.bag()}
@@ -2619,6 +2620,12 @@ $('ex').onclick=()=>{S.tap();if(PA)PA.close();else location.href='../../'};
 if(PA)['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>PA.act(),{passive:true}));
 function sndS(){const r=(k,i,t,d)=>`<li><i>${i}</i><div><b>${t}</b><p>${d}</p></div><button class="btn ${save[k]?'':'hot'}" type="button" data-x="tg" data-k="${k}" aria-pressed="${!save[k]}">${save[k]?'關':'開'}</button></li>`;sheet(`<h3>聲音設定</h3><ul class="src">${r('nomus','🎵','背景音樂','地圖、闖關、魔王各一首')}${r('mute','🔊','音效','點選、答對、蓋章的聲音')}${r('novib','📳','震動','iPhone 的網頁不支援')}</ul>`)}
 function tgl(k){save[k]=save[k]?0:1;keep();sndT();wake();musSync();if(k==='novib'&&!save.novib)vib(40);S.tap()}
+/* 當天按過「先練習」的關卡，當天挑戰最多 2 顆星；記在這支手機，隔天重算 */
+const prD=n=>!!(LC.pd&&LC.pd.d===day()&&LC.pd.n.includes(n));
+function prAdd(n){if(!LC.pd||LC.pd.d!==day())LC.pd={d:day(),n:[]};if(!LC.pd.n.includes(n)){LC.pd.n.push(n);keepM()}}
+function prS(n){if(prD(n)||M.st[n]===3){begin(n,1);return}
+  S.tap();const pay=!M.guest&&!M.st[n]&&n>GN;
+  sheet(`<h3>練習前先看</h3><ol class="how"><li><i>🆓</i><p><b>練習${pay?'不扣藍心':'不計時'}</b>也不算過關</p></li><li><i>⭐</i><p><b>練習過，今天最多 2 顆星</b>只算第 ${n} 關，其他關不影響</p></li><li><i>🌟</i><p><b>想拿 3 顆星</b>直接挑戰，或明天不練習再來</p></li></ol><div class="row"><button class="btn hot" type="button" data-x="prgo" data-n="${n}">開始練習</button><button class="btn" type="button" data-x="go" data-n="${n}" ${team(n).length<btN(n)?'disabled':''}>直接挑戰${pay?'　💙 1':''}</button></div>`)}
 /* 挑戰、計時、結算 */
 let tk=0;
 function stopClock(){clearInterval(tk);tk=0}
@@ -2628,28 +2635,28 @@ function begin(n,pr){
   if(pay&&hearts()<1){heartS(room()?`藍心用完了，今天還能再拿 <b>${room()} 顆</b>。`:'藍心用完了，今天能拿的也都拿到了，明天再來。');return}
   closeS();$('win').hidden=true;if(lv.boss&&!pr)bossS(n,()=>play(n,pr,free));else play(n,pr,free)}
 function play(n,pr,free){
-  const lv=LVS[n-1];const id=nid();if(!free){if(n>GN)M.h={...M.h,n:M.h.n-1};push({a:'cmgo',n,id,at:Date.now()})}
-  camp={n,lv,pr:!!pr,over:false,id,t0:Date.now(),free:!!free,bt:pr||team(n).length>1?'':team(n).map(i=>PTN[i][0]).join('')};nav('play')}
+  const lv=LVS[n-1];const id=nid(),cp=!pr&&prD(n);if(pr)prAdd(n);if(!free){if(n>GN)M.h={...M.h,n:M.h.n-1};push({a:'cmgo',n,id,at:Date.now()})}
+  camp={n,lv,cp,pr:!!pr,over:false,id,t0:Date.now(),free:!!free,bt:pr||team(n).length>1?'':team(n).map(i=>PTN[i][0]).join('')};nav('play')}
 function clock(){
   const c=camp;stopClock();$('tmr').hidden=false;$('tmr').classList.toggle('pr',c.pr);$('blk').hidden=true;
   if(c.pr){$('tms').innerHTML=`練習<span>第${c.n}關</span>`;$('tmb').style.width='100%';return}
   c.end=Date.now()+c.lv.s*1000;
   const f=()=>{if(camp!==c)return stopClock();const r=Math.max(0,(c.end-Date.now())/1000),n=Math.ceil(r);$('tms').innerHTML=`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}<span>第${c.n}關</span>`;$('tmb').style.width=r/c.lv.s*100+'%';$('tmr').classList.toggle('low',r<=10);MU.hot=r<=10&&r>0;if(r<=5&&r>0&&n!==c.tn){c.tn=n;vib(22)}
-    if(r<=0){stopClock();$('blk').hidden=false;setTimeout(()=>{if(camp===c&&!c.over)campFail('時間到',c.lv.g==='quiz'?`<p>${NQ(c.lv)} 題沒有在時間內答完，下次會換題目。</p>`:'<p>這次沒有在時間內完成。可以先用練習模式熟悉一下，再來挑戰。</p>')},900)}};
+    if(r<=0){stopClock();$('blk').hidden=false;setTimeout(()=>{if(camp===c&&!c.over)campFail('時間到',c.lv.g==='quiz'?`<p>${NQ(c.lv)} 題沒有在時間內答完，下次會換題目。</p>`:'<p>這次沒有在時間內完成。可以先練習熟悉一下，不過練習過，當天最多 2 顆星。</p>')},900)}};
   f();tk=setInterval(f,200)}
 function campEnd(h){$('winb').innerHTML=h;$('win').hidden=false;$('winb').querySelector('button').focus({preventScroll:true})}
 const btn=(k,t,hot)=>`<button class="btn ${hot?'hot':''}" type="button" data-cp="${k}">${t}</button>`;
 function campFail(t,html){const c=camp;if(!c||c.over)return;c.over=true;stopClock();mus('');S.bad();const n=hearts(),fr=M.st[c.n]||M.guest||c.n<=GN;campEnd(`<h3>${t}</h3>${html}${M.guest||c.n<=GN?'':`<p class="hl">💙 還有 ${n} 顆藍心</p>`}<div class="row">${btn('again',fr?'再挑戰':n?'再挑戰　💙 1':'去拿藍心',1)}${c.lv.g==='quiz'?'':btn('pr','先練習')}${btn('map','關卡地圖')}</div>`)}
 function campWin(st,title,html){
   const c=camp;if(c.over)return;c.over=true;stopClock();mus('');const g=M.guest;
-  if(c.pr||c.bad){S.win();campEnd(`<h3>練習完成</h3>${html}<div class="row">${btn('again',M.st[c.n]||g||c.n<=GN?'開始挑戰':'開始挑戰　💙 1',1)}${btn('pr','再練一次')}${btn('map','關卡地圖')}</div>`);return}
-  const left=(c.end-Date.now())/1000,qz=c.lv.g==='quiz',sr=[1,(qz?left>=QT(c.lv)[0]:st===3)?1:0,left>=(qz?QT(c.lv)[1]:c.lv.s/3)?1:0],s=sr[0]+sr[1]+sr[2],old=M.st[c.n]||0,last=c.n>=LVS.length;let pz=null,w=[];
+  if(c.pr||c.bad){S.win();campEnd(`<h3>練習完成</h3>${html}${c.pr&&M.st[c.n]!==3?'<p class="sm">今天挑戰這一關，最多 2 顆星。</p>':''}<div class="row">${btn('again',M.st[c.n]||g||c.n<=GN?'開始挑戰':'開始挑戰　💙 1',1)}${btn('pr','再練一次')}${btn('map','關卡地圖')}</div>`);return}
+  const left=(c.end-Date.now())/1000,qz=c.lv.g==='quiz',sr=[1,(qz?left>=QT(c.lv)[0]:st===3)?1:0,left>=(qz?QT(c.lv)[1]:c.lv.s/3)?1:0],ct=c.cp&&sr[1]&&sr[2]?(sr[2]=0,1):0,s=sr[0]+sr[1]+sr[2],old=M.st[c.n]||0,last=c.n>=LVS.length;let pz=null,w=[];
   const big=c.lv.boss&&c.n%PQ===0;if(!g){const l=reward(c.n,!old,s===3&&old<3);if(c.lv.boss){if(!old)pz=l}else w=l}
   if(!old&&!last&&c.n===now()&&!(g&&c.n>=GN)){walk=c.n;if(c.n%10===0)fogZ=c.n/10}
   M.st[c.n]=Math.max(old,s);if(g){LC.gst=stS(M.st).slice(0,GN);keepM()}else if(s>old){if(big&&!old){certAdd(mapOf(c.n));M.gp[c.n]=1}if(c.free)push({a:'cmgo',n:c.n,id:c.id,at:c.t0});push({a:'cmend',n:c.n,id:c.id,ok:1,s});save1()}
-  const fin=()=>{if(camp!==c)return;campEnd(`<div class="st">${[1,2,3].map(i=>star(i<=s,44)).join('')}</div><h3>${c.lv.boss?`打敗${bossT(c.n)}！`:title}</h3>${html}<ul class="sr">${starT(c.lv).map((t,i)=>`<li class="${sr[i]?'':'no'}">${star(!!sr[i],22)}<span>${t}${i===2?`（剩 ${Math.max(0,Math.floor(left))} 秒）`:''}</span></li>`).join('')}</ul>${w.length||pz?`<div class="${pz?'chest':'got'}">${pz?'<b>🎁 魔王寶箱</b>':''}${w.concat(pz||[]).map(x=>`<span>${x}</span>`).join('')}</div>`:''}${g&&!old&&c.n===3?`<div class="inv"><p>加入後，進度會幫你保存</p>${btn('join','免費加入')}</div>`:''}<div class="row">${big&&!g?btn('cert','看闖關證明',1):''}${last?'':btn('next',M.st[c.n+1]||g||c.n<GN?'下一關':'下一關　💙 1',big&&!g?0:1)}${btn('again','再玩一次')}${btn('map','關卡地圖',last&&!big)}</div>`)};
+  const fin=()=>{if(camp!==c)return;campEnd(`<div class="st">${[1,2,3].map(i=>star(i<=s,44)).join('')}</div><h3>${c.lv.boss?`打敗${bossT(c.n)}！`:title}</h3>${html}<ul class="sr">${starT(c.lv).map((t,i)=>`<li class="${sr[i]?'':'no'}">${star(!!sr[i],22)}<span>${i===2&&ct?'今天練習過，這顆星明天再來拿':t+(i===2?`（剩 ${Math.max(0,Math.floor(left))} 秒）`:'')}</span></li>`).join('')}</ul>${w.length||pz?`<div class="${pz?'chest':'got'}">${pz?'<b>🎁 魔王寶箱</b>':''}${w.concat(pz||[]).map(x=>`<span>${x}</span>`).join('')}</div>`:''}${g&&!old&&c.n===3?`<div class="inv"><p>加入後，進度會幫你保存</p>${btn('join','免費加入')}</div>`:''}<div class="row">${big&&!g?btn('cert','看闖關證明',1):''}${last?'':btn('next',M.st[c.n+1]||g||c.n<GN?'下一關':'下一關　💙 1',big&&!g?0:1)}${btn('again','再玩一次')}${btn('map','關卡地圖',last&&!big)}</div>`)};
   cel(c.n,s,c.lv.c?CN(c.lv)+'段連打':TY[c.lv.g][1],c.lv.boss,()=>{if(pz)chestS(pz,()=>big&&M.gp[c.n]?gemS(c.n,x=>{pz.push(x);fin()}):fin());else if(g&&c.lv.boss){joinS('chest');afterS=fin}else fin()})}
-function campGo(k){const c=camp;if(!c)return;const n=c.n;S.tap();if(k==='join'){joinS('three');return}if(k==='cert'){certS(mapOf(n),myCt(mapOf(n)));return}if(k==='again')begin(n);else if(k==='pr')begin(n,1);else{$('win').hidden=true;goN=k==='next'?n+1:0;nav('')}}
+function campGo(k){const c=camp;if(!c)return;const n=c.n;S.tap();if(k==='join'){joinS('three');return}if(k==='cert'){certS(mapOf(n),myCt(mapOf(n)));return}if(k==='again')begin(n);else if(k==='pr')prS(n);else{$('win').hidden=true;goN=k==='next'?n+1:0;nav('')}}
 let ww=innerWidth;addEventListener('resize',()=>{if(innerWidth!==ww){ww=innerWidth;if(!$('map').hidden){toNode(visN());chips()}}});
 let hold=1;['pointerdown','wheel','keydown'].forEach(e=>addEventListener(e,()=>{hold=0},{passive:true}));
 new ResizeObserver(()=>{if(hold&&!$('map').hidden){toNode(visN());chips()}}).observe($('mp'));
