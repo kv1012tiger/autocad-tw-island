@@ -135,6 +135,44 @@ h2{font-size:1.05rem;margin:0 0 8px;font-weight:900}
 .log{font-size:.8rem;color:var(--muted);max-height:150px;overflow:auto;margin:0;padding-left:18px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--gold);color:#3a2200;font-weight:900;padding:10px 18px;border-radius:99px;z-index:30;max-width:90vw;text-align:center}
 .empty{color:var(--muted);text-align:center;padding:18px 6px}
+/* v333 召喚演出：按住蓄力 → 成功（依 IV 三級）／失敗（靈氣條往上長）。只動 transform、opacity */
+.sm-ov{background:rgba(3,14,20,.95)}.sm-st{position:relative;width:220px;height:210px;--c:var(--gold)}
+.sm-st>*{position:absolute;left:50%;top:50%}
+.sm-ring{width:200px;height:200px;margin:-100px;border-radius:50%;border:3px dashed var(--c);opacity:.7;animation:smRot 9s linear infinite}
+.sm-glow{width:250px;height:250px;margin:-125px;border-radius:50%;background:radial-gradient(circle,var(--c),transparent 68%);opacity:.18;transform:scale(.7);pointer-events:none}
+.sm-hold{width:180px;height:180px;margin:-90px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:grid;place-items:center}
+.sm-hold:focus{outline:none}.sm-hold:focus-visible{outline:3px solid #fff}
+.sm-sil{display:block;animation:smSil .5s 1s both}.sm-sil svg{width:140px;height:auto;overflow:visible;pointer-events:none;filter:brightness(0) drop-shadow(0 0 7px var(--c)) drop-shadow(0 0 2px #fff)}
+.sm-sil svg *{animation:none!important}
+.sm-hold.on .sm-sil,.sm-hold.go .sm-sil{animation:smShk .1s linear infinite}
+.sm-p{width:52px;height:52px;margin:-26px;animation:smIn .75s cubic-bezier(.5,0,.6,1) both;pointer-events:none}
+.sm-p .part{border-color:var(--c)}
+.sm-bar{width:190px;height:12px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}.sm-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c,var(--gold)),#fff3b0);transform-origin:left;transform:scaleX(0)}
+.sm-t{font-size:1.3rem;font-weight:900}.sm-res{display:flex;flex-direction:column;align-items:center;gap:12px;animation:smUp .45s both}
+.sm-flash{width:240px;height:240px;margin:-120px;border-radius:50%;background:radial-gradient(circle,#fff,var(--c) 45%,transparent 70%);animation:smFl .7s ease-out both;pointer-events:none}
+.sm-pil{width:120px;height:520px;margin:-430px -60px 0;background:linear-gradient(90deg,transparent,var(--c),#fff,var(--c),transparent);-webkit-mask:linear-gradient(transparent,#000 30%,#000 85%,transparent);mask:linear-gradient(transparent,#000 30%,#000 85%,transparent);animation:smPil 1.5s ease-out both;pointer-events:none}
+.sm-ray{width:330px;height:330px;margin:-165px;border-radius:50%;background:repeating-conic-gradient(var(--c) 0 10deg,transparent 10deg 30deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);opacity:.45;animation:smRot 14s linear infinite;pointer-events:none}
+.t2 .sm-ray{background:repeating-conic-gradient(#ffd34d 0 10deg,transparent 10deg 30deg)}
+.t3 .sm-ray{opacity:.7;background:conic-gradient(#ff6b6b,#ffd34d,#7ee787,#5ec8ff,#c79bff,#ff6b6b)}
+.sm-beast{width:170px;height:170px;margin:-85px;display:grid;place-items:center;animation:smPop .95s cubic-bezier(.3,1.3,.5,1) both}.sm-beast svg{width:155px;height:auto;overflow:visible}
+.sm-crown{width:60px;height:60px;margin:-128px -30px 0;font-size:50px;line-height:60px;text-align:center;animation:smCr .8s .75s cubic-bezier(.3,1.5,.5,1) both}
+.sm-near{width:170px;height:170px;margin:-85px;display:grid;place-items:center;animation:smNear 1s ease-in both}.sm-near svg{width:150px;height:auto;overflow:visible}
+.sm-sp{width:12px;height:12px;margin:-6px;border-radius:50%;background:radial-gradient(circle,#fff,var(--c) 60%);pointer-events:none}
+.sm-aura{display:flex;flex-direction:column;align-items:center;gap:6px}.sm-aura .sm-bar{width:250px;height:18px}.sm-aura b{font-size:1.9rem;color:var(--gold);font-family:var(--f-num);line-height:1}
+.sm-aura.max .sm-bar{box-shadow:0 0 0 2px var(--gold),0 0 22px var(--gold)}.sm-aura.max b{animation:smBeat .7s ease-in-out infinite alternate}
+@keyframes smRot{to{transform:rotate(360deg)}}
+@keyframes smSil{from{opacity:0;transform:scale(.4)}}
+@keyframes smShk{25%{transform:translate(2px,-2px)}75%{transform:translate(-2px,2px)}}
+@keyframes smIn{from{transform:translate(var(--x),var(--y)) scale(.5);opacity:0}35%{transform:translate(var(--x),var(--y)) scale(1.15);opacity:1}90%{opacity:1}to{transform:scale(.3);opacity:0}}
+@keyframes smUp{from{opacity:0;transform:translateY(14px)}}
+@keyframes smFl{from{transform:scale(.3);opacity:1}to{transform:scale(1.9);opacity:0}}
+@keyframes smPil{0%{transform:scaleX(.05);opacity:0}25%{transform:scaleX(1.2);opacity:.95}100%{transform:scaleX(.5);opacity:0}}
+@keyframes smPop{0%{transform:translateY(30px) scale(.15)}45%{transform:translateY(-34px) scale(1.12,1.2)}70%{transform:translateY(0) scale(1.14,.86)}85%{transform:translateY(-8px) scale(.97,1.04)}100%{transform:none}}
+@keyframes smCr{from{transform:translateY(-150px) rotate(-40deg);opacity:0}}
+@keyframes smNear{0%{opacity:0;transform:scale(.8)}45%{opacity:.8;transform:scale(1.08)}60%{opacity:.65;transform:scale(1.05)}100%{opacity:0;transform:scale(1.25)}}
+@keyframes smBeat{to{transform:scale(1.14)}}
+.skip .sm-beast,.skip .sm-crown,.skip .sm-near,.skip .sm-res,.skip .sm-flash,.skip .sm-pil{animation-duration:.01s;animation-delay:0s}
+@media (prefers-reduced-motion:reduce){.sm-st *,.sm-res,.sm-aura b{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 /* 神獸圖（取自扭蛋島） */
 .bfx{animation:bfx 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes bfx{0%,100%{opacity:.25;transform:translateY(2px) scale(.7)}50%{opacity:1;transform:translateY(-3px) scale(1.1)}}
@@ -595,28 +633,78 @@ function vForge(){
 function forge(k){
   var b=BK[k];if(D.busy)return;D.busy=true;
   var key='aikb-forge-'+k,id;try{id=localStorage.getItem(key)}catch(e){}if(!id){id=nid();try{localStorage.setItem(key,id)}catch(e){}}
-  var ov=document.createElement('div');ov.className='seal';ov.innerHTML='<div class="seal-in"><div class="orb spin" style="--c:'+b.c+'">'+art(k)+'</div><div class="big">召喚中…</div></div>';document.body.appendChild(ov);
+  var RM=false;try{RM=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}
+  var ov=document.createElement('div');ov.className='seal sm-ov';ov.innerHTML='<div class="seal-in"><div class="sm-st" style="--c:'+b.c+'"><div class="sm-glow"></div><div class="sm-ring"></div><button class="sm-hold" type="button" aria-label="按住蓄力，召喚'+b.n+'"><span class="sm-sil">'+art(k,2)+'</span></button>'+
+    [[0,-120],[-115,75],[115,75]].map(function(o,i){return '<div class="sm-p" style="--x:'+o[0]+'px;--y:'+o[1]+'px;animation-delay:'+(i*.14)+'s">'+partEl(b,PART[i][0],false)+'</div>'}).join('')+
+    '</div><div class="sm-t" aria-live="polite">👇 按住牠，把靈氣灌進去</div><div class="sm-bar" style="--c:'+b.c+'"><i></i></div><p class="sub">蓄滿後放開</p></div>';document.body.appendChild(ov);
   /* iframe 會被撐到跟內容一樣高，視窗要放在使用者現在看得到的位置 */
-  try{var fr=frameElement.getBoundingClientRect(),vh=parent.innerHeight;ov.style.alignItems='start';ov.style.paddingTop=Math.max(20,Math.min(-fr.top+Math.max(20,(vh-420)/2),document.documentElement.scrollHeight-460))+'px'}catch(e){}
-  var t0=Date.now(),wt=0;
-  sfx('summon');wt=setInterval(function(){if(ov.isConnected)sfx('sumwait');else clearInterval(wt)},1700);   /* v161 還沒有結果就繼續低鳴 */
-  api({a:'forge',id:id,k:k}).then(function(j){
-    D.busy=false;
+  try{var fr=frameElement.getBoundingClientRect(),vh=parent.innerHeight;ov.style.alignItems='start';ov.style.paddingTop=Math.max(20,Math.min(-fr.top+Math.max(20,(vh-500)/2),document.documentElement.scrollHeight-540))+'px'}catch(e){}
+  var inn=ov.querySelector('.seal-in'),stg=ov.querySelector('.sm-st'),hd=ov.querySelector('.sm-hold'),glow=ov.querySelector('.sm-glow'),fill=ov.querySelector('.sm-bar i'),T=ov.querySelector('.sm-t'),S=ov.querySelector('.sub');
+  var hum=API&&API.hum?API.hum():{on:function(){},set:function(){},off:function(){}},p=0,held=false,auto=RM,acted=false,res=null,shown=false,t0=Date.now(),t1=0,last=t0,lv=0,wt=0,full=0,Q=[];
+  function vib(x){try{if(navigator.vibrate)navigator.vibrate(x)}catch(e){}}
+  function press(){if(acted||held)return;held=true;hum.on();hd.classList.add('on')}
+  function release(){if(!held)return;held=false;last=Date.now();if(acted)return;hum.off();hd.classList.remove('on');if(p>=1)go();else T.textContent='👇 再按住，還差 '+Math.ceil((1-p)*100)+'%'}
+  function go(){if(acted)return;acted=true;t1=Date.now();clearInterval(loop);hum.off();hd.classList.remove('on');hd.classList.add('go');T.textContent='召喚中…';S.textContent=b.n+'正在回應你的呼喚';sfx('gemgo');vib([30,30,60]);
+    wt=setInterval(function(){if(ov.isConnected&&!shown)sfx('sumwait');else clearInterval(wt)},1700);open()}
+  hd.addEventListener('pointerdown',function(e){e.preventDefault();try{hd.setPointerCapture(e.pointerId)}catch(x){}auto=false;press()});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(n){hd.addEventListener(n,release)});
+  hd.addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();press()}});hd.addEventListener('keyup',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();release()}});
+  ov.addEventListener('contextmenu',function(e){e.preventDefault()});
+  sfx('gemwait');
+  var loop=setInterval(function(){var now=Date.now();
+    if(!ov.isConnected){clearInterval(loop);hum.off();return}
+    if(!held&&!auto&&now-last>5000)auto=true;   /* 5 秒沒動手：自動完成 */
+    if(auto&&!held)press();if(!held)return;
+    p=Math.min(1,p+(RM?.1:.04/1.5));hum.set(p);fill.style.transform='scaleX('+p+')';glow.style.opacity=.18+p*.75;glow.style.transform='scale('+(.7+p*.5)+')';hd.style.transform='scale('+(1+p*.16)+')';
+    if(now-lv>320-p*230){lv=now;vib(8+Math.round(p*22))}
+    if(p<1)T.textContent='蓄力中… '+Math.round(p*100)+'%';
+    else{if(!full){full=now;T.textContent='✨ 放開！'}if(auto?now-full>200:now-full>1600){held=false;go()}}},40);
+  /* 揭曉的每一步；點一下畫面就全部跳到最後 */
+  function at(ms,f){var o={f:f};o.t=setTimeout(function(){o.f=null;f()},RM?0:ms);Q.push(o)}
+  ov.addEventListener('click',function(e){if(!shown||Date.now()-t1<500||e.target.closest('.btn'))return;ov.classList.add('skip');Q.splice(0).forEach(function(o){clearTimeout(o.t);if(o.f)o.f()})});
+  function put(h){stg.insertAdjacentHTML('beforeend',h);return stg.lastElementChild}
+  function spark(n,to,c){if(RM||ov.classList.contains('skip'))return;for(var i=0;i<n;i++){(function(i){var d=put('<i class="sm-sp"'+(c?' style="--c:'+c[i%c.length]+'"':'')+'></i>'),a=i/n*6.283+Math.random()*.4,r=70+Math.random()*60,x=Math.cos(a)*r,y=Math.sin(a)*r;
+    var m=d.animate(to?[{transform:'scale(.4)',opacity:0},{transform:'translate('+x*.8+'px,'+y*.8+'px) scale(1.1)',opacity:1,offset:.4},{transform:'translate('+(Math.random()*160-80)+'px,'+to+'px) scale(.4)',opacity:.9}]:[{transform:'scale(.3)',opacity:1},{transform:'translate('+x+'px,'+y+'px) scale(1.3)',opacity:1,offset:.5},{transform:'translate('+x*1.35+'px,'+(y*1.35+26)+'px) scale(.2)',opacity:0}],{duration:to?850+Math.random()*250:900+Math.random()*400,easing:'cubic-bezier(.3,.6,.4,1)',fill:'both'});m.onfinish=function(){d.remove()}})(i)}}
+  function clean(){shown=true;clearInterval(wt);clearInterval(loop);hum.off();hd.remove();glow.remove();[].forEach.call(stg.querySelectorAll('.sm-p'),function(x){x.remove()});[T,ov.querySelector('.sm-bar'),S].forEach(function(x){x.remove()})}
+  function show(h){inn.insertAdjacentHTML('beforeend','<div class="sm-res">'+h+'</div>')}
+  api({a:'forge',id:id,k:k}).then(function(j){D.busy=false;res=j;if(!j.ok&&!shown){acted=true;t1=0}open()});
+  function open(){
+    if(!res||!acted||shown)return;
     setTimeout(function(){
-      clearInterval(wt);
-      var inn=ov.querySelector('.seal-in');
+      if(shown)return;clean();var j=res;
       if(!j.ok){if(j.err!=='bad'&&j.err!==undefined){try{localStorage.removeItem(key)}catch(e){}}inn.innerHTML='<div class="big">⚠️ '+esc(errMsg(j))+'</div><button class="btn" type="button" id="ovx">知道了</button>';$('ovx').onclick=function(){ov.remove();render()};return}
       try{localStorage.removeItem(key)}catch(e){}
-      var r=j.forge;sfx(r.win?'sumwin':'sumfail');
-      if(!r.win){inn.innerHTML='<div class="orb" style="--c:#555;filter:grayscale(1)">'+art(k,0)+'</div><div class="big">召喚失敗</div><p class="sub">碎片化成了靈氣，'+b.n+' 下次成功率提高到 <b style="color:var(--gold)">'+r.next+'%</b>。</p><button class="btn" type="button" id="ovx">知道了</button>';$('ovx').onclick=function(){ov.remove();render()};return}
+      var r=j.forge;t1=Date.now();
+      if(!r.win){
+        /* 失敗：差一點現身 → 散成光點 → 飛進靈氣條往上長 */
+        var from=Math.min(r.next,r.rate!=null?r.rate:r.next),mx=r.next>=100,nth=Math.round((r.next-(bt().forge||40))/(bt().pityStep||20)),again=ready(k);
+        put('<div class="sm-near">'+art(k,2)+'</div>');sfx('sumfail');vib([90,60,40]);
+        inn.insertAdjacentHTML('beforeend','<div class="sm-t" aria-live="polite">就差一點點…</div><div class="sm-aura" style="--c:'+b.c+'"><span class="sub">'+b.n+'的靈氣（下次成功率）</span><b>'+from+'%</b><div class="sm-bar"><i style="transform:scaleX('+from/100+')"></i></div></div>');
+        var au=inn.querySelector('.sm-aura'),num=au.querySelector('b'),bar=au.querySelector('i'),tt=inn.querySelector('.sm-t');
+        at(450,function(){spark(16,175)});
+        at(1250,function(){vib(mx?[30,40,30,40,140]:[20,40,20,40,50]);bar.style.transition=RM||ov.classList.contains('skip')?'none':'transform .8s cubic-bezier(.3,1.2,.5,1)';bar.style.transform='scaleX('+r.next/100+')';
+          var q0=Date.now(),iv=setInterval(function(){var f=RM||ov.classList.contains('skip')?1:Math.min(1,(Date.now()-q0)/700);num.textContent=Math.round(from+(r.next-from)*f)+'%';if(f>=1||!ov.isConnected)clearInterval(iv)},40)});
+        at(1950,function(){if(mx){au.classList.add('max');sfx('gemwin')}
+          tt.textContent=mx?'🌟 牠就在門外了！':nth>=2?'💫 牠越來越近了！':'💙 牠聽見你的呼喚了！';
+          show('<p class="sub">'+(mx?'<b style="color:var(--gold);font-size:1.05rem">下次一定成功！</b><br>':'')+'這次沒有來，不過碎片都化成了靈氣，沒有白費。'+(again?'':'<br>再湊齊頭、身、腳，就能再召喚。')+'</p><div class="ovb">'+(again?'<button class="btn" type="button" id="ova">⛩️ 再召喚一次</button><button class="btn ghost" type="button" id="ovx">先休息</button>':'<button class="btn" type="button" id="ovx">知道了</button>')+'</div>');
+          $('ovx').onclick=function(){ov.remove();render()};if(again)$('ova').onclick=function(){ov.remove();forge(k)}});
+        return}
+      /* 成功：光柱 → 神獸跳出來；IV 27 以上金光，IV 31 彩光加皇冠 */
+      var tr=r.iv>=31?3:r.iv>=27?2:1;stg.classList.add('t'+tr);
+      if(tr>1)put('<div class="sm-ray"></div>');put('<div class="sm-pil"></div>');put('<div class="sm-beast">'+art(k,3,r)+'</div>');put('<div class="sm-flash"></div>');if(tr===3)put('<div class="sm-crown" aria-hidden="true">👑</div>');
+      sfx(tr===3?'awboom':tr===2?'gembig':'sumwin');if(tr===3)at(500,function(){sfx('sumwin')});
+      vib(tr===3?[60,40,60,40,60,40,300]:tr===2?[40,40,40,40,180]:[40,40,120]);
+      var pc=tr===3?['#ff6b6b','#ffd34d','#7ee787','#5ec8ff','#c79bff']:tr===2?['#ffd34d','#fff']:null;
+      spark(tr===3?26:tr===2?20:12,0,pc);at(650,function(){spark(tr*6,0,pc)});if(tr===3)at(1300,function(){spark(20,0,pc)});
       var cu=beasts()[k],up=r.where==='bag'&&cu&&r.iv>(cu.iv||0);   /* v267 放進收藏但 IV 比島上高：提醒可以換來練 */
       var st=stars(r.iv),msg=up?'先放進神獸收藏了。':r.where==='pet'?'住進你的小島了！':r.where==='swap'?'比原本那隻強，住進小島；原本那隻放進收藏。':'沒有比小島上那隻強，放進神獸收藏。';
-      inn.innerHTML='<div class="orb" style="--c:'+b.c+'">'+art(k,3,r)+'</div><div class="big">🎉 召喚成功！'+b.n+'</div><div class="stars">'+starHTML(st)+'</div>'+
-        '<p class="sub">'+(r.floor?'難度 '+r.d+' 保底 IV '+r.floor+'・':'')+'個體值 IV <b>'+r.iv+'</b>・Lv 1・HP <b style="color:var(--ok)">'+hp(b,r.iv,1,r)+'</b><br><span class="ivn">💡 IV 是天生的，抽到就決定，練等不會變，31 最高</span></p>'+(up?'<div class="ivup"><b>⬆️ IV '+r.iv+'，比島上的 '+(cu.iv||0)+' 高！</b><br>兩隻都練到最強：HP '+hp(b,r.iv,10,TOPB)+' 比 '+hp(b,cu.iv||0,10,TOPB)+'<br>等級、覺醒、異色要重新練；原本那隻會留在收藏。'+(r.iv>=31?'<br><span class="tp">👑 IV 31 頂級資質，可以練成頂級神獸！</span>':'')+'</div>':'<p>'+msg+'</p>'+(r.iv>=31?'<div class="ivup"><span class="tp">👑 IV 31 頂級資質，可以練成頂級神獸！</span></div>':''))+(up?'<div class="ovb"><button class="btn" type="button" id="ovs">🔄 換上小島</button><button class="btn ghost" type="button" id="ovx">先放收藏</button></div>':'<button class="btn" type="button" id="ovx">去看神獸</button>');
+      at(tr===3?1500:900,function(){
+      show('<div class="big">'+(tr===3?'👑 頂級資質！'+b.n+'降臨':tr===2?'🌟 太厲害了！'+b.n+'來了':'🎉 召喚成功！'+b.n)+'</div><div class="stars">'+starHTML(st)+'</div>'+
+        '<p class="sub">'+(r.floor?'難度 '+r.d+' 保底 IV '+r.floor+'・':'')+'個體值 IV <b>'+r.iv+'</b>・Lv 1・HP <b style="color:var(--ok)">'+hp(b,r.iv,1,r)+'</b><br><span class="ivn">💡 IV 是天生的，抽到就決定，練等不會變，31 最高</span></p>'+(up?'<div class="ivup"><b>⬆️ IV '+r.iv+'，比島上的 '+(cu.iv||0)+' 高！</b><br>兩隻都練到最強：HP '+hp(b,r.iv,10,TOPB)+' 比 '+hp(b,cu.iv||0,10,TOPB)+'<br>等級、覺醒、異色要重新練；原本那隻會留在收藏。'+(r.iv>=31?'<br><span class="tp">👑 IV 31 頂級資質，可以練成頂級神獸！</span>':'')+'</div>':'<p>'+msg+'</p>'+(r.iv>=31?'<div class="ivup"><span class="tp">👑 IV 31 頂級資質，可以練成頂級神獸！</span></div>':''))+(up?'<div class="ovb"><button class="btn" type="button" id="ovs">🔄 換上小島</button><button class="btn ghost" type="button" id="ovx">先放收藏</button></div>':'<button class="btn" type="button" id="ovx">去看神獸</button>'));
       if(up)$('ovs').onclick=function(){var i=-1;coll(k).forEach(function(c,n){if(c.iv===r.iv&&!(c.aff||0)&&!c.aw)i=n});ov.remove();view='dex';if(i<0||D.busy){render();return}D.busy=true;render();api({a:'bswap',k:k,i:i,iv:r.iv,aff:0}).then(function(j2){D.busy=false;toast(j2.ok?'🔄 已換上小島，原本那隻在收藏裡':'⚠️ '+errMsg(j2));render()})};
-      $('ovx').onclick=function(){ov.remove();view='dex';render()};
-    },Math.max(0,1700-(Date.now()-t0)));
-  });
+      $('ovx').onclick=function(){ov.remove();view='dex';render()}});
+    },Math.max(0,res.ok&&!RM?450-(Date.now()-t1):0));
+  }
   render();
 }
 
