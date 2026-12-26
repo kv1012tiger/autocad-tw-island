@@ -4413,7 +4413,7 @@ window.AIKB_TRIAL={
   sfx:function(k){playSfx(k)}   /* v93 餵神獸果音效（跟著島上的音效開關） */
 };
 /* v307 CAD 闖關島：頁面在 assets/bet/cadmap.html，蓋滿整個畫面；進度、藍心、獎勵、證明都由後台記 */
-var CAD_V='2026122701';
+var CAD_V='2026122702';
 function cadOff(){var f=$('cmF');if(f){f.remove();if(!COINS.get().code)setTimeout(gstHello,900)}document.body.classList.remove('cm-full')}
 /* v309 這支手機還沒存過闖關進度：打開大海地圖就先讀好放著，第一次進島也不用等（每位船長每支手機只讀一次） */
 var CADPRE=null;
@@ -4456,6 +4456,17 @@ function cmhSave(x){
     if(c.d!==d){h={n:x.h,st:x.h-x.n,lf:Math.max(0,x.h-x.n-3),got:0,on:0,ga:0,gn:0,s:{}};m.sent=0;c.d=d;q=0}   /* 存的是昨天的：後台已經換日，照它的數字 */
     h.n=q?Math.min(10,(h.n||0)+x.n):x.h;h.got=(h.got||0)+x.n;h.s=h.s||{};h.s[x.k]=(h.s[x.k]||0)+x.n;m.h=h;localStorage.setItem(k,JSON.stringify(c))}catch(e){}
 }
+/* v336 有新悄悄話（可能是好友送藍心）：背景重讀一次藍心，打開闖關島就是新的數字 */
+var UNR=(function(w){return{f:w.code?w.fid||'':'',n:+w.unread||0,b:0}})(COINS.get());
+COINS.on(function(){
+  var w=COINS.get(),f=w.code?w.fid||'':'',n=+w.unread||0;if(UNR.f!==f){UNR={f:f,n:n,b:0};return}
+  var up=n>UNR.n;UNR.n=n;if(!f||!up||UNR.b)return;
+  try{var fr=$('cmF')&&$('cmF').contentWindow;if(fr&&fr.cmFresh){fr.cmFresh();return}}catch(e){}
+  var k='cadisle1c-'+f,o;try{o=localStorage.getItem(k)}catch(e){}if(!o)return;UNR.b=1;
+  COINS.api({a:'cmst'}).then(function(j){UNR.b=0;if(!j||!j.ok||COINS.get().fid!==f||$('cmF'))return;
+    try{if(((JSON.parse(localStorage.getItem('cadisle1q-'+f)||'null')||{}).q||[]).length||localStorage.getItem(k)!==o)return;
+      localStorage.setItem(k,JSON.stringify({d:new Date(Date.now()+288e5).toISOString().slice(0,10),raw:{fr:j.fr,fn:j.fn,frp:j.frp,ach:j.ach,pn:j.pn,cm:j.cm}}))}catch(e){}},function(){UNR.b=0});
+});
 (function(f){COINS.api=function(q,p,t){return f(q,p,t).then(function(j){if(j&&!/^cm/.test(String(q&&q.a||'')))[j].concat(j.rs||[]).forEach(function(x){if(x&&x.cmh){cmhSave(x.cmh);setTimeout(function(){toast('💙 '+(CMH_T[x.cmh.k]||'拿到')+' '+x.cmh.n+' 顆藍心，現在有 '+x.cmh.h+' 顆，可以去 CAD 闖關島挑戰')},1800)}});return j})}})(COINS.api);
 /* v88 指令百科島：第 15 座守護島，面板裡直接放守護框（題庫在後台私人檔） */
 /* v97 能力等級稱號：照最佳成績 */

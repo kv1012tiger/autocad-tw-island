@@ -1941,7 +1941,7 @@ function handle_(q) {
       var kl=twLost_(kI,kp.k); kI.pets.splice(kx,1); colPut_(kI,kp.k,ivOf_(kp),kp.aff,kp); twKeep_(kI,kp.k,kl);
       r[C.isle]=JSON.stringify(kI); res.bstash={k:kp.k,name:ANIMALS[kp.k].name}; res.island=islePub_(r,true);
     } else if (/^cm(go|end|gem|send|fr|join)$/.test(a)) {   // v307 CAD 闖關島
-      var cmE = cmAct_(a, q, rows, r, res); if (cmE) return { ok: false, err: cmE, p: me, cm: cmPub_(r, isleOf_(r)) };
+      var cmE = cmAct_(a, q, rows, r, res, touched); if (cmE) return { ok: false, err: cmE, p: me, cm: cmPub_(r, isleOf_(r)) };
     } else if (a === 'login' || a === 'me') {
       // 只回傳資料
     } else if (a === 'daily') {
@@ -2911,7 +2911,7 @@ function cmTail_(r, a, q, res, drew) {
   if (g) res.cmh = { n: g, k: k, h: h.n };
   r[C.isle] = JSON.stringify(o);
 }
-/* 好友送的藍心：好友只記「今天送過」，收的人自己領（一天最多 1 顆，昨天送的還能領） */
+/* v336 以前送的藍心（cmsd）：還沒領的可以領到隔天，之後就不會再有 */
 function cmFrDay_(rows, r, c) {
   var y = day_(-1), best = 0; if (num_(c.h.s.fr) || !cmRoom_(c.h)) return 0;
   list_(r[C.friends]).forEach(function (f) { var j = findFid_(rows, f); if (j < 0) return; var m = String(rows[j][C.isle] || '').match(/"cmsd":(\d{8})/), d = m ? Number(m[1]) : 0; if (d >= y && d > num_(c.fd) && d > best) best = d; });
@@ -2976,7 +2976,7 @@ function cmAw_(o) {
 }
 function cmPub_(r, o) {
   var c = cmOf_(o), h = c.h;
-  return { s: c.s, lv: CM_LV, aw: cmAw_(o), gp: c.gp, ct: cmCt_(c, r[C.code]), gs: c.gs ? 1 : 0, full: num_(h.f0) >= TW_FLOORS ? 1 : 0, sent: num_(c.cmsd) === day_() ? 1 : 0,
+  return { s: c.s, lv: CM_LV, aw: cmAw_(o), gp: c.gp, ct: cmCt_(c, r[C.code]), gs: c.gs ? 1 : 0, full: num_(h.f0) >= TW_FLOORS ? 1 : 0, sent: num_(c.sd) === day_() ? 1 : 0,
     h: { n: h.n, st: h.st, lf: h.lf, got: h.got, on: Math.floor(num_(h.on) / 60000), ga: num_(h.ga), gn: num_(h.gn), s: h.s } };
 }
 function cmState_(q) {   // 打開地圖：只讀、不排隊等鎖
@@ -3017,7 +3017,23 @@ function cmOpen_() {
   } finally { lock.releaseLock(); }
 }
 /* 闖關島的寫入動作：開始、結算、選寶石、送藍心、收藍心、訪客加入帶進度 */
-function cmAct_(a, q, rows, r, res) {
+/* v336 送好友：一次送給所有好友，好友和自己各加 1 顆；「好友」這一項每人一天只加 1 顆（送出、收到先到先算），額度滿的不加也不通知 */
+function cmSend_(rows, r, c, touched, res) {
+  var d = day_(), L = [], t = Date.now(); if (num_(c.sd) === d) return;
+  list_(r[C.friends]).forEach(function (f) {
+    var j = findFid_(rows, f); if (j < 0) return; var fo = isleOf_(rows[j]), fc = cmOf_(fo);
+    if (num_(fc.h.s.fr) || !cmTo_(fc, 'fr', 1)) return;
+    fc.fd = d; rows[j][C.isle] = JSON.stringify(fo); rows[j][C.unread] = num_(rows[j][C.unread]) + 1; touched[j] = 1;
+    L.push([new Date(t + L.length), 'HEART', '💙 藍心', rows[j][C.fid], rows[j][C.nick], '💙 ' + plain_(r[C.nick]) + ' 送你 1 顆藍心，已經幫你存好了，可以去 CAD 闖關島挑戰！', '', '', '', '']);
+  });
+  if (L.length) try {
+    var sh = sheet_('悄悄話', N_HEAD), n = sh.getLastRow(), mx = sh.getMaxRows ? sh.getMaxRows() : n + L.length;
+    if (mx < n + L.length) sh.insertRowsAfter(mx, n + L.length - mx);
+    sh.getRange(n + 1, 1, L.length, N_HEAD.length).setValues(L);
+  } catch (e) { console.error('cmSend', e && e.message); }
+  var g = cmTo_(c, 'fr', 1); c.sd = c.fd = d; res.cs = { n: L.length, g: g }; if (g) res.cmh = { n: g, k: 'fr', h: c.h.n };
+}
+function cmAct_(a, q, rows, r, res, touched) {
   var o = isleOf_(r), c = cmOf_(o), h = c.h, now = Date.now(), id = String(q.id || ''), n = Math.floor(num_(q.n)), okId = /^[A-Za-z0-9_-]{12,80}$/.test(id);
   if (a === 'cmgo') {
     if (!okId || n < 1 || n > CM_LV) return 'bad';
@@ -3050,7 +3066,7 @@ function cmAct_(a, q, rows, r, res) {
     var el = String(q.el || ''); if (EL_KEYS.indexOf(el) < 0) return 'bad'; if (!c.gp[n]) return 'got';
     var gm = CM_RWD.gem[Math.floor((n - 1) / CM_PQ)]; gemAdd_(o, el, gm[0], gm[1]); delete c.gp[n]; res.got = { k: 'gem', el: el, lv: gm[0], n: gm[1] };
   } else if (a === 'cmsend') {
-    if (!list_(r[C.friends]).length) return 'nofid'; c.cmsd = day_();
+    if (!list_(r[C.friends]).length) return 'nofid'; cmSend_(rows, r, c, touched, res);
   } else if (a === 'cmfr') {
     var fd = cmFrDay_(rows, r, c); if (fd) { c.fd = fd; res.cmh = { n: cmTo_(c, 'fr', 1), k: 'fr', h: h.n }; }
   } else if (a === 'cmjoin') {   // 訪客玩過的前 10 關帶進帳號，獎勵補發一次（只有還沒過任何一關的船長可以帶）

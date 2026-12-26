@@ -2029,7 +2029,7 @@ const SRC=[
  ['tw','🏯','五行塔',[[1,'參加','+1'],[2,'過 5 層','+1']]],
  ['tr','⚔️','神獸試煉',[[1,'參加','+1'],[2,'拿到 5 個碎片','+1']]],
  ['cw','📖','指令百科',[[2,'20 題答對 15 題','+2'],[3,'20 題全對','+1']]],
- ['fr','👥','好友送你',[[1,'一天最多收 1 顆','+1']]]],GOTO={ga:'mine',tw:'temple',tr:'trial',cw:'cmdwiki',gc:'gacha'},TWF=['tw','🏯','五行塔（100 層全破）',[[2,'3 個今日任務都完成','+2']]],src=()=>SRC.map(q=>q[0]==='tw'&&M.full?TWF:q),GA=[[5,5],[10,10],[15,15]];
+ ['fr','👥','好友互送',[[1,'送好友或收到，一天只加 1 顆','+1']]]],GOTO={ga:'mine',tw:'temple',tr:'trial',cw:'cmdwiki',gc:'gacha'},TWF=['tw','🏯','五行塔（100 層全破）',[[2,'3 個今日任務都完成','+2']]],src=()=>SRC.map(q=>q[0]==='tw'&&M.full?TWF:q),GA=[[5,5],[10,10],[15,15]];
 /* 大海那一頁給的接口；單獨打開這一頁時當作訪客 */
 const PA=(()=>{try{return parent!==window&&parent.AIKB_CAD||null}catch(e){return null}})(),me=()=>PA?PA.me():{};
 const rd=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -2326,9 +2326,9 @@ function heartS(msg){
    <p class="day"><span style="width:${n/MAX*100}%"></span><b>最多存 ${MAX} 顆，沒用完留到明天</b></p>
    ${curN()<=GN?`<p class="sm">前 ${GN} 關不用藍心，先存著，第 ${GN+1} 關開始用。</p>`:''}<h4>去哪裡拿藍心？</h4>
    <ul class="src"><li class="on"><i>🎁</i><div><b>每天送</b><p>${h.lf?`昨天留下 ${h.lf} 顆，今天送 ${h.st-h.lf} 顆`:'今天的已經給你'}</p></div>${em(h.st-h.lf,FREE)}</li><li><i>⛏️</i><div><b>在線＋採集資源</b>${GA.map((x,i)=>`<p class="${s('ga')>i?'ok':''}">${ok(s('ga')>i)}${x[0]} 分鐘＋${x[1]} 次 <u>+1</u></p>`).join('')}${s('ga')<3?`<p class="pg">今天 ${h.on} 分鐘、${h.ga} 次</p>`:''}</div>${s('ga')>=3?em(3,3):go('ga')}</li>${src().map(([k,ic,nm,st])=>{const mx=st[st.length-1][0],v=s(k);return `<li><i>${ic}</i><div><b>${nm}</b>${st.map(x=>`<p class="${v>=x[0]?'ok':''}">${ok(v>=x[0])}${x[1]} <u>${x[2]}</u></p>`).join('')}</div>${v>=mx?em(v,mx):k!=='fr'?M.full&&k==='tw'?'<button class="btn" type="button" data-x="bg">看任務</button>':go(k):M.frp&&r?'<button class="btn hot" type="button" data-x="fr">領 1 顆</button>':em(0,1)}</li>`}).join('')}<li><i>🥚</i><div><b>扭蛋島</b><p class="${s('gc')?'ok':''}">${ok(s('gc'))}抽到藍心，一天最多 1 顆 <u>+1</u></p><p class="pg">每抽有 30% 機率，今天抽了 ${h.gn} 次</p></div>${s('gc')?em(1,1):go('gc')}</li></ul>
-   ${M.fn?`<button class="btn wide" type="button" data-x="send" ${M.sent?'disabled':''}>${M.sent?'今天已經送給所有好友':`送給 ${M.fn} 位好友，每人 1 顆`}</button>
-   <p class="sm">送好友不會少掉自己的藍心，每天一次。</p>`:'<button class="btn wide" type="button" data-x="bg">👥 加好友，每天互送藍心</button>'}`)}
-const WAY=[['🎁','每天送',3],['⛏️','採集',3],['🏯','五行塔',2],['⚔️','神獸試煉',2],['📖','指令百科',3],['🥚','扭蛋島',1],['👥','好友送',1]];
+   ${M.fn?`<button class="btn wide" type="button" data-x="send" ${M.sent?'disabled':''}>${M.sent?'今天已經送給所有好友':`送給 ${M.fn} 位好友，彼此各加 1 顆`}</button>
+   <p class="sm">一天送一次，全部好友一起送。${s('fr')?'你今天的好友藍心已經加過，再送或再收都不會增加。':'每人一天只加 1 顆，好友再送也不會增加。'}</p>`:'<button class="btn wide" type="button" data-x="bg">👥 加好友，每天互送，彼此各加 1 顆藍心</button>'}`)}
+const WAY=[['🎁','每天送',3],['⛏️','採集',3],['🏯','五行塔',2],['⚔️','神獸試煉',2],['📖','指令百科',3],['🥚','扭蛋島',1],['👥','好友互送',1]];
 function ruleS(){LC.intro=1;keepM();const g=M.guest;sheet(`<h3>怎麼玩</h3><ol class="how">${g?`<li><i>🆓</i><p><b>前 ${GN} 關免費玩</b>不用登入，沒過可以再來</p></li>`:'<li><i>🆓</i><p><b>前 10 關不扣藍心</b>沒過可以馬上再來</p></li><li><i>💙</i><p><b>第 11 關起，一次用 1 顆</b>過不過都會扣</p></li>'}<li><i>⭐</i><p><b>每關最多 3 顆星</b>越快、步驟越少，星星越多。先練習過，當天最多 2 顆</p></li><li><i>👹</i><p><b>每 10 關打小魔王</b>打贏拿寶箱，解鎖新的一區</p></li>${g?'<li><i>⚓</i><p><b>喜歡再加入</b>取個暱稱，進度和獎勵都給你</p></li>':''}</ol>${g?'':`<h4 class="wh">💙 去哪裡拿藍心？</h4><ul class="way">${WAY.map(w=>`<li><i>${w[0]}</i><span>${w[1]}</span><b>${w[2]}</b></li>`).join('')}</ul><p class="sm">數字是一天最多幾顆。最多存 ${MAX} 顆，沒用完留到明天。</p>`}<div class="row"><button class="btn hot" type="button" data-x="close">開始玩</button>${g?'':'<button class="btn" type="button" data-x="hs">看今天拿了幾顆</button>'}</div>`)}
 const FULL='今天的額度已經拿滿，這次沒有藍心';
 $('sheet').onclick=e=>{
@@ -2355,7 +2355,7 @@ $('sheet').onclick=e=>{
   else if(x==='rkt'){S.tap();RK.tab=b.dataset.k;RK.all=0;rankP()}
   else if(x==='rkx'){S.tap();RK.all=!RK.all;rankP()}
   else if(x==='rka'){const f=RK.L[+b.dataset.k];S.tap();f.me?achS(0,null):M.guest?joinS():FA({f:f.fid,a:f.av||'🙂',nm:f.nick})}
-  else if(x==='send'){M.sent=1;push({a:'cmsend'});S.ok();const y=$('shb').scrollTop;heartS();$('shb').scrollTop=y;toast('藍心送出去了！')}
+  else if(x==='send'){M.sent=1;push({a:'cmsend'});S.tap();const y=$('shb').scrollTop;heartS();$('shb').scrollTop=y;toast('正在送出…')}
   else if(x==='tg'){tgl(b.dataset.k);sndS()}
   else if(x==='jn'){S.tap();joinS()}
   else if(x==='hs'){S.tap();heartS()}};
@@ -2573,6 +2573,7 @@ const day=()=>new Date(Date.now()+288e5).toISOString().slice(0,10);   /* 台灣�
 const qk=()=>'cadisle1q-'+own,ck=()=>'cadisle1c-'+own,nid=()=>'cm'+Date.now().toString(36)+Math.random().toString(36).slice(2,10).padEnd(8,'0');
 function push(o){pn++;Q.push(o);wr(qk(),{q:Q});run()}
 function adopt(c){M.hd=day();M.st=stO(c.s);M.h=c.h;M.ct=ctO(c.ct);M.gp=c.gp||{};M.aw=c.aw||M.aw;M.full=c.full;M.sent=c.sent}
+window.cmFresh=()=>{if(!M.guest){M.at=0;load()}};   /* 好友送藍心進來：重讀一次 */
 window.cmHeart=x=>{if(M.guest||!M.ready)return;const h=M.h;M.h={...h,n:Q.length?Math.min(MAX,h.n+x.n):x.h,got:(h.got||0)+x.n,s:{...h.s,[x.k]:(h.s[x.k]||0)+x.n}};save1();hud()};
 const save1=()=>wr(ck(),{d:M.hd,c:{s:stS(M.st),h:M.h,gp:M.gp,aw:M.aw,full:M.full,sent:M.sent},ct:M.ct,fr:FR,pn:PN,fn:M.fn,ach:ME});
 function paint(){hud();if($('map').hidden||walk)return;const c=curN();if(!inMap(c)&&c!==paint.c){setMap(mapOf(c));toNode(c)}else{drawMap();if(c!==paint.c)toNode(c)}paint.c=c;chips()}
@@ -2580,7 +2581,7 @@ function run(){
   if(qr||!Q.length||!PA)return;const o=Q[0],w=own;qr=1;clearTimeout(qt);const again=ms=>{qr=0;qt=setTimeout(run,ms)};
   PA.api({...o}).then(j=>{
     if(w!==own){qr=0;return}
-    if(j&&j.ok){qr=0;Q.shift();wr(qk(),{q:Q});if(j.cmh)toast(`收到 ${j.cmh.n} 顆藍心！`),S.ok();if(!Q.length&&j.cm){adopt(j.cm);save1();paint();if(o.a==='cmfr'&&!$('sheet').hidden)heartS()}run();return}
+    if(j&&j.ok){qr=0;Q.shift();wr(qk(),{q:Q});if(j.cs)toast((j.cs.n?`送給 ${j.cs.n} 位好友`:'好友今天都加過了')+(j.cs.g?'，你也加 1 顆藍心！':'')),j.cs.g&&S.ok();else if(j.cmh)toast(`收到 ${j.cmh.n} 顆藍心！`),S.ok();if(!Q.length&&j.cm){adopt(j.cm);save1();paint();if((o.a==='cmfr'||o.a==='cmsend')&&!$('sheet').hidden){const y=$('shb').scrollTop;heartS();$('shb').scrollTop=y}}run();return}
     const e=j&&j.err;if(!e||e==='busy'){again(6000);return}
     if(e==='cmfast'&&(o.tr=(o.tr||0)+1)<5){again(12000);return}
     qr=0;Q=Q.filter(x=>x!==o&&!(o.id&&x.id===o.id));wr(qk(),{q:Q});if(e==='nocode'){boot(1);return}
