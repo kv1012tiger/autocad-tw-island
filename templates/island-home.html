@@ -4413,7 +4413,7 @@ window.AIKB_TRIAL={
   sfx:function(k){playSfx(k)}   /* v93 餵神獸果音效（跟著島上的音效開關） */
 };
 /* v307 CAD 闖關島：頁面在 assets/bet/cadmap.html，蓋滿整個畫面；進度、藍心、獎勵、證明都由後台記 */
-var CAD_V='2026122605';
+var CAD_V='2026122701';
 function cadOff(){var f=$('cmF');if(f){f.remove();if(!COINS.get().code)setTimeout(gstHello,900)}document.body.classList.remove('cm-full')}
 /* v309 這支手機還沒存過闖關進度：打開大海地圖就先讀好放著，第一次進島也不用等（每位船長每支手機只讀一次） */
 var CADPRE=null;
@@ -4448,7 +4448,15 @@ function renderCad(){
 COINS.on(function(){var f=$('cmF');try{if(f&&f.contentWindow.cmSync)f.contentWindow.cmSync()}catch(e){}});
 /* 在別的島拿到藍心時提示一次（闖關島裡面自己會提示） */
 var CMH_T={ga:'採集時撿到',tw:'五行塔送你',tr:'神獸試煉送你',cw:'指令百科送你',gc:'扭蛋掉出'};
-(function(f){COINS.api=function(q,p,t){return f(q,p,t).then(function(j){if(j&&!/^cm/.test(String(q&&q.a||'')))[j].concat(j.rs||[]).forEach(function(x){if(x&&x.cmh)setTimeout(function(){toast('💙 '+(CMH_T[x.cmh.k]||'拿到')+' '+x.cmh.n+' 顆藍心，可以去 CAD 闖關島挑戰')},1800)});return j})}})(COINS.api);
+/* v335 拿到的當下就改好手機存的藍心數，打開闖關島不用等後台才變 */
+function cmhSave(x){
+  try{var w=$('cmF')&&$('cmF').contentWindow;if(w&&w.cmHeart){w.cmHeart(x);return}}catch(e){}
+  try{var f=COINS.get().fid,k='cadisle1c-'+f,c=JSON.parse(localStorage.getItem(k)||'null'),m=c&&(c.raw?c.raw.cm:c.c),q,h,d=new Date(Date.now()+288e5).toISOString().slice(0,10);if(!m||x.h==null)return;
+    q=((JSON.parse(localStorage.getItem('cadisle1q-'+f)||'null')||{}).q||[]).length;h=m.h||{};
+    if(c.d!==d){h={n:x.h,st:x.h-x.n,lf:Math.max(0,x.h-x.n-3),got:0,on:0,ga:0,gn:0,s:{}};m.sent=0;c.d=d;q=0}   /* 存的是昨天的：後台已經換日，照它的數字 */
+    h.n=q?Math.min(10,(h.n||0)+x.n):x.h;h.got=(h.got||0)+x.n;h.s=h.s||{};h.s[x.k]=(h.s[x.k]||0)+x.n;m.h=h;localStorage.setItem(k,JSON.stringify(c))}catch(e){}
+}
+(function(f){COINS.api=function(q,p,t){return f(q,p,t).then(function(j){if(j&&!/^cm/.test(String(q&&q.a||'')))[j].concat(j.rs||[]).forEach(function(x){if(x&&x.cmh){cmhSave(x.cmh);setTimeout(function(){toast('💙 '+(CMH_T[x.cmh.k]||'拿到')+' '+x.cmh.n+' 顆藍心，現在有 '+x.cmh.h+' 顆，可以去 CAD 闖關島挑戰')},1800)}});return j})}})(COINS.api);
 /* v88 指令百科島：第 15 座守護島，面板裡直接放守護框（題庫在後台私人檔） */
 /* v97 能力等級稱號：照最佳成績 */
 var CW_LV=[[20,'🏆','AutoCAD 大師'],[18,'💎','高手'],[15,'🥇','熟練'],[10,'🥈','進階'],[0,'🥉','新手']],CW={me:null,tab:'wk'};

@@ -2573,6 +2573,7 @@ const day=()=>new Date(Date.now()+288e5).toISOString().slice(0,10);   /* 台灣�
 const qk=()=>'cadisle1q-'+own,ck=()=>'cadisle1c-'+own,nid=()=>'cm'+Date.now().toString(36)+Math.random().toString(36).slice(2,10).padEnd(8,'0');
 function push(o){pn++;Q.push(o);wr(qk(),{q:Q});run()}
 function adopt(c){M.hd=day();M.st=stO(c.s);M.h=c.h;M.ct=ctO(c.ct);M.gp=c.gp||{};M.aw=c.aw||M.aw;M.full=c.full;M.sent=c.sent}
+window.cmHeart=x=>{if(M.guest||!M.ready)return;const h=M.h;M.h={...h,n:Q.length?Math.min(MAX,h.n+x.n):x.h,got:(h.got||0)+x.n,s:{...h.s,[x.k]:(h.s[x.k]||0)+x.n}};save1();hud()};
 const save1=()=>wr(ck(),{d:M.hd,c:{s:stS(M.st),h:M.h,gp:M.gp,aw:M.aw,full:M.full,sent:M.sent},ct:M.ct,fr:FR,pn:PN,fn:M.fn,ach:ME});
 function paint(){hud();if($('map').hidden||walk)return;const c=curN();if(!inMap(c)&&c!==paint.c){setMap(mapOf(c));toNode(c)}else{drawMap();if(c!==paint.c)toNode(c)}paint.c=c;chips()}
 function run(){
