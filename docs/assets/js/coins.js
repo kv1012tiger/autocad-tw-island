@@ -465,6 +465,21 @@
       setTimeout(function () { inp.focus(); }, 60);
     }, true);
   }
+  /* v329 訪客切換成船長：這台裝置登入過就直接換回來，沒有才輸入登島碼或取暱稱 */
+  function savedCap() { if (P && P.code) return ''; try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); return o && o.code ? o.nick || '船長' : ''; } catch (e) { return ''; } }
+  function toCap(f, mode) {
+    f = f || function () {}; if (P.code) { f(); return; }
+    if (savedCap()) { setGuest(false); if (P.code) { toast('👋 歡迎回來，' + P.nick + '！'); daily(); f(); return; } }
+    var fin = function (ok) { if (ok) { daily(); f(); } };
+    if (mode === 'login') { welcome(fin, 'login'); return; }
+    modal('<div class="cw-ic">⚓</div><h3>切換成船長</h3><p>用船長身份玩，進度和金幣都會保存。</p>' +
+      '<div class="cw-row" style="flex-direction:column;align-items:stretch"><button class="cw-b p" type="button" data-lg>🔑 我有登島碼</button><button class="cw-b" type="button" data-nw>✨ 新船長，取個暱稱</button></div>' +
+      '<p style="margin-top:12px"><button class="cw-link" type="button" data-x>先不要</button></p>', function (ov, close) {
+        ov.querySelector('[data-x]').addEventListener('click', close);
+        ov.querySelector('[data-lg]').addEventListener('click', function () { close(); welcome(fin, 'login'); });
+        ov.querySelector('[data-nw]').addEventListener('click', function () { close(); welcome(fin); });
+      });
+  }
   /* v244 訪客點到船長功能：先說明這是什麼、加入有什麼好處，不直接跳取名視窗 */
   var JOIN = {
     bag: ['🎒', '背包', '放你的金幣、物資，還有每天的今日任務。'],
@@ -1413,7 +1428,7 @@
   window.COINS = {
     get: function () { return P; },
     fmReady: fmReady, dropAdd: dropAdd, dropUndo: dropUndo, dropN: dropN,
-    setGuest: setGuest,
+    setGuest: setGuest, savedCap: savedCap, toCap: toCap,
     on: function (f) { listeners.push(f); },
     earn: earn,
     stats: function (cb) { function go() { cb({ n: TOPC.n, on: topOn() }); } if (TOPC) go(); fetchTop().then(go).catch(function () {}); },

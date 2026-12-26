@@ -1060,6 +1060,7 @@ html:not(.hud-full) .hud:not(.mini){box-shadow:0 8px 24px rgba(0,30,50,.4)}
 .mnu-x{width:44px;height:44px;border:0;background:none;color:#fff8e7;font-size:20px;cursor:pointer}
 .mnu-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mnu-b{position:relative;display:flex;align-items:center;gap:8px;min-width:0;min-height:58px;padding:8px 10px;border-radius:16px;border:1.5px solid rgba(255,209,102,.55);background:rgba(3,42,60,.85);color:#fff8e7;font:inherit;font-size:17px;font-weight:900;text-align:left;cursor:pointer}
+.mnu-cap{grid-column:1/-1;justify-content:center;border-color:transparent;background:linear-gradient(135deg,#ffb347,#ff5e62);color:#fff}.mnu-cap[hidden]{display:none}.mnu-cap span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mnu-b:hover{background:rgba(255,138,42,.22)}.mnu-b i{flex:none;width:28px;font-style:normal;font-size:24px;line-height:1;text-align:center}
 #fsBtn svg{flex:none;width:28px}#fsBtn::after{content:"全螢幕"}#fsBtn[aria-label="離開全螢幕"]::after{content:"離開全螢幕"}
 #hudGear{flex:none;position:relative}
@@ -1902,6 +1903,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
   <div class="mnu-box">
     <div class="mnu-h"><b id="menuT">⚙️ 選單</b><button class="mnu-x" id="menuX" type="button" aria-label="關閉選單">✕</button></div>
     <div class="mnu-g">
+      <button class="mnu-b mnu-cap" id="capBtn" type="button" hidden><i>⚓</i><span id="capTxt">切換成船長</span></button>
       <button class="mnu-b" id="missionBtn" type="button"><i>📖</i>遊戲規則</button>
       <button class="mnu-b" id="fsBtn" type="button" aria-label="全螢幕"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button class="mnu-b" id="annBtn" type="button"><i>📢</i>站長公告<span class="hb-dot" id="annDot" hidden></span></button>
@@ -2118,7 +2120,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 
 <script src="assets/js/beasts.js?v=59dc3283"></script>
 <script src="assets/js/pets.js?v=76f5fb78"></script>
-<script src="assets/js/coins.js?v=ca531c22"></script>
+<script src="assets/js/coins.js?v=f1e2bf78"></script>
 <script src="assets/bet/bgm.js?v=2026121602"></script>
 <script>
 (function(){
@@ -4407,7 +4409,7 @@ window.AIKB_TRIAL={
   sfx:function(k){playSfx(k)}   /* v93 餵神獸果音效（跟著島上的音效開關） */
 };
 /* v307 CAD 闖關島：頁面在 assets/bet/cadmap.html，蓋滿整個畫面；進度、藍心、獎勵、證明都由後台記 */
-var CAD_V='2026122603';
+var CAD_V='2026122604';
 function cadOff(){var f=$('cmF');if(f){f.remove();if(!COINS.get().code)setTimeout(gstHello,900)}document.body.classList.remove('cm-full')}
 /* v309 這支手機還沒存過闖關進度：打開大海地圖就先讀好放著，第一次進島也不用等（每位船長每支手機只讀一次） */
 var CADPRE=null;
@@ -4423,6 +4425,7 @@ window.AIKB_CAD={
   pre:function(){var p=CADPRE&&CADPRE.f===COINS.get().fid&&CADPRE.p;return p||null},
   api:function(q){return COINS.api(q).then(function(j){if(j&&j.ok&&(q.a==='cmend'||q.a==='cmgem'||q.a==='cmjoin')&&MI.data&&!MI.fid)MI.at=0;return j})},
   login:function(f){COINS.need(f)},
+  capn:function(){return COINS.savedCap()},cap:function(f,m){COINS.toCap(f,m)},   /* v329 訪客切換成船長 */
   go:function(k){openSpot(spotIdx(k));if(k!=='mine')placeBoat(spotIdx(k),true)},
   bag:function(){COINS.bag()},
   close:function(){closePanel()},
@@ -8236,12 +8239,13 @@ function hudSync(){
   H.style.setProperty('--hud',full?h.offsetHeight+'px':'0px');
 }
 /* v251 上方選單改彈出視窗；開著時返回鍵、✕、點外面都能關 */
-function menuOpen(on){var m=$('menuBox');if(m.hidden===!on)return;m.hidden=!on;$('hudTog').setAttribute('aria-expanded',on?'true':'false');if(on){playSfx('tap');dockOpen(false);$('menuX').focus({preventScroll:true})}}
+function menuOpen(on){var m=$('menuBox');if(m.hidden===!on)return;m.hidden=!on;if(on){var cs=COINS.savedCap();$('capBtn').hidden=!!COINS.get().code;$('capTxt').textContent=cs?'切換成 '+cs:'切換成船長'}$('hudTog').setAttribute('aria-expanded',on?'true':'false');if(on){playSfx('tap');dockOpen(false);$('menuX').focus({preventScroll:true})}}
 function dockOpen(on){$('quest').classList.toggle('mini',!on);$('questTog').setAttribute('aria-expanded',on?'true':'false');document.body.classList.toggle('dock-open',on)}
 function menusOpen(){return !$('quest').classList.contains('mini')}
 function collapseMenus(){dockOpen(false)}
 $('hudTog').addEventListener('click',function(){menuOpen(true)});
 $('hudGear').addEventListener('click',function(){menuOpen(true)});
+$('capBtn').addEventListener('click',function(){var g=$('gstBar');if(g)g.remove();COINS.toCap()});   /* v329 */
 $('menuBox').addEventListener('click',function(e){var b=e.target.closest('button');if(b?b.id!=='sfxBtn':e.target===this)menuOpen(false)});   /* 音效按了留著，看得到開或關 */
 $('questTog').addEventListener('click',function(){dockOpen(true)});
 $('questFold').addEventListener('click',function(){dockOpen(false)});

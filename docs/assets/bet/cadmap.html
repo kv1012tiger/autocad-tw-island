@@ -2342,6 +2342,7 @@ $('sheet').onclick=e=>{
   else if(x==='bg'){S.tap();PA&&PA.bag()}
   else if(x==='fr'){M.frp=0;b.disabled=true;push({a:'cmfr'})}
   else if(x==='jo'){S.tap();joinGo()}
+  else if(x==='cp'){S.tap();capGo('login')}
   else if(x==='ach'){S.tap();achS(+b.dataset.k)}
   else if(x==='aci')achD(+b.dataset.i);
   else if(x==='ctd'){S.tap();certDl(+b.dataset.m,ctQ)}
@@ -2523,13 +2524,14 @@ function achD(i){const x=achL(acW)[acK][2][i],W=acW;S.tap();if(x.ct!=null){const
 const RK={tab:'w',all:0,j:null,L:[],up:0};
 /* v315 上方只留一顆選單 */
 function menuS(){const f=PA&&PA.fav?PA.fav():null,q=!!(save.mute&&save.nomus),L=[];
+  if(M.guest&&PA)L.push(['cp','⚓',capL(),capSaved()?'用這支手機登入過的船長':'輸入登島碼，或取個暱稱']);
   if(PA)L.push(['rk','🏆','排行榜','本週、總榜前 20 名']);
   L.push(['ac','🏅','我的成就','證明、五行塔、神獸、建造']);
   if(f!==null)L.push(['fv',f?'⭐':'☆',f?'已收藏':'收藏這座島',f?'再按一次取消':'大海地圖上會發光']);
   L.push(['bk',MAPS[mi][1],'地圖冊','現在：'+MAPS[mi][0]],['sn',q?'🔇':'🔊','聲音設定','音樂、音效、震動'],['ru','❓','玩法說明','怎麼過關、藍心去哪裡拿']);
   sheet(`<h3>選單</h3><ul class="mnu">${L.map(x=>`<li><button type="button" data-x="mn" data-k="${x[0]}"><i>${x[1]}</i><span><b>${x[2]}</b><small>${x[3]}</small></span></button></li>`).join('')}</ul>`)}
 function menuGo(k){S.tap();
-  if(k==='rk')rankS();else if(k==='ac')M.guest?joinS():achS(0,null);else if(k==='bk')bookS();else if(k==='sn')sndS();else if(k==='ru')ruleS();
+  if(k==='cp')capGo();else if(k==='rk')rankS();else if(k==='ac')M.guest?joinS():achS(0,null);else if(k==='bk')bookS();else if(k==='sn')sndS();else if(k==='ru')ruleS();
   else if(k==='fv'){const on=PA.fav(1);menuS();toast(on?'⭐ 已收藏，大海地圖上會發光':'已取消收藏')}}
 function rankS(){
   const o=rd('aikb-cmtop',{});RK.all=0;RK.j=o.j&&o.o===own?o.j:null;RK.up=1;rankP(1);if(!PA||!PA.top){RK.up=0;return}
@@ -2557,7 +2559,10 @@ function joinS(k){
   const n=Object.keys(M.st).length,box=M.st[GN];
   sheet(`${box?`<div class="lkc">${chestBig}</div>`:''}<h3>${box?'取個暱稱，就能打開寶箱':k==='more'?`第 ${GN+1} 關起是船長專屬`:'加入當船長'}</h3><p>免費加入，取個暱稱就好。${n?`<b>已經過的 ${n} 關會幫你留著</b>，獎勵也會補給你。`:''}</p>
    <ul class="jn"><li><i>🗺️</i>玩全部關卡</li><li><i>🎁</i>領食材、建材和魔王寶箱</li><li><i>👥</i>看好友闖到哪一關</li><li><i>💾</i>換手機，進度也還在</li></ul>
-   <button class="btn hot wide" type="button" data-x="jo">⚓ 免費加入</button><p class="sm">已經是船長？按這裡輸入登島碼也可以。</p><button class="btn wide" type="button" data-x="close">先不要</button>`)}
+   <button class="btn hot wide" type="button" data-x="jo">⚓ 免費加入</button>${PA?`<button class="btn wide" type="button" data-x="cp">${capSaved()?'⚓ '+capL():'🔑 我已經是船長，輸入登島碼'}</button>`:''}<button class="btn wide" type="button" data-x="close">先不要</button>`)}
+/* v329 訪客切換成船長：這支手機登入過就直接換，沒有才要登島碼 */
+const capSaved=()=>PA&&PA.capn?PA.capn():'',capL=()=>capSaved()?'切換成 '+escT(capSaved()):'切換成船長';
+const capGo=m=>{afterS=null;closeS();PA.cap(()=>window.cmSync(),m)};
 const joinGo=()=>{if(PA)PA.login(()=>window.cmSync());else location.href='../../#cad'};
 /* 回到地圖並重畫 */
 function home(w){pv=0;$('win').hidden=true;walk=w||null;fogZ=w?w/10:-1;goN=0;camp=null;HS='';route()}
