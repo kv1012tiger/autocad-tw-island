@@ -7674,8 +7674,11 @@ function bnTo(e){
   var it=e.target.closest('[data-to]');if(it)return it.dataset.to;
   var a=[].slice.call($('bnText').querySelectorAll('[data-to]'));if($('bnText').querySelector('[data-bnann]'))return 'cad';
   var b=null,m=1e9;a.forEach(function(i){var r=i.getBoundingClientRect(),d=e.clientX<r.left?r.left-e.clientX:e.clientX>r.right?e.clientX-r.right:0;if(d<m){m=d;b=i}});return b?b.dataset.to:'gacha'}
-function bnIsle(x){return x.b==='cw'?'cmdwiki':x.src==='trial'?'trial':x.src==='banqi'?'banqi':'gacha'}
-function bnLine(x){if(x.b==='cw')return '船長 <b>'+esc(x.nick)+'</b> 在 📚 指令百科島'+(x.src==='cw1'?'拿下<b>第 1 名</b> 👑':'擠進<b>前 10 名</b> 🏆')+'！';   /* v116 */
+function bnIsle(x){return x.b==='tw'?'temple':x.b==='cmc'?'cad':x.b==='cw'?'cmdwiki':x.src==='trial'?'trial':x.src==='banqi'?'banqi':'gacha'}
+/* v331 拿到認證的喜報：五行塔五級認證、CAD 闖關證明 */
+function bnCert(x){return x.b==='tw'?['🏯 爬上五行塔第 '+(+x.src)+' 層','獲得',(TWC_T[x.src]||['🏅'])[0]]:x.b==='cmc'?['🗺️ 打敗闖關島第 '+(+x.src)+' 關大魔王','拿到','📜']:null}
+function bnLine(x){var ct=bnCert(x);if(ct)return '船長 <b>'+esc(x.nick)+'</b> '+ct[0]+'，'+ct[1]+' '+ct[2]+' <b>'+esc(x.name)+'</b>！';
+  if(x.b==='cw')return '船長 <b>'+esc(x.nick)+'</b> 在 📚 指令百科島'+(x.src==='cw1'?'拿下<b>第 1 名</b> 👑':'擠進<b>前 10 名</b> 🏆')+'！';   /* v116 */
   if(x.iv>=31)return '🌟 船長 <b>'+esc(x.nick)+'</b> '+(x.src==='trial'?'在試煉島召喚出':x.src==='gacha'?'在扭蛋島抽到':x.src==='banqi'?'在暗棋島贏到':'得到')+' <b class="bn31">IV 31 頂級資質</b> '+beastIcon(x.b,x)+'<b>'+esc(x.name)+'</b>！';   /* v286 IV 31 特別喜報 */
   return '船長 <b>'+esc(x.nick)+'</b> '+(x.src==='trial'?'在試煉島召喚成功':x.src==='gacha'?'在扭蛋島抽到':x.src==='banqi'?'在暗棋島贏到':'得到')+' '+beastIcon(x.b,x)+'<b>'+esc(x.name)+'</b>！'}
 function bnSet(list){
@@ -7694,7 +7697,7 @@ function bnSet(list){
   var top=list[0],seen=0;try{seen=+localStorage.getItem('aikb-bn-seen')||0}catch(e){}
   if(top&&top.t>seen){try{localStorage.setItem('aikb-bn-seen',top.t)}catch(e){}
     var hi=list.filter(function(x){return x.iv>=31&&x.t>seen&&x.nick!==COINS.get().nick})[0];if(hi)top=hi;   /* v286 同時有好幾則新的，先說 IV 31 的 */
-    if(seen&&top.nick!==COINS.get().nick)toast(top.b==='cw'?'🎉 船長 '+top.nick+(top.src==='cw1'?' 拿下指令百科島第 1 名！':' 擠進指令百科島前 10 名！'):top.iv>=31?'🌟 船長 '+top.nick+(top.src==='trial'?' 召喚出':' 得到')+' IV 31 頂級資質'+(BN_IC[top.b]||'🐲')+top.name+'！':'🎉 船長 '+top.nick+' 抽到 '+(BN_IC[top.b]||'🐲')+top.name+'！')}
+    if(seen&&top.nick!==COINS.get().nick)toast(bnCert(top)?'🎉 船長 '+top.nick+' '+bnCert(top)[1]+' '+bnCert(top)[2]+top.name+'！':top.b==='cw'?'🎉 船長 '+top.nick+(top.src==='cw1'?' 拿下指令百科島第 1 名！':' 擠進指令百科島前 10 名！'):top.iv>=31?'🌟 船長 '+top.nick+(top.src==='trial'?' 召喚出':' 得到')+' IV 31 頂級資質'+(BN_IC[top.b]||'🐲')+top.name+'！':'🎉 船長 '+top.nick+' 抽到 '+(BN_IC[top.b]||'🐲')+top.name+'！')}
   if(V&&V.t==='gacha'&&$('bnList'))$('bnList').innerHTML=bnListHTML();
 }
 function bnListHTML(){return BN.list.length?BN.list.map(function(x){return '<div'+(x.iv>=31?' class="iv31">':'>🎉 ')+bnLine(x)+'<small>'+bnAgo(x.t)+'</small></div>'}).join(''):'<p>最近 24 小時還沒有人得到神獸，搶第一個！</p>'}

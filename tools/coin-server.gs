@@ -1123,8 +1123,8 @@ function bnews_() {
     var v = sh.getRange(Math.max(2, n + 2 - 30), 1, Math.min(n, 30), BN_HEAD.length).getValues();
     for (var x = v.length - 1; x >= 0 && out.length < BN_KEEP; x--) {
       var t = +new Date(v[x][0]), b = String(v[x][2]);
-      if (!t || t < since || (!ANIMALS[b] && b !== 'cw')) continue;   // v116 cw＝能力試煉擠進前 10 名／拿下第 1 名
-      var bo = { t: t, nick: plain_(v[x][1]), b: b, name: b === 'cw' ? '能力試煉' : ANIMALS[b].name, dup: v[x][3] === '是' ? 1 : 0, src: String(v[x][4] || '') };
+      var bc = bnCert_(b, v[x][4]); if (!t || t < since || (!ANIMALS[b] && b !== 'cw' && !bc)) continue;   // v116 cw＝能力試煉擠進前 10 名／拿下第 1 名
+      var bo = { t: t, nick: plain_(v[x][1]), b: b, name: bc || (b === 'cw' ? '能力試煉' : ANIMALS[b].name), dup: v[x][3] === '是' ? 1 : 0, src: String(v[x][4] || '') };
       if (num_(v[x][5]) >= 31) bo.iv = 31;
       out.push(bo);
     }
@@ -1132,6 +1132,8 @@ function bnews_() {
   cput_('bnews', out, 300);
   return out;
 }
+/* v331 拿到認證上喜報：b＝tw 五行塔認證（來源記層數）、cmc 闖關證明（來源記關卡） */
+function bnCert_(b, src) { var n = num_(src); return b === 'tw' && TW_CERT_NAME[n] ? '五行塔' + TW_CERT_NAME[n].split('・')[0] : b === 'cmc' && CM_DF[n / CM_PQ - 1] ? 'CAD 闖關證明・' + CM_DF[n / CM_PQ - 1] : ''; }
 function bnewsAdd_(nick, b, dup, src, iv) {
   sheet_('喜報', BN_HEAD).appendRow([new Date(), String(nick || '船長'), b, dup ? '是' : '', src || '', iv == null ? '' : iv]);
   /* v67：新神獸住進小島時，官方自動在留言碼頭發一篇喜報（重複的不發） */
@@ -3039,7 +3041,7 @@ function cmAct_(a, q, rows, r, res) {
         if (first) cmWkUp_(c);
         c.s = c.s.slice(0, n - 1) + Math.max(st, was) + c.s.slice(n);
         try { CacheService.getScriptCache().remove('cmtop'); } catch (e) {}
-        if (first && n % CM_PQ === 0) c.ct[n / CM_PQ - 1] = now;
+        if (first && n % CM_PQ === 0) { c.ct[n / CM_PQ - 1] = now; try { bnewsAdd_(r[C.nick], 'cmc', 0, n); } catch (e) {} }
         if (first && n % 10 === 0) sheet_('小島紀錄', L_HEAD).appendRow([new Date(), r[C.nick], r[C.code], 'CAD 闖關', '打贏第 ' + n + ' 關魔王']);
       }
       c.tk = null; c.rc.push({ id: id, r: rr }); res.cmr = rr;
@@ -3499,7 +3501,7 @@ function twAns_(o, tw, r, q, out, now) {
     if (g.boss) { btOf_(o).fr += 2; gl.push({ k: 'bfruit', n: 2 }); if (Math.random() < SAND_TOWER_P) { guOf_(o).sand++; gl.push({ k: 'sand', n: 1 }); } }
     if (tw.fl === 10) { var sp = BT_PARTS[Math.floor(Math.random() * 3)], sk = act + '.' + sp; btOf_(o).sh[sk] = num_(btOf_(o).sh[sk]) + 1; gl.push({ k: 'shard', n: 1, b: act, part: sp }); }
     if (tw.fl === 20) { r[C.dia] = num_(r[C.dia]) + 2; r[C.tdia] = num_(r[C.tdia]) + 2; gl.push({ k: 'dia', n: 2 }); }
-    twcGrant_(o, now).forEach(function (cf) { gl.push({ k: 'cert', n: cf }); });   // v191 技能認證
+    twcGrant_(o, now).forEach(function (cf) { gl.push({ k: 'cert', n: cf }); try { bnewsAdd_(r[C.nick], 'tw', 0, cf); } catch (e) {} });   // v191 技能認證
     if (tw.fl === TW_FLOORS) {   // 登頂（v191 改成第 100 層）：守護寶箱＋🍑3
       r[C.dia] = num_(r[C.dia]) + 1; gl.push({ k: 'chest', n: 1 });
       var big = Math.floor(Math.random() * 4);
