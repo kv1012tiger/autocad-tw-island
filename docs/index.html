@@ -390,9 +390,12 @@ html.night .mi-dock{filter:brightness(.72)}
 @keyframes fxEmo{from{transform:translate(-50%,-50%) scale(.4);opacity:1}70%{opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1) rotate(var(--r));opacity:0}}
 
 /* ===== 開場畫面 ===== */
-.intro{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;
-  background:radial-gradient(circle at 50% 38%,rgba(14,120,150,.94),rgba(3,38,54,.98) 70%);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:opacity .6s ease}
-.intro.hide{opacity:0;pointer-events:none}
+/* v334 不透明、不用毛玻璃（手機會漏畫一格露出地圖）；往下多蓋 45vh，進全螢幕畫面變高也蓋得住 */
+.intro{position:fixed;inset:0 0 -45vh;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px 20px calc(20px + 45vh);
+  background:#03283a radial-gradient(circle at 50% 38vh,#0d718e,#03283a 52vh);transition:opacity .6s ease;will-change:opacity}
+.intro button{-webkit-tap-highlight-color:transparent}
+.intro.go{pointer-events:none}.intro.go .intro-box{opacity:0;transition:opacity .15s}
+.intro.hide{opacity:0;pointer-events:none}.intro.hide *{animation-play-state:paused!important}
 .intro[hidden]{display:none}
 .intro-box{text-align:center;max-width:560px}
 .intro-art{position:relative;width:150px;height:150px;margin:0 auto 22px}
@@ -576,7 +579,7 @@ body{background:linear-gradient(180deg,#0e86a8 0%,#0a5f80 32%,#074560 68%,#05304
 
 /* 大海地圖與島上場景 */
 html,body{height:100%}
-body{overflow:hidden;background:#1581bd}
+body{overflow:hidden;background:#03283a}html.in body{background:#1581bd}html.in.night body{background:#0c3a68}   /* 入口還在時跟入口同色，才不會先閃一片藍 */
 .world{position:fixed;left:0;right:0;top:var(--hud,60px);bottom:0;display:flex;touch-action:pan-x pan-y;overflow:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;cursor:grab;background:#0f6fb4;overscroll-behavior:contain}
 .world::-webkit-scrollbar{display:none}
 /* 喜報跑馬燈：船長抽到神獸 */
@@ -8198,7 +8201,7 @@ else if(HASH==='tarot')HASH_SP=spotIdx('search');
 else if((hm=HASH.match(/^res-(\d+)$/))&&RESI[+hm[1]])HASH_SP=RESI[+hm[1]].si;
 else if((hm=HASH.match(/^link-(\d+)$/))&&LINK_SPOTS[+hm[1]])HASH_SP=LINK_SPOTS[+hm[1]].si;
 if(HASH_SP>=0)seen=true;
-if(seen)intro.hidden=true;
+if(seen){intro.hidden=true;document.documentElement.classList.add('in')}
 else{document.documentElement.classList.add('lock');setTimeout(function(){$('introGo').focus({preventScroll:true})},120)}
 var mission=$('mission');   /* v244 使用說明改成一頁精簡規則，只在按 📖 時打開，不再自動跳 */
 function dayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
@@ -8223,8 +8226,20 @@ function closeIntro(withSound,choice){
   SFX_ON=withSound;try{sessionStorage.setItem('aic-sfx',withSound?'on':'off')}catch(e){}
   sfxUI();
   if(withSound){tone(1046,0,.2,'sine',.12);bgmStart()}else bgmStop();
-  intro.classList.add('hide');document.documentElement.classList.remove('lock');
-  setTimeout(function(){intro.hidden=true;gpPaint(COINS.get())},650);setTimeout(function(){startCoins(choice)},800);
+  if(intro.classList.contains('go'))return;intro.classList.add('go');
+  fsSettled(function(){
+    intro.classList.add('hide');document.documentElement.classList.remove('lock');
+    setTimeout(function(){intro.hidden=true;document.documentElement.classList.add('in');gpPaint(COINS.get())},650);setTimeout(function(){startCoins(choice)},800);
+  });
+}
+/* v334 手機第一下點擊會進全螢幕（fullscreen.js）：等畫面高度定下來再淡出，兩件事一起做會閃；最多等 0.8 秒 */
+function fsSettled(f){
+  var R=document.documentElement,off=false,done=false,t0=Date.now(),iv=0;try{off=sessionStorage.getItem('aic-fs-off')==='1'}catch(e){}
+  function end(){if(done)return;done=true;clearInterval(iv);f()}
+  if(!(R.requestFullscreen||R.webkitRequestFullscreen)||off||!matchMedia('(pointer: coarse)').matches||document.fullscreenElement||document.webkitFullscreenElement){end();return}
+  document.addEventListener('fullscreenerror',end,{once:true});
+  var h=0,at=t0;iv=setInterval(function(){var n=Date.now(),fs=document.fullscreenElement||document.webkitFullscreenElement;if(innerHeight!==h){h=innerHeight;at=n}
+    if(n-t0>800||fs&&n-at>(h>=screen.height-2?80:350))end()},30);
 }
 $('introGo').addEventListener('click',function(){COINS.setGuest(false);closeIntro(SFX_ON,'join')});
 $('introGuest').addEventListener('click',function(){COINS.setGuest(true);try{sessionStorage.setItem('cw-asked','1')}catch(e){}closeIntro(SFX_ON,'guest');location.hash='cad'});   /* v310 訪客直接進闖關島 */
