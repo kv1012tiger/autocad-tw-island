@@ -2382,10 +2382,12 @@ AIS.huts.forEach(function(h){if(typeof h.ai!=='string')h.cnt=h.ai.reduce(functio
 function aiHut(t,i){if(t==='castle')return 0;if(t==='dock')return 1;for(var k=2;k<6;k++)if(AIS.huts[k].ai.indexOf(i)>=0)return k;return 0}
 function aiOld(h){var m=/^(?:(castle|dock)|qa-(\d+))$/.exec(h);return m&&(m[1]||ISLES[+m[2]])?{k:aiHut(m[1]||'isle',+m[2]),n:m[2]!=null?+m[2]:-1}:null}
 var AI_OLD=['castle','dock'].concat(ISLES.map(function(x,i){return 'qa-'+i}));
-/* 地圖：新島放在原本最靠中間的那一格，其他空出來的格子由最外圍的島補進來，其餘的島不移動 */
+/* v345 每座島都留在合併前的格子（s.ci＝原本的編號）；新島用第一座問答島的格子，另外 10 格留成海面，不補島 */
+var CELL_N=SP.length;
 (function(){
-  var gone=function(x){return x.k==='isle'||x.k==='castle'||x.k==='dock'},a=SP.findIndex(gone);SP[a]=AIS;
-  for(var i=0;i<SP.length;i++){while(SP.length&&gone(SP[SP.length-1]))SP.pop();if(i<SP.length&&gone(SP[i]))SP[i]=SP.pop()}
+  var gone=function(x){return x.k==='isle'||x.k==='castle'||x.k==='dock'};SP[SP.findIndex(gone)]=AIS;
+  SP.forEach(function(x,i){x.ci=i});
+  for(var i=SP.length-1;i>=0;i--)if(gone(SP[i]))SP.splice(i,1);
 })();
 SP.forEach(function(s,i){s.si=i});ISLES.forEach(function(s){s.si=AIS.si});
 function pad(n){return (n<10?'0':'')+n}
@@ -2826,17 +2828,17 @@ function drawIslets(W,H,f,edge){
 var G={};
 function layout(){
   hudSync();
-  var port=world.clientWidth<world.clientHeight,f=port?.64:.92,cols=port?5:12,rows=Math.max(port?12:5,Math.ceil(SP.length/cols)),cw=port?290:400,ch=port?312:375,pad=port?150:185,W=cols*cw+pad*2,H=rows*ch+pad*2,cells=spiral(cols,rows);
+  var port=world.clientWidth<world.clientHeight,f=port?.64:.92,cols=port?5:12,rows=Math.max(port?12:5,Math.ceil(CELL_N/cols)),cw=port?290:400,ch=port?312:375,pad=port?150:185,W=cols*cw+pad*2,H=rows*ch+pad*2,cells=spiral(cols,rows),ciOf=function(f){var x=SP.find(f);return x?x.ci:-1},at={};SP.forEach(function(s){at[s.ci]=s});
   SP.forEach(function(s){s.w=Math.round(s.base*f);s.el.style.setProperty('--w',s.w+'px')});
-  ['memberb','sponsora'].forEach(function(id,k){var i=SP.findIndex(function(s){return s.id===id}),j=5+k;if(i>=0&&cells[j]){var temp=cells[i];cells[i]=cells[j];cells[j]=temp}});
+  ['memberb','sponsora'].forEach(function(id,k){var i=ciOf(function(s){return s.id===id}),j=5+k;if(i>=0&&cells[j]){var temp=cells[i];cells[i]=cells[j];cells[j]=temp}});
   /* v120 指令百科島放在蘋果爸小島（第 0 格）正上方那一格：跟原本在那一格的島交換 */
-  (function(){var i=SP.findIndex(function(s){return s.k==='cmdwiki'}),c0=cells[0],j=cells.findIndex(function(c){return c[0]===c0[0]&&c[1]===c0[1]-1});if(i>=0&&j>=0&&i!==j){var temp=cells[i];cells[i]=cells[j];cells[j]=temp}})();
+  (function(){var i=ciOf(function(s){return s.k==='cmdwiki'}),c0=cells[0],j=cells.findIndex(function(c){return c[0]===c0[0]&&c[1]===c0[1]-1});if(i>=0&&j>=0&&i!==j){var temp=cells[i];cells[i]=cells[j];cells[j]=temp}})();
   /* v307 CAD 闖關島放在神獸試煉島旁邊：只跟旁邊的一座小資源島（或問答島）交換 */
-  (function(){var i=SP.findIndex(function(s){return s.k==='cad'}),t=cells[SP.findIndex(function(s){return s.k==='trial'})];if(i<0||!t)return;var best=-1,bd=9;
-    cells.forEach(function(c,j){var d=Math.abs(c[0]-t[0])+Math.abs(c[1]-t[1])*1.1,s=SP[j];if(j===i||!d||d>2.2||Math.abs(c[0]-t[0])>1||(s&&!/^(isle|res)$/.test(s.k)))return;if(c[0]>t[0])d-=.1;if(d<bd){bd=d;best=j}});
+  (function(){var i=ciOf(function(s){return s.k==='cad'}),t=cells[ciOf(function(s){return s.k==='trial'})];if(i<0||!t)return;var best=-1,bd=9;
+    cells.forEach(function(c,j){var d=Math.abs(c[0]-t[0])+Math.abs(c[1]-t[1])*1.1,s=at[j];if(j===i||!d||d>2.2||Math.abs(c[0]-t[0])>1||(s&&s!==AIS&&s.k!=='res'))return;if(c[0]>t[0])d-=.1;if(d<bd){bd=d;best=j}});
     if(best>=0){var x=cells[i];cells[i]=cells[best];cells[best]=x}
-    var q=SP.findIndex(function(s){return s.name==='大理石岸'});if(port&&q>=0&&cells[q]){var y=cells[i];cells[i]=cells[q];cells[q]=y}})();   /* v308 手機版：闖關島和大理石岸互換位置（電腦版的大理石岸在地圖角落，不換） */
-  SP.forEach(function(s,i){var c=cells[i],jx=(rnd(i,5)-.5)*.3,jy=(rnd(i,6)-.5)*.26;s.x=Math.round(pad+(c[0]+.5+jx)*cw);s.y=Math.round(pad+(c[1]+.5+jy)*ch)});
+    var q=ciOf(function(s){return s.name==='大理石岸'});if(port&&q>=0&&cells[q]){var y=cells[i];cells[i]=cells[q];cells[q]=y}})();   /* v308 手機版：闖關島和大理石岸互換位置（電腦版的大理石岸在地圖角落，不換） */
+  SP.forEach(function(s){var i=s.ci,c=cells[i],jx=(rnd(i,5)-.5)*.3,jy=(rnd(i,6)-.5)*.26;s.x=Math.round(pad+(c[0]+.5+jx)*cw);s.y=Math.round(pad+(c[1]+.5+jy)*ch)});
   (function(){var w=SP.find(function(s){return s.k==='cmdwiki'}),h=SP[0];if(w&&h&&w.y<h.y)w.x=h.x})();   /* v120 指令百科島對齊蘋果爸小島正上方 */
   /* 同一排的兩座島靠太近（主島放大後燈塔、光圈會疊到旁邊的島）就左右推開，主島不動、兩座一般島各讓一半，多跑幾輪讓旁邊的島也順著讓開 */
   for(var rr=0;rr<10;rr++)SP.forEach(function(a,i){SP.forEach(function(b,j){if(j<=i)return;var dx=b.x-a.x,need=Math.round((a.w+b.w)/2*1.24);if(Math.abs(b.y-a.y)>=160||Math.abs(dx)>=need)return;var sg=dx<0?-1:1,mv=need-Math.abs(dx);if(b.major&&!a.major)a.x-=sg*mv;else if(a.major&&!b.major)b.x+=sg*mv;else{a.x-=sg*mv/2;b.x+=sg*mv/2}})});
