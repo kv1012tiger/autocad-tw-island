@@ -2368,10 +2368,10 @@ LINK_SPOTS.forEach(function(L,k){L.k='link';L.n=k});
 SP.push({k:'banqi',e:'♟️',name:'暗棋島',sub:'海島暗棋・贏扭蛋次數',c:'#f59e0b',g:['#fcd34d','#92400e'],dc:['🀄','♟️','✨']});   /* v172 暗棋島：AutoCAD 暗棋 v2.3.1 的網頁版，放在最後一格，其他島位置不變 */
 SP.push({k:'cad',e:'🗺️',name:'CAD 闖關島',sub:'座標・畫圖・找碴・打魔王',c:'#22d3ee',g:['#a5f3fc','#0e7490'],st:{land:'#7ed66a',deep:'#3f8f3c',tree:'#1f6b34',leaf:'#b8f08a',n:5,glow:'#ffd84a'},dc:['⭐','💙','🎁']});   /* v307 CAD 闖關島：加在最後，其他島的位置不變 */
 /* v344 AI 課程島：課程城堡、報名碼頭、9 座問答島合成一座，分成 6 間小屋。問答卡、金幣（ST.f／ST.c 的編號）都照舊 */
-var AIS={k:'forum',id:'ai',n:-1,e:'🤖',name:'AI 課程島',sub:'AI 實體課程・報名・學員問答',forum:'AI 課程島',c:'#7bdff2',g:['#8fd4ff','#2a6fb8'],dc:['🤖','🏰','🧭'],res:[['🤖','w'],['🐕','w'],['🦜','f']],topics:[],total:0,subs:[],
+var AIS={k:'forum',id:'ai',n:-1,e:'🤖',name:'AI 課程島',sub:'AI 課程・線上課程・學員問答',forum:'AI 課程島',c:'#7bdff2',g:['#8fd4ff','#2a6fb8'],dc:['🤖','🏰','🧭'],res:[['🤖','w'],['🐕','w'],['🦜','f']],topics:[],total:0,subs:[],
   guide:'先到主屋看課程內容，再到旁邊的小屋看學員提問。翻開問答卡，每一組都能拿到金幣。',huts:[
   {name:'課程介紹',sub:'9 個單元・課程內容',e:'🏰',main:true,ai:'castle',topics:[],cnt:'9 個單元'},
-  {name:'課程報名',sub:'場次・費用・報名方式',e:'⛵',ai:'dock',topics:[],cnt:'場次與費用'},
+  {name:'線上課程',sub:'課程重點・方案・購買',e:'💻',ai:'dock',topics:[],cnt:'在家隨時學'},
   {name:'畫圖與照片',sub:'AI 幫你畫圖・手稿和照片轉 DWG',e:'🪄',ai:[0,1],topics:[]},
   {name:'3D 與設計',sub:'3D 建模・室內設計・互動網頁',e:'🧊',ai:[3,4],topics:[]},
   {name:'清圖算量工坊',sub:'清圖整理・數量計算・自動化',e:'🧹',ai:[5,2,6],topics:[]},
@@ -2406,7 +2406,7 @@ window.__quizHold=tqHold;
 function toast(msg){if(tqHold(msg))return;var t=$('toast'),lg=String(msg).length>22;t.textContent=msg;t.classList.toggle('long',lg);t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},lg?4000:2000)}
 
 /* ---------- 報名碼頭：場次、費用、付款（與 AI 知識島相同） ---------- */
-var COURSE='https://kv1012tiger.github.io/ai-course/',PDF_URL=COURSE+encodeURI('AI幫你做_課程大綱與主題介紹.pdf'),PREP_FILE=COURSE+encodeURI('AI幫你做_課前準備.pdf');
+var COURSE='https://kv1012tiger.github.io/ai-course/',PDF_URL='https://kv1012tiger.github.io/ai-cad-online/'+encodeURI('AI幫你做_課程大綱與主題介紹.pdf'),PREP_FILE='https://kv1012tiger.github.io/ai-cad-online/'+encodeURI('AI幫你做_課前準備.pdf');
 var SHOP='https://autocad-tw.my1shop.com/la4v2u#Type=Product&ID=';
 var PAY={
   taipei:{b:'ZrLgxyBe1OoymBdQ1RGDQb9n',n:'eobJKaG21M0jZPOpzA4BqnwO'},
@@ -2423,27 +2423,26 @@ var SESSIONS=[
  {d:'2027-01-02',dl:'2026-12-17',name:'台中場',left:0,tm:'13:00–18:00',place:'台中市（捷運文心中清站附近）',room:'距離台中捷運文心中清站，步行約 6 分鐘',pay:'taichung',url:'https://www.autocad-tw.com/t30754-topic',c:'#9ee8f0',u:1},
  {d:'2027-01-16',dl:'2027-01-13',name:'台北場 3',left:0,tm:'13:15–18:15',place:'台北市（捷運國父紀念館站附近）',room:'捷運國父紀念館站 1 號出口左後轉彎，步行約 3 分鐘',pay:'taipei',url:'https://www.autocad-tw.com/t30763-topic',c:'#6aa0ff',u:5}
 ];
-var ONLINE_HTML='<div class="online"><b>💻 準備推出【AI 幫你做】線上課程<span class="tag">即將開課</span></b><span>無法上實體課程的朋友，可以選擇線上課程，在家跟著影片一步一步做。想搶先知道開課消息，請用 LINE@ 告訴蘋果爸「想上線上課程」。</span><div class="row2"><a class="btn btn-line btn-sm" href="'+LINE+'" target="_blank" rel="noopener">LINE@ 登記線上課程 ↗</a></div></div>';
+var ONLINE='https://kv1012tiger.github.io/ai-cad-online/',XMAS=Date.now()<Date.parse('2027-01-01T00:00:00+08:00');   /* v354 實體課改線上課程；耶誕優惠到 2026/12/31，過後自動不寫價格 */
+var ONLINE_HTML='<div class="online"><b>💻【AI 幫你做】線上課程已上架</b><span>購買開通後就能開始上課，在家跟著影片一步一步做，觀看期限無限制。</span><div class="row2"><a class="btn btn-primary btn-sm" href="'+ONLINE+'" target="_blank" rel="noopener">看課程和購買 ↗</a></div></div>';
 var WD=['日','一','二','三','四','五','六'];
 var today=new Date();today.setHours(0,0,0,0);
 function toDate(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
 function fmtDate(s){var d=toDate(s);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+'（'+WD[d.getDay()]+'）'}
 function daysTo(s){return Math.round((toDate(s)-today)/86400000)}
 function renderDock(){
-  pBody.innerHTML='<div class="ph" style="--c:#ff8a2a"><span class="ph-e">⛵</span><div><div class="p-kicker">DOCK・報名方式</div><h3 id="pTitle">報名碼頭</h3><p>選場次 → 付款 → 用 LINE@ 回報資料</p></div></div>'+
-    '<div class="p-sec" style="--pc:#ff8a2a"><h4>上課場次（點場次看付款方式）</h4><div class="ss-list">'+SESSIONS.map(function(s,i){
-      var dt=toDate(s.d),past=dt<today,left=daysTo(s.dl),hot=s.left>0&&s.left<=3;
-      return '<button class="ss'+(past?' past':'')+'" type="button" data-ss="'+i+'"><span class="sd" style="--sc:'+s.c+'"><b>'+(dt.getMonth()+1)+'/'+dt.getDate()+'</b><small>週'+WD[dt.getDay()]+'</small></span>'+
-        '<span class="si"><b>'+esc(s.name)+'</b><small>'+esc(s.tm)+'・'+esc(s.place)+'</small>'+(!past&&s.left<=0?'':'<small>'+(past?'課程已結束':left>0?'報名倒數 '+left+' 天':left===0?'今天截止報名':'已截止報名')+'</small>')+'</span>'+
-        '<span class="sl'+(hot?' hot':'')+'">'+(s.left<=0?'已額滿':'剩<b>'+s.left+'</b>位')+'</span></button>'}).join('')+'</div></div>'+
-    '<div class="p-sec" style="--pc:#ffd166"><h4>費用方案（早鳥優惠）</h4><div class="plans">'+
-      '<div class="plan"><h5>實作課程</h5><s>原價 NT$7,000</s><div class="amt"><small>NT$</small>3,600</div><p>5 小時實體課程・不含論壇專屬 B 會員</p></div>'+
-      '<div class="plan best"><h5>課程＋專屬 B 會員</h5><s>原價 NT$7,000</s><div class="amt"><small>NT$</small>4,200</div><p>5 小時實體課程・含專屬 B 會員 1 年（價值 1,500 元）</p></div>'+
-    '</div><ul class="gifts"><li>🎁 3 個加碼附錄：PDF 轉 CAD・牆體修補・DCL 介面</li><li>🎬 上課錄影回看：兩種方案皆贈送・觀看 4 個月</li><li>💻 AI 程式入門線上課程：價值 4,200 元・兩種方案皆贈送・觀看 4 個月</li></ul>'+
-    '<div class="refer"><b>🎁 特別優惠｜推薦好友一起報名 4,200 元方案</b><span>推薦成功，你和朋友各多送 <em>1 年專屬 B 會員</em>！報名時請用 LINE@ 告知推薦人姓名與論壇會員名稱。</span></div></div>'+
-    ONLINE_HTML+'<div class="p-sec"><h4>還有問題？</h4><div class="row2"><a class="btn btn-line btn-sm" href="'+LINE+'" target="_blank" rel="noopener">LINE@ 問蘋果爸 ↗</a><a class="btn btn-ghost btn-sm" href="https://autocad-tw.my1shop.com/qm62pc" target="_blank" rel="noopener">了解專屬 B 會員 ↗</a></div></div>';
-  $('pStep').textContent='⛵ 報名碼頭';
-  footSimple('← 回地圖','🏰 看課程城堡 →');
+  var pl=function(best,h,o,n,d){return '<div class="plan'+(best?' best':'')+'"><h5>'+h+'</h5>'+(XMAS?'<s>原價 NT$'+o+'</s><div class="amt"><small>NT$</small>'+n+'</div>':'')+'<p>'+d+'</p></div>'};
+  pBody.innerHTML='<div class="ph" style="--c:#7bdff2"><span class="ph-e">💻</span><div><div class="p-kicker">ONLINE COURSE・線上課程</div><h3 id="pTitle">AI 幫你做 線上課程</h3><p>把需求變成實際成果，在家跟著蘋果爸練習</p></div></div>'+
+    '<ul class="facts"><li>📚 6 個範本＋3 個加碼附錄</li><li>♾️ 觀看期限無限制</li><li>✅ 購買開通後就能上課</li><li>💻 Windows 版 AutoCAD</li></ul>'+
+    '<div class="p-sec" style="--pc:#7bdff2"><h4>學什麼</h4><ul class="gifts"><li>🖼️ 圖片、手繪圖、丈量手稿轉 DWG</li><li>🧱 整理圖塊，自動拆成獨立 DWG</li><li>🧊 平面圖變成互動 3D 網頁</li><li>🎁 附錄：PDF 轉 CAD・牆體修補・DCL 介面</li></ul></div>'+
+    '<div class="p-sec" style="--pc:#ffd166"><h4>'+(XMAS?'🎄 耶誕優惠（到 2026/12/31）':'兩種方案')+'</h4><div class="plans">'+
+      pl(0,'線上課程','3,600','2,400','不含論壇專屬 B 會員')+
+      pl(1,'線上課程＋專屬 B 會員','6,000','3,600','含專屬 B 會員 1 年，再送 AI 程式入門線上課程（觀看 4 個月）')+
+    '</div><div class="dls" style="margin-top:14px"><a class="btn btn-primary" href="'+ONLINE+'" target="_blank" rel="noopener">'+(XMAS?'看課程和購買 ↗':'看最新價格和購買 ↗')+'</a></div></div>'+
+    '<div class="p-sec"><h4>還有問題？</h4><div class="row2"><a class="btn btn-line btn-sm" href="'+LINE+'" target="_blank" rel="noopener">LINE@ 問蘋果爸 ↗</a><a class="btn btn-ghost btn-sm" href="https://autocad-tw.my1shop.com/qm62pc" target="_blank" rel="noopener">了解專屬 B 會員 ↗</a></div>'+
+    '<p class="hint">🏫 想現場上課？<a href="'+COURSE+'" target="_blank" rel="noopener">看實體課程 ↗</a></p></div>';
+  $('pStep').textContent='💻 線上課程';
+  footSimple('← 回地圖','🏰 看課程介紹 →');
 }
 function seatHTML(s){var full=s.left<=0,hot=!full&&s.left<=3;return '<div class="seat'+(full?' full':hot?' hot':'')+'">'+(full?'已額滿':'剩餘名額 <b>'+s.left+'</b> 位'+(hot?'<em>🔥 名額將滿</em>':''))+'</div>'}
 function tplFor(s){return '報名場次：'+s.name+'（'+fmtDate(s.d)+'）\n方案：4,200（含專屬B）／3,600（無專屬B）\n姓名：\n電話：\n論壇會員名稱：\nGmail 信箱：\n銀行帳號後5碼（轉帳者填寫）：'}
@@ -3237,7 +3236,7 @@ function paintScene(G){
 function showScene(s){
   closeLog();if(panel.classList.contains('open'))closePanel();
   SCN=s;s.huts=s.huts||hutsOf(s);
-  $('sceneName').textContent=s.name;$('sceneSub').textContent=s===AIS?'6 間小屋・課程報名・'+TOTAL+' 則問答':(s.subs.length+1)+' 間小屋・'+s.total+' 篇文章';
+  $('sceneName').textContent=s.name;$('sceneSub').textContent=s===AIS?'6 間小屋・線上課程・'+TOTAL+' 則問答':(s.subs.length+1)+' 間小屋・'+s.total+' 篇文章';
   scene.style.setProperty('--c',s.c);document.documentElement.style.setProperty('--sc',s.c);
   favBtn($('sceneFav'),s);sceneHud(true);
   scene.hidden=false;drawScene();scene.scrollTop=0;placeBoat(s.si,true);
@@ -3486,7 +3485,7 @@ function renderHome(){
 }
 function renderCastle(){
   pBody.innerHTML='<div class="ph" style="--c:#7bdff2"><span class="ph-e">🏰</span><div><div class="p-kicker">COURSE CASTLE・課程內容</div><h3 id="pTitle">AI課程城堡</h3><p>AI 幫你做什麼｜AutoCAD × AI 課程單元</p></div></div>'+
-    '<ul class="facts"><li>📅 週六下午 5 小時實作</li><li>👥 小班制，每場 10 名</li><li>📍 台北・高雄・台南・台中</li><li>💻 AutoCAD 2026・Windows</li></ul>'+ONLINE_HTML+
+    '<ul class="facts"><li>🏠 線上課程，在家隨時學</li><li>📚 6 個範本＋3 個加碼附錄</li><li>♾️ 觀看期限無限制</li><li>💻 Windows 版 AutoCAD</li></ul>'+ONLINE_HTML+
     '<div class="p-sec"><h4>上課怎麼走</h4><div class="steps"><span>你的圖片與需求</span><span>AI 協作與檢查</span><span>DWG 圖面整理</span><span>互動 3D 展示</span></div></div>'+
     '<div class="p-sec" style="--pc:#ffd166"><h4>9 個單元（6 個範例＋3 個加碼附錄）</h4>'+UNITS.map(function(u){
       return '<details class="unit" data-u="'+u.id+'" style="--c1:'+u.c1+';--c2:'+u.c2+'"><summary><span class="ue">'+u.e+'</span><span><b>'+(u.moon?'附錄 ':'')+esc(u.id)+' '+esc(u.name)+(u.moon?'<span class="gift-tag">兩種方案皆送</span>':'')+'</b><small>'+esc(u.tagline)+'</small></span></summary>'+
@@ -3497,10 +3496,10 @@ function renderCastle(){
       '<a class="vid" href="https://www.youtube.com/watch?v=bd1DHrGW9Qs" target="_blank" rel="noopener"><i style="background-image:url(https://i.ytimg.com/vi/bd1DHrGW9Qs/hqdefault.jpg)"></i><span>課程成果展示 ↗</span></a>'+
       '<a class="vid" href="https://www.youtube.com/watch?v=bj2FKTcKO8s" target="_blank" rel="noopener"><i style="background-image:url(https://i.ytimg.com/vi/bj2FKTcKO8s/hqdefault.jpg)"></i><span>課程初步講解 ↗</span></a>'+
     '</div></div>'+
-    '<div class="p-sec"><h4>課前準備</h4><ul class="prep"><li>💻 Windows 版 AutoCAD・筆電、滑鼠、充電器</li><li>🔑 先登入 Google、ChatGPT・安裝並登入 Codex</li><li>🗂️ 帶一張平面圖、手繪圖或 DWG</li><li>⚙️ LISPSYS 設 0 → 重開 AutoCAD → 輸入 VLIDE</li><li>🎒 沒有筆電？可旁聽做筆記，回家看錄影重播</li></ul></div>'+
+    '<div class="p-sec"><h4>課前準備</h4><ul class="prep"><li>💻 Windows 電腦・Windows 版 AutoCAD</li><li>🔑 先登入 Google、ChatGPT・安裝並登入 Codex</li><li>🗂️ 準備一張平面圖、手繪圖或 DWG</li><li>⚙️ LISPSYS 設 0 → 重開 AutoCAD → 輸入 VLIDE</li></ul></div>'+
     '<div class="p-sec"><h4>下載資料</h4><div class="dls"><a class="btn btn-ghost" href="'+PDF_URL+'" target="_blank" rel="noopener">⬇ 課程大綱 PDF（12 頁）</a><a class="btn btn-ghost" href="'+PREP_FILE+'" target="_blank" rel="noopener">⬇ 課前準備 PDF（4 頁）</a></div></div>';
   $('pStep').textContent='🏰 AI課程城堡';
-  footSimple('← 回地圖','⛵ 去報名碼頭 →');
+  footSimple('← 回地圖','💻 看線上課程 →');
 }
 /* ---------- 留言碼頭：大家留言，站長回覆（回覆後可再編輯）；網址自動變成連結 ---------- */
 var MB={page:1,list:[],edit:null,thread:null,seq:0,pics:[],rpics:[],ue:null,out:[],sq:null,re:null,rre:null};   /* v81 pics/rpics 多張圖；ue＝正在編輯自己的留言或回覆 */
@@ -8006,7 +8005,7 @@ function openPanel(t,i,dir){
   var aiN=-1;if(t==='castle'||t==='dock'||t==='isle'){aiN=t==='isle'?i||0:-1;i=aiHut(t,i||0);t='hut';if(SCN!==AIS){showScene(AIS);location.hash='isle-ai'}}   /* v344 併進 AI 課程島的小屋 */
   clearTimeout(pbT);pBody.classList.remove('asleep');V={t:t,i:i||0};render(dir);
   if(t==='res')gqzEnter();   /* v131 進物資島提醒＋先拿好下一題 */
-  var vk=t==='isle'?['qa-'+V.i,ISLES[V.i].name]:t==='home'?['home','蘋果爸小島']:t==='castle'?['castle','AI課程城堡']:t==='dock'?['dock','報名碼頭']:t==='msg'?['msg','留言碼頭']:t==='game'?(V.i?['game-2','指令跑酷島']:['game','指令快打島']):t==='pets'?['pets','寵物島']:t==='res'?['res-'+RESI[V.i].n,RESI[V.i].name]:t==='link'?['link-'+V.i,LINK_SPOTS[V.i].name]:t==='shop'?['shop','商店島']:t==='search'?['search','占卜島']:null;
+  var vk=t==='isle'?['qa-'+V.i,ISLES[V.i].name]:t==='home'?['home','蘋果爸小島']:t==='castle'?['castle','AI課程城堡']:t==='dock'?['dock','線上課程']:t==='msg'?['msg','留言碼頭']:t==='game'?(V.i?['game-2','指令跑酷島']:['game','指令快打島']):t==='pets'?['pets','寵物島']:t==='res'?['res-'+RESI[V.i].n,RESI[V.i].name]:t==='link'?['link-'+V.i,LINK_SPOTS[V.i].name]:t==='shop'?['shop','商店島']:t==='search'?['search','占卜島']:null;
   if(vk){var rv=t==='res'&&$('rsVis');if(rv)COINS.visit(vk[0],vk[1],rv);else{var ph=pBody.querySelector('.ph,.home-top');if(ph){var vd=document.createElement('div');ph.parentNode.insertBefore(vd,ph.nextSibling);COINS.visit(vk[0],vk[1],vd)}}}
   if(!panel.classList.contains('open')){
     opener=document.activeElement;
