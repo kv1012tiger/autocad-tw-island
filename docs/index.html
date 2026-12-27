@@ -121,7 +121,7 @@ h1,h2,h3,h4{margin:0;line-height:1.25}
 .gpk-box{font-size:76px;line-height:1;animation:gpkPop .8s cubic-bezier(.2,1.6,.4,1) both}.gpk-card h3{margin:6px 0 10px;font-size:22px;font-weight:900;color:#b45309}
 .gpk-list{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.gpk-it{font:800 19px/1.3 "Noto Sans TC",sans-serif;opacity:0;animation:gpkIt .5s cubic-bezier(.2,1.4,.4,1) forwards}.gpk-it span{font-size:28px;vertical-align:-4px;margin-right:6px}.gpk-it b{font-size:26px;color:#15803d}
 @keyframes gpkIn{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes gpkPop{0%{transform:scale(.3) rotate(-20deg)}50%{transform:scale(1.35) rotate(10deg)}100%{transform:scale(1)}}@keyframes gpkIt{0%{opacity:0;transform:translateY(14px) scale(.6)}100%{opacity:1;transform:none}}
-.gd-claim{margin:10px 0 4px;padding:8px 10px;border-radius:12px;background:rgba(253,224,71,.1);border:1px dashed rgba(253,224,71,.45)}.gd-claim small{display:block;font-size:12.5px;line-height:1.55;color:#fde68a}.gd-cbtn{background:linear-gradient(135deg,#fde047,#f59e0b);color:#422006;border:0;font-weight:900;margin-bottom:6px;animation:gpPulse 1.6s infinite}
+.gd-claim{margin:10px 0 4px;padding:8px 10px;border-radius:12px;background:rgba(253,224,71,.1);border:1px dashed rgba(253,224,71,.45)}.gd-claim small{display:block;font-size:17px;line-height:1.6;color:#fde68a}.gd-cbtn{background:linear-gradient(135deg,#fde047,#f59e0b);color:#422006;border:0;font-weight:900;margin-bottom:6px;animation:gpPulse 1.6s infinite}
 .gp-dot{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ef4444;color:#fff;font:900 12px/20px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff,0 0 10px rgba(239,68,68,.8);animation:gpPulse 1.6s infinite}#mineQb{position:relative}@keyframes gpPulse{50%{transform:scale(1.18)}}   /* v134 可領的守護獎勵 */
 .mi-gflash{animation:miGf 1.6s 2}@keyframes miGf{50%{box-shadow:0 0 0 3px #fde047,0 0 22px rgba(253,224,71,.9)}}
 .qbtn{padding:11px 18px;border-radius:999px;border:1.5px solid rgba(255,138,42,.7);background:rgba(6,58,80,.9);font-weight:900;font-size:15.5px;cursor:pointer;transition:transform .2s,background .2s}
@@ -412,7 +412,21 @@ html.night .mi-dock{filter:brightness(.72)}
 .intro-guest{display:block;margin:12px auto 0;padding:12px 18px;font-size:16px;background:#105b70;color:#fff;border:2px solid #8bded3}.intro-guest[hidden]{display:none}
 .intro-how{margin-top:12px;padding:10px 26px;font-size:17px;background:rgba(2,20,32,.45);color:#fff;border:1.5px solid rgba(255,255,255,.45)}
 /* v311 玩法總覽：入口的「玩法說明」和選單的遊戲規則共用 HOW */
-.how{list-style:none;margin:6px 0 10px;padding:0!important;text-align:left}.how li{display:flex;gap:10px;align-items:center;margin:0 0 6px!important;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.09);line-height:1.4;font-size:15.5px;word-break:keep-all;overflow-wrap:anywhere}.how li>i{flex:none;width:32px;font-style:normal;font-size:27px;line-height:1;text-align:center}.how b{display:block;color:#ffd166;font-size:17px}.how-c{display:grid;gap:8px;grid-template-columns:1fr 1fr}.how-c .cw-b{margin:0;padding-left:6px;padding-right:6px}#howOv .cw-box{padding:12px 12px 10px;max-height:94vh;max-height:94dvh}#howOv h3{margin:0 0 4px}
+/* v338 玩法說明統一照闖關島的樣子：白底、圖示方塊、粗體重點、一行說明 */
+.hws{align-items:flex-end!important;padding:0!important;background:#06293b99!important}
+.hwb{position:relative;width:100%;max-width:520px;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:#fff;color:#0b2c3f;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));font-size:18px;text-align:left;animation:hwUp .28s ease-out}@keyframes hwUp{from{transform:translateY(60px);opacity:0}}
+.hwb h3{margin:0 48px 6px 0;font-size:28px;line-height:1.2;font-weight:900;color:#0b2c3f}.hwb h4{margin:14px 0 2px;font-size:19px;font-weight:800;color:#0b62a8}
+.hw-x{position:absolute;right:12px;top:14px;width:46px;height:46px;border:0;border-radius:50%;background:#e7eff2;color:#0b2c3f;font-size:20px;cursor:pointer}
+.how{list-style:none;margin:10px 0 16px!important;padding:0!important;display:grid;gap:10px;text-align:left}.how li{display:flex;align-items:center;gap:14px;margin:0!important;font-size:18px;line-height:1.4;color:#36505e;word-break:keep-all;overflow-wrap:anywhere}.how li>i{flex:none;width:52px;height:52px;border-radius:16px;background:#dff1fb;display:grid;place-items:center;font-style:normal;font-size:28px;line-height:1}.how b{display:block;font-size:22px;line-height:1.3;font-weight:800;color:#0b2c3f}
+.how.sm{gap:7px}.how.sm li{font-size:16.5px;line-height:1.35;gap:12px}.how.sm li>i{width:42px;height:42px;border-radius:13px;font-size:23px}.how.sm b{font-size:18.5px}
+.hw-r{display:flex;gap:10px}.hw-r button{flex:1;min-height:52px;padding:0 10px;border:0;border-radius:14px;background:#dbeaf0;color:#0b2c3f;font-weight:800;font-size:18px;line-height:1.2;font-family:inherit;cursor:pointer}.hw-r button.hot{background:#ff6846;color:#2b0d03}
+.hwb button:focus-visible{outline:3px solid #0b62a8;outline-offset:2px}
+.hw-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:8px;padding:0 20px;border:3px solid #fff;border-radius:999px;background:#fff;color:#0b2c3f;font-weight:900;font-size:18px;line-height:1.2;font-family:inherit;white-space:nowrap;cursor:pointer;box-shadow:0 4px 12px rgba(3,38,54,.35);touch-action:manipulation}
+.mi-sea>.hw-btn{position:absolute;left:10px;top:10px;z-index:59;margin:0;min-height:44px;padding:0 15px;font-size:17px}
+/* v338 詳細規則字體放大，兩座島一致 */
+.more:is([data-more=trial],[data-more=temple],[data-more=tw-rule],[data-more=cad]) .more-b{padding:14px 16px;color:#eaf6fb}.more:is([data-more=trial],[data-more=temple],[data-more=tw-rule],[data-more=cad]) .more-b :is(p,li,td,th){font-size:18px;line-height:1.65;color:inherit}
+.more:is([data-more=trial],[data-more=temple],[data-more=tw-rule],[data-more=cad]) .more-b .notes{gap:8px}.more:is([data-more=trial],[data-more=temple],[data-more=tw-rule],[data-more=cad])>summary{font-size:17px;padding:9px 16px}
+.mi-sum:has(+.more:is([data-more=trial],[data-more=temple],[data-more=tw-rule],[data-more=cad])){font-size:18px}
 .intro-mute{display:block;margin:18px auto 0;padding:6px 12px;background:none;border:0;color:var(--muted);font-size:15px;text-decoration:underline;cursor:pointer}
 .intro-back{display:inline-block;margin-top:10px;font-size:14px;color:var(--dim)}
 
@@ -1366,10 +1380,10 @@ html.twx-on{overflow:hidden}html.twx-on .toast,html.twx-on #fx{z-index:9600}
 .s-pay{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;background:#ffd166;color:#3a1a08;font-size:14px;font-weight:800}
 #sceneGuard{max-width:1100px;margin:10px auto 0;padding:0 12px}
 .scene-mem{max-width:1100px;margin:10px auto 0;padding:0 12px}.scene-mem[hidden]{display:none}.scene-mem b{font-size:17px;color:#fde047}.scene-mem p{margin:4px 0 10px;font-size:15.5px}
-.scene-jump{position:sticky;top:10px;z-index:5;height:0;max-width:1100px;margin:0 auto;padding:0 12px;text-align:right;pointer-events:none;transition:opacity .2s}.scene-jump .btn{pointer-events:auto}.scene-jump.at{opacity:0;visibility:hidden}.scene-jump[hidden]{display:none}.scene-jump .btn{padding:12px 24px;font-size:21px;font-weight:900;background:linear-gradient(180deg,#ffe07a,#ffab2e);color:#4a1d00;border:3px solid #fff;box-shadow:0 5px 14px rgba(3,38,54,.45)}
+.scene-jump{position:sticky;top:10px;z-index:5;height:0;max-width:1100px;margin:0 auto;padding:0 12px;text-align:right;pointer-events:none;transition:opacity .2s}.scene-jump .btn{pointer-events:auto;transition:opacity .2s;white-space:nowrap}.scene-jump.at>button{opacity:0;visibility:hidden}.scene-jump:not([hidden]){display:flex;justify-content:flex-end;align-items:flex-start;gap:8px}.scene-jump .hw-btn{pointer-events:auto;margin:0;height:58px;flex:none}.scene-jump[hidden]{display:none}.scene-jump .btn{padding:12px 24px;font-size:21px;font-weight:900;background:linear-gradient(180deg,#ffe07a,#ffab2e);color:#4a1d00;border:3px solid #fff;box-shadow:0 5px 14px rgba(3,38,54,.45)}
 #cwGuard{max-width:1100px;margin:10px auto 0;padding:0 12px}
 .gdb{border-radius:16px;padding:12px 14px;background:rgba(10,40,60,.82);color:#f8fafc;border:1px solid rgba(253,224,71,.35);font-size:14px;line-height:1.6}
-.gdb h4{margin:0 0 4px;font-size:16px}.gdb .gdr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.gdb .gd-off:disabled{background:rgba(148,163,184,.22);color:#cbd5e1;box-shadow:none;text-shadow:none;border-color:transparent;cursor:default;transform:none;animation:none;white-space:normal}.gdb small{color:#cbd5e1;font-size:14px}   /* v90 說明文字跟正文一樣大 */
+.gdb h4{margin:0 0 4px;font-size:16px}.gdb .gdr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.gdb .gd-off:disabled{background:rgba(148,163,184,.22);color:#cbd5e1;box-shadow:none;text-shadow:none;border-color:transparent;cursor:default;transform:none;animation:none;white-space:normal}.gdb small{color:#dbe7ef;font-size:17px;line-height:1.6}   /* v90 說明文字跟正文一樣大 */
 .gdb.shd{box-shadow:0 0 0 2px #a78bfa,0 0 18px rgba(167,139,250,.6)}
  /* v127 守護神龕：放大顯示守護神獸 */
  .gd-top{display:flex;gap:12px;align-items:center;margin:4px 0 2px}.gd-inf{flex:1;min-width:0}
@@ -1741,18 +1755,18 @@ body:has(.twc-aw) #fx{z-index:9700}.twc-claim{animation:twcBtn 1.1s ease-in-out 
 .pt-in{width:100%;box-sizing:border-box;padding:7px 10px;border-radius:10px;border:1.5px solid #ffd166;background:rgba(3,30,44,.7);color:#fff;font-size:15px;text-align:center}
 @media (prefers-reduced-motion:reduce){.mi-pet,.mi-pet i,.mi-plot b,.mi-pe,.pt-e{animation:none}}
 /* 使用說明 */
-.help-box{width:100%;max-width:520px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:hidden;padding:0;background:var(--card-strong);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.help-box.help-box{color:#0b2c3f;border:0}.help-box{width:100%;max-width:520px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:hidden;padding:0;background:#fff;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
 .help-head{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px 16px 6px}
-.help-head span{font-size:34px;line-height:1}.help-head h3{margin:0;font-size:22px;font-weight:900}
+.help-head span{font-size:34px;line-height:1}.help-head h3{margin:0;font-size:28px;font-weight:900;color:#0b2c3f}
 .help-tabs{flex:none;display:flex;gap:6px;overflow-x:auto;padding:6px 14px 10px;scrollbar-width:none}
 .help-tabs::-webkit-scrollbar{display:none}
 @media (min-width:561px),(hover:hover) and (pointer:fine){.help-tabs{flex-wrap:wrap;overflow-x:visible}}
 .help-tabs button{flex:none;padding:6px 13px;border-radius:999px;border:1.5px solid rgba(255,209,102,.5);background:transparent;color:var(--ink);font:800 14px var(--font);cursor:pointer;white-space:nowrap}
 .help-tabs button.on{background:#ffd166;color:#3a1a08;border-color:#ffd166}
 .help-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 20px 8px;text-align:left}
-.help-body ul{margin:0;padding-left:20px;font-size:15.5px;line-height:1.75}
+.help-body ul{margin:0;padding-left:20px;font-size:18px;line-height:1.55;color:#36505e}
 .help-body li{margin-bottom:4px}
-.help-body h4{margin:12px 0 4px;font-size:17px;color:#ffd166}.help-body a{color:#7fd8ff}
+.help-body h4{margin:16px 0 4px;font-size:19px;font-weight:800;color:#0b62a8}.help-body a{color:#0b62a8}
 .help-more{margin:14px 0 6px;font-size:15.5px}.help-more summary{cursor:pointer;padding:8px 0;font-weight:800;color:#ffd166}
 /* v244 新船長導覽、訪客提醒 */
 .ng-dots{display:flex;justify-content:center;gap:7px;margin:14px 0 2px}.ng-dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.28)}.ng-dots i.on{background:#ffd166}
@@ -1760,7 +1774,7 @@ body:has(.twc-aw) #fx{z-index:9700}.twc-claim{animation:twcBtn 1.1s ease-in-out 
 .ng-t{min-height:90px;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1.65}
 .gst{position:fixed;left:12px;right:12px;bottom:calc(208px + env(safe-area-inset-bottom));z-index:61;margin:0 auto;max-width:440px;padding:14px 46px 14px 16px;border-radius:18px;background:#0b4660;border:2px solid #ffd166;color:#fff8e7;font-size:16px;line-height:1.6;box-shadow:0 14px 34px rgba(0,0,0,.45)}
 .gst .btn{margin-top:10px}.gst-x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;color:#fff8e7;font-size:18px;cursor:pointer}
-.help-foot{flex:none;padding:10px 16px calc(12px + env(safe-area-inset-bottom));text-align:center;border-top:1px solid rgba(255,255,255,.14);background:rgba(3,30,44,.5)}
+.help-foot{flex:none;padding:10px 16px calc(12px + env(safe-area-inset-bottom));text-align:center;border-top:1px solid #dbe6ea;background:#f4f9fb}.help-foot .btn-ghost{background:#dbeaf0;color:#0b2c3f;border-color:transparent}
 .help-foot .ms-off{display:flex;justify-content:center;margin-top:8px}
 /* 航向別人的島 */
 .sh-ships{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -1981,7 +1995,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 
 <div class="scene" id="scene" hidden>
   <div class="scene-mem" id="sceneMem" hidden><div class="gdb"><b>👑 付費會員專區</b><p>這座島的附件限付費會員下載，不扣金幣。有需求請用 LINE@ 與官方聯繫。</p><a class="btn btn-line btn-sm" id="sceneMemGo" target="_blank" rel="noopener">💬 LINE@ 聯繫官方 ↗</a></div></div>
-  <div class="scene-jump" id="sceneJump"><button class="btn btn-ghost btn-sm" type="button">🐲 神獸守護 ↓</button></div>
+  <div class="scene-jump" id="sceneJump"><button class="btn btn-ghost btn-sm" type="button">🐲 神獸守護 ↓</button><button class="hw-btn" type="button" data-how="guard">📖 怎麼玩</button></div>
   <div class="land" id="land"></div>
   <button class="btn btn-ghost scene-return" id="sceneBackBottom" type="button">← 回地圖</button>
 </div>
@@ -2067,7 +2081,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
   <div class="card help-box">
     <div class="help-head"><span>📖</span><h3 id="missionT">遊戲規則</h3></div>
     <div class="help-body" id="helpBody">
-      <ul class="how" id="helpHow"></ul>
+      <div id="helpHow"></div>
       <h4>🪙 賺金幣</h4>
       <ul>
         <li>每天登島 3 枚，連續登島最多 5 枚</li>
@@ -4674,7 +4688,7 @@ function cwArtHTML(){
     '<details class="cwg"><summary>🎬 影片導讀（'+CW_VID.length+' 篇）</summary>'+CW_VID.map(function(x){return '<details class="cwa"><summary><b>🎬 '+esc(x.t)+'</b><small>'+x.len+'</small></summary><p>'+esc(x.d)+'</p><a class="btn btn-primary btn-sm" href="https://www.youtube.com/watch?v='+x.id+'" target="_blank" rel="noopener">▶ 到 YouTube 觀看</a></details>'}).join('')+'</details>';
 }
 function renderCmdwiki(){
-  pBody.innerHTML='<div class="ph" style="--c:#60a5fa"><span class="ph-e">📚</span><div><div class="p-kicker">COMMAND WIKI・能力試煉</div><h3 id="pTitle">指令百科島</h3><p>全員一起挑戰，測測自己的 AutoCAD 指令等級！旅人也能試考</p></div></div>'+
+  pBody.innerHTML='<div class="ph" style="--c:#60a5fa"><span class="ph-e">📚</span><div><div class="p-kicker">COMMAND WIKI・能力試煉</div><h3 id="pTitle">指令百科島</h3><p>全員一起挑戰，測測自己的 AutoCAD 指令等級！旅人也能試考</p><button class="hw-btn" type="button" data-how="cw">📖 怎麼玩</button></div></div>'+
     '<div id="cwGuard"></div>'+
     '<div class="p-sec" id="cwRank"><h4>🏆 能力試煉排行榜</h4><p class="mi-note" style="margin:0">最高分在前，同分比用時。能力等級（20 題）：🏆 大師 20・💎 高手 18～19・🥇 熟練 15～17・🥈 進階 10～14・🥉 新手。</p><div class="cw-body"><p class="mi-note">載入中…</p></div></div>'+
     '<div class="p-sec" id="cwArt"><h4>📰 AutoCAD 各版本新功能</h4>'+cwArtHTML()+'</div>'+
@@ -4682,23 +4696,23 @@ function renderCmdwiki(){
     '<p>📐 2D：繪圖、修改、圖層、標註、文字表格、圖塊屬性、外部參考、配置出圖、參數式約束、動態圖塊。<br>🧊 3D：實體、曲面、網格、UCS、視覺型式、布林運算、斷面、由 3D 產生工程圖、彩現。<br>📅 少部分題目會考「哪一版開始有這個功能」。不考 AutoLISP、VBA 等程式。</p>'+
     '<p class="mi-note">所有船長都能挑戰，每天 1 次；旅人也能試考（每天 1 次，成績不上榜）。擠進前 10 名或拿下第 1 名，會上「🎉 喜報」讓全島看到！</p>')+'</div>';
   $('pStep').textContent='📚 指令百科島';footSimple('← 回地圖','');pNext.hidden=true;
-  var s=SP[spotIdx('cmdwiki')];GDS=s;gdPaint(s);gdLoad().then(function(){gdPaint(s)});cwLoad();
+  var s=SP[spotIdx('cmdwiki')];GDS=s;gdPaint(s);gdLoad().then(function(){gdPaint(s)});cwLoad();hwAuto('cw');
 }
 function renderTrial(){
-  pBody.innerHTML='<div class="ph" style="--c:#34d399"><span class="ph-e">🐲</span><div><div class="p-kicker">BEAST TRIAL・神獸試煉島</div><h3 id="pTitle">神獸試煉島</h3><p>過關拿神獸碎片，湊齊頭、身、腳召喚五行神獸</p></div></div>'+
+  pBody.innerHTML='<div class="ph" style="--c:#34d399"><span class="ph-e">🐲</span><div><div class="p-kicker">BEAST TRIAL・神獸試煉島</div><h3 id="pTitle">神獸試煉島</h3><p>過關拿神獸碎片，湊齊頭、身、腳召喚五行神獸</p><button class="hw-btn" type="button" data-how="trial">📖 怎麼玩</button></div></div>'+
     '<iframe class="bet-f" id="trF" src="assets/bet/trial.html?v='+TRIAL_V+'" title="神獸試煉島" scrolling="no"></iframe>'+
     '<div class="p-sec"><h4>🏯 五行塔搬家了</h4><p class="mi-note">五行塔現在在旁邊的 <b>⛩️ 五行神殿島</b>，答題闖關、每週排行榜都在那裡。</p><button class="btn btn-primary btn-sm" type="button" data-gotemple>⛩️ 前往五行神殿島</button></div>'+
     '<div class="p-sec"><h4>📖 規則</h4>'+moreBox('trial','💡 答 8 題，答對 5 題起掉碎片和 🍑・頭身腳湊齊就能召喚神獸','<p>⚔️ 指令快問快答 8 題：答對 5 題起有機會掉神獸碎片（5 題 30%、7 題 60%、全對 100%，每天最多 5 片），還送 🍑 神獸果（5 題 1 顆、全對 2 顆，每天最多 5 顆）。擁有的神獸種類愈多，題目愈難（5 種難度，同一種重複不算）。<br>🔮 同一隻神獸的頭、身、腳各一片就能召喚，成功率 40%，失敗一次 +20%，最多失敗 3 次必成功。<br>⭐ 每隻神獸有個體值 IV（0～31），HP 看 IV、等級、覺醒（×1.3）和異色（再 +0.2），是排行榜的戰力。每種一隻住小島，其他放收藏，隨時可以互換，等級、覺醒、異色都跟著各自的神獸，不會消失；也可以送好友，或到 🏪 商店島換資源（只有換資源才會失去牠）。<br>🍑 神獸果只有神獸能吃，餵一次親密度 +5，每隻每天 2 次，等級越高一次要餵越多顆（1～10 顆）；也可以從扭蛋島（5%）、拉霸（每轉 8%，每天最多 3 顆）拿到。</p>')+'</div>';
-  $('pStep').textContent='🐲 神獸試煉島';footSimple('← 回地圖','');pNext.hidden=true;
+  $('pStep').textContent='🐲 神獸試煉島';footSimple('← 回地圖','');pNext.hidden=true;hwAuto('trial');
 }
 /* v150 五行神殿島：五行塔（答題戰鬥＋週榜）、CAD 總積分、神殿等級與覺醒說明 */
 function renderTemple(){
-  pBody.innerHTML='<div class="ph" style="--c:#f472b6"><span class="ph-e">⛩️</span><div><div class="p-kicker">FIVE ELEMENTS TEMPLE・五行神殿島</div><h3 id="pTitle">五行神殿島</h3><p>帶神獸爬五行塔，答 CAD 題目打倒守衛與大魔王</p></div></div>'+
+  pBody.innerHTML='<div class="ph" style="--c:#f472b6"><span class="ph-e">⛩️</span><div><div class="p-kicker">FIVE ELEMENTS TEMPLE・五行神殿島</div><h3 id="pTitle">五行神殿島</h3><p>帶神獸爬五行塔，答 CAD 題目打倒守衛與大魔王</p><button class="hw-btn" type="button" data-how="temple">📖 怎麼玩</button></div></div>'+
     '<div class="p-sec" id="twBox"><h4>🏯 五行塔</h4><p class="mi-note">載入中…</p></div>'+
     '<div class="p-sec twc-sec" id="twcBox"></div>'+
     '<div class="p-sec" id="cadBox"><h4>🎓 CAD 總積分</h4>'+moreBox('cad','💡 答題就累積積分，每週一前 3 名發 💎','<p class="mi-note">守護試煉、能力試煉、五行塔都會累積積分，每週一結算，前 3 名發 💎5／💎3／💎2。</p><table class="cad-t"><tr><th>挑戰</th><th>在哪裡</th><th>積分</th></tr><tr><td>🛡️ 守護試煉</td><td>論壇教學島</td><td>答對 1 題 +1，通過 +5</td></tr><tr><td>📚 能力試煉</td><td>指令百科島</td><td>答對 1 題 +1，通過 +10</td></tr><tr><td>🏯 五行塔</td><td>五行神殿島</td><td>每過 1 層 +3，魔王 +10，困難題答對 +1</td></tr></table>')+'<p class="tw-st" id="cadMe"></p><button class="btn btn-primary btn-sm" type="button" data-cadboard>🏆 看 CAD 總積分排行榜</button></div>'+
     '<div class="p-sec"><h4>⛩️ 五行神殿</h4>'+moreBox('temple','💡 神殿蓋在 🏝️ 我的小島，升級後解鎖圖鑑、技能、萃取寶石、覺醒','<p>五行神殿蓋在 🏝️ 我的小島，在「🏗️ 建造」升級：</p><ul class="notes"><li>Lv1：📖 神獸圖鑑</li><li>Lv2（要 1 種神獸）：🧬 神獸技能、🔮 萃取五行寶石（✨ 結界砂 ×3＋💎 ×3）</li><li>Lv3（要 5 種神獸＋⛵ 皇家旗艦）：🔥 神獸覺醒——Lv10 神獸花 🍑 ×10、同種碎片 ×3（不分頭、身、腳）、💎 ×5，戴上王冠、技能效果加倍，五行塔多 2 顆心；用寶石萃煉成異色，再加五行塔 1 顆心、攻擊 +1、技能再強 0.5 倍</li></ul><p class="mi-note">🏯 五行塔不看神殿等級：有 <b>3 種神獸</b>就能挑戰。</p><p class="mi-note">五行塔的題目來自全部論壇教學島＋📚 指令百科島的題庫，同一輪不重複，答錯的題目新一輪會先出。</p>')+'</div>';
-  $('pStep').textContent='⛩️ 五行神殿島';footSimple('← 回地圖','');pNext.hidden=true;
+  $('pStep').textContent='⛩️ 五行神殿島';footSimple('← 回地圖','');pNext.hidden=true;hwAuto('temple');
   twLoad();
 }
 function cadPaint(d){var e=$('cadMe');if(!e||V.t!=='temple')return;var c=(d&&d.cad)||{};e.innerHTML=COINS.get().code?'我的積分：本週 <b>'+(c.p||0)+'</b> 分・累計 '+(c.t||0)+' 分':'⚓ 登島後就能開始累積積分';}
@@ -4905,7 +4919,7 @@ function gdPaint(s){
 }
 /* v313 「神獸守護」按鈕浮在上方，捲到守護區就收起來 */
 var GDJ=null;function gdJumpWatch(b){if(GDJ)GDJ.disconnect();$('sceneJump').classList.remove('at');if(!window.IntersectionObserver)return;GDJ=new IntersectionObserver(function(L){var e=L[L.length-1];$('sceneJump').classList.toggle('at',e.isIntersecting||(e.rootBounds&&e.boundingClientRect.height>0&&e.boundingClientRect.top<e.rootBounds.top))},{root:scene,rootMargin:'0px 0px -90px 0px'});GDJ.observe(b)}
-function gdShow(s){GDS=s;var sv=$('sceneVis');if(!sv)return;var b=$('sceneGuard');$('sceneJump').hidden=!!GD_NO[s.id];if(GD_NO[s.id]){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='sceneGuard';sv.parentNode.insertBefore(b,sv);gdJumpWatch(b)}b.innerHTML='';gdPaint(s);gdLoad().then(function(){gdPaint(s)})}   /* v100 先畫，資料到了再更新 */
+function gdShow(s){GDS=s;var sv=$('sceneVis');if(!sv)return;var b=$('sceneGuard');$('sceneJump').hidden=!!GD_NO[s.id];if(GD_NO[s.id]){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='sceneGuard';sv.parentNode.insertBefore(b,sv);gdJumpWatch(b)}b.innerHTML='';gdPaint(s);hwAuto('guard');gdLoad().then(function(){gdPaint(s)})}   /* v100 先畫，資料到了再更新 */
 /* v137 選神獸：每隻神獸每天只能守護 1 次；每天最多 4 座一般守護島＋1 座指令百科島 */
 function gdPick(isle,d,cb){
   var bp=(d.pets||[]).filter(function(p){return PV_BEAST[p.k]}),gu=d.gu||{},bd=gu.bd||{},mine=gu.mine||[],gmx=gu.gmax||4,cw=isle==='cmdwiki',full=cw?(gu.gc||0)>=1:(gu.gn||0)>=gmx;
@@ -5913,7 +5927,7 @@ function renderMine(fid){
   MI.fid=fid||null;MI.data=null;MI.fit=null;clearInterval(MI.timer);clearInterval(MI.hbT);
   var w=COINS.get();
   pBody.innerHTML='<div class="ph" style="--c:#fde047"><span class="ph-e">🏝️</span><div><div class="p-kicker">'+(fid?'VISIT・參觀小島':'MY ISLAND・我的小島')+'</div><h3 id="pTitle">'+(fid?'船長的小島':(w.nick?esc(w.nick)+' 的小島':'我的小島'))+'</h3><p id="miSub">'+(fid?'看看他蓋了什麼，好友還能幫忙澆水':'用採集到的物資蓋房子、種菜、養寵物')+'</p></div></div>'+(fid&&MI.backBoard?'<button class="btn btn-primary btn-sm mi-bback" type="button" id="miBack">'+(MI.backBoard==='bag'?'🎒 返回我的背包':'🏆 返回排行榜')+'</button>':'')+'<div id="miBox"><p class="s-count">登上小島中…</p></div>';
-  $('pStep').textContent=fid?'🏝️ 參觀小島':'🏝️ 我的小島';
+  $('pStep').textContent=fid?'🏝️ 參觀小島':'🏝️ 我的小島';if(!fid)hwAuto('mine');
   if($('miBack'))$('miBack').addEventListener('click',function(){var k=MI.backBoard;closePanel();if(k==='bag')COINS.bag('friends');else COINS.board(k)});
   footSimple(fid?'← 航行清單':'← 回地圖',fid?'🏝️ 回我的小島':'🐾 寵物島 →');
   if(!w.code){$('miBox').innerHTML='<div class="mb-login"><p>取個暱稱，就能擁有自己的小島。</p><button class="btn btn-primary btn-sm" type="button" data-mjoin2>🏝️ 取暱稱・登島</button></div>';return}
@@ -5987,7 +6001,7 @@ var DOCK_SVG='<svg viewBox="0 0 120 150" aria-hidden="true"><ellipse cx="64" cy=
 function sceneHTML(d){
   var xl=Number(d.xl);
   if(xl!==2&&xl!==3&&xl!==4)xl=1;
-  var o='<div class="mi-sea"><div class="mi-scene xl'+xl+'"><div class="mi-land t3"></div>'+
+  var o='<div class="mi-sea">'+(d.mine?'<button class="hw-btn" type="button" data-how="mine">📖 怎麼玩</button>':'')+'<div class="mi-scene xl'+xl+'"><div class="mi-land t3"></div>'+
     '<i class="mi-landscape" data-xl="'+xl+'"></i>';   /* v274 先留位置，miShape 會換成已經載好的背景圖 */
   var cpl=twcPendL(d);if(cpl.length)o+='<button type="button" class="twc-flag new" data-twcclaim="'+cpl[0]+'" aria-label="領取五行塔'+TWC_T[cpl[0]][2]+'認證">'+twcMedal(cpl[0])+'<em>🏅 點我領認證</em></button>';   /* v230 沒領的：發光跳動 */
   else if(d.twc&&TWC_T[d.twc])o+='<button type="button" class="twc-flag" data-twcshow="'+d.twc+'" aria-label="五行塔'+TWC_T[d.twc][2]+'認證">'+twcMedal(d.twc)+'<em>五行塔'+TWC_T[d.twc][2]+'認證</em></button>';   /* v192 小島上的認證旗 */   /* 陸地一律是整片大陸地（不再依等級由小變大） */
@@ -6348,20 +6362,37 @@ function pwStart(){
   pwTick(performance.now());
 }
 /* v311 一頁看懂資源島：入口「玩法說明」和選單「遊戲規則」最上面都用這份 */
-var HOW=[
- ['🗺️','CAD 闖關島','座標、畫圖、找碴，一關一關打魔王'],
- ['📚','學 CAD','看教學文章、下載資源，到指令百科測實力'],
+var HOW_M=[
  ['🏝️','我的小島','採集資源、蓋房子、種菜、養寵物'],
- ['🐲','神獸','答題召喚，再去守護島嶼、挑戰五行塔'],
+ ['🐲','神獸試煉＋五行塔','答題召喚神獸，帶牠們去爬塔'],
+ ['🗺️','CAD 闖關島','座標、畫圖、找碴，一關一關打魔王']],HOW_O=[
+ ['🛡️','守護島嶼','答題通過，派神獸守護拿獎勵'],
+ ['📚','學 CAD','看教學文章、下載資源、指令百科'],
  ['🎮','小遊戲','指令快打、指令跑酷、扭蛋、暗棋'],
- ['🎒','三種資源','🪙&nbsp;金幣下載附件、💎&nbsp;鑽石換材料、💙&nbsp;藍心闖關']];
-function howHtml(){return HOW.map(function(x){return '<li><i>'+x[0]+'</i><span><b>'+x[1]+'</b>'+x[2]+'</span></li>'}).join('')}
-function howOpen(){
-  if($('howOv'))return;var o=document.createElement('div');o.className='cw-ov';o.id='howOv';
-  o.innerHTML='<div class="cw-box" role="dialog" aria-modal="true" aria-labelledby="howT"><h3 id="howT">📖 資源島怎麼玩</h3><ul class="how">'+howHtml()+'</ul><div class="how-c"><button class="cw-b p" type="button" data-hw="introGo">⚓ 船長登島</button><button class="cw-b" type="button" data-hw="introGuest">🧭 訪客試玩</button></div><p style="margin:6px 0 0"><button class="cw-link" type="button" data-x>關閉</button></p></div>';
-  o.addEventListener('click',function(e){var b=e.target.closest('button');if(!b&&e.target!==o)return;playSfx('tap');o.remove();if(b&&b.dataset.hw)$(b.dataset.hw).click();else $('introHow').focus({preventScroll:true})});
-  document.body.appendChild(o);o.querySelector('.cw-b').focus({preventScroll:true});
+ ['🎒','三種資源','🪙&nbsp;下載附件、💎&nbsp;換材料、💙&nbsp;闖關']];
+/* v338 每座島的重點玩法：[標題,[圖示,重點,說明]…] */
+var HW={
+ mine:['我的小島怎麼玩',[['⛏️','先採集物資','點島上的大樹採木材，其他到物資島採'],['🏗️','用物資蓋房子','小屋升級，能養更多寵物'],['🌱','種菜、做料理','菜園收成後，到料理小屋煮'],['🐾','餵寵物和神獸','每天會指定想吃的食物，餵對才加親密度'],['🏝️','小島可以升級','最高 Lv4，島會變大、設施更多']]],
+ trial:['神獸試煉怎麼玩',[['⚔️','一次答 8 題','答對 5 題起，有機會拿碎片和神獸果'],['🧩','湊齊頭、身、腳','同一隻神獸各 1 片就能召喚'],['🔮','召喚可能失敗','每次失敗會提高成功率，最多失敗 3 次必成功'],['🍑','餵神獸果','神獸升級，越來越強'],['🏯','有 3 種神獸','就能去爬五行塔']]],
+ temple:['五行塔怎麼玩',[['🐾','選 3 隻神獸出戰','輪流上陣，出戰後當天不能換'],['🎯','每題自己選難度','越難打得越痛，答錯也扣越多心'],['🔄','用相剋的神獸','水剋火、火剋金、金剋木、木剋土、土剋水'],['❤️','3 隻都倒下就休息','明天 0 點回滿，從同一層接著爬'],['🎁','過關拿金幣','打贏魔王還有更多獎勵']]],
+ guard:['神獸守護怎麼玩',[['📝','一次答 10 題','限時 3 分鐘，答對 8 題通過，每座島每天 1 次'],['🛡️','派神獸守護 3 小時','每隻神獸每天只能守 1 次'],['🎁','每小時累積 1 份獎勵','守滿再送寶箱，結束後一次領'],['⚔️','可以換下別人的神獸','分數更高，或同分但更快就能換'],['📅','每天最多守 4 座','指令百科島另外算']]],
+ cw:['指令百科怎麼玩',[['📝','一次答 20 題','限時 10 分鐘，每天 1 次'],['✅','答對 15 題通過','可以派神獸守護 3 小時'],['🎁','每 30 分鐘累積 1 份獎勵','守滿再送寶箱'],['💙','答對 15 題送 2 顆藍心','20 題全對再多 1 顆'],['🏆','每週排行榜','前 10 名每週一發獎']]]};
+function howLi(L,c){return '<ul class="how'+(c||'')+'">'+L.map(function(x){return '<li><i>'+x[0]+'</i><span><b>'+x[1]+'</b>'+x[2]+'</span></li>'}).join('')+'</ul>'}
+function howHtml(){return '<h4>三大玩法</h4>'+howLi(HOW_M)+'<h4>其他玩法</h4>'+howLi(HOW_O,' sm')}
+function hwSheet(t,body,btns,back){
+  if($('howOv'))return;var o=document.createElement('div');o.className='cw-ov hws';o.id='howOv';
+  o.innerHTML='<div class="hwb" role="dialog" aria-modal="true" aria-labelledby="howT"><h3 id="howT">'+t+'</h3><button class="hw-x" type="button" data-x aria-label="關閉">✕</button>'+body+'<div class="hw-r">'+btns+'</div></div>';
+  o.addEventListener('click',function(e){var b=e.target.closest('button');if(!b&&e.target!==o)return;playSfx('tap');o.remove();if(b&&b.dataset.hw)$(b.dataset.hw).click();else if(back&&back.isConnected)back.focus({preventScroll:true})});
+  document.body.appendChild(o);o.querySelector('.hw-r button').focus({preventScroll:true});
 }
+function howOpen(){hwSheet('資源島怎麼玩',howHtml(),'<button class="hot" type="button" data-hw="introGo">⚓ 船長登島</button><button type="button" data-hw="introGuest">🧭 訪客試玩</button>',$('introHow'))}
+function hwSeen(k){var o={};try{o=JSON.parse(localStorage.getItem('aikb-hw1')||'{}')||{}}catch(e){}if(k){o[k]=1;try{localStorage.setItem('aikb-hw1',JSON.stringify(o))}catch(e){}}return o}
+function hwOpen(k,back){if(!HW[k])return;hwSeen(k);hwSheet(HW[k][0],howLi(HW[k][1]),'<button class="hot" type="button" data-x>開始玩</button>',back)}
+/* 第一次進島自動跳出一次；正在看教學、有別的視窗、從通知進來時先不跳，下次再說 */
+function hwHere(k){return k==='guard'?!!SCN&&!!GDS&&!GD_NO[GDS.id]&&!panel.classList.contains('open'):panel.classList.contains('open')&&V.t===(k==='cw'?'cmdwiki':k)&&!(k==='mine'&&(MI.fid||!COINS.get().code))}
+function hwAuto(k){if(hwSeen()[k])return;setTimeout(function(){
+  if(hwSeen()[k]||!hwHere(k)||MI_GG||MI_GB||document.querySelector('#intro:not([hidden]),#mission:not([hidden]),#menuBox:not([hidden]),#ngBar,#gstBar,.cw-ov,.gc-ov,.gq-ov,.twx-ov,.twc-ov'))return;hwOpen(k)},700)}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-how]');if(!b)return;e.preventDefault();playSfx('tap');hwOpen(b.dataset.how,b)});
 $('introHow').addEventListener('click',howOpen);$('helpHow').innerHTML=howHtml();
 /* v249 新手教學（v311 加 CAD 闖關，共 7 步）：學 CAD → CAD 闖關 → 建小島 → 賺金幣 → 召喚神獸 → 守護 → 五行塔，每步可「帶我去」。用 cw-ov 當外框，返回鍵、公告排隊、頭像提醒都會自動認得 */
 var NG={k:0,ov:null,wait:'',replay:false,at:0},NG_S=[
