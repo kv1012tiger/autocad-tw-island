@@ -496,7 +496,7 @@ function vPlay(){
    (function(){   /* v211 有結果時，按鈕列移到結果卡正上方；v216 按鈕一律放難度列下面，說明收到最下面 */
      var done=game&&game.done,row='<div class="row" style="margin:12px 0">'+(D.fresh&&full?'<b>✅ 今天的碎片和神獸果都拿滿了，明天再來試煉！</b>':'<button class="btn" id="go" type="button"'+(D.busy?' disabled':'')+'>'+(game?'再挑戰一次':'開始挑戰')+'</button>')+
        '<span class="sub">今天碎片 '+(b.st||0)+' / '+(m.shard||5)+'・神獸果 '+(b.ft||0)+' / '+(m.fruit||5)+'</span></div>';
-     return (done?row+resultHtml():row)+moreBox('play','💡 答 8 題，答對 5 題起掉碎片和 🍑・神獸種類愈多愈難','<p class="sub" style="margin:0">看題目選出正確答案，共 8 題。答對 5 題起有機會掉神獸碎片（5 題 30%、7 題 60%、全對 100%），也送 🍑 神獸果（5 題 1 顆、全對 2 顆）。自己在試煉島召喚成功的神獸種類愈多，難度愈高（扭蛋抽到、好友送的不算）；難度愈高，召喚出的神獸 IV 保底也愈高（難度 1 起 15，每升一級 +3，難度 5 起 27）。</p>')})()+'</section>';
+     return (done?row+resultHtml():row)})()+'</section>';
   if($('go'))$('go').onclick=startGame;
 }
 function resultHtml(){

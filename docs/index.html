@@ -422,11 +422,12 @@ html.night .mi-dock{filter:brightness(.72)}
 .hw-r{display:flex;gap:10px}.hw-r button{flex:1;min-height:52px;padding:0 10px;border:0;border-radius:14px;background:#dbeaf0;color:#0b2c3f;font-weight:800;font-size:18px;line-height:1.2;font-family:inherit;cursor:pointer}.hw-r button.hot{background:#ff6846;color:#2b0d03}
 .hwb button:focus-visible{outline:3px solid #0b62a8;outline-offset:2px}
 .hw-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:8px;padding:0 20px;border:3px solid #fff;border-radius:999px;background:#fff;color:#0b2c3f;font-weight:900;font-size:18px;line-height:1.2;font-family:inherit;white-space:nowrap;cursor:pointer;box-shadow:0 4px 12px rgba(3,38,54,.35);touch-action:manipulation}
+#pStep .act{letter-spacing:0;white-space:nowrap}.gdb .more{margin-top:10px}.gdb .more-b p{margin:0 0 8px}
 .mi-sea>.hw-btn{position:absolute;left:10px;top:10px;z-index:59;margin:0;min-height:44px;padding:0 15px;font-size:17px}
 /* v338 詳細規則字體放大，兩座島一致 */
-.more:is([data-more=trial],[data-more=temple],[data-more=tw-rule],[data-more=cad]) .more-b{padding:14px 16px;color:#eaf6fb}.more:is([data-more=trial],[data-more=temple],[data-more=tw-rule],[data-more=cad]) .more-b :is(p,li,td,th){font-size:18px;line-height:1.65;color:inherit}
-.more:is([data-more=trial],[data-more=temple],[data-more=tw-rule],[data-more=cad]) .more-b .notes{gap:8px}.more:is([data-more=trial],[data-more=temple],[data-more=tw-rule],[data-more=cad])>summary{font-size:17px;padding:9px 16px}
-.mi-sum:has(+.more:is([data-more=trial],[data-more=temple],[data-more=tw-rule],[data-more=cad])){font-size:18px}
+.more:is([data-more=trial],[data-more=temple],[data-more=tw-rule],[data-more=cad],[data-more=gd]) .more-b{padding:14px 16px;color:#eaf6fb}.more:is([data-more=trial],[data-more=temple],[data-more=tw-rule],[data-more=cad],[data-more=gd]) .more-b :is(p,li,td,th){font-size:18px;line-height:1.65;color:inherit}
+.more:is([data-more=trial],[data-more=temple],[data-more=tw-rule],[data-more=cad],[data-more=gd]) .more-b .notes{gap:8px}.more:is([data-more=trial],[data-more=temple],[data-more=tw-rule],[data-more=cad],[data-more=gd])>summary{font-size:17px;padding:9px 16px}
+.mi-sum:has(+.more:is([data-more=trial],[data-more=temple],[data-more=tw-rule],[data-more=cad],[data-more=gd])){font-size:18px}
 .intro-mute{display:block;margin:18px auto 0;padding:6px 12px;background:none;border:0;color:var(--muted);font-size:15px;text-decoration:underline;cursor:pointer}
 .intro-back{display:inline-block;margin-top:10px;font-size:14px;color:var(--dim)}
 
@@ -2128,7 +2129,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
     <p class="intro-sub">蘋果爸的 AutoCAD 教學大島群</p>
     <button class="btn btn-primary intro-go" id="introGo" type="button">⚓ 船長登島探險<small>挑戰 CAD 闖關島、蓋小島、下載資源、爬文長知識</small></button>
     <button class="btn intro-guest" id="introGuest" type="button">🧭 訪客免登入試玩<small>CAD 闖關島前 10 關免費玩</small></button>
-    <button class="btn intro-how" id="introHow" type="button">📖 玩法說明</button>
+    <button class="btn intro-how" id="introHow" type="button">📖 怎麼玩</button>
     
   </div>
 </div>
@@ -4327,7 +4328,7 @@ function betXtra(bet,wait){var t=wait||0,one=function(f){setTimeout(f,t+1600);t+
   if(bet.xshard){xshToast(bet.xshard,t+1600);t+=2600}return t}
 function betStatus(k){var owner=COINS.get().code;COINS.api(k==='slot'?{a:'betstatus',sv:3}:{a:'betstatus'}).then(function(j){if(COINS.get().code===owner&&j&&j.ok&&j.betstats){if(Array.isArray(j.nx))sqTake(j);else BET.slot.left=Math.max(0,j.betstats.slot-sqList().length);BET.rps.left=j.betstats.rps;BET.rps.rs=j.betstats.rs||0;if(V.t===k)betDraw(k)}}).catch(function(){if(V.t===k)toast('⚠️ 暫時無法讀取今日次數')})}
 /* 畫面在 iframe（assets/bet/slot.html、rps.html）裡：拉霸機台、海盜船長猜拳。輸贏與派彩仍由伺服器決定，iframe 透過 window.AIKB_BET 呼叫這裡 */
-var BET_V='2026121701',GACHA_V='2026122401',TRIAL_V='2026122601';
+var BET_V='2026121701',GACHA_V='2026122401',TRIAL_V='2026122701';
 /* 扭蛋島：頁面在 assets/bet/gacha.html（iframe），結果由後台 gacha 決定；網路斷掉時同一個 id 重送，不會重複扣 */
 var GA={owner:null,left:null,bonus:0,log:[],pend:null,err:false};
 function gaKey(){return 'aikb-gacha-pend-'+(COINS.get().code||'')}
@@ -4688,31 +4689,31 @@ function cwArtHTML(){
     '<details class="cwg"><summary>🎬 影片導讀（'+CW_VID.length+' 篇）</summary>'+CW_VID.map(function(x){return '<details class="cwa"><summary><b>🎬 '+esc(x.t)+'</b><small>'+x.len+'</small></summary><p>'+esc(x.d)+'</p><a class="btn btn-primary btn-sm" href="https://www.youtube.com/watch?v='+x.id+'" target="_blank" rel="noopener">▶ 到 YouTube 觀看</a></details>'}).join('')+'</details>';
 }
 function renderCmdwiki(){
-  pBody.innerHTML='<div class="ph" style="--c:#60a5fa"><span class="ph-e">📚</span><div><div class="p-kicker">COMMAND WIKI・能力試煉</div><h3 id="pTitle">指令百科島</h3><p>全員一起挑戰，測測自己的 AutoCAD 指令等級！旅人也能試考</p><button class="hw-btn" type="button" data-how="cw">📖 怎麼玩</button></div></div>'+
+  pBody.innerHTML='<div class="ph" style="--c:#60a5fa"><span class="ph-e">📚</span><div><div class="p-kicker">COMMAND WIKI・能力試煉</div><h3 id="pTitle">指令百科島</h3><p>全員一起挑戰，測測自己的 AutoCAD 指令等級！旅人也能試考</p></div></div>'+
     '<div id="cwGuard"></div>'+
     '<div class="p-sec" id="cwRank"><h4>🏆 能力試煉排行榜</h4><p class="mi-note" style="margin:0">最高分在前，同分比用時。能力等級（20 題）：🏆 大師 20・💎 高手 18～19・🥇 熟練 15～17・🥈 進階 10～14・🥉 新手。</p><div class="cw-body"><p class="mi-note">載入中…</p></div></div>'+
     '<div class="p-sec" id="cwArt"><h4>📰 AutoCAD 各版本新功能</h4>'+cwArtHTML()+'</div>'+
     '<div class="p-sec"><h4>📖 這座島考什麼</h4>'+moreBox('cw-what','💡 隨機 20 題、限時 10 分鐘，每天 1 次・考 2D／3D 觀念，不考程式','<p>題目依 AutoCAD 原廠 F1 說明的觀念出題，共 240 題（2D 160 題、3D 80 題），每份考卷隨機 20 題：簡單 7、中等 7、困難 6，限時 10 分鐘。</p>'+
     '<p>📐 2D：繪圖、修改、圖層、標註、文字表格、圖塊屬性、外部參考、配置出圖、參數式約束、動態圖塊。<br>🧊 3D：實體、曲面、網格、UCS、視覺型式、布林運算、斷面、由 3D 產生工程圖、彩現。<br>📅 少部分題目會考「哪一版開始有這個功能」。不考 AutoLISP、VBA 等程式。</p>'+
     '<p class="mi-note">所有船長都能挑戰，每天 1 次；旅人也能試考（每天 1 次，成績不上榜）。擠進前 10 名或拿下第 1 名，會上「🎉 喜報」讓全島看到！</p>')+'</div>';
-  $('pStep').textContent='📚 指令百科島';footSimple('← 回地圖','');pNext.hidden=true;
+  hwTop('cw');footSimple('← 回地圖','');pNext.hidden=true;
   var s=SP[spotIdx('cmdwiki')];GDS=s;gdPaint(s);gdLoad().then(function(){gdPaint(s)});cwLoad();hwAuto('cw');
 }
 function renderTrial(){
-  pBody.innerHTML='<div class="ph" style="--c:#34d399"><span class="ph-e">🐲</span><div><div class="p-kicker">BEAST TRIAL・神獸試煉島</div><h3 id="pTitle">神獸試煉島</h3><p>過關拿神獸碎片，湊齊頭、身、腳召喚五行神獸</p><button class="hw-btn" type="button" data-how="trial">📖 怎麼玩</button></div></div>'+
+  pBody.innerHTML='<div class="ph" style="--c:#34d399"><span class="ph-e">🐲</span><div><div class="p-kicker">BEAST TRIAL・神獸試煉島</div><h3 id="pTitle">神獸試煉島</h3><p>過關拿神獸碎片，湊齊頭、身、腳召喚五行神獸</p></div></div>'+
     '<iframe class="bet-f" id="trF" src="assets/bet/trial.html?v='+TRIAL_V+'" title="神獸試煉島" scrolling="no"></iframe>'+
     '<div class="p-sec"><h4>🏯 五行塔搬家了</h4><p class="mi-note">五行塔現在在旁邊的 <b>⛩️ 五行神殿島</b>，答題闖關、每週排行榜都在那裡。</p><button class="btn btn-primary btn-sm" type="button" data-gotemple>⛩️ 前往五行神殿島</button></div>'+
-    '<div class="p-sec"><h4>📖 規則</h4>'+moreBox('trial','💡 答 8 題，答對 5 題起掉碎片和 🍑・頭身腳湊齊就能召喚神獸','<p>⚔️ 指令快問快答 8 題：答對 5 題起有機會掉神獸碎片（5 題 30%、7 題 60%、全對 100%，每天最多 5 片），還送 🍑 神獸果（5 題 1 顆、全對 2 顆，每天最多 5 顆）。擁有的神獸種類愈多，題目愈難（5 種難度，同一種重複不算）。<br>🔮 同一隻神獸的頭、身、腳各一片就能召喚，成功率 40%，失敗一次 +20%，最多失敗 3 次必成功。<br>⭐ 每隻神獸有個體值 IV（0～31），HP 看 IV、等級、覺醒（×1.3）和異色（再 +0.2），是排行榜的戰力。每種一隻住小島，其他放收藏，隨時可以互換，等級、覺醒、異色都跟著各自的神獸，不會消失；也可以送好友，或到 🏪 商店島換資源（只有換資源才會失去牠）。<br>🍑 神獸果只有神獸能吃，餵一次親密度 +5，每隻每天 2 次，等級越高一次要餵越多顆（1～10 顆）；也可以從扭蛋島（5%）、拉霸（每轉 8%，每天最多 3 顆）拿到。</p>')+'</div>';
-  $('pStep').textContent='🐲 神獸試煉島';footSimple('← 回地圖','');pNext.hidden=true;hwAuto('trial');
+    '<div class="p-sec"><h4>📖 規則</h4>'+moreBox('trial','','<p>⚔️ 指令快問快答 8 題：答對 5 題起有機會掉神獸碎片（5 題 30%、7 題 60%、全對 100%，每天最多 5 片），還送 🍑 神獸果（5 題 1 顆、全對 2 顆，每天最多 5 顆）。自己在試煉島召喚成功的神獸種類愈多，題目愈難（5 種難度，同一種重複不算；扭蛋抽到、好友送的不算）。難度愈高，召喚出的神獸 IV 保底也愈高（難度 1 起 15，每升一級 +3，難度 5 起 27）。<br>🔮 同一隻神獸的頭、身、腳各一片就能召喚，成功率 40%，失敗一次 +20%，最多失敗 3 次必成功。<br>⭐ 每隻神獸有個體值 IV（0～31），HP 看 IV、等級、覺醒（×1.3）和異色（再 +0.2），是排行榜的戰力。每種一隻住小島，其他放收藏，隨時可以互換，等級、覺醒、異色都跟著各自的神獸，不會消失；也可以送好友，或到 🏪 商店島換資源（只有換資源才會失去牠）。<br>🍑 神獸果只有神獸能吃，餵一次親密度 +5，每隻每天 2 次，等級越高一次要餵越多顆（1～10 顆）；也可以從扭蛋島（5%）、拉霸（每轉 8%，每天最多 3 顆）拿到。</p>')+'</div>';
+  hwTop('trial');footSimple('← 回地圖','');pNext.hidden=true;hwAuto('trial');
 }
 /* v150 五行神殿島：五行塔（答題戰鬥＋週榜）、CAD 總積分、神殿等級與覺醒說明 */
 function renderTemple(){
-  pBody.innerHTML='<div class="ph" style="--c:#f472b6"><span class="ph-e">⛩️</span><div><div class="p-kicker">FIVE ELEMENTS TEMPLE・五行神殿島</div><h3 id="pTitle">五行神殿島</h3><p>帶神獸爬五行塔，答 CAD 題目打倒守衛與大魔王</p><button class="hw-btn" type="button" data-how="temple">📖 怎麼玩</button></div></div>'+
+  pBody.innerHTML='<div class="ph" style="--c:#f472b6"><span class="ph-e">⛩️</span><div><div class="p-kicker">FIVE ELEMENTS TEMPLE・五行神殿島</div><h3 id="pTitle">五行神殿島</h3><p>帶神獸爬五行塔，答 CAD 題目打倒守衛與大魔王</p></div></div>'+
     '<div class="p-sec" id="twBox"><h4>🏯 五行塔</h4><p class="mi-note">載入中…</p></div>'+
     '<div class="p-sec twc-sec" id="twcBox"></div>'+
     '<div class="p-sec" id="cadBox"><h4>🎓 CAD 總積分</h4>'+moreBox('cad','💡 答題就累積積分，每週一前 3 名發 💎','<p class="mi-note">守護試煉、能力試煉、五行塔都會累積積分，每週一結算，前 3 名發 💎5／💎3／💎2。</p><table class="cad-t"><tr><th>挑戰</th><th>在哪裡</th><th>積分</th></tr><tr><td>🛡️ 守護試煉</td><td>論壇教學島</td><td>答對 1 題 +1，通過 +5</td></tr><tr><td>📚 能力試煉</td><td>指令百科島</td><td>答對 1 題 +1，通過 +10</td></tr><tr><td>🏯 五行塔</td><td>五行神殿島</td><td>每過 1 層 +3，魔王 +10，困難題答對 +1</td></tr></table>')+'<p class="tw-st" id="cadMe"></p><button class="btn btn-primary btn-sm" type="button" data-cadboard>🏆 看 CAD 總積分排行榜</button></div>'+
     '<div class="p-sec"><h4>⛩️ 五行神殿</h4>'+moreBox('temple','💡 神殿蓋在 🏝️ 我的小島，升級後解鎖圖鑑、技能、萃取寶石、覺醒','<p>五行神殿蓋在 🏝️ 我的小島，在「🏗️ 建造」升級：</p><ul class="notes"><li>Lv1：📖 神獸圖鑑</li><li>Lv2（要 1 種神獸）：🧬 神獸技能、🔮 萃取五行寶石（✨ 結界砂 ×3＋💎 ×3）</li><li>Lv3（要 5 種神獸＋⛵ 皇家旗艦）：🔥 神獸覺醒——Lv10 神獸花 🍑 ×10、同種碎片 ×3（不分頭、身、腳）、💎 ×5，戴上王冠、技能效果加倍，五行塔多 2 顆心；用寶石萃煉成異色，再加五行塔 1 顆心、攻擊 +1、技能再強 0.5 倍</li></ul><p class="mi-note">🏯 五行塔不看神殿等級：有 <b>3 種神獸</b>就能挑戰。</p><p class="mi-note">五行塔的題目來自全部論壇教學島＋📚 指令百科島的題庫，同一輪不重複，答錯的題目新一輪會先出。</p>')+'</div>';
-  $('pStep').textContent='⛩️ 五行神殿島';footSimple('← 回地圖','');pNext.hidden=true;hwAuto('temple');
+  hwTop('temple');footSimple('← 回地圖','');pNext.hidden=true;hwAuto('temple');
   twLoad();
 }
 function cadPaint(d){var e=$('cadMe');if(!e||V.t!=='temple')return;var c=(d&&d.cad)||{};e.innerHTML=COINS.get().code?'我的積分：本週 <b>'+(c.p||0)+'</b> 分・累計 '+(c.t||0)+' 分':'⚓ 登島後就能開始累積積分';}
@@ -4912,9 +4913,9 @@ function gdPaint(s){
     o+='<div class="gd-top"><div class="gd-shr'+(g.sh?' sh':'')+(g.shd>now?' shd':'')+'"><i class="gd-ped"></i>'+art+(g.aw?'<span class="gd-tag">🌟</span>':g.sh?'<span class="gd-tag">✨</span>':'')+'</div><div class="gd-inf">'+
       '<div>'+beastIcon(g.bk,g)+' 船長 <b>'+esc(g.nick)+'</b> 的 '+(g.aw?'覺醒':'')+(g.sh?'✨異色':'')+a[1]+' Lv'+g.lv+'（IV '+g.iv+'）</div><small>試煉成績 '+g.sc+' / '+(cw?20:10)+'・用時 '+Math.round(g.ms/1000)+' 秒・守護還剩 '+hms(g.e-now)+(g.shd>now?'・✨ 五行結界中，'+hms(g.shd-now)+' 內不能挑戰':'')+'</small></div></div>'}
   else o+=GD.known?'<div class="gd-top"><div class="gd-shr emp"><span class="gd-emp"><b>🛡️</b>等你來守護</span></div><div class="gd-inf">這座島還沒有守護神獸，第一個通過試煉的船長就能放上神獸！</div></div>':'<div>⏳ 讀取守護資訊…</div>';
-  o+='<small style="display:block;margin-top:4px">'+(cw?'所有船長都能挑戰：回答 AutoCAD 2000～2027 原廠 2D／3D 指令題目（20 題、10 分鐘、答對 15 題通過，每天 1 次），成績都會記上能力試煉榜。帶神獸通過送 💎 2，還能放上神獸守護 3 小時，每 30 分鐘累積一次加倍的隨機獎勵（共 6 次），守滿還有 💎 2 大寶箱，守護結束後一次領；沒帶神獸的通過送 🪙 5 枚。本週榜前 10 名每週一發獎！':'回答這座島相關的 AutoCAD 題目（10 題、3 分鐘、答對 8 題通過，每天 1 次；時間到會自動交卷）。通過後放上你的神獸守護 3 小時，期間每 1 小時累積一次隨機獎勵（共 3 次）、有人來讀文章再加金幣，守滿還有寶箱，守護結束後一次領。')+'分數比現任守護者高（同分比速度）就能換下他。</small>';
-  if(w.code)o+='<div class="gd-claim">'+(w.gpend?'<button class="btn btn-sm gd-cbtn" type="button" data-gdclaim>🎁 領守護獎勵（'+w.gpend+' 份）</button>':'')+'<small>🎁 守護獎勵每 '+(cw?'30 分鐘':'1 小時')+'累積一份，守滿 3 小時加送寶箱。守滿或被換下時才會變成 🎁 守護禮物包，飄在 🏝️ 我的小島天空，一次領完（這裡也能直接領）；有禮物包時「我的小島」按鈕會出現紅點，守滿也會寄信通知你。</small><button class="btn btn-ghost btn-sm" type="button" data-gdlog>📜 守護獎勵紀錄</button></div>';   /* v134；v147 紀錄 */
-  o+='<div class="gdr">'+(w.code?gdBtn(s,g,w,cw):cw?'<button class="btn btn-primary btn-sm" type="button" data-gguest>📚 旅人試考（成績不上榜）</button> <button class="btn btn-ghost btn-sm" type="button" data-glogin>⚓ 登島挑戰排行榜</button>':'<button class="btn btn-primary btn-sm" type="button" data-glogin>⚓ 登島後挑戰</button>')+'</div></div>';
+  if(w.code&&w.gpend)o+='<div class="gd-claim"><button class="btn btn-sm gd-cbtn" type="button" data-gdclaim>🎁 領守護獎勵（'+w.gpend+' 份）</button></div>';   /* v134 */
+  o+='<div class="gdr">'+(w.code?gdBtn(s,g,w,cw):cw?'<button class="btn btn-primary btn-sm" type="button" data-gguest>📚 旅人試考（成績不上榜）</button> <button class="btn btn-ghost btn-sm" type="button" data-glogin>⚓ 登島挑戰排行榜</button>':'<button class="btn btn-primary btn-sm" type="button" data-glogin>⚓ 登島後挑戰</button>')+(w.code?'<button class="btn btn-ghost btn-sm" type="button" data-gdlog>📜 守護獎勵紀錄</button>':'')+'</div>'+
+    moreBox('gd','','<p>'+(cw?'所有船長都能挑戰：回答 AutoCAD 2000～2027 原廠 2D／3D 指令題目（20 題、10 分鐘、答對 15 題通過，每天 1 次），成績都會記上能力試煉榜。帶神獸通過送 💎 2，還能放上神獸守護 3 小時，每 30 分鐘累積一次加倍的隨機獎勵（共 6 次），守滿還有 💎 2 大寶箱，守護結束後一次領；沒帶神獸的通過送 🪙 5 枚。本週榜前 10 名每週一發獎！':'回答這座島相關的 AutoCAD 題目（10 題、3 分鐘、答對 8 題通過，每天 1 次；時間到會自動交卷）。通過後放上你的神獸守護 3 小時，期間每 1 小時累積一次隨機獎勵（共 3 次）、有人來讀文章再加金幣，守滿還有寶箱，守護結束後一次領。')+'分數比現任守護者高（同分比速度）就能換下他。'+'</p>'+(w.code?'<p>🎁 守護獎勵每 '+(cw?'30 分鐘':'1 小時')+'累積一份，守滿 3 小時加送寶箱。守滿或被換下時才會變成 🎁 守護禮物包，飄在 🏝️ 我的小島天空，一次領完（這裡也能直接領）；有禮物包時「我的小島」按鈕會出現紅點，守滿也會寄信通知你。</p>':''))+'</div>';   /* v339 長段規則收進「看詳細說明」 */
   box.innerHTML=o;gdTick(s,g,box);
 }
 /* v313 「神獸守護」按鈕浮在上方，捲到守護區就收起來 */
@@ -5247,7 +5248,7 @@ function twPaint(){
   var head='<h4>🏯 五行塔</h4>',TWRULE='<p class="mi-note">有 <b>3 種神獸</b>就能挑戰，共 <b>100 層</b>、越高越難。每天出戰前<b>選 3 隻神獸</b>組隊<b>輪流上陣</b>（今天出戰後就不能換，明天 0 點可以重選）：每回合選題目難度 🟢 簡單 1、🟡 普通 2、🔴 困難 3——答對打對手幾滴，答錯上陣的神獸扣幾顆 ❤️ 心（血量）（剋對手少扣 1、被剋多扣 1），心用完自動換下一隻。神獸等級越高心（血量）越多（Lv1 3 顆～Lv10 8 顆，覺醒再 +2），所以培養越多強神獸越能爬高。五行相剋：💧水剋🔥火、🔥火剋⚙️金、⚙️金剋🌿木、🌿木剋⛰️土、⛰️土剋💧水。<b>不能回心</b>：還活著的神獸帶著剩下的心（血量）繼續打下一層；3 隻都倒下，今天就不能再挑戰，<b>每天台灣時間 0 點</b>全隊的心（血量）回滿，從原本的層數繼續爬。每 5 層一隻大魔王。<b>71 層起有戰鬥變化</b>：連續答對 3 題放 🔥 大招多打 2 點（答錯歸零）；每 10 層帶 3 個 🎒 錦囊各用一次（刪掉兩個錯的、多 5 秒、擋一次傷害）；第 75、80、85、90、95、100 層魔王各有專屬招式。<b>層數不會歸零</b>：今天、明天、下週都從目前的層數接著往上爬，一路爬到第 100 層登頂。每週排行榜比的是<b>本週往上爬了幾層</b>。</p>';
   /* v215 挑戰按鈕、選神獸放上面；規則與獎勵收在最下面的「📖 看詳細說明」 */
   var TWPRIZE='<p class="mi-note">🎁 每層 🪙 2＋（層數÷5），31 層起每層 🪙 8；整層都選 🔴 困難過關 🪙 加倍；魔王送 🍑 ×2、15% ✨ 結界砂；第 10 層 🧩 碎片、第 20 層 💎2、第 100 層 🎁 守護寶箱（💎 +1）＋🍑 ×3；第 30／50／80／90／100 層拿 🏅 技能認證，每張另送一份隨機資源（金幣、物資、神獸果、碎片、結界砂、💎、🔮 五行寶石，等級越高越多；之前已經爬過的，下次挑戰時補發）。</p>';
-  var info=moreBox('tw-rule','💡 3 種神獸就能挑戰・每天選 3 隻輪流上陣・答對打對手、答錯扣心・層數不歸零，一路爬到 100 層',TWRULE+TWPRIZE);
+  var info=moreBox('tw-rule','',TWRULE+TWPRIZE);
   if(!w.code){bx.innerHTML=head+'<p class="tw-st">🎮 借你 3 隻體驗神獸，免登島就能試打第 1 層！答 CAD 題目打倒守衛。</p><div class="tw-b"><button class="btn btn-primary" type="button" data-twguest>🎮 免登島試打第 1 層</button><button class="btn btn-ghost" type="button" data-twlogin>⚓ 登島後挑戰</button></div><p class="mi-note">試打沒有獎勵，也不上排行榜。</p><div id="twRk">'+twRankHtml()+'</div>'+info;twcPaint();return}
   if(!d){bx.innerHTML=head+'<p class="mi-note">載入中…</p><div id="twRk">'+twRankHtml()+'</div>'+info;twcPaint();return}   /* v195 小島資料還沒回來也先顯示排行榜 */
   var rk='<div id="twRk">'+twRankHtml()+'</div>',T=d.tw||{},B=T.b,R=(d.rules&&d.rules.tw)||{},tm=T.team||{ord:[],n:0},FL=(d.rules&&d.rules.twFloors)||100,o='';
@@ -6386,6 +6387,8 @@ function hwSheet(t,body,btns,back){
   document.body.appendChild(o);o.querySelector('.hw-r button').focus({preventScroll:true});
 }
 function howOpen(){hwSheet('資源島怎麼玩',howHtml(),'<button class="hot" type="button" data-hw="introGo">⚓ 船長登島</button><button type="button" data-hw="introGuest">🧭 訪客試玩</button>',$('introHow'))}
+/* v339 試煉島、五行神殿島、指令百科島：最上面那列的小字島名換成「怎麼玩」，跟分享、收藏同一列 */
+function hwTop(k){$('pStep').innerHTML='<button class="act" type="button" data-how="'+k+'">📖 怎麼玩</button>'}
 function hwSeen(k){var o={};try{o=JSON.parse(localStorage.getItem('aikb-hw1')||'{}')||{}}catch(e){}if(k){o[k]=1;try{localStorage.setItem('aikb-hw1',JSON.stringify(o))}catch(e){}}return o}
 function hwOpen(k,back){if(!HW[k])return;hwSeen(k);hwSheet(HW[k][0],howLi(HW[k][1]),'<button class="hot" type="button" data-x>開始玩</button>',back)}
 /* 第一次進島自動跳出一次；正在看教學、有別的視窗、從通知進來時先不跳，下次再說 */
