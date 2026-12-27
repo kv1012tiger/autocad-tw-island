@@ -484,8 +484,8 @@ function twMk_(o, tw, lvIn) {   // v227 只做出一題（不放上場）：b.q 
 }
 /* v239 訪客試打第 1 層：一次給三種難度各 TW_GN 題，對戰在前台算；沒有獎勵、不上榜、不留任何紀錄。出題範圍跟 twMk_ 相同 */
 var TW_GN = 12, TW_GLV = 3;
-function twGuest_() {
-  var QB = qbank_(), g = twGuard_(twWeek_(), 1), P = { 1: [], 2: [], 3: [] }, out = {}, t = Date.now();
+function twGuest_(fl) {   // v341 訪客可打第 1～10 層
+  var QB = qbank_(), g = twGuard_(twWeek_(), Math.max(1, Math.min(10, Math.floor(num_(fl)) || 1))), P = { 1: [], 2: [], 3: [] }, out = {}, t = Date.now();
   Object.keys(QB).forEach(function (bk) { if (TW_NOQ[bk]) return; (QB[bk] || []).forEach(function (qq, ix) { if (qq && qq.o && (qq.n || bk === 'practice')) P[Math.max(1, Math.min(3, num_(qq.d) || 2))].push({ b: bk, i: ix, q: qq }); }); });
   for (var lv = 1; lv <= 3; lv++) {
     var L = P[lv], cs = []; if (!L.length) return { ok: false, err: 'noqbank' };
@@ -1655,7 +1655,7 @@ function handle_(q) {
   var a = String(q.a || '');
   if (a === 'top') return top_(q);
   if (a === 'twtop') return twTop_(q);
-  if (a === 'twgt') return twGuest_();   // v239 訪客試打五行塔第 1 層：只出題（不用登島、不寫試算表）
+  if (a === 'twgt') return twGuest_(q.fl);   // v239 訪客試打五行塔（v341 第 1～10 層）：只出題（不用登島、不寫試算表）
   if (a === 'twcv') return twcVerify_(q);   // v191 查驗技能認證編號：只讀   // v149 五行塔週榜：只讀
   if (a === 'cmst') return q.open ? cmOpen_() : cmState_(q);   // v307 CAD 闖關島
   if (a === 'cmach') return cmFriend_(q);
