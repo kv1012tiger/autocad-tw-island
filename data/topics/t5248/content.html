@@ -1,0 +1,28 @@
+<p>原文：<a href="https://www.autocad-tw.com/t5248-topic" target="_blank" rel="noopener">AutoCAD 顧問論壇 t5248</a></p>
+<p>請問一下再一版面上有許多不同大小的圓形.(大約1-200個圓)</p>
+<p>此同時要把每個圓縮小約2mm.然而在座標上則不能變動.</p>
+<p>不知道該如何修改?最好有步驟!!</p>
+<p>AutoCAD是標準作業平台，所以並沒有你想要的功能，此時只能依靠AutoLISP才能滿足你的需求。</p>
+<p>以下提出2個方法，分為一般及進階操作，有問題請再提~</p>
+<img src="images/01.jpg" alt="AutoCAD自動將圓放大/縮小!" loading="lazy">
+<p>一般方法：</p>
+<p>當沒有LISP程式，你只能選擇過濾圓半徑逐一修改此方法。</p>
+<p>a.使用快速選取:「工具」功能表：「快速選取」...根據過濾(圓半徑=10)準則來建立選集</p>
+<img src="images/02.jpg" alt="AutoCAD自動將圓放大/縮小!" loading="lazy">
+<p>過濾選取到半徑10的圓*</p>
+<img src="images/03.jpg" alt="AutoCAD自動將圓放大/縮小!" loading="lazy">
+<p>b.使用性質:「工具」功能表：「性質」....變更圓半徑即可。</p>
+<img src="images/04.jpg" alt="AutoCAD自動將圓放大/縮小!" loading="lazy">
+<p>PS:搭配圖層會更有效率。</p>
+<p>進階方法：</p>
+<p>使用LISP程式，快速又有效率。</p>
+<p>a.輸入 CIRRAD 指令，選取物件後輸入縮小的距離即可。</p>
+<pre class="code" style="white-space:pre-wrap">指令: CIRRAD
+請指定型式 [放大半徑(A)/縮小半徑(B)]: B
+輸入縮小距離: 2
+選取物件: 指定對角點: 7 找到</pre>
+<img src="images/05.gif" alt="AutoCAD自動將圓放大/縮小!" loading="lazy">
+<p>下載 放大/縮小圓半徑程式：</p>
+<p>📌 這段要回覆才看得到，<a href="https://www.autocad-tw.com/t5248-topic" target="_blank" rel="noopener">請看論壇原文</a>。</p>
+<p>📌 這段要回覆才看得到，<a href="https://www.autocad-tw.com/t5248-topic" target="_blank" rel="noopener">請看論壇原文</a>。</p>
+<p>📎 附件<a href="https://www.autocad-tw.com/t5248-topic" target="_blank" rel="noopener">請到論壇原文下載</a>。</p>

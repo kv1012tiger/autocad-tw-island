@@ -1,0 +1,36 @@
+<p>原文：<a href="https://www.autocad-tw.com/t104-topic" target="_blank" rel="noopener">AutoCAD 顧問論壇 t104</a></p>
+<p>這個需求有很多方法可達成，可運用AutoCAD本身提供的指令，不過需要一點技巧運用，而使用AutoLISP程式是最快的方法。</p>
+<p>提供以下方法供大家參考，適用於 AutoCAD 2000 以上版本，有問題請再提～</p>
+<p>方法一: LIST指令</p>
+<p>利用 LIST指令 顯示選取物件的資料庫資訊，需要在加入下列語法。</p>
+<p>(SSGET "X" '((0 . "CIRCLE")))</p>
+<p>操作步驟如下:</p>
+<p>指令: LIST .....{Enter}</p>
+<p>選取物件: (SSGET "X" '((0 . "CIRCLE"))) .....{Enter}</p>
+<p>5 找到</p>
+<p>選取物件: .....{Enter}</p>
+<p>CIRCLE 圖層:「0」</p>
+<p>空間: 模型空間</p>
+<p>處理碼 = 7f5</p>
+<p>中心點 , X= 297.8348 Y= 64.4391 Z= 0.0000</p>
+<p>半徑 9.0000</p>
+<p>圓周 56.5487</p>
+<p>面積 254.4690</p>
+<p>CIRCLE 圖層:「0」</p>
+<p>空間: 模型空間</p>
+<p>處理碼 = 7f4</p>
+<p>中心點 , X= 280.2779 Y= 63.8542 Z= 0.0000</p>
+<p>半徑 8.0000</p>
+<p>圓周 50.2655</p>
+<p>面積 201.0619</p>
+<p>方法二: QSELECT 指令 + QDIM 指令</p>
+<p>QSELECT 指令 根據過濾準則來建立選集 → 過濾圓選集</p>
+<p>QDIM 指令 快速建立標註 → 半徑(R)</p>
+<p>動態操作步驟如下:</p>
+<img src="images/01.gif" alt="AutoCAD 過濾物件功能" loading="lazy">
+<p>方法三: AutoLISP程式</p>
+<p>自定程式指令 AutoQDIM 自動化圓半徑標註</p>
+<p>動態操作步驟如下:</p>
+<img src="images/02.gif" alt="AutoCAD 過濾物件功能" loading="lazy">
+<p>**下載 自動化圓半徑標註程式</p>
+<p>📌 這段要回覆才看得到，<a href="https://www.autocad-tw.com/t104-topic" target="_blank" rel="noopener">請看論壇原文</a>。</p>

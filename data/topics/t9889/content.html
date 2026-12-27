@@ -1,0 +1,22 @@
+<p>原文：<a href="https://www.autocad-tw.com/t9889-topic" target="_blank" rel="noopener">AutoCAD 顧問論壇 t9889</a></p>
+<img src="images/01.png" alt="AutoCAD 自訂多重掃掠 SweepM" loading="lazy">
+<p>自AutoCAD 2007版本加入 SWEEP掃掠 功能後，在3D建模上幫助真的很大~</p>
+<p>但是比較遺憾的是不支援多重選取，所以當路徑越多就得一條一條的選取!</p>
+<p>因為工作上3D建模時需要多重選取，所以寫了簡單的程式滿足工作需求，在此也和各位分享!</p>
+<p>▼SweepM程式下載▼</p>
+<p>📌 這段要回覆才看得到，<a href="https://www.autocad-tw.com/t9889-topic" target="_blank" rel="noopener">請看論壇原文</a>。</p>
+<p>SweepM - 2014以下版本</p>
+<p>SweepM - 2015以上版本</p>
+<h3>👇程式掛入方式</h3>
+<p><a href="../../advanced/t111/">[教學]載入LISP應用程式 APPLOAD指令</a></p>
+<p>另外，也補充影片的相關操作，有問題請直接提出來討論~</p>
+<p>關於操作步驟有二種方法，請依照你的需求來使用!</p>
+<p>▲方法1:</p>
+<p>輸入SWEEPM指令 &gt;&gt; 選擇掃略的物件(可以是聚合線、圓、面域) &gt;&gt; 選擇掃略路徑(多重選取) &gt;&gt; 按ENTER結束選取 &gt;&gt; 完成</p>
+<p>▲方法2:(適用2011以上版本)</p>
+<p>先碰選任一條路徑 &gt;&gt; 按滑鼠右鍵 &gt;&gt; 選取類似物件 &gt;&gt; 輸入SWEEPM指令 &gt;&gt; 選擇掃略的物件 &gt;&gt; 接著輸入P(前次選集) &gt;&gt; 按ENTER結束選取 &gt;&gt; 完成</p>
+<p>選取類似物件 SelectSimilar指令</p>
+<div class="video-frame"><iframe src="https://www.youtube.com/embed/oQlcqMolNoo" title="AutoCAD 自訂多重掃掠 SweepM" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+<p>補充：關於擠出物件方向性，通常我都是使用圓管建模，這部份就沒有影響~</p>
+<p>若是使用其他斷面(如H型鋼)，可能就要先測好是不是要的結果，最後再一次性多重掃略~</p>
+<div class="video-frame"><iframe src="https://www.youtube.com/embed/EaH7v3hToa0" title="AutoCAD 自訂多重掃掠 SweepM - H型鋼" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>

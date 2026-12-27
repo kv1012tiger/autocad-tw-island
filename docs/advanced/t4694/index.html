@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>自動圖塊(H型鋼)，POLAR函數運用 | 論壇資源島</title>
+<meta name="theme-color" content="#053049">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🏝️%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://kv1012tiger.github.io/autocad-tw-island/advanced/t4694/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="論壇資源島">
+<meta property="og:title" content="自動圖塊(H型鋼)，POLAR函數運用｜論壇資源島">
+<meta property="og:description" content="這是多年前學LISP時，第一堂課學到的第一個「函數」POLAR，也是當初第一支程式，程式碼很單純…">
+<meta property="og:url" content="https://kv1012tiger.github.io/autocad-tw-island/advanced/t4694/">
+<meta property="og:image" content="https://kv1012tiger.github.io/autocad-tw-island/assets/og-sea.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="brand" href="../../index.html"><span>🏝️</span>論壇資源島</a>
+    <div class="top-r"><a class="back-pill" href="../../index.html#isle-advanced">← 回進階討論島</a><button class="fs-btn" id="fsBtn" type="button" aria-label="全螢幕"></button></div>
+  </header>
+  <section class="t-hero" style="--c:#a5b8ff;--g1:#b3c4f0;--g2:#3b4a98">
+    <div class="res-band" aria-hidden="true"><span class="rs w b0" style="--t:9s;--d:-0.0s"><i><b>🐅</b></i></span><span class="rs w b1" style="--t:12s;--d:-2.3s"><i><b>🐆</b></i></span><span class="rs f b2" style="--t:15s;--d:-4.6s"><i><b>🦜</b></i></span></div>
+    <span class="topic-badge">💻 進階討論島・程式分享區</span>
+    <h1 class="topic-title">💻 自動圖塊(H型鋼)，POLAR函數運用</h1>
+    <p class="topic-tagline">這是多年前學LISP時，第一堂課學到的第一個「函數」POLAR，也是當初第一支程式，程式碼很單純…</p>
+    <p class="t-meta">✍ Tiger&amp;蘋果爸 · 2009-11-18</p>
+    <div class="topic-acts"><button class="topic-act" id="tShare" type="button" aria-label="複製這篇文章的連結">🔗 分享連結</button><button class="topic-act" id="tFav" type="button" aria-pressed="false">☆ 收藏</button></div>
+    <div class="tag-row">
+
+    </div>
+  </section>
+  <article class="card content">
+<p>原文：<a href="https://www.autocad-tw.com/t4694-topic" target="_blank" rel="noopener">AutoCAD 顧問論壇 t4694</a></p>
+<p>這是多年前學LISP時，第一堂課學到的第一個「函數」POLAR，也是當初第一支程式，程式碼很單純簡單，在這裡與大家分享研討。</p>
+<p>POLAR 可以用的地方很廣，如建立表格、畫門、畫窗等等，有興趣的朋友歡迎一起討論喔～</p>
+<pre class="code" style="white-space:pre-wrap">(defun C:RHSTEEL ()
+  (SETVAR "CMDECHO" 0)
+  (SETQ OLDOSMODE (GETVAR "OSMODE"))
+  (SETQ OLDLAYEAR (GETVAR "CLAYER"))
+  (SETQ BN (GETSTRING "\n輸入圖塊名稱:"));;;GETSTRING請輸入字串
+  (setq P1 (getpoint "\n指定圖塊插入點:")
+ H (GETREAL "\n輸入鋼梁深度(H):")
+ W (GETREAL "\n輸入鋼梁寬度(W):")
+ t1 (GETREAL "\n輸入腹板厚度(t1):")
+ t2 (GETREAL "\n輸入翼板厚度(t2):")
+  )
+  (setq P2 (polar P1 0 W)
+ P3 (POLAR p2 (* pi 0.5) t2)
+ P4 (POLAR p3 pi (- (* W 0.5)(* t1 0.5)))
+ P5 (POLAR p4 (* pi 0.5) (- (* H 1)(* t2 2)))
+ P6 (POLAR p5 0 (- (* W 0.5)(* t1 0.5)))
+        P7 (POLAR p6 (* pi 0.5) t2)
+ P8 (POLAR p7 PI W)
+ P9 (POLAR p8 (* pi 1.5) t2)
+ P10 (POLAR p9 0 (- (* W 0.5)(* t1 0.5)))
+        P11 (POLAR p10 (* pi 1.5) (- (* H 1)(* t2 2)))
+ P12 (POLAR p11 pi (- (* W 0.5)(* t1 0.5)))
+        A1 (POLAR P11 PI t1)
+        A2 (POLAR P11 (* PI 0.5) t2)
+        A3 (POLAR P10 PI t1)
+        A4 (POLAR P10 (* PI 1.5) t2)
+        A5 (POLAR P4 0 t1)
+        A6 (POLAR P4 (* PI 0.5) t2)
+        A7 (POLAR P5 0 t1)
+        A8 (POLAR P5 (* PI 1.5) t2)
+   )
+  (SETVAR "OSMODE" 0)
+  (command "LAYER" "M" "0" "" "Pline" P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11 P12 "c")
+  (SETVAR "CLAYER" OLDLAYEAR)
+  (command "ZOOM" P1 P7)
+  (command "FILLET" "R" "13" "FILLET" A1 A2 "FILLET" A3 A4 "FILLET" A5 A6 "FILLET" A7 A8 "FILLET" "R" "0")
+  (command "ZOOM" "P")
+  (COMMAND "-BLOCK" BN (INTERS P1 P7 P2 P8) "L" "")
+  (COMMAND "-INSERT" BN P1 "" "")
+  (SETVAR "OSMODE" OLDOSMODE)
+  (SETVAR "CLAYER" OLDLAYEAR)
+  (PRIN1)
+) </pre>
+<h3>👇使用ChatGPT加上中文註解</h3>
+<pre class="code" style="white-space:pre-wrap">(defun C:RHSTEEL ()
+  (SETVAR "CMDECHO" 0) ; 關閉命令提示
+  (SETQ OLDOSMODE (GETVAR "OSMODE")) ; 儲存舊的 OSMODE 設定
+  (SETQ OLDLAYEAR (GETVAR "CLAYER")) ; 儲存舊的圖層設定
+  (SETQ BN (GETSTRING "\n輸入圖塊名稱:")) ; 使用GETSTRING請求輸入字串
+  
+  ; 使用GETREAL請求輸入數值
+  (setq P1 (getpoint "\n指定圖塊插入點:")
+        H (GETREAL "\n輸入鋼梁深度(H):")
+        W (GETREAL "\n輸入鋼梁寬度(W):")
+        t1 (GETREAL "\n輸入腹板厚度(t1):")
+        t2 (GETREAL "\n輸入翼板厚度(t2):")
+  )
+  
+  ; 計算其他點的位置
+  (setq P2 (polar P1 0 W)
+        P3 (POLAR p2 (* pi 0.5) t2)
+        P4 (POLAR p3 pi (- (* W 0.5)(* t1 0.5)))
+        P5 (POLAR p4 (* pi 0.5) (- (* H 1)(* t2 2)))
+        P6 (POLAR p5 0 (- (* W 0.5)(* t1 0.5)))
+        P7 (POLAR p6 (* pi 0.5) t2)
+        P8 (POLAR p7 PI W)
+        P9 (POLAR p8 (* pi 1.5) t2)
+        P10 (POLAR p9 0 (- (* W 0.5)(* t1 0.5)))
+        P11 (POLAR p10 (* pi 1.5) (- (* H 1)(* t2 2)))
+        P12 (POLAR p11 pi (- (* W 0.5)(* t1 0.5)))
+        A1 (POLAR P11 PI t1)
+        A2 (POLAR P11 (* PI 0.5) t2)
+        A3 (POLAR P10 PI t1)
+        A4 (POLAR P10 (* PI 1.5) t2)
+        A5 (POLAR P4 0 t1)
+        A6 (POLAR P4 (* PI 0.5) t2)
+        A7 (POLAR P5 0 t1)
+        A8 (POLAR P5 (* PI 1.5) t2)
+  )
+  
+  (SETVAR "OSMODE" 0) ; 設定 OSMODE 為 0，關閉物件捕捉模式
+  
+  ; 創建多段線圖形，表示鋼梁的形狀
+  (command "LAYER" "M" "0" "" "Pline" P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11 P12 "c")
+  
+  ; 還原舊的圖層設定
+  (SETVAR "CLAYER" OLDLAYEAR)
+  
+  ; 進行圖形縮放
+  (command "ZOOM" P1 P7)
+  
+  ; 使用圓角命令連接線段
+  (command "FILLET" "R" "13" "FILLET" A1 A2 "FILLET" A3 A4 "FILLET" A5 A6 "FILLET" A7 A8 "FILLET" "R" "0")
+  
+  ; 再次進行圖形縮放
+  (command "ZOOM" "P")
+  
+  ; 創建圖塊並插入
+  (COMMAND "-BLOCK" BN (INTERS P1 P7 P2 P8) "L" "")
+  (COMMAND "-INSERT" BN P1 "" "")
+  
+  ; 還原原始的 OSMODE 和圖層設定
+  (SETVAR "OSMODE" OLDOSMODE)
+  (SETVAR "CLAYER" OLDLAYEAR)
+  
+  (PRIN1)
+)</pre>
+<p>📌 這段要回覆才看得到，<a href="https://www.autocad-tw.com/t4694-topic" target="_blank" rel="noopener">請看論壇原文</a>。</p>
+<p>註：下載使用時，可以先建立自己需要的圖層，然後再使用該LISP來建立鋼梁圖塊!!</p>
+<img src="images/01.png" alt="自動圖塊(H型鋼)，POLAR函數運用" loading="lazy">
+<p>▼延伸閱讀文章：</p>
+<p><a href="https://www.autocad-tw.com/t5070-topic" target="_blank" rel="noopener">[分享]一個學習lisp的地方</a></p>
+<p><a href="https://www.autocad-tw.com/t6619-topic" target="_blank" rel="noopener">[討論]執行完繪圖指令後將物件放置預設的圖層</a></p>
+<p><a href="https://www.autocad-tw.com/t14487-topic" target="_blank" rel="noopener">[討論]繪圖前儲存變數值於繪圖完成後復原的副程式</a></p>
+<p><a href="https://www.autocad-tw.com/t9104-topic" target="_blank" rel="noopener">[分享]不想開一張新圖.就載入一堆的lisp程式.</a></p>
+
+  </article>
+  <nav class="topic-nav">
+    <a class="btn-ghost" href="../t5248/index.html">← AutoCAD自動將圓放大/縮小!</a>
+    <a class="btn-ghost" href="../t4623/index.html">討論區發表須知! →</a>
+  </nav>
+  <footer class="site-footer">
+    整理自 AutoCAD顧問論壇 · <a href="https://www.autocad-tw.com/t4694-topic" target="_blank" rel="noopener">論壇原文 ↗</a>
+    <div class="license">© 蘋果爸／AutoCAD顧問論壇｜歡迎參考學習，禁止商業用途｜<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hant" target="_blank" rel="noopener license">CC BY-NC-ND 4.0 ↗</a></div>
+  </footer>
+</div>
+<script>
+(function () {
+  if (window.parent === window) return;
+  document.documentElement.classList.add("in-reader");
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest(".topic-nav a");
+    if (!a) return;
+    e.preventDefault();
+    if (a.getAttribute("href").indexOf("index.html") === 0 || a.getAttribute("href").indexOf("../../index.html") === 0) {
+      window.parent.postMessage("close-reader", location.origin);
+    } else {
+      location.replace(a.href);
+    }
+  });
+})();
+</script>
+<script src="../../assets/js/coins.js?v=54cd07d1"></script>
+<script>if(window.COINS&&window.top===window){COINS.start({ask:false});COINS.read(location.pathname)}</script>
+<script src="../../assets/js/fullscreen.js?v=698a99d5"></script>
+<script src="../../assets/js/lightbox.js?v=91070f28"></script>
+<script src="../../assets/js/topic-actions.js?v=a5d36a54"></script>
+</body>
+</html>
