@@ -4370,7 +4370,7 @@ function betXtra(bet,wait){var t=wait||0,one=function(f){setTimeout(f,t+1600);t+
   if(bet.xshard){xshToast(bet.xshard,t+1600);t+=2600}return t}
 function betStatus(k){var owner=COINS.get().code;COINS.api(k==='slot'?{a:'betstatus',sv:3}:{a:'betstatus'}).then(function(j){if(COINS.get().code===owner&&j&&j.ok&&j.betstats){if(Array.isArray(j.nx))sqTake(j);else BET.slot.left=Math.max(0,j.betstats.slot-sqList().length);BET.rps.left=j.betstats.rps;BET.rps.rs=j.betstats.rs||0;if(V.t===k)betDraw(k)}}).catch(function(){if(V.t===k)toast('⚠️ 暫時無法讀取今日次數')})}
 /* 畫面在 iframe（assets/bet/slot.html、rps.html）裡：拉霸機台、海盜船長猜拳。輸贏與派彩仍由伺服器決定，iframe 透過 window.AIKB_BET 呼叫這裡 */
-var BET_V='2026122701',GACHA_V='2026122701',TRIAL_V='2026122702';
+var BET_V='2026122703',GACHA_V='2026122701',TRIAL_V='2026122702';
 /* 扭蛋島：頁面在 assets/bet/gacha.html（iframe），結果由後台 gacha 決定；網路斷掉時同一個 id 重送，不會重複扣 */
 var GA={owner:null,left:null,bonus:0,log:[],pend:null,err:false};
 function gaKey(){return 'aikb-gacha-pend-'+(COINS.get().code||'')}
@@ -4421,7 +4421,7 @@ function renderGacha(){
   if(code)gaLoad();
 }
 /* v172 暗棋島：頁面在 assets/bet/banqi.html（iframe），規則與電腦照 AutoCAD 暗棋 v2.3.1；開局發牌、扣押注、結算都由後台決定 */
-var BANQI_V='2026122701',BQS={left:null,owner:null,next:null};
+var BANQI_V='2026122703',BQS={left:null,owner:null,next:null};
 function bqSyncF(){var f=$('bqF');try{if(f&&f.contentWindow&&f.contentWindow.bqSync)f.contentWindow.bqSync()}catch(e){}}
 function bqErr(j){var e=j&&j.err;return e==='bqdone'?'今天「'+(['','','','高手','大師','宗師'][j.lv]||'')+'」已經押金幣下過了，選其他等級，或選「練習」':e==='bqmax'?'今天 3 局押金幣（高手、大師、宗師各 1 局）都下完了，選「練習」還可以繼續玩':e==='bqorder'?'押金幣要依序下：今天下一局是'+(['','','','高手','大師','宗師'][j.need]||''):e==='nocoin'?'金幣不夠押這個難度':e==='bqgone'?'這局已經被新開的局取代':COINS.errText(j)}
 function bqLoad(){var code=COINS.get().code;if(!code)return;COINS.api({a:'bq',op:'st'}).then(function(j){if(COINS.get().code!==code)return;if(j&&j.ok&&j.bq){BQS.left=j.bq.left;BQS.next=j.bq.next;BQS.done=j.bq.done||null}bqSyncF()}).catch(function(){})}

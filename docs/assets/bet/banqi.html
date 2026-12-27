@@ -63,7 +63,7 @@ body.full #side{display:flex;flex-direction:column;justify-content:center;gap:cl
   <div id="stage"><div id="cvw"><canvas id="scr" width="828" height="472" aria-label="暗棋棋盤"></canvas></div><div id="side"></div></div>
   <div id="menu"></div>
 </div>
-<script src="egg.js?v=2026122701"></script>
+<script src="drop.js?v=2026122703"></script>
 <script id="bqcore">
 /* 暗棋規則與電腦對手：照 AutoCAD 暗棋 v2.3.1（Brain.cs、Master.cs）逐段轉成 JavaScript。
    盤面是 32 格整數：0 空格、1～7 紅方、9～15 黑方（低 3 位元是階級）、16 暗棋。
@@ -1044,11 +1044,11 @@ function settle() {
     s.sending = false;
     if (!j || !j.ok) { G.result = (j && j.msg) || '結算沒送出，按「重新結算」'; ui(); return; }
     var r = j.bq || {}, back = STAKE[s.lv] || 0;
-    G.prizes = null;
+    var dp = r.drop && window.DROP ? DROP(r.drop, { box: document.querySelector('canvas'), tone: Audio.Tone }) : null;   // v350 掉隨機資源，跟拉霸一樣
+    G.prizes = dp ? [dp] : null;
     G.result = r.bad ? '這局沒有通過檢查，押注不退' : r.gone ? '這局已經被新開的局取代' :
       r.win === 1 ? '扭蛋島抽獎次數 +' + (r.draws || DRAWS[s.lv]) + ' 次' : r.win === 2 ? '和局，退回押注 ' + back + ' 枚金幣' : '輸了，押注 ' + back + ' 枚金幣不退';
     s.pend = null; s.done = true; clearSave(); ui();
-    if (r.drop && window.EGG) setTimeout(function () { EGG(r.drop, { tone: Audio.Tone, done: function (e, t) { if (G.stake === s) { G.prizes = [{ e: e, t: t }]; ui(); } } }); }, 900);   // v343 掉一顆扭蛋
   });
 }
 /* 打開時接著下上次沒下完的局（押了物資的才會存） */
@@ -1257,7 +1257,7 @@ function Banner(big, small, rgb, prizes) {
   RR(x + 3.5, y + 3.5, w - 7, h - 7, 9); cx.lineWidth = 0.8; cx.strokeStyle = 'rgba(126,216,232,.6)'; cx.stroke();
   Txt(big, W / 2, y + 21, 21, hex(rgb), { w: 900 });
   Txt(small, W / 2, y + 44, 10.5, '#f4f8f8');
-  for (var i = 0; i < n; i++) Txt('掉落 ' + prizes[i].t, W / 2, y + 60 + i * 15, 11, '#ffe08a', { w: 900 });
+  for (var i = 0; i < n; i++) Txt(prizes[i].e + ' ' + prizes[i].t, W / 2, y + 60 + i * 15, 11, '#ffe08a', { w: 900 });
 }
 function DrawTitle() {
   /* 標題兩個大棋子，會輪流翻面 */
