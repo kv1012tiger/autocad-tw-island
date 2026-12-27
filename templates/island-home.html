@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>論壇資源島｜蘋果爸的 AutoCAD 教學大島群</title>
-<meta name="description" content="蘋果爸的 AutoCAD 教學大島群：12 座論壇教學島、9 座 AI 問答島，還有蘋果爸小島與AI課程城堡，邊玩邊學。">
+<meta name="description" content="蘋果爸的 AutoCAD 教學大島群：12 座論壇教學島、AI 課程島，還有蘋果爸小島，邊玩邊學。">
 <meta property="og:title" content="論壇資源島｜蘋果爸的 AutoCAD 教學大島群">
 <meta property="og:description" content="點一座島開始探險，讀 AutoCAD 教學文章、翻開問答卡拿金幣，採集物資、養神獸、挑戰指令百科能力試煉。">
 <meta property="og:type" content="website">
@@ -1890,6 +1890,9 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 @keyframes sailGo{to{left:calc(100% - 10px)}}
 .sail h3{margin:0 0 4px;font-size:21px}.sail p{margin:0;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.sail-boat{animation:none;left:40%}}
+/* v344 AI 課程島：問答分組 */
+.ai-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.ai-tabs .chip{font-size:16px;min-height:44px}
+.ai-g{margin:0 0 26px;padding-top:6px;scroll-margin-top:8px}.ai-g h4{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 6px;font-size:22px;border-left:5px solid var(--c);padding-left:10px}.ai-g h4 small{flex-basis:100%;font-size:16px;font-weight:600;color:var(--muted)}.ai-gd{margin:0 0 10px;font-size:16px;line-height:1.6}
 /* 蘋果爸小島：毛孩散步草地 */
 .pet-walk{position:relative;height:250px;margin:4px 0 12px;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#9ade72,#64b843);border:2px solid rgba(255,255,255,.3)}
 .pet-walk::before,.pet-walk::after{content:"";position:absolute;left:4%;right:4%;height:14px;border-radius:7px;background:#efdca2;opacity:.85}
@@ -1966,10 +1969,10 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
   <div class="wrap">
     <span class="eyebrow">Forum Resource Islands</span>
     <h1><span class="grad-fire">論壇</span> <span class="grad">資源島</span></h1>
-    <p class="lead">蘋果爸的 AutoCAD 教學大島群。開船到論壇島，走進島上的主題小屋讀文章；到問答島翻開 3 張問答卡就拿到 1 枚金幣，金幣可以下載教學資源、在各座島上玩遊戲！</p>
-    <p class="howto"><b>🪙 怎麼拿金幣？</b> ① 點一座問答島　② 翻開 3 張問答卡　③ 拿到 1 枚金幣。<br>金幣可以用來<b>下載教學資源</b>（每次 2 枚；專屬 B、贊助 A 資源島不扣）、到商店島買東西、玩扭蛋和小遊戲。</p>
+    <p class="lead">蘋果爸的 AutoCAD 教學大島群。開船到論壇島，走進島上的主題小屋讀文章；到 AI 課程島翻開 3 張問答卡就拿到 1 枚金幣，金幣可以下載教學資源、在各座島上玩遊戲！</p>
+    <p class="howto"><b>🪙 怎麼拿金幣？</b> ① 到 AI 課程島，選一間問答小屋　② 翻開 3 張問答卡　③ 拿到 1 枚金幣。<br>金幣可以用來<b>下載教學資源</b>（每次 2 枚；專屬 B、贊助 A 資源島不扣）、到商店島買東西、玩扭蛋和小遊戲。</p>
     <div class="quest-log"><button class="qbtn hot" type="button" id="giftBtn" hidden>🎁 提示詞禮物包</button></div><!-- v136 不再顯示（保留元素給舊程式用） -->
-    <div class="stats"><span><b id="stF">12</b>座論壇島</span><span><b id="stI">9</b>座問答島</span><span><b id="stQ">0</b>則學員提問</span><span><b>6</b>隻毛孩陪你逛</span></div>
+    <div class="stats"><span><b id="stF">12</b>座論壇島</span><span><b id="stQ">0</b>則學員提問</span><span><b>6</b>隻毛孩陪你逛</span></div>
   </div>
 </section>
 <section class="list-sec" id="isles">
@@ -1980,7 +1983,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
     <div class="isle-list" id="spList"></div>
     <div class="sec-h sec-h2"><span class="eyebrow">Forum Islands</span><h2>📖 論壇教學島</h2><p>蘋果爸在論壇寫的 AutoCAD 教學文章。上島走進小屋讀文章，👑 是六座主島。</p></div>
     <div class="isle-list" id="forumList"></div>
-    <div class="sec-h sec-h2"><span class="eyebrow">Q&amp;A Islands</span><h2>💬 AI 問答島</h2><p>AI 實體課學員的提問，蘋果爸親自回答。翻開問答卡拿金幣，拿到金幣的島會亮起 🪙。</p></div>
+    <div class="sec-h sec-h2"><span class="eyebrow">AI Q&amp;A</span><h2>💬 AI 問答</h2><p>AI 實體課學員的提問，蘋果爸親自回答。都在 AI 課程島的小屋裡，翻開問答卡拿金幣。</p></div>
     <div class="isle-list" id="isleList"></div>
     <button class="reset" type="button" id="resetBtn">↺ 清除進度，重新探險</button>
   </div>
@@ -2114,7 +2117,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
       <details class="help-more"><summary>更多細節</summary><ul>
         <li>指令遊戲：150 分 1 枚、500 分 2 枚、1000 分 3 枚</li>
         <li>在島上每待 5 分鐘送 1 枚，每天最多 3 枚</li>
-        <li>問答島翻開 3 張問答卡拿 1 枚，每座島一次</li>
+        <li>AI 課程島：每一組翻開 3 張問答卡拿 1 枚</li>
         <li>連續登島每滿 7 天送 💎3；在線寶箱每天 6 個，有機會開出 💎</li>
         <li>造價、價格、採集時間，各島畫面上都有寫</li>
       </ul></details>
@@ -2139,6 +2142,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 
 <script src="assets/js/beasts.js"></script>
 <script src="assets/js/pets.js"></script>
+<script src="assets/js/family.js?v=2026122701"></script>
 <script src="assets/js/coins.js"></script>
 <script src="assets/bet/bgm.js?v=2026121602"></script>
 <script>
@@ -2208,7 +2212,7 @@ var ISLES=[
  {e:'🧹',name:'清圖整理島',sub:'清圖・圖層・圖塊・專業圖說',c:'#34d399',g:['#3f8f6a','#1a4433'],dc:['⚓','💰','🦀'],units:['05','A1','A2'],guide:'清圖、統一圖層、整理圖塊：先把你的規劃告訴 AI，再請它處理。',rows:[54,16,62,72,7,65,60,83,81]},
  {e:'⚙️',name:'自動化工坊島',sub:'重複工作交給程式',c:'#ff6b6b',g:['#8f4a3a','#45201a'],dc:['🧭','💎','🪙'],units:['A3','01'],guide:'重複的畫圖流程，可以請 AI 寫 LISP 程式一次搞定。',rows:[8,29,22,28]},
  {e:'🤖',name:'AI 助理島',sub:'文書・簡報・Agent・智庫',c:'#60a5fa',g:['#3f6a9a','#1a2f4a'],dc:['🐚','🌊','💰'],units:['01'],guide:'餵資料給 AI 當你的智庫，培養一位專屬的 AI 助理。',rows:[20,31,77,86,71,59]},
- {e:'🧭',name:'新手領航島',sub:'不知從何開始？從這裡出發',c:'#fbbf24',g:['#6fa05a','#2e4f22'],dc:['🦉','💎','🌴'],units:['01'],guide:'不知道 AI 能做到什麼程度？人在海外？答案都在這座島。',rows:[5,9,56,85,25,15,57,35]}
+ {e:'🧭',name:'新手領航島',sub:'不知從何開始？從這裡出發',c:'#fbbf24',g:['#6fa05a','#2e4f22'],dc:['🦉','💎','🌴'],units:['01'],guide:'不知道 AI 能做到什麼程度？人在海外？答案都在這裡。',rows:[5,9,56,85,25,15,57,35]}
 ];
 /* 論壇教學島：由 tools/build.py 依 data/ 產生 */
 var FORUM=/*__FORUM__*/[];
@@ -2363,7 +2367,27 @@ LINK_SPOTS.forEach(function(L,k){L.k='link';L.n=k});
 })();
 SP.push({k:'banqi',e:'♟️',name:'暗棋島',sub:'海島暗棋・贏扭蛋次數',c:'#f59e0b',g:['#fcd34d','#92400e'],dc:['🀄','♟️','✨']});   /* v172 暗棋島：AutoCAD 暗棋 v2.3.1 的網頁版，放在最後一格，其他島位置不變 */
 SP.push({k:'cad',e:'🗺️',name:'CAD 闖關島',sub:'座標・畫圖・找碴・打魔王',c:'#22d3ee',g:['#a5f3fc','#0e7490'],st:{land:'#7ed66a',deep:'#3f8f3c',tree:'#1f6b34',leaf:'#b8f08a',n:5,glow:'#ffd84a'},dc:['⭐','💙','🎁']});   /* v307 CAD 闖關島：加在最後，其他島的位置不變 */
-SP.forEach(function(s,i){s.si=i});
+/* v344 AI 課程島：課程城堡、報名碼頭、9 座問答島合成一座，分成 6 間小屋。問答卡、金幣（ST.f／ST.c 的編號）都照舊 */
+var AIS={k:'forum',id:'ai',n:-1,e:'🤖',name:'AI 課程島',sub:'AI 實體課程・報名・學員問答',forum:'AI 課程島',c:'#7bdff2',g:['#8fd4ff','#2a6fb8'],dc:['🤖','🏰','🧭'],res:[['🤖','w'],['🐕','w'],['🦜','f']],topics:[],total:0,subs:[],
+  guide:'先到主屋看課程內容，再到旁邊的小屋看學員提問。翻開問答卡，每一組都能拿到金幣。',huts:[
+  {name:'課程介紹',sub:'9 個單元・課程內容',e:'🏰',main:true,ai:'castle',topics:[],cnt:'9 個單元'},
+  {name:'課程報名',sub:'場次・費用・報名方式',e:'⛵',ai:'dock',topics:[],cnt:'場次與費用'},
+  {name:'畫圖與照片',sub:'AI 幫你畫圖・手稿和照片轉 DWG',e:'🪄',ai:[0,1],topics:[]},
+  {name:'3D 與設計',sub:'3D 建模・室內設計・互動網頁',e:'🧊',ai:[3,4],topics:[]},
+  {name:'清圖算量工坊',sub:'清圖整理・數量計算・自動化',e:'🧹',ai:[5,2,6],topics:[]},
+  {name:'AI 助理與新手',sub:'AI 助理・不知從何開始',e:'🧭',ai:[7,8],topics:[]}]};
+AIS.subs=AIS.huts.slice(1);
+AIS.huts.forEach(function(h){if(typeof h.ai!=='string')h.cnt=h.ai.reduce(function(a,n){return a+ISLES[n].rows.length},0)+' 則問答'});
+/* 舊網址、舊按鈕（castle、dock、qa-N）對應到哪一間小屋 */
+function aiHut(t,i){if(t==='castle')return 0;if(t==='dock')return 1;for(var k=2;k<6;k++)if(AIS.huts[k].ai.indexOf(i)>=0)return k;return 0}
+function aiOld(h){var m=/^(?:(castle|dock)|qa-(\d+))$/.exec(h);return m&&(m[1]||ISLES[+m[2]])?{k:aiHut(m[1]||'isle',+m[2]),n:m[2]!=null?+m[2]:-1}:null}
+var AI_OLD=['castle','dock'].concat(ISLES.map(function(x,i){return 'qa-'+i}));
+/* 地圖：新島放在原本最靠中間的那一格，其他空出來的格子由最外圍的島補進來，其餘的島不移動 */
+(function(){
+  var gone=function(x){return x.k==='isle'||x.k==='castle'||x.k==='dock'},a=SP.findIndex(gone);SP[a]=AIS;
+  for(var i=0;i<SP.length;i++){while(SP.length&&gone(SP[SP.length-1]))SP.pop();if(i<SP.length&&gone(SP[i]))SP[i]=SP.pop()}
+})();
+SP.forEach(function(s,i){s.si=i});ISLES.forEach(function(s){s.si=AIS.si});
 function pad(n){return (n<10?'0':'')+n}
 var ISLE_OF={};ISLES.forEach(function(s,i){s.rows.forEach(function(r){ISLE_OF[r]=i})});
 var UIDX={};UNITS.forEach(function(u,i){UIDX[u.id]=i});
@@ -2734,7 +2758,7 @@ var QST={cmdwiki:'🏆',trial:'🐲',temple:'⛩️',cad:'🗺️'};   /* v315 �
 SP.forEach(function(s,i){
   var b=document.createElement('button');b.type='button';
   var isl=s.k==='isle',frm=s.k==='forum',num=isl||frm;
-  var cnt=isl?'💬 AI 問答・'+s.rows.length+' 則':frm?'📖 '+s.total+' 篇教學・'+(s.subs.length+1)+' 間小屋':s.k==='search'?'🔍 搜尋文章・🃏 抽塔羅牌':s.sub;
+  var cnt=s===AIS?'🏰 課程・💬 '+TOTAL+' 則問答・6 間小屋':isl?'💬 AI 問答・'+s.rows.length+' 則':frm?'📖 '+s.total+' 篇教學・'+(s.subs.length+1)+' 間小屋':s.k==='search'?'🔍 搜尋文章・🃏 抽塔羅牌':s.sub;
   s.base=frm?220+9*Math.min(s.subs.length+1,10):isl?205:s.k==='home'?255:s.k==='search'?285:s.k==='res'?170:s.k==='msg'?215:s.k==='game'?225:s.k==='mine'?230:s.k==='pets'?320:s.k==='shop'||s.k==='link'||s.k==='trial'||s.k==='temple'||s.k==='cad'||s.k==='cmdwiki'?340:235;   /* v90 指令百科島跟神獸試煉島一樣大；v116 指令百科島再大 25%、金色光環；v141 改回跟神獸試煉島一樣大（光環保留） */
   if(s.major)s.base=Math.round(s.base*1.4);
   if(s.member){var ref=FORUM.find(function(x){return x.id==='courses'});s.base=ref?Math.round((220+9*Math.min(ref.subs.length+1,10))*1.4):320;}
@@ -3026,7 +3050,7 @@ function rectBlob(x0,y0,x1,y1,seed,step){
   P.push(P[0]);return crPath(P)+'Z';
 }
 /* v300 討論島 2.5D：島有厚度、岩壁、沙灘、立體樹；電腦版橫排、手機版直排。全部用程式畫，不用圖片、不加動畫 */
-var ISO25={beginner:'a',cad2d:'b',cad3d:'c',advanced:'d',memberb:'a',sponsora:'e',quiz:'b',f44:'d',videos:'a',courses:'d',realtime:'e',announce:'f',career:'c',plugins:'c'};
+var ISO25={ai:'c',beginner:'a',cad2d:'b',cad3d:'c',advanced:'d',memberb:'a',sponsora:'e',quiz:'b',f44:'d',videos:'a',courses:'d',realtime:'e',announce:'f',career:'c',plugins:'c'};
 var ISO_T={a:['#2f8f3c','#5cbf4c','#a9e36a'],b:['#1d6b3a','#2f9a4c','#7bd06a'],c:['#0f7d78','#22aa98','#8ff0d0'],d:['#254a7a','#3f78a6','#9fd0e6']};
 function isoRing(cx,cy,rx,ry,sd,step){
   var D=[],n=360,i,p=rx<ry||rx<240?5.6:4.2,q=2/p,a1=rnd(sd,1)*6.28,a2=rnd(sd,2)*6.28,L=0,P=[];
@@ -3204,8 +3228,8 @@ function paintScene(G){
     return '<span class="rs '+kind+'" style="top:'+yy+'px;--w:'+Math.round((G.w||w)*1.05)+'px;--t:'+(15+k*3)+'s;--d:-'+(k*2.7).toFixed(1)+'s"><i><b>'+r[0]+'</b></i></span>';
   }).join('');
   var huts=H.map(function(u,k){
-    var c=u.topics.length?u.topics.length+' 篇文章':'🚧 整理中';
-    return '<button class="hut'+(u.main?' main':'')+(u.topics.length?'':' empty')+'" type="button" data-k="'+k+'" style="left:'+P[k].x+'px;top:'+P[k].y+'px;--hw:'+(P[k].hw||G.hw)+'px"><span class="hut-art">'+cottage(k,u.main,!!G.dw)+'<span class="hut-ic" style="top:'+(u.main?'56%':'63%')+'">'+u.e+'</span></span><span class="hut-n">'+esc(u.name)+'</span><span class="hut-c">'+c+'</span></button>';
+    var c=u.ai?u.cnt:u.topics.length?u.topics.length+' 篇文章':'🚧 整理中';
+    return '<button class="hut'+(u.main?' main':'')+(u.topics.length||u.ai?'':' empty')+'" type="button" data-k="'+k+'" style="left:'+P[k].x+'px;top:'+P[k].y+'px;--hw:'+(P[k].hw||G.hw)+'px"><span class="hut-art">'+cottage(k,u.main,!!G.dw)+'<span class="hut-ic" style="top:'+(u.main?'56%':'63%')+'">'+u.e+'</span></span><span class="hut-n">'+esc(u.name)+'</span><span class="hut-c">'+c+'</span></button>';
   }).join('');
   land.style.height=h+'px';
   land.innerHTML=G.svg+rs+huts+(G.dw?'<div class="sc-dock" style="left:'+(dx-G.dw/2)+'px;top:'+G.dy+'px;width:'+G.dw+'px">'+DOCK_SVG+'</div>':'')+'<div class="scene-ship" style="left:'+(G.dw?dx+G.dw/2+8:dx+30)+'px;top:'+(G.dw?h-100:h-150)+'px">'+boat.querySelector('svg').outerHTML+'</div>';
@@ -3213,7 +3237,7 @@ function paintScene(G){
 function showScene(s){
   closeLog();if(panel.classList.contains('open'))closePanel();
   SCN=s;s.huts=s.huts||hutsOf(s);
-  $('sceneName').textContent=s.name;$('sceneSub').textContent=(s.subs.length+1)+' 間小屋・'+s.total+' 篇文章';
+  $('sceneName').textContent=s.name;$('sceneSub').textContent=s===AIS?'6 間小屋・課程報名・'+TOTAL+' 則問答':(s.subs.length+1)+' 間小屋・'+s.total+' 篇文章';
   scene.style.setProperty('--c',s.c);document.documentElement.style.setProperty('--sc',s.c);
   favBtn($('sceneFav'),s);sceneHud(true);
   scene.hidden=false;drawScene();scene.scrollTop=0;placeBoat(s.si,true);
@@ -3232,7 +3256,8 @@ function sceneHud(on){
 function route(){
   if(leaving||Date.now()<NAV.mute)return;   /* v159 返回鍵已經把畫面處理好，不要再照網址開一次 */
   var h=location.hash.replace(/^#/,''),m=h.match(/^isle-([^/]+)(?:\/(\d+))?$/),t=null;
-  if(m){var id=decodeURIComponent(m[1]);FORUM.forEach(function(f){if(f.id===id)t=f})}
+  var old=aiOld(h);if(old){history.replaceState(history.state,'','#isle-ai/'+old.k);if(SCN!==AIS)showScene(AIS);openPanel('hut',old.k);aiJump(old.n);return}
+  if(m){var id=decodeURIComponent(m[1]);if(id==='ai')t=AIS;FORUM.forEach(function(f){if(f.id===id)t=f})}
   if(t){if(SCN!==t)showScene(t);if(m[2]!=null&&+m[2]<SCN.huts.length)openPanel('hut',+m[2]);return}
   hideScene();
   if((m=h.match(/^qa-(\d+)$/))&&ISLES[+m[1]]){openPanel('isle',+m[1]);placeBoat(ISLES[+m[1]].si,true)}
@@ -3259,6 +3284,7 @@ function shareHash(hash,title){
 }
 var FAV={};try{(JSON.parse(localStorage.getItem('aikb-fav'))||[]).forEach(function(k){FAV[k]=1})}catch(e){}
 function isFav(s){return !!FAV[spotHash(s)]}
+if(AI_OLD.some(function(k){return FAV[k]})){AI_OLD.forEach(function(k){delete FAV[k]});FAV['isle-ai']=1;try{localStorage.setItem('aikb-fav',JSON.stringify(Object.keys(FAV)))}catch(e){}}   /* v344 以前收藏的城堡、碼頭、問答島 → AI 課程島 */
 function favBtn(b,s){var on=isFav(s);b.classList.toggle('on',on);b.innerHTML=(on?'⭐':'☆')+'<span class="tx">'+(on?' 已收藏':' 收藏')+'</span>'}
 function favPaint(){
   SP.forEach(function(s){s.el.classList.toggle('fav',isFav(s))});
@@ -3298,7 +3324,7 @@ readerF.addEventListener('load',function(){try{var t=readerF.contentDocument.tit
 $('readerBack').addEventListener('click',function(){history.back()});
 window.addEventListener('popstate',closeReader);
 window.addEventListener('message',function(e){if(e.origin===location.origin&&e.source===readerF.contentWindow&&e.data==='close-reader'&&!reader.hidden)history.back()});
-function spotIdx(k){for(var i=0;i<SP.length;i++)if(SP[i].k===k)return i;return 0}
+function spotIdx(k){if(k==='castle'||k==='dock')return AIS.si;for(var i=0;i<SP.length;i++)if(SP[i].k===k)return i;return 0}
 
 /* ---------- 進度顯示 ---------- */
 var isleList=$('isleList'),forumList=$('forumList');
@@ -3315,8 +3341,8 @@ FORUM.forEach(function(s,i){
   s.li=b;forumList.appendChild(b);
 });
 /* v80 清單裡的「特別島」：地圖很大，手機不好找，直接列出來 */
-(function(){var box=$('spList');['cad','trial','temple','cmdwiki','gacha','banqi','mine','pets','shop','msg','slot','rps'].forEach(function(k){
-  var s=SP.filter(function(x){return x.k===k})[0];if(!s)return;
+(function(){var box=$('spList');['cad','trial','temple','cmdwiki','ai','gacha','banqi','mine','pets','shop','msg','slot','rps'].forEach(function(k){
+  var s=k==='ai'?AIS:SP.filter(function(x){return x.k===k})[0];if(!s)return;
   var b=document.createElement('button');b.type='button';b.className='card il';b.style.setProperty('--c',s.c);
   b.innerHTML='<span class="e">'+s.e+'</span><span><b>'+esc(s.name)+'</b><small>'+esc(s.sub)+'</small></span><span class="st">⛵ 前往</span>';
   b.addEventListener('click',function(){closeLog();visit(s.si)});
@@ -3337,15 +3363,15 @@ function favListPaint(){
 function refresh(){
   var CW=COINS.get(),n=CW.bal;var gf=CW.earned>=5;$('candyN').textContent=n;$('giftBtn').hidden=true;   /* v136 提示詞禮物包拿掉 */
   var nextSet=false;
+  AIS.el.classList.toggle('done',candyCount()===ISLES.length);AIS.el.classList.toggle('next',candyCount()<ISLES.length);
   ISLES.forEach(function(s,i){
-    var done=!!ST.c[i];s.el.classList.toggle('done',done);
-    var nx=!done&&!nextSet;if(nx)nextSet=true;s.el.classList.toggle('next',nx);
+    var done=!!ST.c[i];
     s.li.classList.toggle('done',done);s.li.querySelector('.st').textContent=done?'🪙 已拿到':'翻開 '+flippedIn(i)+'/'+need(i);
   });
-  if(!gbAnn&&!gbGd)$('guideTxt').textContent=candyCount()===ISLES.length?'太厲害了！所有問答島的金幣都拿到了 🎉 金幣可以下載教學資源、玩小島遊戲！':n?'你有 '+n+' 枚金幣 🪙，爬文、翻問答卡還能再賺，下載資源每次 2 枚。':'嗨！我是蘋果爸。點下面的 ⛵ 展開選單，或直接點一座島出發吧 👇';
+  if(!gbAnn&&!gbGd)$('guideTxt').textContent=candyCount()===ISLES.length?'太厲害了！所有問答的金幣都拿到了 🎉 金幣可以下載教學資源、玩小島遊戲！':n?'你有 '+n+' 枚金幣 🪙，爬文、翻問答卡還能再賺，下載資源每次 2 枚。':'嗨！我是蘋果爸。點下面的 ⛵ 展開選單，或直接點一座島出發吧 👇';
   tdPaint();dropPaint();resPaint();
 }
-$('stQ').textContent=TOTAL;$('stI').textContent=ISLES.length;$('stF').textContent=FORUM.length;
+$('stQ').textContent=TOTAL;$('stF').textContent=FORUM.length;
 
 /* ---------- 面板 ---------- */
 var panel=$('panel'),backdrop=$('backdrop'),pBody=$('pBody'),pFoot=$('pFoot'),pPrev=$('pPrev'),pNext=$('pNext'),pDots=$('pDots');
@@ -3360,7 +3386,7 @@ function qaHTML(r,tag){
 }
 function progHTML(n){
   var f=Math.min(flippedIn(n),need(n)),ok=!!ST.c[n];
-  return '<div class="prog'+(ok?' ok':'')+'" id="prog">'+(ok?'🪙 已拿到這座島的金幣！翻開其他卡片也很有收穫':'翻開 <b>'+f+'</b> / '+need(n)+' 張問答卡，拿這座島的金幣 🪙')+
+  return '<div class="prog'+(ok?' ok':'')+'" id="prog">'+(ok?'🪙 已拿到這一組的金幣！翻開其他卡片也很有收穫':'翻開 <b>'+f+'</b> / '+need(n)+' 張問答卡，拿這一組的金幣 🪙')+
     '<div class="bar"><i style="width:'+(ok?100:f/need(n)*100)+'%"></i></div></div>';
 }
 function renderIsle(n){
@@ -3391,7 +3417,20 @@ function pagedList(boxId,key,items,card){
   box.innerHTML=pg+'<div class="t-list">'+items.slice((p-1)*PER,p*PER).map(card).join('')+'</div>'+pg;
   PGFN[key]=function(){pagedList(boxId,key,items,card);var bx=$(boxId);if(bx)bx.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})};
 }
+/* v344 AI 課程島的小屋：課程、報名沿用原本的頁面；問答一間小屋放 2～3 組 */
+function aiJump(n){if(n<0)return;var b=$('aig-'+n);if(b)setTimeout(function(){b.scrollIntoView({block:'start',behavior:'auto'})},60)}
+function renderAiHut(k){
+  var s=AIS,h=s.huts[k],n=s.huts.length;
+  if(h.ai==='castle')renderCastle();else if(h.ai==='dock')renderDock();
+  else pBody.innerHTML='<div class="ph" style="--c:'+s.c+'"><span class="ph-e">'+h.e+'</span><div><div class="p-kicker">'+esc(s.name)+'・小屋 '+(k+1)+' / '+n+'</div><h3 id="pTitle">'+esc(h.name)+'</h3><p>'+esc(h.sub)+'</p></div></div>'+
+    '<div class="ai-tabs">'+h.ai.map(function(q){var i=ISLES[q];return '<button class="chip" type="button" data-aig="'+q+'">'+i.e+' '+esc(i.name.replace(/島$/,''))+' '+i.rows.length+' 則</button>'}).join('')+'</div>'+
+    h.ai.map(function(q){var i=ISLES[q];return '<section class="ai-g" id="aig-'+q+'" style="--c:'+i.c+'"><h4><span>'+i.e+'</span>'+esc(i.name.replace(/島$/,''))+'<small>'+esc(i.sub)+'</small></h4><p class="ai-gd">🧭 '+esc(i.guide)+'</p>'+progHTML(q)+'<div class="qa-list">'+i.rows.map(function(r){return qaHTML(r)}).join('')+'</div>'+
+      '<div class="rel"><b>🏰 課程裡的相關單元</b><div class="chips">'+i.units.map(function(id){var u=UNITS[UIDX[id]];return '<button class="chip" type="button" data-unit="'+id+'">'+u.e+' '+(u.moon?'附錄 ':'')+esc(u.id)+' '+esc(u.short)+'</button>'}).join('')+'</div></div></section>'}).join('');
+  $('pTitle').textContent=h.name;$('pStep').textContent='🤖 AI 課程島';pFoot.hidden=false;pDots.hidden=true;
+  pPrev.textContent=k>0?'← '+s.huts[k-1].name:'← 回島上';pNext.textContent=k<n-1?s.huts[k+1].name+' →':'回島上 →';
+}
 function renderHut(k){
+  if(SCN===AIS){renderAiHut(k);return}
   var s=SCN,h=s.huts[k],t=h.topics,n=s.huts.length;
   pBody.innerHTML='<div class="ph" style="--c:'+s.c+'"><span class="ph-e">'+h.e+'</span><div><div class="p-kicker">'+esc(s.name)+'・小屋 '+(k+1)+' / '+n+'</div><h3 id="pTitle">'+esc(h.name)+'</h3><p>'+esc(h.sub)+'</p></div></div>'+
     (h.main?'<div class="gd"><span class="ge">🧭</span><div><b>島嶼導覽</b><p>'+esc(s.guide)+'</p></div></div><div class="res-row"><b>島上居民</b><span>'+s.res.map(function(r){return r[0]}).join(' ')+'</span></div>':'')+
@@ -3424,13 +3463,14 @@ function renderHut(k){
 }
 function curSi(){return ISLES[V.i].si}
 function openSi(si,dir){var s=SP[si];if(s.k==='forum'){closePanel();placeBoat(si);location.hash='isle-'+encodeURIComponent(s.id);return}openPanel(s.k,s.k==='isle'||s.k==='res'?s.n:0,dir);placeBoat(si)}
+function famNight(){return document.documentElement.classList.contains('night')}
 function renderHome(){
   pBody.innerHTML='<div class="home-top"><div class="big-orbit"><div class="tav" role="img" aria-label="蘋果爸"></div>'+ringHTML(true)+'</div>'+
     '<div class="pet-say"><span class="bubble" id="petSay">點點看我身邊的毛孩 🐾</span></div></div>'+
     '<div class="ph" style="--c:#ffd166"><div><div class="p-kicker">CAPTAIN・講師介紹</div><h3 id="pTitle">我是<span class="grad-fire">蘋果爸</span></h3></div></div>'+
     '<p class="bio">AutoCAD 實務 30 年以上，長期經營 AutoCAD 顧問論壇。把繪圖經驗與 AI 協作流程，帶到實體課一起練習。</p>'+
     '<p class="bio">我喜歡知識分享、騎腳踏車、球類活動(籃球/撞球)、健行及爬山，家裡有三喵咪&amp;三狗勾(六畜興旺)😁</p>'+
-    '<div class="p-sec" style="--pc:#ffd166"><h4>家裡的三貓三狗</h4><div class="pet-walk">'+PETS.map(function(p,k){var tp=[22,126,60,164,94,186][k],t=15;   /* 同樣的速度、錯開起點：草地上不會全部擠在同一邊 */return '<button class="pw" type="button" data-pet="'+k+'" aria-label="'+p.n+'" style="top:'+tp+'px;--t:'+t+'s;--d:-'+([0,7.5,2.5,10,5,12.5][k]).toFixed(1)+'s"><span class="pwf">'+PPL.pet(p)+'</span><em>'+p.n+'</em></button>'}).join('')+'</div><div class="pets">'+PETS.map(function(p,k){return '<button class="pc" type="button" data-pet="'+k+'">'+petSVG(p)+'<b>'+p.n+'</b><small>'+p.k+'</small></button>'}).join('')+'</div></div>'+
+    '<div class="p-sec" style="--pc:#ffd166"><h4>家裡的三貓三狗</h4><div id="famBox"></div><p class="fam-n">'+(famNight()?'🌙 牠們睡著了，點一下叫醒':'👆 點一下，牠們會跟你打招呼')+'</p><div class="pets">'+PETS.map(function(p,k){return '<button class="pc" type="button" data-pet="'+k+'">'+petSVG(p)+'<b>'+p.n+'</b><small>'+p.k+'</small></button>'}).join('')+'</div></div>'+
     '<div class="p-sec"><h4>找到蘋果爸</h4><div class="links">'+
       '<a class="lk" href="https://www.youtube.com/user/kv1012tiger" target="_blank" rel="noopener"><i>🍄</i><span><b>蘋果爸愛分享頻道</b><small>免費教學影片看到飽</small></span></a>'+
       '<a class="lk" href="http://www.autocad-tw.com/" target="_blank" rel="noopener"><i>🚀</i><span><b>AutoCAD 顧問基地</b><small>問題、範例、程式都在這</small></span></a>'+
@@ -3440,6 +3480,7 @@ function renderHome(){
       '<a class="lk" href="https://autocad-tw.my1shop.com/" target="_blank" rel="noopener"><i>🛍️</i><span><b>蘋果爸教學商城</b><small>AutoCAD 線上顧問・教學產品</small></span></a>'+
     '</div></div>'+
     '<p class="fav-note">© 蘋果爸／AutoCAD顧問論壇｜歡迎參考學習，禁止商業用途｜<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hant" target="_blank" rel="noopener license">CC BY-NC-ND 4.0 ↗</a></p>';
+  FAMILY.mount($('famBox'),PETS,{night:famNight(),onTap:function(k){playSfx(PETS[k].kind)}});
   $('pStep').textContent='🏡 蘋果爸小島';
   footSimple('← 回地圖','🪄 第一座島 →');
 }
@@ -4884,7 +4925,7 @@ function shipRename(k){
   }).catch(function(){toast('⚠️ 網路不穩，改名可能沒有記上，請重新整理確認')});
 }
 /* v84 神獸守護：論壇教學島的守護位子、守護試煉考卷（v137 取消分靈與靈脈試煉） */
-var GD={g:{},t:0,ld:null,known:false},GDN={beginner:'初階入門島',cad2d:'2D 討論島',quiz:'測驗練習島',cad3d:'3D 討論島',f44:'專案報告島',videos:'影片教學島',advanced:'進階討論島',courses:'光碟課程島',realtime:'即時動態島',announce:'最新公告島',career:'職場交流島',plugins:'外掛工具島',memberb:'專屬 B 資源島',sponsora:'贊助 A 資源島',cmdwiki:'指令百科島'},GDS=null,GD_NO={career:1,announce:1,courses:1,memberb:1,plugins:1,sponsora:1,videos:1,realtime:1,f44:1,quiz:1};   /* v152 這 6 座島沒有守護；v88 GDS＝目前顯示守護框的島（論壇島場景或指令百科島面板） */
+var GD={g:{},t:0,ld:null,known:false},GDN={beginner:'初階入門島',cad2d:'2D 討論島',quiz:'測驗練習島',cad3d:'3D 討論島',f44:'專案報告島',videos:'影片教學島',advanced:'進階討論島',courses:'光碟課程島',realtime:'即時動態島',announce:'最新公告島',career:'職場交流島',plugins:'外掛工具島',memberb:'專屬 B 資源島',sponsora:'贊助 A 資源島',cmdwiki:'指令百科島'},GDS=null,GD_NO={ai:1,career:1,announce:1,courses:1,memberb:1,plugins:1,sponsora:1,videos:1,realtime:1,f44:1,quiz:1};   /* v152 這 6 座島沒有守護；v88 GDS＝目前顯示守護框的島（論壇島場景或指令百科島面板） */
 function hms(ms){ms=Math.max(0,ms);var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);return (h?h+' 小時 ':'')+m+' 分'}
 /* v100 記住上次讀到的守護名單：打開島時先顯示，後台的新資料到了再換上 */
 try{var gdc=JSON.parse(localStorage.getItem('aikb-gd')||'null');if(gdc&&gdc.g&&Date.now()-gdc.t<86400000){GD.g=gdc.g;GD.known=true}}catch(e){}
@@ -7641,12 +7682,12 @@ function dropPaint(){
   var w=COINS.get(),mine=(w.dr&&w.dr.k)||[],mx=w.drMax||null;
   Object.keys(DR.map).concat(Object.keys(KEYSP)).forEach(function(k,i,arr){
     if(arr.indexOf(k)!==i)return;
-    var s=KEYSP[k];if(!s||!s.el)return;
+    var s=KEYSP[k];if(s===AIS){var kk=['isle-ai'].concat(AI_OLD).filter(function(q){return DR.map[q]&&mine.indexOf(q)<0&&!DR.pending.has(dropKey(w.code,q))})[0];if(kk)k=kk}if(!s||!s.el)return;
     var t=DR.map[k],show=!!t&&mine.indexOf(k)<0&&!DR.pending.has(dropKey(w.code,k));
     if(show&&w.dr&&mx){if(t==='c'&&w.dr.c+COINS.dropN('c')>=mx.c)show=false;if(t==='d'&&w.dr.g+COINS.dropN('d')>=mx.g)show=false}
     var b=s.el.querySelector('.dbadge');
-    if(!b){if(!show)return;b=document.createElement('span');b.className='dbadge';b.setAttribute('role','button');b.dataset.dk=k;s.el.appendChild(b)}
-    b.hidden=!show;
+    if(!b){if(!show)return;b=document.createElement('span');b.className='dbadge';b.setAttribute('role','button');s.el.appendChild(b)}
+    b.dataset.dk=k;b.hidden=!show;
     if(show){b.classList.toggle('dd',t==='d');b.textContent=t==='d'?'💎':'🪙';b.setAttribute('aria-label',t==='d'?'撿起漂流的鑽石':'撿起漂流的金幣')}
   });
 }
@@ -7956,6 +7997,7 @@ function render(dir){
 }
 function openPanel(t,i,dir){
   var wasBet=panel.classList.contains('open')&&(V.t==='slot'||V.t==='rps'||V.t==='gacha'||V.t==='banqi'||V.t==='cad'),isBet=t==='slot'||t==='rps'||t==='gacha'||t==='banqi'||t==='cad';
+  var aiN=-1;if(t==='castle'||t==='dock'||t==='isle'){aiN=t==='isle'?i||0:-1;i=aiHut(t,i||0);t='hut';if(SCN!==AIS){showScene(AIS);location.hash='isle-ai'}}   /* v344 併進 AI 課程島的小屋 */
   clearTimeout(pbT);pBody.classList.remove('asleep');V={t:t,i:i||0};render(dir);
   if(t==='res')gqzEnter();   /* v131 進物資島提醒＋先拿好下一題 */
   var vk=t==='isle'?['qa-'+V.i,ISLES[V.i].name]:t==='home'?['home','蘋果爸小島']:t==='castle'?['castle','AI課程城堡']:t==='dock'?['dock','報名碼頭']:t==='msg'?['msg','留言碼頭']:t==='game'?(V.i?['game-2','指令跑酷島']:['game','指令快打島']):t==='pets'?['pets','寵物島']:t==='res'?['res-'+RESI[V.i].n,RESI[V.i].name]:t==='link'?['link-'+V.i,LINK_SPOTS[V.i].name]:t==='shop'?['shop','商店島']:t==='search'?['search','占卜島']:null;
@@ -7966,6 +8008,7 @@ function openPanel(t,i,dir){
     world.classList.add('resting');panel.classList.add('open');backdrop.classList.add('open');panel.setAttribute('aria-hidden','false');document.documentElement.classList.add('lock');
     setTimeout(function(){(V.t==='mine'?pPrev:$('pClose')).focus({preventScroll:true})},60);
   }
+  aiJump(aiN);
   if(isBet)bgmStop();else if(wasBet&&SFX_ON)bgmStart();
   musicSync();
   playSfx('tap');
@@ -8039,6 +8082,7 @@ function flip(card){
     playSfx('candy');COINS.earn('qa','拿到「'+ISLES[n].name+'」的金幣','q'+n);
     var cb=$('candyBtn');cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump');
   }
+  var ag=$('aig-'+n);if(ag)ag.querySelector('.prog').outerHTML=progHTML(n);
   if(V.t==='isle'){var pg=$('prog');if(pg)pg.outerHTML=progHTML(V.i);pDots.innerHTML=ISLES.map(function(x,k){return '<i class="'+(k===V.i?'on':'')+(ST.c[k]?' v':'')+'"></i>'}).join('')}
   refresh();
 }
@@ -8047,6 +8091,7 @@ pBody.addEventListener('click',function(e){
   if(t.dataset.pg){var pk=t.dataset.pk;PG[pk]=+t.dataset.pg;if(PGFN[pk])PGFN[pk]();playSfx('tap');return}
   if(t.classList.contains('t-card')){e.preventDefault();openReader(t.getAttribute('href'),t.querySelector('b').textContent);return}
   if(t.classList.contains('qa-flip')){flip(t.closest('.qa'));return}
+  if(t.dataset.aig!=null){$('aig-'+t.dataset.aig).scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});return}
   if(t.dataset.isle!=null){openPanel('isle',+t.dataset.isle);return}
   if(t.dataset.unit){openPanel('castle');var d=pBody.querySelector('[data-u="'+t.dataset.unit+'"]');if(d){d.open=true;setTimeout(function(){d.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})},80)}return}
   if(t.dataset.pet!=null){var p=PETS[+t.dataset.pet],ps=$('petSay');if(ps){ps.textContent=p.n+'：'+p.say;ps.classList.remove('pop');void ps.offsetWidth;ps.classList.add('pop')}playSfx(p.kind);return}
@@ -8259,7 +8304,7 @@ document.addEventListener('visibilitychange',function(){if(!AC)return;if(documen
 var seen=false;try{seen=sessionStorage.getItem('aikb-intro')==='1'}catch(e){}
 var HASH=location.hash.replace(/^#/,''),HASH_SP=-1,hm;
 if((hm=HASH.match(/^isle-([^/]+)/)))SP.forEach(function(s){if(s.k==='forum'&&s.id===decodeURIComponent(hm[1]))HASH_SP=s.si});
-else if((hm=HASH.match(/^qa-(\d+)$/))&&ISLES[+hm[1]])HASH_SP=ISLES[+hm[1]].si;
+else if(aiOld(HASH))HASH_SP=AIS.si;
 else if(HASH==='game-2')HASH_SP=GAME_SPOTS[1].si;
 else if(HASH==='home'||HASH==='castle'||HASH==='search'||HASH==='dock'||HASH==='msg'||HASH==='game'||HASH==='slot'||HASH==='rps'||HASH==='gacha'||HASH==='banqi'||HASH==='trial'||HASH==='temple'||HASH==='cad'||HASH==='cmdwiki'||HASH==='mine'||HASH==='pets'||HASH==='shop')HASH_SP=spotIdx(HASH);
 else if(HASH==='tarot')HASH_SP=spotIdx('search');
