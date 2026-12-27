@@ -26,7 +26,7 @@ body{font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:
 .marquee h1{margin:0;font-size:30px;letter-spacing:4px;line-height:1.1;font-weight:900;
   background:linear-gradient(180deg,#fff7c2,#ffd166 45%,#ff8a2a);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 2px 0 #7a2a00) drop-shadow(0 0 10px rgba(255,170,60,.6))}
-.marquee small{display:block;margin-top:2px;font-size:12px;color:#ffd6f5;letter-spacing:2px}
+.marquee small{display:block;margin-top:2px;font-size:15px;color:#ffd6f5;letter-spacing:2px}
 .bulbs{position:absolute;inset:-7px;pointer-events:none}
 .bulbs i{position:absolute;width:11px;height:11px;margin:-5.5px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 6px #ffcf4a,0 0 12px #ff9f1a;animation:chase 1.2s infinite steps(1)}
 @keyframes chase{0%,49%{opacity:1}50%,100%{opacity:.25;box-shadow:none}}
@@ -51,7 +51,7 @@ body{font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:
 .payline{position:absolute;left:4px;right:4px;top:50%;height:calc(var(--h) + 6px);transform:translateY(-50%);border-radius:12px;border:3px solid rgba(255,209,102,.85);box-shadow:0 0 14px rgba(255,209,102,.6);pointer-events:none;z-index:3}
 .payline::before,.payline::after{content:'';position:absolute;top:50%;margin-top:-9px;border:9px solid transparent}
 .payline::before{left:-14px;border-left-color:#ff4d6d}.payline::after{right:-14px;border-right-color:#ff4d6d}
-.near{position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:5;padding:3px 12px;border-radius:999px;background:#ff4d6d;font-weight:900;font-size:14px;white-space:nowrap;opacity:0;transition:opacity .2s}
+.near{position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:5;padding:3px 12px;border-radius:999px;background:#ff4d6d;font-weight:900;font-size:15px;white-space:nowrap;opacity:0;transition:opacity .2s}
 .near.on{opacity:1;animation:pulse .4s infinite alternate}
 @keyframes pulse{to{transform:translateX(-50%) scale(1.12)}}
 /* 拉桿 */
@@ -67,11 +67,11 @@ body{font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:
 .spin:active{transform:translateY(4px);box-shadow:0 2px 0 #a15c07}
 .spin:disabled{filter:grayscale(.6) brightness(.8);cursor:default}
 .msg{min-height:54px;margin-top:14px;text-align:center;font-size:19px;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.4)}
-.msg small{display:block;font-size:13px;font-weight:600;opacity:.85}
-.pay{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px}
+.msg small{display:block;font-size:15px;font-weight:600;opacity:.85}
+.pay{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:15px}
 .pay div{padding:7px 10px;border-radius:10px;background:rgba(0,0,0,.28)}
 .pay b{color:var(--gold)}
-.note{margin-top:10px;font-size:12px;opacity:.65;text-align:center}
+.note{margin-top:10px;font-size:15px;opacity:.65;text-align:center}
 /* 金幣噴發、JACKPOT */
 .coin{position:fixed;left:0;top:0;font-size:28px;pointer-events:none;z-index:50;will-change:transform}
 .jp{position:fixed;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none;opacity:0}
@@ -108,7 +108,7 @@ body{font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:
   <button class="spin" id="spin" type="button">拉桿！下注 1 枚</button>
   <div class="msg" id="msg">拉下右邊的拉桿，或按上面的按鈕<small>三個一樣 10 枚・兩個一樣 3 枚・💎 換成鑽石・還會掉隨機資源</small></div>
   <div class="pay"><div>🥥🥥🥥・🦜🦜🦜　<b>🪙 10</b></div><div>🏴‍☠️🏴‍☠️🏴‍☠️・💰💰💰　<b>🪙 10</b></div><div>任兩個一樣　<b>🪙 3</b></div><div>💎💎💎　<b>💎 10</b></div><div>💎💎　<b>💎 3</b></div><div>全不同　<b>0</b></div><div>🍑🍑🍑　<b>🍑 ×2</b></div><div>🧩🧩🧩　<b>🧩 ×1</b></div><div>另掉神獸果　<b>🍑 8%</b></div><div>另掉神獸碎片　<b>🧩 10%</b></div></div>
-  <div style="margin-top:6px;font-size:12px;opacity:.75;text-align:center">另掉的神獸果每天最多 3 顆、碎片每天最多 2 片；三個 🍑／🧩 不算上限</div>
+  <div style="margin-top:6px;font-size:15px;opacity:.75;text-align:center">另掉的神獸果每天最多 3 顆、碎片每天最多 2 片；三個 🍑／🧩 不算上限</div>
   
 </div>
 <div class="jp" id="jp"><div class="rays"></div><b>JACKPOT!</b></div>

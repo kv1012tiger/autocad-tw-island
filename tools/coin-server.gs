@@ -108,6 +108,19 @@ function gachaGive_(r, gIsle, src, cost) {
   if (src === 'gacha') { var gxs = xShard_(gIsle, XSH_GACHA); if (gxs) gr.xshard = gxs; }   // v212 扭蛋島碎片機會加倍（暗棋贏的不算）
   return gr;
 }
+/* v343 暗棋、剪刀石頭結束掉的資源（站長 12/27 OK）：不給金幣；原本的碎片機會照舊另外算 */
+var GAME_DROP = [['fruit', 25], ['wood', 20], ['stone', 20], ['iron', 20], ['bfruit', 8], ['sand', 4], ['dia', 3]];
+var GAME_GIVE = { bq: { fruit: [8, 12], mat: [10, 15], bfruit: [2, 3] }, rps: { fruit: [4, 6], mat: [5, 8], bfruit: [1, 1] } };
+var BQ_DROP_LOSE = 0.5, RPS_DROP = { '獲勝': 0.4, '平手': 0.2, '落敗': 0.1 };
+function gameDrop_(o, r, src) {
+  var x = Math.random() * 100, k = 'fruit';
+  for (var i = 0; i < GAME_DROP.length; i++) { if (x < GAME_DROP[i][1]) { k = GAME_DROP[i][0]; break; } x -= GAME_DROP[i][1]; }
+  var g = GAME_GIVE[src], w = g[k] || (k === 'wood' || k === 'stone' || k === 'iron' ? g.mat : [1, 1]), n = rint_(w[0], w[1]);
+  if (k === 'bfruit') { var bt = btOf_(o); bt.fr = num_(bt.fr) + n; }
+  else if (k === 'sand') { var gu = guOf_(o); gu.sand = num_(gu.sand) + n; }
+  else r[BAG_COL[k]] = num_(r[BAG_COL[k]]) + n;
+  return { k: k, n: n };
+}
 function bqDeck_() {
   var d = [], cnt = [0, 5, 2, 2, 2, 2, 2, 1];
   for (var s = 0; s < 2; s++) for (var rk = 1; rk <= 7; rk++) for (var k = 0; k < cnt[rk]; k++) d.push(s * 8 + rk);
@@ -153,8 +166,8 @@ function bqChaseBan_(ch, v, who) {
   });
   return r;
 }
-function bqReplay_(deck, mv, why, ms) {
-  var list = mv ? String(mv).split('.') : [], b = deck.slice(), up = [], first = -1, turn = 0, quiet = 0, winner = -1, ai = 0, i, rh = [[], []], ch = [{ p: -1, x: -1, n: 0 }, { p: -1, x: -1, n: 0 }];
+function bqReplay_(deck, mv, why, ms, st) {   // v343 st：誰先翻（0 玩家、1 電腦，開局猜拳決定）
+  var list = mv ? String(mv).split('.') : [], b = deck.slice(), up = [], first = -1, turn = st === 1 ? 1 : 0, quiet = 0, winner = -1, ai = 0, i, rh = [[], []], ch = [{ p: -1, x: -1, n: 0 }, { p: -1, x: -1, n: 0 }];
   for (i = 0; i < 32; i++) up.push(false);
   if (list.length > 3000) return { win: 0, bad: 1 };
   var view = function () { var v = []; for (var k = 0; k < 32; k++) v.push(b[k] === 0 ? 0 : up[k] ? b[k] : 16); return v; };
@@ -172,7 +185,7 @@ function bqReplay_(deck, mv, why, ms) {
       }
     }
     var took = 0;
-    if (f === t) { if (b[f] === 0 || up[f]) return { win: 0, bad: 1 }; up[f] = true; quiet = 0; if (first < 0) first = b[f] >> 3 & 1; }
+    if (f === t) { if (b[f] === 0 || up[f]) return { win: 0, bad: 1 }; up[f] = true; quiet = 0; if (first < 0) first = turn === 0 ? b[f] >> 3 & 1 : 1 - (b[f] >> 3 & 1); }
     else {
       var sd = first < 0 ? -1 : turn === 0 ? first : 1 - first, v = view();
       if (sd < 0 || v[f] === 0 || v[f] === 16 || (v[f] >> 3 & 1) !== sd || bqFrom_(v, f).indexOf(m) < 0) return { win: 0, bad: 1 };
@@ -1791,6 +1804,7 @@ function handle_(q) {
           r[C.bal]=num_(r[C.bal])-1+paid;r[C.earned]=num_(r[C.earned])+Math.max(0,paid-1);bets[bt]=num_(bets[bt])+1;
           res.bet={kind:bt,roll:roll,paid:paid,result:result,streak:streak};
           var xrp=xShard_(betIsland,result==='獲勝'?XSH_RPS_WIN:XSH_RPS_LOSE);if(xrp)res.bet.xshard=xrp;
+          if(bt==='rps'&&Math.random()<(RPS_DROP[result]||0))res.bet.drop=gameDrop_(betIsland,r,'rps');   // v343
           bets.receipts.push({id:bid,kind:bt,result:res.bet});if(bets.receipts.length>100)bets.receipts=bets.receipts.slice(-100);
         }
       }
@@ -1998,30 +2012,35 @@ function handle_(q) {
       if (bop === 'start') {
         var blv = Math.floor(num_(q.lv)), bid = String(q.id || '');
         if (!(blv >= 3 && blv <= 5) || !/^[A-Za-z0-9_-]{12,80}$/.test(bid)) return { ok: false, err: 'bad', p: me };
-        if (bq.g && bq.g.id === bid) res.bq = { gid: bid, deck: bq.g.deck, lv: bq.g.lv };   // 同一個請求重送：不重複扣
+        if (bq.g && bq.g.id === bid) res.bq = { gid: bid, deck: bq.g.deck, lv: bq.g.lv, f: num_(bq.g.f), cpu: bq.g.cpu, h: bq.g.h };   // 同一個請求重送：不重複扣
         else {
           var bqt = parseInt(bid.split('-').pop(), 36);
           if (!isFinite(bqt) || Math.abs(Date.now() - bqt) > 86400000) return { ok: false, err: 'expired', p: me };
           if (num_(bq.u) >= BQ_DAY) return { ok: false, err: 'bqmax', p: me };
           if (bq.dl[blv]) return { ok: false, err: 'bqdone', lv: blv, p: me };   // v220 順序自由，每個等級每天押 1 局
           if (num_(r[C.bal]) < BQ_STAKE[blv]) return { ok: false, err: 'nocoin', p: me };
+          var bhd = ['rock', 'paper', 'scissors'].indexOf(String(q.h || '')), bcp = bhd < 0 ? -1 : Math.floor(Math.random() * 3);   // v343 先猜拳：贏的先翻；沒送猜拳的舊頁面照舊玩家先
+          if (bhd >= 0 && bcp === bhd) res.bq = { tie: 1, cpu: bcp };   // 平手：不扣押注、不算次數，再猜一次
+          else {
           r[C.bal] = num_(r[C.bal]) - BQ_STAKE[blv];
-          bq.g = { id: bid, lv: blv, deck: bqDeck_(), t: Date.now() }; bq.n = num_(bq.n) + 1; bq.u = num_(bq.u) + 1; bq.dl[blv] = 1;   // 上一局沒結算就開新局：上一局算輸
-          res.bq = { gid: bid, deck: bq.g.deck, lv: blv };
+          bq.g = { id: bid, lv: blv, deck: bqDeck_(), t: Date.now() }; if (bhd >= 0) { bq.g.h = bhd; bq.g.cpu = bcp; bq.g.f = (bhd - bcp + 3) % 3 === 1 ? 0 : 1; } bq.n = num_(bq.n) + 1; bq.u = num_(bq.u) + 1; bq.dl[blv] = 1;   // 上一局沒結算就開新局：上一局算輸
+          res.bq = { gid: bid, deck: bq.g.deck, lv: blv, f: num_(bq.g.f), cpu: bq.g.cpu, h: bq.g.h };
+          }
         }
       } else if (bop === 'end') {
         var bgid = String(q.gid || '');
         if (bq.last && bq.last.id === bgid) res.bq = bq.last.res;   // 已經結算過：回傳同樣的結果
         else if (!bq.g || bq.g.id !== bgid) return { ok: false, err: 'bqgone', p: me };
         else {
-          var bg = bq.g, brp = bqReplay_(bg.deck, String(q.mv || ''), String(q.why || ''), Date.now() - num_(bg.t));
+          var bg = bq.g, brp = bqReplay_(bg.deck, String(q.mv || ''), String(q.why || ''), Date.now() - num_(bg.t), num_(bg.f));
           var bback = brp.win === 2 && !brp.bad ? BQ_STAKE[bg.lv] : 0;   // v179 輸贏不退；v183 和局退回押注
           if (bback) r[C.bal] = num_(r[C.bal]) + bback;
           res.bq = { win: brp.win, back: bback, lv: bg.lv };
           if (brp.win === 1) { bqx.gb = num_(bqx.gb) + BQ_DRAW[bg.lv]; res.bq.draws = BQ_DRAW[bg.lv]; res.bq.gb = bqx.gb; }   // v179 贏了：扭蛋島抽獎次數 +1／+2／+3
           if (brp.bad) res.bq.bad = 1;
           else if (brp.win === 2) { bq.u = Math.max(0, num_(bq.u) - 1); delete bq.dl[bg.lv]; res.bq.redo = 1; }   // v220 和局不算次數、可以再下同一等級，也不掉碎片
-          else { var bxs = xShard_(bqx, brp.win === 1 ? XSH_BQ_WIN : XSH_BQ_LOSE); if (bxs) res.bq.xshard = bxs; }   // v219
+          else { var bxs = xShard_(bqx, brp.win === 1 ? XSH_BQ_WIN : XSH_BQ_LOSE); if (bxs) res.bq.xshard = bxs;   // v219
+            if (brp.win === 1 || (String(q.why || '') === 'end' && Math.random() < BQ_DROP_LOSE)) res.bq.drop = gameDrop_(bqx, r, 'bq'); }   // v343 贏必掉；下完但輸了一半機會；投降、超時、和局、違規不掉
           bq.w = num_(bq.w) + (brp.win === 1 ? 1 : 0);
           bq.last = { id: bgid, res: res.bq }; bq.g = null;
         }

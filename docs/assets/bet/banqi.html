@@ -28,13 +28,13 @@ button.warn{background:#b8321c;border-color:#ffd0b0}
 .row2 button{min-height:56px;font-size:17px}
 .lvs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .lvs button{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px}
-.lvs b{font-size:22px}.lvs small{font-size:12.5px;font-weight:700;opacity:.92}
-button.sm{min-height:46px;font-size:15px}
-.inf{margin:0;font-size:14.5px;line-height:1.6;text-align:center;color:#d8f4fa}.inf b{color:#ffe08a}
+.lvs b{font-size:22px}.lvs small{font-size:14px;line-height:1.3;font-weight:700;opacity:.92}
+button.sm{min-height:46px;font-size:16px}
+.inf{margin:0;font-size:16px;line-height:1.6;text-align:center;color:#d8f4fa}.inf b{color:#ffe08a}
 .fl{margin:0;padding:8px 12px;border-radius:12px;background:#7a2414;color:#ffe0d0;font-weight:800;text-align:center}
 .card{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:16px;background:rgba(0,0,0,.22)}
 .ttl{margin:0;font-size:18px;font-weight:800;text-align:center;color:#ffe08a}
-.res{padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.25);text-align:center;font-size:15px;line-height:1.6}
+.res{padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.25);text-align:center;font-size:16px;line-height:1.6}
 .res b{display:block;font-size:20px;color:#ffe08a}
 .pz{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
 .pz span{padding:4px 10px;border-radius:999px;background:#fff0c8;color:#5a3408;font-weight:800}
@@ -46,10 +46,16 @@ body.full #stage{position:fixed;left:0;top:0;display:flex;align-items:center;jus
 body.full #cvw{width:auto;aspect-ratio:auto;flex:none}
 /* v179 右側按鈕：用滿上下空間、加大、拉開間距，避免誤觸 */
 body.full #side{display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,2.6vh,14px);width:var(--sw,72px);flex:none;height:100%;max-height:100%;padding:clamp(4px,2vh,12px) 0;box-sizing:border-box}
-#side button{flex:1 1 0;min-height:34px;max-height:68px;font-size:13px;padding:3px 2px;line-height:1.15;border-width:2px;border-radius:12px}
-#side button small{display:block;font-size:10px;opacity:.8}
+#side button{flex:1 1 0;min-height:34px;max-height:68px;font-size:14px;padding:3px 2px;line-height:1.15;border-width:2px;border-radius:12px}
+#side button small{display:block;font-size:12px;opacity:.9}
 #side button.go{font-size:14px}
-@media (max-height:340px){#side button{min-height:28px;font-size:11.5px}}
+@media (max-height:340px){#side button{min-height:28px;font-size:13px}}
+.jk{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,3vh,18px);padding:10px;background:rgba(4,34,52,.9)}
+.jk p{margin:0;font-size:24px;font-weight:900;color:#ffe08a}.jk-v{display:flex;align-items:center;gap:26px;text-align:center}.jk-v b{display:block;font-size:58px;line-height:1.1}.jk-v small{font-size:16px;font-weight:700}.jk-v i{font-style:normal;font-weight:900;font-size:20px;color:#ffd166}
+.jk-v b.sh{animation:jkS .34s ease-in-out infinite}@keyframes jkS{50%{transform:translateY(-14px) rotate(-8deg)}}
+.jk-b{display:flex;gap:12px}.jk-b button{width:98px;min-height:78px;font-size:17px;background:#fff3d6;color:#4a2608;border-color:#ffb347}.jk-b button b{display:block;font-size:34px;line-height:1.15}
+.jk-x{position:absolute;right:14px;top:12px;width:48px;height:48px;border-radius:50%;font-size:20px}
+@media (max-height:380px){.jk-v b{font-size:44px}.jk p{font-size:21px}.jk-b button{min-height:66px}.jk-b button b{font-size:28px}}
 </style>
 </head>
 <body>
@@ -57,6 +63,7 @@ body.full #side{display:flex;flex-direction:column;justify-content:center;gap:cl
   <div id="stage"><div id="cvw"><canvas id="scr" width="828" height="472" aria-label="暗棋棋盤"></canvas></div><div id="side"></div></div>
   <div id="menu"></div>
 </div>
+<script src="egg.js?v=2026122701"></script>
 <script id="bqcore">
 /* 暗棋規則與電腦對手：照 AutoCAD 暗棋 v2.3.1（Brain.cs、Master.cs）逐段轉成 JavaScript。
    盤面是 32 格整數：0 空格、1～7 紅方、9～15 黑方（低 3 位元是階級）、16 暗棋。
@@ -524,7 +531,8 @@ function In(b, x, y) { return x >= b[0] && y >= b[1] && x < b[0] + b[2] && y < b
 /* ------------------------------------------------------------ 音效（2 方波＋三角波＋雜訊，樂曲重新編寫） */
 var Audio = (function () {
   var Rate = 44100, ctx = null, sfx = null, songs = null, master = null, musicSrc = null, musicGain = null, song = '', paused = false;
-  var mode = 2; /* 0 音效＋配樂、1 僅音效、2 靜音；每次開始都先靜音 */
+  var mode = 0; /* 0 音效＋配樂、1 僅音效、2 靜音；v343 預設開音樂（點「開始」時響起），改過會記住 */
+  try { var ms = localStorage.getItem('aikb-bq-snd'); if (ms === '1' || ms === '2') mode = +ms; } catch (e) {}
   var voices = {};
   function Hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   function Pulse(sec, hz, duty, env) {
@@ -668,7 +676,7 @@ var Audio = (function () {
   }
   return {
     get Mode() { return mode; },
-    Cycle: function () { mode = (mode + 1) % 3; if (mode !== 2) ensure(); syncMusic(); this.Play('select'); return mode; },
+    Cycle: function () { mode = (mode + 1) % 3; try { localStorage.setItem('aikb-bq-snd', mode); } catch (e) {} if (mode !== 2) ensure(); syncMusic(); this.Play('select'); return mode; },
     Music: function (name) { song = name; paused = false; syncMusic(); },
     Pause: function (on) { paused = on; syncMusic(); },
     Play: function (name) {
@@ -679,6 +687,8 @@ var Audio = (function () {
       var s = ctx.createBufferSource(); s.buffer = sfx[name]; s.connect(g); s.start(); voices[name] = s;
       s.onended = function () { if (voices[name] === s) delete voices[name]; };
     },
+    Unlock: function () { if (mode !== 2) ensure(); },
+    Tone: function (f, d, at) { if (mode === 2 || !ensure()) return; var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + (at || 0); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.02); },
     Off: function () { song = ''; stopMusic(); }
   };
 })();
@@ -768,7 +778,7 @@ function Finish(loser, log, timeout) {
 function ToggleTimed() { if (G.VsAi || G.State === 'Paused') return; G.Timed = !G.Timed; Audio.Play('select'); if (G.State === 'Playing') ResetClock(); }
 function Notice() {
   if (G.hintTime > 0) return G.Hint;
-  if (G.FirstSide < 0) return '請翻開第一顆棋，翻到的顏色就是你的陣營';
+  if (G.FirstSide < 0) return AiTurn() ? '電腦猜拳贏了，由它先翻第一顆…' : '請翻開第一顆棋，翻到的顏色就是你的陣營';
   if (AiTurn()) return '電腦思考中' + '...'.slice(0, (G.Frame / 20 | 0) % 4);
   var who = G.VsAi ? '輪到你' : '輪到' + Name(G.Turn);
   return who + '（' + SideName(SideToMove()) + '）' + (G.Quiet >= BQ.DrawAfter - 10 ? '　再 ' + (BQ.DrawAfter - G.Quiet) + ' 步無翻無吃算和局' : '');
@@ -783,7 +793,7 @@ function Deal(deck) {
     for (var i = deck.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
   }
   G.board = deck.slice(); G.deckAt = deck.slice(); G.up = new Array(CELLS).fill(false);
-  G.FirstSide = G.Winner = -1; G.Turn = G.Quiet = G.Moves = 0; G.Taken = []; G.LastMove = -1; G.Anim = null; G.Log = ''; G.hintTime = 0;
+  G.FirstSide = G.Winner = -1; G.Turn = G.VsAi && G.First === 1 ? 1 : 0; G.Quiet = G.Moves = 0; G.Taken = []; G.LastMove = -1; G.Anim = null; G.Log = ''; G.hintTime = 0;
   G.history = []; G.seen = {}; G.mlog = []; G.chase = BQ.NewChase(); Deselect(); Refresh();
   G.extended = [false, false]; G.Confirming = false; G.forfeit = false; G.aiResign = false; G.timeout = false; G.result = ''; ResetClock();
 }
@@ -796,22 +806,51 @@ function Restart() {
   if (Locked()) { Tell('這局押了金幣，要下完或投降'); Audio.Play('deny'); return; }
   var coin = wager();
   G.away = false; G.result = ''; G.prizes = null; G.drawAsk = 0; G.drawAgreed = false;
-  if (!G.VsAi || !coin) { G.stake = null; Deal(); setFull(true); Begin(); return; }
+  Audio.Unlock(); G.First = 0;
+  if (!G.VsAi) { G.stake = null; Deal(); setFull(true); Begin(); return; }
+  if (!coin) { G.stake = null; Deal(); G.State = 'Dealing'; setFull(true); Janken(function (h, back) { var c = Math.random() * 3 | 0; back(c === h ? { tie: 1, cpu: c } : { cpu: c, f: (h - c + 3) % 3 === 1 ? 0 : 1 }); }, function (r) { G.First = r.f; Deal(); Begin(); }); return; }
   var st = API ? API.state() : null, lv = G.Level;
   if (!st || !st.login) { flash('要先登島才能押金幣，或選「練習」直接玩'); if (API && API.login) API.login(); return; }
   if (st.left != null && st.left <= 0) { flash('今天 ' + DAYMAX + ' 局押金幣（高手、大師、宗師各 1 局）都下完了，選「練習」還可以繼續玩'); return; }
   if (st.done ? st.done.indexOf(lv) >= 0 : (st.next && lv !== st.next)) { var was = lv; if (st.next) { G.Level = lv = st.next; flash('「' + LevelNames[was] + '」今天已經下過了，已幫你換到「' + LevelNames[lv] + '」，再按一次開始'); ui(); } else flash('今天 ' + DAYMAX + ' 局押金幣都下完了，選「練習」還可以繼續玩'); return; }   // v220 順序自由
   if ((st.coins || 0) < STAKE[lv]) { flash('金幣不夠：' + LevelNames[lv] + '要押 ' + STAKE[lv] + ' 枚，你有 ' + (st.coins || 0) + ' 枚'); Audio.Play('deny'); return; }
-  G.busy = true; G.stake = null; Deal(); G.State = 'Dealing'; setFull(true); flash('發牌中…');
+  G.stake = null; Deal(); G.State = 'Dealing'; setFull(true); flash('');
   /* 網路斷掉時下一次用同一個編號再送，後台不會重複扣 */
   var id = G.startId || ('bq' + Math.random().toString(36).slice(2, 10) + '-' + Date.now().toString(36)); G.startId = id;
-  API.start({ lv: lv, id: id }).then(function (j) {
-    G.busy = false;
-    if (!j || !j.ok) { if (!(j && j.net)) G.startId = null; G.State = 'Title'; setFull(false); flash((j && j.msg) || '連線失敗，再按一次開始'); return; }
-    G.startId = null;
-    G.stake = { gid: j.gid, lv: j.lv || lv }; G.Level = G.stake.lv;
-    Deal(j.deck); save(); flash(''); Begin();
-  });
+  Janken(function (h, back) {
+    G.busy = true;
+    API.start({ lv: lv, id: id, h: HAND[h][0] }).then(function (j) {
+      G.busy = false;
+      if (j && j.ok && j.tie) { back(j); return; }
+      if (!j || !j.ok) { if (!(j && j.net)) G.startId = null; back(null); G.State = 'Title'; setFull(false); flash((j && j.msg) || '連線失敗，再按一次開始'); return; }
+      G.startId = null;
+      /* 押注已扣：先存檔，猜拳結果還在播時離開也能接著下 */
+      G.stake = { gid: j.gid, lv: j.lv || lv }; G.Level = G.stake.lv; G.First = j.f === 1 ? 1 : 0; Deal(j.deck); G.State = 'Dealing'; save(); back(j);
+    });
+  }, function () { Deal(G.deckAt); flash(''); Begin(); });
+}
+/* v343 開局先跟電腦猜拳，贏的先翻；平手再猜。ask(我出什麼, 回報結果)：押金幣的局由後台決定電腦出什麼 */
+var HAND = [['rock', '✊', '石頭'], ['paper', '✋', '布'], ['scissors', '✌️', '剪刀']], JK = null;
+function Janken(ask, done) {
+  if (JK) JK.remove();
+  var e = JK = document.createElement('div'), wait = false; e.className = 'jk';
+  e.innerHTML = '<button type="button" class="jk-x" aria-label="取消">✕</button><p class="jk-h">先猜拳，贏的先翻棋</p><div class="jk-v"><div><b>✊</b><small>你</small></div><i>VS</i><div><b>🤖</b><small>電腦</small></div></div><div class="jk-b">' + [2, 0, 1].map(function (k) { return '<button type="button" data-k="' + k + '"><b>' + HAND[k][1] + '</b>' + HAND[k][2] + '</button>'; }).join('') + '</div>';
+  document.body.appendChild(e);
+  var H = e.querySelector('.jk-h'), V = e.querySelectorAll('.jk-v b'), X = e.querySelector('.jk-x');
+  var lock = function (on) { wait = on; e.querySelectorAll('.jk-b button').forEach(function (b) { b.disabled = on; }); X.hidden = on; };
+  X.onclick = function () { if (wait) return; e.remove(); JK = null; G.State = 'Title'; setFull(false); };
+  e.querySelectorAll('.jk-b button').forEach(function (b) { b.onclick = function () {
+    if (wait) return; var k = +b.dataset.k, t0 = Date.now(); lock(true); Audio.Play('select'); V[0].textContent = HAND[k][1]; V[1].textContent = '✊'; V[1].classList.add('sh'); V[0].classList.add('sh'); H.textContent = '剪刀、石頭、布！';
+    ask(k, function (r) {
+      if (!r) { e.remove(); JK = null; return; }
+      setTimeout(function () {
+        V[0].classList.remove('sh'); V[1].classList.remove('sh'); if (r.h != null && HAND[r.h]) V[0].textContent = HAND[r.h][1]; V[1].textContent = HAND[r.cpu] ? HAND[r.cpu][1] : '🤖';
+        if (r.tie) { H.textContent = '平手，再猜一次'; Audio.Play('tick'); lock(false); return; }
+        H.textContent = r.f === 1 ? '電腦贏了，電腦先翻' : '你贏了，你先翻！'; Audio.Play(r.f === 1 ? 'deny' : 'take');
+        setTimeout(function () { e.remove(); JK = null; done(r); }, 1300);
+      }, Math.max(0, 700 - (Date.now() - t0)));
+    });
+  }; });
 }
 function ToggleMode() {
   if (G.State === 'Paused' || Locked()) { if (Locked()) Tell('這局押了金幣，下完才能換模式'); return; }
@@ -901,7 +940,7 @@ function Do(m, quietly) {
   G.hintTime = 0; Deselect(); G.LastMove = m; G.Moves++; G.mlog.push(m); if (!(G.VsAi && G.Turn === 1)) G.Cursor = to;
   if (flip) {
     G.up[f] = true; G.Quiet = 0;
-    if (G.FirstSide < 0) { G.FirstSide = BQ.Side(p); G.Log = who + '翻出 ' + BQ.Glyph(p) + '，執' + SideName(G.FirstSide); }
+    if (G.FirstSide < 0) { G.FirstSide = G.Turn === 0 ? BQ.Side(p) : 1 - BQ.Side(p); G.Log = who + '翻出 ' + BQ.Glyph(p) + '，執' + SideName(BQ.Side(p)); }
     else G.Log = who + '翻出' + SideName(BQ.Side(p)) + ' ' + BQ.Glyph(p);
     if (!quietly) { G.Anim = { Kind: 'Flip', From: f, To: to, Piece: p, Victim: 0, Age: 0 }; Audio.Play('flip'); }
   } else {
@@ -976,6 +1015,7 @@ function Step() {
     if (G.clock === 0 && !AiTurn()) { Finish(G.Turn, Name(G.Turn) + '超時，判負', true); return; }
   }
   if (!AiTurn()) return;
+  if (G.FirstSide < 0) { if (++G.thinkTime < 60) return; G.thinkTime = 0; var c0 = Math.random() * CELLS | 0; Do(c0 * 32 + c0); return; }   // 電腦先手：隨便翻一顆
   if (!G.thinking) { if (AiHopeless()) { AiResign(); return; } StartThinking(); return; }
   if (++G.thinkTime < 30 || G.thinking.m === null) return;
   /* 練習局：電腦算出自己必輸也投降（押金幣的局只看棋力，後台才能驗證） */
@@ -987,7 +1027,7 @@ function Step() {
 /* ------------------------------------------------------------ 押物資：存檔、結算 */
 function acct() { var st = API ? API.state() : null; return st && st.code ? st.code : ''; }
 function skey() { return 'aikb-bq-' + acct(); }
-function save() { if (!G.stake) return; try { localStorage.setItem(skey(), JSON.stringify({ gid: G.stake.gid, lv: G.stake.lv, deck: G.deckAt, mv: G.mlog, pend: G.stake.pend || null })); } catch (e) {} }
+function save() { if (!G.stake) return; try { localStorage.setItem(skey(), JSON.stringify({ gid: G.stake.gid, lv: G.stake.lv, deck: G.deckAt, f: G.First || 0, mv: G.mlog, pend: G.stake.pend || null })); } catch (e) {} }
 function clearSave() { try { localStorage.removeItem(skey()); } catch (e) {} }
 /* 對局結束：押物資的局把棋步送回後台重下一遍，再發獎勵 */
 function Over() {
@@ -1008,13 +1048,14 @@ function settle() {
     G.result = r.bad ? '這局沒有通過檢查，押注不退' : r.gone ? '這局已經被新開的局取代' :
       r.win === 1 ? '扭蛋島抽獎次數 +' + (r.draws || DRAWS[s.lv]) + ' 次' : r.win === 2 ? '和局，退回押注 ' + back + ' 枚金幣' : '輸了，押注 ' + back + ' 枚金幣不退';
     s.pend = null; s.done = true; clearSave(); ui();
+    if (r.drop && window.EGG) setTimeout(function () { EGG(r.drop, { tone: Audio.Tone, done: function (e, t) { if (G.stake === s) { G.prizes = [{ e: e, t: t }]; ui(); } } }); }, 900);   // v343 掉一顆扭蛋
   });
 }
 /* 打開時接著下上次沒下完的局（押了物資的才會存） */
 function resume() {
   var o = null; try { o = JSON.parse(localStorage.getItem(skey()) || 'null'); } catch (e) {}
   if (!o || !o.gid || !Array.isArray(o.deck) || o.deck.length !== 32) return;
-  G.VsAi = true; G.Level = o.lv; Deal(o.deck); G.stake = { gid: o.gid, lv: o.lv };
+  G.VsAi = true; G.Level = o.lv; G.First = o.f === 1 ? 1 : 0; Deal(o.deck); G.stake = { gid: o.gid, lv: o.lv };
   (o.mv || []).forEach(function (m) { if (G.Winner < 0) Do(m, true); });
   G.history = [];
   if (o.pend) { G.State = 'GameOver'; G.stake.pend = o.pend; G.Log = '上一局已結束'; settle(); ui(); return; }
@@ -1216,7 +1257,7 @@ function Banner(big, small, rgb, prizes) {
   RR(x + 3.5, y + 3.5, w - 7, h - 7, 9); cx.lineWidth = 0.8; cx.strokeStyle = 'rgba(126,216,232,.6)'; cx.stroke();
   Txt(big, W / 2, y + 21, 21, hex(rgb), { w: 900 });
   Txt(small, W / 2, y + 44, 10.5, '#f4f8f8');
-  for (var i = 0; i < n; i++) Txt('抽到 ' + prizes[i].t, W / 2, y + 60 + i * 15, 11, '#ffe08a', { w: 900 });
+  for (var i = 0; i < n; i++) Txt('掉落 ' + prizes[i].t, W / 2, y + 60 + i * 15, 11, '#ffe08a', { w: 900 });
 }
 function DrawTitle() {
   /* 標題兩個大棋子，會輪流翻面 */
@@ -1308,8 +1349,8 @@ function menuHTML() {
   var info = '';
   if (G.VsAi && coin) {
     if (!st || !st.login) info = '登島後才能押金幣；選「練習」不用登島也能玩';
-    else info = '🪙 金幣 <b>' + (st.coins || 0) + '</b> 枚・今天還有 <b>' + (st.left == null ? '…' : st.left) + '</b> 局押金幣（每天高手→大師→宗師依序各 1 局，最多扭蛋 +6 次）';
-  } else info = G.VsAi ? '練習局不押金幣，也不會有獎勵' : '兩個人輪流用同一支手機下，不押金幣';
+    else info = '🪙 金幣 <b>' + (st.coins || 0) + '</b> 枚・今天還有 <b>' + (st.left == null ? '…' : st.left) + '</b> 局押金幣（贏了扭蛋次數增加，還會掉資源）';
+  } else info = G.VsAi ? '練習局不押金幣，也不會有獎勵和掉落' : '兩個人輪流用同一支手機下，不押金幣';
   h += '<p class="inf">' + info + '</p>' + B('snd', SND[Audio.Mode], 'sm');
   return h;
 }

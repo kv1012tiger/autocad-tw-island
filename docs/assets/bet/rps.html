@@ -88,9 +88,9 @@ body{font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:
 .pick span{display:block;font-size:46px;line-height:1.15}
 .pick:active{transform:translateY(4px);box-shadow:0 2px 0 #b9772a}
 .pick:disabled{filter:grayscale(.7) brightness(.85);cursor:default}
-.info{display:flex;justify-content:space-between;margin-top:12px;font-size:14px;font-weight:700;opacity:.9}
+.info{display:flex;justify-content:space-between;margin-top:12px;font-size:15px;font-weight:700;opacity:.9}
 .streak b{color:#ffd166;font-size:18px}
-.note{margin-top:10px;font-size:12px;opacity:.65;text-align:center}
+.note{margin-top:10px;font-size:15px;opacity:.65;text-align:center}
 @media (max-width:380px){.stage{height:440px}.hand.cpu{top:212px}.cap{width:160px;margin-left:-80px}}
 </style>
 </head>
@@ -150,6 +150,7 @@ body{font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:
   
 </div>
 <script src="bgm.js?v=2026121501"></script>
+<script src="egg.js?v=2026122701"></script>
 <script>
 (function(){
 'use strict';
@@ -175,7 +176,7 @@ var bt=0;function say(t,ms){var b=$('bubble');b.textContent=t;b.classList.add('o
 /* 音效（預設關） */
 var AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
 function tone(f,f2,d,type,vol,delay){if(!sfx)return;var a=ac();if(!a)return;var t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
-$('sfx').onclick=function(){sfx=!sfx;this.textContent=sfx?'🔊':'🔇';if(sfx){ac();tone(660,0,.08,'sine',.06)}bgmSync()};
+$('sfx').onclick=function(){sfx=!sfx;try{localStorage.setItem('aikb-rps-snd',sfx?'on':'off')}catch(e){}this.textContent=sfx?'🔊':'🔇';if(sfx){ac();tone(660,0,.08,'sine',.06)}bgmSync()};
 function restart(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
 /* 結果一律由伺服器決定（父頁面的 AIKB_BET）；單獨打開這頁時用假結果，方便測試 */
 var K='rps',API=null;try{API=parent!==window&&parent.AIKB_BET?parent.AIKB_BET:null}catch(e){}
@@ -198,7 +199,8 @@ function sync(){
   setPicks(ok);
 }
 window.betSync=sync;
-if(API){try{sfx=!!API.state(K).sfx;$('sfx').textContent=sfx?'🔊':'🔇'}catch(e){}}
+/* v343 預設開音樂（第一次點畫面時響起），關掉會記住 */
+sfx=true;try{sfx=localStorage.getItem('aikb-rps-snd')!=='off'}catch(e){}$('sfx').textContent=sfx?'🔊':'🔇';
 $('act').onclick=function(){var t=this.dataset.act;if(t==='login'){if(API)API.login(K)}else if(t==='retry')play(ST.pendingChoice||'rock',true)};
 function play(h,retry){
   if(busy)return;
@@ -242,6 +244,7 @@ function reveal(bet){
       tone(392,196,.4,'sine',.07);[0,.12,.24].forEach(function(d){tone(300,0,.08,'square',.04,.3+d)});
     }
     restart(res,'on');showStreak();
+    if(bet.drop&&window.EGG)setTimeout(function(){EGG(bet.drop,{box:$('stage'),tone:function(f,d,at){tone(f,0,d,'triangle',.08,at)}})},1900);   /* v343 掉一顆扭蛋 */
     setTimeout(function(){busy=false;sync();if(ST.left===0)say('今天打烊啦！明天再來 ⚓',4000);if(r!=='lose')mood(streak>=3?'shock':'angry');setTimeout(function(){if(!busy)mood('smug')},1600)},1700);
   },350);
 }
