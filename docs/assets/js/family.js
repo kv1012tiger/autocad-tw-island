@@ -14,7 +14,7 @@
 
   /* 單張的寵物圖（介紹卡、頭像旁邊）：從同一張圖切出一格 */
   function one(p) {
-    return '<svg class="pq" viewBox="0 0 130 120" style="overflow:hidden" aria-hidden="true"><image href="' + BASE + 'family-one.webp" x="' + (-35 - 200 * (ROW[p.n] || 0)) + '" y="0" width="1200" height="120"/></svg>';
+    return '<svg class="pq" viewBox="0 0 130 120" style="overflow:hidden" aria-hidden="true"><image href="' + BASE + 'family-one.webp?v=2" x="' + (-35 - 200 * (ROW[p.n] || 0)) + '" y="0" width="1200" height="120"/></svg>';
   }
 
   /* 可以走的草地（腳的位置，850×822 座標）；房子、狗屋、貓跳台和樹旁邊不走 */
@@ -102,7 +102,7 @@
     var io = window.IntersectionObserver ? new IntersectionObserver(function (e) { vis = e[e.length - 1].isIntersecting; if (vis) run(); }) : null; if (io) io.observe(box);
     document.addEventListener('visibilitychange', run);
     /* 晚上：整張圖先染一次夜色，不在每一格加濾鏡（手機比較順） */
-    sh.onload = function () { sheet = sh; if (night) { var c = document.createElement('canvas'); c.width = sh.naturalWidth; c.height = sh.naturalHeight; var q = c.getContext('2d'); q.drawImage(sh, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(12,26,74,.34)'; q.fillRect(0, 0, c.width, c.height); sheet = c; } paint(); run(); }; sh.src = BASE + 'family.webp'; run();
+    sh.onload = function () { sheet = sh; if (night) { var c = document.createElement('canvas'); c.width = sh.naturalWidth; c.height = sh.naturalHeight; var q = c.getContext('2d'); q.drawImage(sh, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(12,26,74,.34)'; q.fillRect(0, 0, c.width, c.height); sheet = c; } paint(); run(); }; sh.src = BASE + 'family.webp?v=2'; run();
     return { hello: hello, pets: P, stop: stop, paint: paint };
   }
   if (window.PPL) window.PPL.pet = one;
