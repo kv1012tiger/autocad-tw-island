@@ -1962,6 +1962,7 @@ function handle_(q) {
       try { cwSettle_(r, rows, res); } catch (e) {}   // v122 上週能力試煉名次獎勵
       try { twSettle_(r, rows, res); } catch (e) {}   // v149 上週五行塔名次獎勵
       try { cadSettle_(r, rows, res); } catch (e) {}   // v150 上週 CAD 總積分名次獎勵
+      try { cmSettle_(r, rows, res); } catch (e) {}   // v352 上週闖關島前 3 名送隨機物資
       try { bmNotice_(r); } catch (e) {}   // v238 已經滿級的補送通知（每人一次）
       var t = day_();
       if (Number(r[C.last]) !== t) {
@@ -2962,6 +2963,32 @@ function cmTopL_() {   // [登島碼, 暱稱, 頭像, 海島編號, 關數, 星�
   ['w', 'p', 'a'].forEach(function (k) { out[k].sort(function (x, y) { return y[4] - x[4] || y[5] - x[5] || x[6] - y[6]; }); });
   out.p = out.p.slice(0, 3); ['w', 'a'].forEach(function (k) { out[k + 'n'] = out[k].length; out[k] = out[k].slice(0, 300); });
   cput_('cmtop', out, TOP_TTL); return out;
+}
+/* v352 闖關島本週榜前 3 名：每週一起第一次登島時送隨機物資（第 1 名 3 份、第 2 名 2 份、第 3 名 1 份，每份不同種）。管理員帳號不列入，其他人（含蘋果爸）規則都一樣。c.pd＝已結算到哪一週 */
+var CM_WP0 = 2972, CM_WPZ = [3, 2, 1], CM_WIT = [['wood', 30], ['stone', 30], ['iron', 30], ['fruit', 25], ['bfruit', 3], ['sand', 2]], CM_WNM = { wood: '🪵 木材', stone: '🪨 石頭', iron: '🔩 鐵礦', fruit: '🍎 水果', bfruit: '🍑 神獸果', sand: '✨ 五行結界砂' };
+
+function cmSettle_(r, rows, res) {
+  if (r[C.admin] === '是') return;
+  var pw = twWeek_() - 1, o = isleOf_(r), c = o.cm; if (pw < CM_WP0 || !c || typeof c !== 'object' || num_(c.pd) >= pw || !/^[1-3]+$/.test(String(c.s || ''))) return;
+  var me = cmWk_(c, pw), code = String(r[C.code]), better = 0; c.pd = pw;
+  if (me) {
+    rows.forEach(function (rr) {
+      if (String(rr[C.code]) === code || !rr[C.code] || !rr[C.nick] || rr[C.admin] === '是' || !/"cm":\{"s":"[1-3]/.test(String(rr[C.isle] || ''))) return;
+      var x; try { x = JSON.parse(rr[C.isle]).cm; } catch (e) { return; }
+      if (!/^[1-3]+$/.test(String(x.s || ''))) return;
+      var w = cmWk_(x, pw); if (w && (num_(w.n) - num_(me.n) || num_(w.st) - num_(me.st) || num_(me.t) - num_(w.t)) > 0) better++;
+    });
+    var rk = better + 1, L = CM_WIT.slice(), got = {};
+    if (rk <= CM_WPZ.length) {
+      for (var i = 0; i < CM_WPZ[rk - 1]; i++) {
+        var it = L.splice(Math.floor(Math.random() * L.length), 1)[0], k = it[0]; got[k] = it[1];
+        if (k === 'bfruit') btOf_(o).fr = num_(btOf_(o).fr) + it[1]; else if (k === 'sand') guOf_(o).sand = num_(guOf_(o).sand) + it[1]; else r[BAG_COL[k]] = num_(r[BAG_COL[k]]) + it[1];
+      }
+      res.cmprize = { rk: rk, n: num_(me.n), got: got };
+      try { sheet_('悄悄話', N_HEAD).appendRow([new Date(), 'CADISLE', '🗺️ CAD 闖關島', r[C.fid], r[C.nick], '🏆 恭喜！你上週在 CAD 闖關島過了 ' + num_(me.n) + ' 關，拿到第 ' + rk + ' 名的獎勵：' + Object.keys(got).map(function (k) { return CM_WNM[k] + ' ×' + got[k]; }).join('、') + '，已經放進背包。']); r[C.unread] = num_(r[C.unread]) + 1; } catch (e) {}
+    }
+  }
+  r[C.isle] = JSON.stringify(o);
 }
 function cmTop_(q) {   // 本週榜、總榜各前 20 名＋自己的名次＋上週前 3 名（不回傳登島碼）
   var T = cmTopL_(), code = String(q.code || '').toUpperCase(), pub = function (o, i) { return { rk: i + 1, nick: o[1], av: o[2], fid: o[3], n: o[4], st: o[5], me: !!code && o[0] === code ? 1 : 0 }; };

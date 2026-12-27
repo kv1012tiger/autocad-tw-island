@@ -166,6 +166,8 @@
       if (!j.ok) { if (j.err === 'nocode') logout(); return; }
       apply(j.p);
       if (j.add) { emit({ t: 'add', n: j.add }); toast('🪙 +' + j.add + '　' + (j.p.streak > 1 ? '每日登島（連續 ' + j.p.streak + ' 天）' : '每日登島') + (j.sdia ? '・連續滿 ' + j.p.streak + ' 天，送 💎' + j.sdia + '！' : '')); }
+      if (j.cmprize) { var cmz = j.cmprize, cg = cmz.got || {}, CN = { wood: '🪵 木材', stone: '🪨 石頭', iron: '🔩 鐵礦', fruit: '🍎 水果', bfruit: '🍑 神獸果', sand: '✨ 五行結界砂' };   // v352 上週闖關島前 3 名
+        setTimeout(function () { toast('🗺️ 上週闖關島第 ' + cmz.rk + ' 名的獎勵：' + Object.keys(cg).map(function (k) { return (CN[k] || k) + ' ×' + cg[k]; }).join('、') + '，已放進背包'); }, 7400); }
       if (j.cadprize) { var cz2 = j.cadprize; setTimeout(function () { toast('🎓 上週 CAD 總積分第 ' + cz2.rk + ' 名（' + cz2.p + ' 分）' + (cz2.rk === 1 ? '👑 冠軍' : '') + '！獎勵 💎' + cz2.dia + ' 已發放'); }, 5800); }   // v150
       if (j.twprize) { var tz = j.twprize; setTimeout(function () { toast('🏯 上週五行塔第 ' + tz.rk + ' 名（' + (tz.up != null ? '往上爬 ' + tz.up + ' 層，到' : '') + '第 ' + tz.fl + ' 層）' + (tz.rk === 1 ? '👑 冠軍' : '') + '！獎勵 💎' + tz.dia + ' 已發放'); }, 4200); }   // v149
       if (j.cwprize) { var cz = j.cwprize, g = cz.got || {}, NM = { dia: '💎', coin: '🪙', bfruit: '🍑', wood: '🪵', stone: '🪨', iron: '🔩' };   // v122 上週能力試煉名次獎勵
@@ -637,21 +639,26 @@
 
   /* ---------- 排行榜 ---------- */
   var TABS = [['on', '🟢 在線'], ['coin', '🪙 金幣'], ['res', '🧺 物資'], ['dia', '💎 鑽石'], ['isle', '🏝️ 島主'], ['beast', '🐲 神獸'], ['tw', '🏯 五行塔'], ['cad', '🎓 總積分'], ['cm', '🗺️ 闖關島']];
-  var TAB_NOTE = { cm: '比過了幾關；一樣多就比星星，再比誰先到。本週榜每週一重新開始，只給榮譽', on: '6 分鐘內有操作的船長・點一下去參觀', cad: 'CAD 總積分：守護試煉答對 1 題 +1、通過 +5；能力試煉答對 1 題 +1、通過 +10；五行塔每過 1 層 +3、魔王 +10、困難題答對 +1。本週榜每週一重置，前 3 名發 💎5／💎3／💎2', tw: '五行塔本週往上爬了幾層（層數不歸零、接著爬；同樣比本週困難題答對數，再比誰先到）；每週一結算，前 3 名發 💎5／💎3／💎2', beast: '神獸戰力＝小島上每隻神獸的 HP 加總（個體值 IV、等級愈高，覺醒、異色、種類愈多，戰力愈高）', coin: '依目前金幣排名', res: '依累計採集的物資排名（兌換、送禮不會掉名次）', dia: '依你現在手上有幾顆鑽石排名（拉霸、扭蛋、撿到的都算；換成金幣或送人就會少）', isle: '島主分＝小屋等級×10＋裝飾＋寵物親密度' };
+  var TAB_NOTE = { cm: '比過了幾關；一樣多就比星星，再比誰先到。每週一送隨機物資給本週榜前 3 名（3 份／2 份／1 份）', on: '6 分鐘內有操作的船長・點一下去參觀', cad: 'CAD 總積分：守護試煉答對 1 題 +1、通過 +5；能力試煉答對 1 題 +1、通過 +10；五行塔每過 1 層 +3、魔王 +10、困難題答對 +1。本週榜每週一重置，前 3 名發 💎5／💎3／💎2', tw: '五行塔本週往上爬了幾層（層數不歸零、接著爬；同樣比本週困難題答對數，再比誰先到）；每週一結算，前 3 名發 💎5／💎3／💎2', beast: '神獸戰力＝小島上每隻神獸的 HP 加總（個體值 IV、等級愈高，覺醒、異色、種類愈多，戰力愈高）', coin: '依目前金幣排名', res: '依累計採集的物資排名（兌換、送禮不會掉名次）', dia: '依你現在手上有幾顆鑽石排名（拉霸、扭蛋、撿到的都算；換成金幣或送人就會少）', isle: '島主分＝小屋等級×10＋裝飾＋寵物親密度' };
   /* 排行榜快取：三頁一次拿回來，存在這台裝置；打開時先顯示，再背景更新 */
-  var TKEY = 'cw-top', TOPC = null, topReq = null, CADM = 'w', CMM = 'w', CMC = null, cmReq = 0;
+  var TKEY = 'cw-top', TOPC = null, topReq = null, CADM = 'w', CMM = 'w', CMC = null, cmReq = null;
   try { TOPC = JSON.parse(localStorage.getItem(TKEY) || 'null'); } catch (e) { TOPC = null; }
   /* v325 闖關島榜：和闖關島裡的排行榜同一支後台（cmtop），點到這個分頁才讀；上次的先顯示 */
   try { CMC = JSON.parse(localStorage.getItem('cw-cmtop') || 'null'); } catch (e) { CMC = null; }
-  function fetchCm(done) {
-    if (cmReq || (CMC && CMC.code === P.code && Math.abs(Date.now() - CMC.t) < 60000)) return;
-    cmReq = 1; var code = P.code;
-    api({ a: 'cmtop' }).then(function (j) {
-      cmReq = 0; if (!j || !j.ok || !j.w) throw new Error('cmtop');
-      CMC = { t: Date.now(), code: code, w: j.w, a: j.a, prev: j.prev || [] };
-      try { localStorage.setItem('cw-cmtop', JSON.stringify(CMC)); } catch (e) {}
-      done(false);
-    }).catch(function () { cmReq = 0; done(true); });
+  /* v352 大海排行榜和闖關島共用這一份：進站後先在背景讀，打開排行榜時一起更新；正在讀就等同一次 */
+  function getCm() {
+    if (cmReq && cmReq.code === P.code) return cmReq.p;
+    var code = P.code, q = { code: code };
+    q.p = (code ? api({ a: 'cmtop' }) : call({ a: 'cmtop' })).then(function (j) {
+      if (cmReq === q) cmReq = null; if (!j || !j.ok || !j.w) throw new Error('cmtop');
+      if (code && code === P.code) { CMC = { t: Date.now(), code: code, ok: true, wk: j.wk, w: j.w, a: j.a, prev: j.prev || [] }; try { localStorage.setItem('cw-cmtop', JSON.stringify(CMC)); } catch (e) {} }
+      return j;
+    }, function (e) { if (cmReq === q) cmReq = null; throw e; });
+    cmReq = q; return q.p;
+  }
+  function fetchCm(done, old) {
+    if (CMC && CMC.code === P.code && Math.abs(Date.now() - CMC.t) < (old || 60000)) return;
+    getCm().then(function () { done(false); }, function () { done(true); });
   }
   function cmRows() {
     var c = CMC && CMC.code === P.code && CMC[CMM]; if (!c) return null;
@@ -747,7 +754,6 @@
           [].forEach.call(ov.querySelectorAll('[data-tab]'), function (b) { b.classList.toggle('on', b.dataset.tab === k); });
           ov.querySelector('.cw-tn').textContent = TAB_NOTE[k];
           paint(k);
-          if (k === 'cm') fetchCm(function (b) { cmBad = b; if (ov.parentNode && cur === 'cm') paint('cm'); });
         }
         ov.addEventListener('click', function (e) {
           var cm = e.target.closest('[data-cadm]'); if (cm) { CADM = cm.dataset.cadm; paint('cad'); return; }   // v150 本週／累計
@@ -757,6 +763,7 @@
           var sl = e.target.closest('[data-sail]'); if (sl) { close(); if (sl.dataset.sail === P.fid) location.hash = '#mine'; else window.ISLE_VISIT(sl.dataset.sail, sl.dataset.n, cur); }
         });
         show(tab);
+        fetchCm(function (b) { cmBad = b; if (ov.parentNode && cur === 'cm') paint('cm'); });   // v352 不管先看哪一頁都先讀好
         // 先顯示上次存的名單，背景再更新成最新的
         fetchTop().then(function () { if (ov.parentNode) paint(cur); })
           .catch(function () { bad = true; if (ov.parentNode && TOPC && TOPC.all) paint(cur); else if (ov.parentNode) body.innerHTML = '<p>排行榜暫時連不上，稍後再試。</p>'; });
@@ -1433,6 +1440,8 @@
     on: function (f) { listeners.push(f); },
     earn: earn,
     stats: function (cb) { function go() { cb({ n: TOPC.n, on: topOn() }); } if (TOPC) go(); fetchTop().then(go).catch(function () {}); },
+    cmTop: getCm, cmTopC: function () { return CMC && CMC.code === P.code && CMC.wk ? CMC : null; },   // v352
+    cmWarm: function () { if (P.code) fetchCm(function () {}, 600000); },
     topWarm: function () { if (P.code && !topReq && (!TOPC || !(Math.abs(Date.now() - TOPC.t) < 240000))) fetchTop().catch(function () {}); },   // v170 玩的時候先在背景更新，打開排行榜就是新的
     read: read,
     board: board,

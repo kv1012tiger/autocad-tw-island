@@ -2143,7 +2143,7 @@ html.mz-on .toast,html.mz-on #fx,html.mz-on .pfly{z-index:99995}   /* 放大時�
 <script src="assets/js/beasts.js?v=59dc3283"></script>
 <script src="assets/js/pets.js?v=76f5fb78"></script>
 <script src="assets/js/family.js?v=2026122702"></script>
-<script src="assets/js/coins.js?v=f42997fb"></script>
+<script src="assets/js/coins.js?v=54cd07d1"></script>
 <script src="assets/bet/bgm.js?v=2026121602"></script>
 <script>
 (function(){
@@ -4362,7 +4362,7 @@ function sqSend(){
     if(bad)toast('⚠️ 有一局沒有算進去（不扣金幣）：'+(bad==='betmax'?'今天次數已用完':bad==='slotsync'?'同時在別的裝置玩':COINS.errText({err:bad})));
     betDraw('slot');if(SQ.l.length)sqSend();
   }).catch(again)}
-setTimeout(function(){if(COINS.get().code&&sqList().length)sqSend()},6000);   /* 上次沒送完的補送 */
+setTimeout(function(){if(COINS.get().code&&sqList().length)sqSend()},6000);setTimeout(function(){if(COINS.cmWarm)COINS.cmWarm()},5000);   /* 上次沒送完的補送 */
 /* 額外掉落的提示（神獸果、碎片） */
 function betXtra(bet,wait){var t=wait||0,one=function(f){setTimeout(f,t+1600);t+=2600};
   if(bet.bfruit)one(function(){toast('🍑 額外掉了一顆神獸果！到神獸試煉島餵神獸')});
@@ -4378,7 +4378,11 @@ function gaKey(){return 'aikb-gacha-pend-'+(COINS.get().code||'')}
 function gaDay(){return new Date(Date.now()+8*3600000).toISOString().slice(0,10)}
 function gaLeftKey(){return 'aikb-gacha-left-'+(COINS.get().code||'')}
 function gaLeftSet(n){GA.left=n;GA.err=false;try{localStorage.setItem(gaLeftKey(),JSON.stringify({d:gaDay(),n:n}))}catch(e){}}
-function gaLeftCached(){try{var c=JSON.parse(localStorage.getItem(gaLeftKey())||'null');if(c&&c.d===gaDay()&&typeof c.n==='number')return c.n}catch(e){}return null}
+/* v352 今天剩幾局：拉霸、剪刀石頭、暗棋也記在這台裝置，打開先顯示；今天第一次打開先當作還沒玩過，後台回覆後校正 */
+function dcKey(k){return 'aikb-left-'+k+'-'+(COINS.get().code||'')}
+function dcGet(k,d){try{var c=JSON.parse(localStorage.getItem(dcKey(k))||'null');if(c&&c.d===gaDay())return c.v}catch(e){}return d}
+function dcSet(k,v){try{var t=JSON.stringify({d:gaDay(),v:v});if(localStorage.getItem(dcKey(k))!==t)localStorage.setItem(dcKey(k),t)}catch(e){}}
+function gaLeftCached(){try{var c=JSON.parse(localStorage.getItem(gaLeftKey())||'null');if(c&&c.d===gaDay()&&typeof c.n==='number')return c.n}catch(e){}return 3}
 function gaSyncF(){var f=$('gaF');try{if(f&&f.contentWindow&&f.contentWindow.gachaSync)f.contentWindow.gachaSync()}catch(e){}}
 function gaLoad(){var code=COINS.get().code;if(!code)return;GA.err=false;
   COINS.api({a:'gacha'}).then(function(j){if(COINS.get().code!==code)return;if(j&&j.ok){gaLeftSet(j.gachaLeft);GA.bonus=j.gachaBonus||0;GA.log=j.gachaLog||[];if(j.bn)bnSet(j.bn)}else if(GA.left==null)GA.err=true;gaSyncF()})
@@ -4433,7 +4437,7 @@ function bqFull(on){var f=$('bqF');document.body.classList.toggle('bq-full',!!on
   if(on){try{var q=f.requestFullscreen?f.requestFullscreen({navigationUI:'hide'}):f.webkitRequestFullscreen?f.webkitRequestFullscreen():null;if(q&&q.then)q.then(function(){try{screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){})}catch(e){}}
   else{try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){})}catch(e){}}}
 window.AIKB_BANQI={
-  state:function(){var w=COINS.get();if(BQS.owner!==(w.code||'')){BQS.owner=w.code||'';BQS.left=null;BQS.next=null;BQS.done=null}return {login:!!w.code,code:w.code||'',nick:w.nick||'',coins:w.bal||0,left:BQS.left,next:BQS.next,done:BQS.done}},
+  state:function(){var w=COINS.get();if(BQS.owner!==(w.code||'')){BQS.owner=w.code||'';BQS.left=null;BQS.next=null;BQS.done=null}if(w.code){if(BQS.left==null){var c=dcGet('banqi',{n:3,x:3,o:[]});BQS.left=c.n;BQS.next=c.x;BQS.done=c.o}else dcSet('banqi',{n:BQS.left,x:BQS.next,o:BQS.done})}return {login:!!w.code,code:w.code||'',nick:w.nick||'',coins:w.bal||0,left:BQS.left,next:BQS.next,done:BQS.done}},
   start:function(o){return COINS.api({a:'bq',op:'start',lv:o.lv,id:o.id,h:o.h}).then(function(j){if(j&&j.bq&&j.bq.left!=null){BQS.left=j.bq.left;BQS.next=j.bq.next;BQS.done=j.bq.done||null}if(!j||!j.ok)return {ok:false,msg:bqErr(j)};if(j.bq.tie)return {ok:true,tie:1,cpu:j.bq.cpu};return {ok:true,gid:j.bq.gid,deck:j.bq.deck,lv:j.bq.lv,f:j.bq.f,cpu:j.bq.cpu,h:j.bq.h}}).catch(function(){return {ok:false,net:true,msg:'網路不穩，再按一次開始（不會重複扣）'}})},
   end:function(o){return COINS.api({a:'bq',op:'end',gid:o.gid,mv:o.mv,why:o.why}).then(function(j){if(j&&j.bq&&j.bq.left!=null){BQS.left=j.bq.left;BQS.next=j.bq.next;BQS.done=j.bq.done||null}if(j&&!j.ok&&j.err==='bqgone')return {ok:true,bq:{win:0,gone:1}};if(!j||!j.ok)return {ok:false,msg:bqErr(j)};var r=j.bq||{};
     if(r.redo)toast('🤝 和局：押注退回、不算次數，可以再下一次'+(['','','','高手','大師','宗師'][r.lv]||''));   /* v220 */
@@ -4451,7 +4455,7 @@ function renderBanqi(){
     '<table class="cad-t"><tr><th>電腦難度</th><th>押注</th><th>贏了</th><th>你每步限時</th></tr><tr><td>高手</td><td>🪙 3</td><td>扭蛋 +1 次</td><td>30 秒</td></tr><tr><td>大師</td><td>🪙 5</td><td>扭蛋 +2 次</td><td>20 秒</td></tr><tr><td>宗師</td><td>🪙 10</td><td>扭蛋 +3 次</td><td>25 秒</td></tr></table>'+
     '<p class="mi-note">每天 3 局押金幣：高手→大師→宗師 依序各 1 局（贏了扭蛋 +1／+2／+3，最多 +6 次），之後選「練習」還能一直玩（沒有獎勵）。超時、投降都算輸；輪到你時可以按「🤝 提和」，電腦沒有贏面就會同意（算和局，退回押注），每局最多提 3 次；電腦看到自己沒救也會直接投降。押金幣的局不能悔棋。按「開始」後會變成橫式全螢幕，按「✕ 離開」回到這裡，下次打開也會接著下（每一步重新倒數）。</p>')+'</div>'+
     '<div class="p-sec"><h4>📖 規則</h4>'+moreBox('bq-rule','💡 翻棋決定陣營，大吃小（兵卒能吃帥將、炮隔一顆吃），吃光或對方沒棋可走就贏','<p>8×4 半盤 32 子。對電腦時先猜拳，贏的先翻第一顆，翻到的顏色就是自己的陣營。大小：帥將 > 仕士 > 相象 > 俥車 > 傌馬 > 炮包 > 兵卒，同階可以互吃；兵卒可以吃帥將，帥將不能吃兵卒。每次上下左右走一格；炮包吃子要在同一直線上隔正好一顆棋（明暗皆可），距離不限。吃光對方或對方沒棋可走就贏；雙方合計連續 50 步沒有翻棋也沒有吃子算和局（剩 10 步時畫面上方會顯示倒數）。同一顆棋在兩格之間來回走滿 4 步後，第 5 步不能再走同一個來回，要換一步；同一顆棋也不能一直追同一顆棋，連續追 5 步後，第 6 步要換別的走法（只剩這一步能走時例外），電腦也一樣。</p>'+
-    '<p>每局可以延長一次。電腦只知道還有哪些棋沒翻開，不會偷看暗棋。</p>')+'<p class="mi-note">音樂和音效預設靜音，點「🔇 靜音」切換。也能選「👥 雙人」兩人輪流下（不押金幣）。</p></div>';
+    '<p>每局可以延長一次。電腦只知道還有哪些棋沒翻開，不會偷看暗棋。</p>')+'<p class="mi-note">音樂預設開啟，點「🔊 音樂＋音效」可以切換成只有音效或靜音。也能選「👥 雙人」兩人輪流下（不押金幣）。</p></div>';
   $('pStep').textContent='♟️ 暗棋島';footSimple('← 回地圖','');pNext.hidden=true;
   bqLoad();
 }
@@ -4470,7 +4474,7 @@ window.AIKB_TRIAL={
   sfx:function(k){playSfx(k)}   /* v93 餵神獸果音效（跟著島上的音效開關） */
 };
 /* v307 CAD 闖關島：頁面在 assets/bet/cadmap.html，蓋滿整個畫面；進度、藍心、獎勵、證明都由後台記 */
-var CAD_V='2026122707';
+var CAD_V='2026122708';
 function cadOff(){var f=$('cmF');if(f){f.remove();if(!COINS.get().code)setTimeout(gstHello,900)}document.body.classList.remove('cm-full')}
 /* v309 這支手機還沒存過闖關進度：打開大海地圖就先讀好放著，第一次進島也不用等（每位船長每支手機只讀一次） */
 var CADPRE=null;
@@ -4491,7 +4495,7 @@ window.AIKB_CAD={
   go:function(k){openSpot(spotIdx(k));if(k!=='mine')placeBoat(spotIdx(k),true)},
   bag:function(){COINS.bag()},
   close:function(){closePanel()},
-  top:function(){return COINS.get().code?COINS.api({a:'cmtop'}):COINS.call({a:'cmtop'})},   /* v314 闖關排行榜：訪客也能看 */
+  top:function(){return COINS.cmTop()},topC:function(){return COINS.cmTopC()},   /* v314 闖關排行榜：訪客也能看 */
   fav:function(t){var s=SP[spotIdx('cad')];if(t)toggleFav(s);return isFav(s)},
   act:function(){LAST_ACT=Date.now()},
   sound:function(){return !!SFX_ON},
@@ -5571,7 +5575,7 @@ pBody.addEventListener('click',function(e){
 document.addEventListener('click',function(e){if(e.target.closest('[data-gotemple]'))location.hash='#temple'});
 function betDraw(k){var f=$('betF');if(!f||V.t!==k)return;try{if(f.contentWindow&&f.contentWindow.betSync)f.contentWindow.betSync()}catch(e){}}
 window.AIKB_BET={
-  state:function(k){var w=COINS.get(),s=BET[k];var sl=k==='slot';return {login:!!w.code,coins:(w.bal||0)+(sl?sqSum('bal'):0),dia:(w.dia||0)+(sl?sqSum('dia'):0),left:s.left,streak:k==='rps'?(s.rs||0):null,pending:!!s.pending,pendingChoice:s.pending?s.pending.choice:'',sfx:SFX_ON}},
+  state:function(k){var w=COINS.get(),s=BET[k];if(w.code){if(s.left==null){var c=dcGet(k,{n:10,rs:0});s.left=c.n;if(k==='rps'&&s.rs==null)s.rs=c.rs}else dcSet(k,{n:s.left,rs:s.rs||0})}var sl=k==='slot';return {login:!!w.code,coins:(w.bal||0)+(sl?sqSum('bal'):0),dia:(w.dia||0)+(sl?sqSum('dia'):0),left:s.left,streak:k==='rps'?(s.rs||0):null,pending:!!s.pending,pendingChoice:s.pending?s.pending.choice:'',sfx:SFX_ON}},
   play:function(k,choice,retry){return betPlay(k,choice,retry)},
   login:function(k){COINS.need(function(){renderBet(k)})},
   size:function(k,h){var f=$('betF');if(f&&V.t===k&&h>200)f.style.height=Math.ceil(h)+'px'}
@@ -7821,7 +7825,7 @@ function resLoad(){
   clearTimeout(RSV.timer);
   if(!document.hidden&&COINS.get().code)COINS.api({a:'me',idle:Date.now()-LAST_ACT>300000?1:0}).catch(function(){}); /* 定期同步個人未讀通知；超過 5 分鐘沒操作就帶 idle，後台不算在線 */
   COINS.call({a:'isl'}).then(function(j){if(j&&j.ok&&j.left){RSV.left=j.left;if(j.op)RSV.op=j.op;RSV.t=Date.now();resPaint()}if(j&&j.ok&&j.ma!=null)msgNote(j.ma);if(j&&j.ok&&j.bn)bnSet(j.bn);resPre()}).catch(function(){}).then(function(){
-    if(!document.hidden&&Date.now()-LAST_ACT<300000&&COINS.topWarm)COINS.topWarm(); /* v170 排行榜先在背景更新（4 分鐘內更新過就不問） */
+    if(!document.hidden&&Date.now()-LAST_ACT<300000&&COINS.cmWarm)COINS.cmWarm();if(!document.hidden&&Date.now()-LAST_ACT<300000&&COINS.topWarm)COINS.topWarm(); /* v170 排行榜先在背景更新（4 分鐘內更新過就不問） */
     RSV.timer=setTimeout(function(){if(document.hidden)RSV.timer=setTimeout(resLoad,60000);else resLoad()},45000);
   });
 }
