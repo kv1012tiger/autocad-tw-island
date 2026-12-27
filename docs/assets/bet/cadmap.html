@@ -230,7 +230,13 @@ header .ib{flex:none;width:44px;padding:0;font-size:20px;position:relative}.ib.o
 .hdr{display:flex;gap:10px;align-items:flex-start}.hdr .say{flex:1;min-width:0;margin:0}.rfp{flex:none;width:118px;padding:0;border:2px solid #ffb81f;cursor:zoom-in}.hsd{flex:1;min-width:0;display:grid;gap:8px;justify-items:start}.hsd .btn{min-height:42px;padding:0 14px}
 @media(max-width:819px){.camp .hdr~.board svg{max-height:max(240px,calc(100dvh - 480px))}}
 .btr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 8px}.btr button{padding:6px 2px;border-radius:12px;background:#e6f0f4;text-align:center;line-height:1.25}.btr i{display:block;font-style:normal;font-size:26px}.btr b{display:block;font-size:14px}.btr small{font-size:15px}.btr .on{background:#fff1cc;outline:3px solid #ffb81f}.btr button:disabled{opacity:.5}#shb .nob{padding:10px 12px;border-radius:12px;background:#ffe3da}.bto span{display:inline-block;margin:0 3px}.bto{text-align:center;margin:0;font-size:18px;font-weight:800;color:#ffe27a}
+/* v348 避開手機前鏡頭那一段高度，跟大海地圖的按鈕一樣高；高度由外層頁面傳進來（內嵌頁自己讀不到） */
+:root{--sat:env(safe-area-inset-top,0px)}
+.hud,#tmr{top:calc(8px + var(--sat))}#stt{top:calc(62px + var(--sat))}.chip.up{top:calc(112px + var(--sat))}#toast{top:calc(76px + var(--sat))}.ino .skp{top:calc(12px + var(--sat))}
+#game:not(.camp) header,#menu .wrap{padding-top:var(--sat)}.camp header{top:calc(2px + var(--sat))}.camp .wrap{padding-top:calc(60px + var(--sat))}
+@media(max-width:819px){.camp .board svg{max-height:max(230px,calc(100dvh - 440px - var(--sat)))}.camp .hdr~.board svg{max-height:max(240px,calc(100dvh - 480px - var(--sat)))}.camp .chn~.board svg{max-height:max(210px,calc(100dvh - 510px - var(--sat)))}}
 </style>
+<script>const satF=()=>{try{const p=parent!==window&&parent.AIKB_CAD;if(p&&p.sat)document.documentElement.style.setProperty('--sat',p.sat()+'px')}catch(e){}};satF();['resize','orientationchange'].forEach(e=>addEventListener(e,()=>{satF();setTimeout(satF,350)}));</script>
 </head>
 <body>
 <main id="map" hidden>

@@ -4470,7 +4470,7 @@ window.AIKB_TRIAL={
   sfx:function(k){playSfx(k)}   /* v93 餵神獸果音效（跟著島上的音效開關） */
 };
 /* v307 CAD 闖關島：頁面在 assets/bet/cadmap.html，蓋滿整個畫面；進度、藍心、獎勵、證明都由後台記 */
-var CAD_V='2026122705';
+var CAD_V='2026122706';
 function cadOff(){var f=$('cmF');if(f){f.remove();if(!COINS.get().code)setTimeout(gstHello,900)}document.body.classList.remove('cm-full')}
 /* v309 這支手機還沒存過闖關進度：打開大海地圖就先讀好放著，第一次進島也不用等（每位船長每支手機只讀一次） */
 var CADPRE=null;
@@ -4482,6 +4482,7 @@ function cadPre(){
     try{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({d:new Date(Date.now()+288e5).toISOString().slice(0,10),raw:{fr:j.fr,fn:j.fn,frp:j.frp,ach:j.ach,cm:j.cm}}))}catch(e){}},function(){c.p=null;setTimeout(function(){if(CADPRE===c)CADPRE=null},60000)});
 }
 window.AIKB_CAD={
+  sat:function(){var d=document.createElement('div'),h;d.style.cssText='position:fixed;left:0;top:0;width:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';document.body.appendChild(d);h=d.offsetHeight;d.remove();return h},   /* v348 前鏡頭那一段的高度 */
   me:function(){var w=COINS.get();return {code:w.code||'',fid:w.fid||'',nick:w.nick||'',av:w.av||''}},
   pre:function(){var p=CADPRE&&CADPRE.f===COINS.get().fid&&CADPRE.p;return p||null},
   api:function(q){return COINS.api(q).then(function(j){if(j&&j.ok&&(q.a==='cmend'||q.a==='cmgem'||q.a==='cmjoin')&&MI.data&&!MI.fid)MI.at=0;return j})},
