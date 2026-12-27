@@ -75,6 +75,8 @@ header button{min-width:44px;height:44px;padding:0 12px;border-radius:22px;backg
 .keys .go{grid-row:span 2;height:auto;background:var(--hot);box-shadow:0 2px 0 #b63c1d;font-size:16px;line-height:1.25;color:#2b0a00}
 #tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
 #tools .btn{padding:6px 2px;line-height:1.2;font-size:18px}
+#ovl{position:fixed;inset:0;z-index:12;display:grid;place-items:center;overflow:auto;background:#06293bd9;padding:10px}#ovl>div{width:min(100%,520px);padding:14px;border-radius:18px;background:#fff;color:#0b2233}#ovl h3{margin:0 0 8px;font-size:22px}#ovl p{margin:10px 0;font-size:17px;line-height:1.5}#ovl .sst{min-height:78px}#ovl .board svg{display:block;max-height:calc(100dvh - 270px)}#ovl .btn:not(.hot){background:#dcebef}
+@media(max-width:819px){#tools.six{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.camp #acts{gap:6px}.camp #acts .btn{min-height:42px;padding:0 10px;font-size:16px}#ovl .row{gap:6px}#ovl .row .btn{padding:0 11px;font-size:16px}#tools.many{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#tools.many .btn{min-height:44px;padding:4px 0;font-size:16px;border-radius:10px}#tools.many span{font-size:13px}}
 #tools span{display:block;font-weight:400;font-size:14px}
 /* 翻牌 */
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -225,8 +227,8 @@ header .ib{flex:none;width:44px;padding:0;font-size:20px;position:relative}.ib.o
 #shb .acn{margin:0 0 10px;font-size:18px}.acn b{font-size:24px;color:#0b6b52}.act{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}.act button{padding:7px 1px;border-radius:12px;background:#e6f0f4;font-size:15px;font-weight:700;line-height:1.3;white-space:nowrap}.act i{display:block;font-style:normal;font-size:23px}.act small{display:block;font-size:13px;color:#46606e}.act .on{background:var(--ink);color:#fff}.act .on small{color:#ffd86b}
 .acg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.acg button{padding:10px 4px;border-radius:14px;background:#edf1f3;color:#5d7480;line-height:1.3}.acg i{display:block;font-style:normal;font-size:32px;line-height:1.25;filter:grayscale(1);opacity:.45}.acg b{display:block;font-size:16px;overflow-wrap:anywhere}.acg small{display:block;font-size:14px}.acg .ok{background:#fff1cc;color:var(--ink)}.acg .ok i{filter:none;opacity:1}.acg .ok small{color:#0b6b52;font-weight:800}.acg .sel{outline:3px solid var(--hot)}
 .acb{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#e6f0f4}.acb.ok{background:#fff1cc}.acb b{font-size:19px}#shb .acb p{margin:4px 0}.acb .btn{margin-top:10px}
-.hdr{display:flex;gap:10px;align-items:flex-start}.hdr .say{flex:1;min-width:0;margin:0}.rfp{flex:none;width:118px;padding:0;border:2px solid #ffb81f;cursor:zoom-in}.rfp.big{width:min(100%,340px);cursor:zoom-out}.hdr:has(.big){flex-wrap:wrap}.hdr:has(.big) .say{flex:1 0 100%}
-@media(max-width:819px){.camp .hdr~.board svg{max-height:max(230px,calc(100dvh - 500px))}}
+.hdr{display:flex;gap:10px;align-items:flex-start}.hdr .say{flex:1;min-width:0;margin:0}.rfp{flex:none;width:118px;padding:0;border:2px solid #ffb81f;cursor:zoom-in}.hsd{flex:1;min-width:0;display:grid;gap:8px;justify-items:start}.hsd .btn{min-height:42px;padding:0 14px}
+@media(max-width:819px){.camp .hdr~.board svg{max-height:max(240px,calc(100dvh - 480px))}}
 .btr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 8px}.btr button{padding:6px 2px;border-radius:12px;background:#e6f0f4;text-align:center;line-height:1.25}.btr i{display:block;font-style:normal;font-size:26px}.btr b{display:block;font-size:14px}.btr small{font-size:13px}.btr .on{background:#fff1cc;outline:3px solid #ffb81f}.btr button:disabled{opacity:.5}#shb .nob{padding:10px 12px;border-radius:12px;background:#ffe3da}.bto span{display:inline-block;margin:0 3px}.bto{text-align:center;margin:0;font-size:18px;font-weight:800;color:#ffe27a}
 </style>
 </head>
@@ -483,7 +485,9 @@ G.treasure={name:'座標尋寶',sub:'輸入座標，把船開到寶藏',n:LV.len
 }
 
 /* ---------- 2 CAD 小畫家 ---------- */
+const say0=say,S0=S;
 {
+let dry=null;const say=(...a)=>{if(!dry)say0(...a)},S=new Proxy(S0,{get:(o,k)=>dry?()=>{}:o[k]});
 const P=(...p)=>({t:'p',pts:p,c:false}),Q=(a,b,c,d)=>({t:'p',pts:[[a,b],[c,b],[c,d],[a,d]],c:true}),C=(x,y,r,a=0,b=360)=>({t:'a',x,y,r,a0:a*D,a1:b*D}),TP=2*Math.PI,E=.35;
 const LV=[
  {n:'小房子',par:3,g:[Q(30,20,90,60),P([30,60],[60,90]),P([60,90],[90,60])],q:'畫出小房子。牆用矩形，屋頂用兩條直線。',tip:'<b>RECTANG</b> 點兩個對角就是一個矩形，比畫 4 條線快。'},
@@ -546,7 +550,7 @@ const LV=[
  {n:'冰隧道口',tl:'line',ts:['line','rect','circle','trim','offset','mirror'],par:11,g:[P([0,10],[120,10]),P([10,10],[10,50]),P([110,10],[110,50]),C(60,50,50,0,180),P([20,10],[20,50]),P([100,10],[100,50]),C(60,50,40,0,180),C(60,70,10),Q(20,10,40,20),Q(80,10,100,20)],q:'照小圖畫出隧道口。外牆和內牆的間隔都一樣，裡面有一盞燈和兩邊的步道。',tip:'牆的厚度固定，外圈完成後用 <b>OFFSET</b> 做內圈。'},
  {n:'纜車車廂',tl:'rect',ts:['line','rect','circle','offset','fillet'],par:10,g:[P([40,10],[80,10]),P([100,30],[100,50]),P([80,70],[40,70]),P([20,50],[20,30]),C(80,30,20,-90,0),C(80,50,20,0,90),C(40,50,20,90,180),C(40,30,20,180,270),Q(30,30,90,60),P([60,30],[60,60]),P([60,70],[60,100]),P([0,100],[120,100]),C(60,100,10)],q:'照小圖畫出纜車。車廂四角是圓角，滑輪的圓心在纜線上。',tip:'先畫車廂做<b>圓角</b>，再畫窗戶，才不會點錯線。'},
  {n:'雙孔鏈板',tl:'circle',ts:['line','rect','circle','trim','mirror','fillet'],par:14,g:[C(40,60,40,60,300),C(80,60,40,-120,120),C(40,60,20),C(80,60,20),C(40,60,10),C(80,60,10),P([40,10],[40,110]),P([80,10],[80,110]),P([0,60],[120,60]),P([20,10],[100,10]),P([120,30],[120,90]),P([100,110],[20,110]),P([0,90],[0,30]),C(100,30,20,-90,0),C(100,90,20,0,90),C(20,90,20,90,180),C(20,30,20,180,270)],q:'照小圖畫出鏈板。兩個大圓重疊的地方要剪掉，外面還有圓角的底板。',tip:'先剪好兩個大圓，再畫中心線。<b>線越少，修剪越好點</b>。'},
- {n:'雪花',tl:'line',ts:['line','copy','mirror','rotate'],par:7,g:[P([30,30],[90,90]),P([30,90],[90,30])].concat([0,1,2,3].flatMap(k=>{const r=(x,y)=>{for(let i=0;i<k;i++)[x,y]=[-y,x];return[60+x,60+y]};return[P(r(0,0),r(0,50)),P(r(-10,40),r(0,30),r(10,40)),P(r(-10,20),r(0,10),r(10,20))]})),q:'照小圖畫出雪花。四個方向長得一樣。',tip:'做好<b>一支</b>，先上下鏡射，再對著斜線鏡射，就有四支。'},
+ {n:'雪花',tl:'line',ts:['line','copy','mirror','rotate'],par:10,g:[P([30,30],[90,90]),P([30,90],[90,30]),P([60,10],[60,110]),P([10,60],[110,60]),P([50,100],[60,90],[70,100]),P([50,20],[60,30],[70,20]),P([20,50],[30,60],[20,70]),P([100,50],[90,60],[100,70])],q:'畫出雪花。先畫十字和兩條斜線，做好上面的 <b>V</b> 再鏡射到下面。',tip:'對稱的圖只畫一邊，另一邊交給 <b>MIRROR</b>，又快又整齊。'},
  {n:'冰釣營地',tl:'rect',ts:['line','rect','circle','copy','array'],par:8,g:[Q(0,0,120,120),P([40,0],[40,120]),P([80,0],[80,120]),P([0,40],[120,40]),P([0,80],[120,80])].concat([20,60,100].flatMap(x=>[20,60,100].flatMap(y=>[C(x,y,10),Q(x-10,y-10,x+10,y+10)]))),q:'照小圖畫出 9 個釣魚區。每一區都有方框和圓洞。',tip:'方框和圓一起選，用 <b>ARRAY</b> 一次做 3 × 3。'},
  {n:'風車',tl:'line',ts:['line','rect','circle','mirror','rotate'],rc:1,par:8,g:[C(60,60,60),C(60,60,10)].concat([0,1,2,3].map(k=>{const r=(x,y)=>{for(let i=0;i<k;i++)[x,y]=[-y,x];return[60+x,60+y]};return P(r(0,0),r(0,50),r(20,50),r(20,20),r(0,0))})),q:'照小圖畫出風車。注意葉片的方向，不是左右對稱。旋轉時可以打開「複製」。',tip:'旋轉時打開<b>「複製」</b>：先轉 90 度變兩片，再全選轉 180 度變四片。用鏡射方向會反。'},
  {n:'極地基地',tl:'rect',ts:['line','rect','circle','copy','mirror','rotate'],rc:1,par:10,g:[Q(40,40,80,80),C(60,60,20)].concat([0,1,2,3].flatMap(k=>{const r=(x,y)=>{for(let i=0;i<k;i++)[x,y]=[-y,x];return[60+x,60+y]},c=r(-40,-40);return[P(r(-10,30),r(10,30),r(10,50),r(-10,50),r(-10,30)),P(r(-10,20),r(-10,30)),P(r(10,20),r(10,30)),C(c[0],c[1],20),C(c[0],c[1],10),P(r(-20,-20),r(-40,-40))]})),q:'照小圖畫出基地。中間是大廳，四邊有房間，四角有圓頂。',tip:'做好<b>一個房間和一個圓頂</b>，打開<b>「複製」</b>轉 90 度，再全選轉 180 度。'},
@@ -566,7 +570,7 @@ const LV=[
  {n:'圖框與標題欄',tl:'rect',ts:['line','rect','circle','offset','copy'],par:10,g:[Q(0,10,120,110),Q(10,20,110,100),Q(60,20,110,50),P([60,30],[110,30]),P([60,40],[110,40]),P([80,20],[80,50]),Q(20,60,60,90),Q(30,70,50,80),C(90,80,20),C(90,80,10)],q:'照小圖畫出圖紙：內外框、標題欄和兩個視埠。',tip:'內框和視埠裡的矩形，間隔都是 10，用 <b>OFFSET</b> 最快。'},
  {n:'天空之城總圖',tl:'circle',ts:['line','rect','circle','copy','mirror'],par:11,g:[C(60,60,60),Q(20,20,100,100),C(60,60,20),C(60,60,10),P([60,0],[60,40]),P([60,80],[60,120]),P([0,60],[40,60]),P([80,60],[120,60]),Q(50,10,70,20),Q(50,100,70,110),Q(10,50,20,70),Q(100,50,110,70)].concat([20,100].flatMap(x=>[20,100].map(y=>C(x,y,10))),[30,80].flatMap(x=>[30,80].map(y=>Q(x,y,x+10,y+10)))),q:'最後一張圖！照小圖畫出整座天空之城。四個方向長得一樣。',tip:'只做<b>下面的路、城門，和一個角落</b>，再鏡射三次。'}];
 const T=[['line','L','LINE 直線','點起點，再點下一點。會一直接下去，按「結束」才停。'],['rect','REC','RECTANG 矩形','點一個角，再點對角。'],['circle','C','CIRCLE 圓','點圓心，再點圓上任一點。'],['offset','O','OFFSET 偏移','先選距離，點物件，再點要偏移的那一側。'],['trim','TR','TRIM 修剪','點要剪掉的那一段。'],
- ['fillet','F','FILLET 圓角','先選半徑，再點轉角的兩條線。'],['copy','CO','COPY 複製',''],['mirror','MI','MIRROR 鏡射',''],['rotate','RO','ROTATE 旋轉',''],['array','AR','ARRAY 陣列','']],T5=['line','rect','circle','offset','trim'];
+ ['extend','EX','EXTEND 延伸','點線或弧<b>要延長的那一端</b>，會接到前面最近的線。'],['fillet','F','FILLET 圓角','先選半徑，再點轉角的兩條線。'],['copy','CO','COPY 複製',''],['move','M','MOVE 移動',''],['mirror','MI','MIRROR 鏡射',''],['rotate','RO','ROTATE 旋轉',''],['array','AR','ARRAY 陣列',''],['erase','E','ERASE 刪除','點要刪掉的物件，整個拿掉。']],T5=['line','rect','circle','offset','trim'];
 let hard=false,peek=false,blind=false,rcp=false;
 let v,ent,hist,tool,p0,sel,dist,ghost,over,ph=0,ss=[],arr=[1,1],f1=null;
 const Y=y=>120-y,len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),full=e=>e.a1-e.a0>TP-.001;
@@ -604,6 +608,14 @@ function offset(e,d,p){
   if(e.c){const xs=e.pts.map(q=>q[0]),ys=e.pts.map(q=>q[1]),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),f=Math.max(...ys),k=p[0]>a&&p[0]<b&&p[1]>c&&p[1]<f?d:-d;return b-a-2*k>0&&f-c-2*k>0?Q(a+k,c+k,b-k,f-k):null}
   if(e.pts.length>2)return null;
   const [a,b]=e.pts,l=len(a,b),nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l,k=(p[0]-a[0])*nx+(p[1]-a[1])*ny>0?d:-d;return P([a[0]+nx*k,a[1]+ny*k],[b[0]+nx*k,b[1]+ny*k])}
+/* 延伸：點的那一端，順著方向接到最近的線 */
+function extend(i,q){
+  const e=ent[i],o=ent.filter((_,j)=>j!==i);if(e.t==='a'?full(e):e.c)return 0;
+  const hit=f=>o.flatMap(x=>cross(f,x));
+  if(e.t==='a'){const w=e.a1-e.a0,end=near(e,q).s>w/2,m=a=>((a%TP)+TP)%TP,L=hit(C(e.x,e.y,e.r)).map(p=>{const a=Math.atan2(p[1]-e.y,p[0]-e.x);return end?m(a-e.a1):m(e.a0-a)}).filter(d=>d>E/e.r&&d<TP-w-.001);
+    if(!L.length)return null;const d=Math.min(...L);return end?{...e,a1:e.a1+d}:{...e,a0:e.a0-d}}
+  const n=e.pts.length,end=near(e,q).s>total(e)/2,z=e.pts[end?n-1:0],y=e.pts[end?n-2:1],l=len(y,z),far=[z[0]+(z[0]-y[0])/l*400,z[1]+(z[1]-y[1])/l*400],L=hit(P(z,far)).filter(p=>len(p,z)>E).sort((a,b)=>len(a,z)-len(b,z));
+  if(!L.length)return null;const pts=e.pts.slice();pts[end?n-1:0]=L[0];return{...e,pts}}
 /* 把圖形整理成「最長線段＋最長弧」再比對，畫法不同也算對 */
 function canon(list){
   const g=[],add=(k,a,b,ty)=>{let h=g.find(x=>x.ty===ty&&x.k.every((n,i)=>Math.abs(n-k[i])<E));if(!h)g.push(h={ty,k,iv:[]});h.iv.push([a,b])};
@@ -613,7 +625,7 @@ function canon(list){
 function same(a,b){a=canon(a);b=canon(b);return a.length===b.length&&a.every(x=>b.some(y=>x.ty===y.ty&&x.k.every((n,i)=>Math.abs(n-y.k[i])<E)&&x.iv.every((n,i)=>Math.abs(n-y.iv[i])<(x.ty==='a'?.04:E))))}
 const path=e=>{if(e.t==='p')return'M'+e.pts.map(p=>R2(p[0])+' '+R2(Y(p[1]))).join('L')+(e.c?'Z':'');const p=a=>R2(e.x+e.r*Math.cos(a))+' '+R2(Y(e.y+e.r*Math.sin(a)));return full(e)?`M${p(0)}A${e.r} ${e.r} 0 1 0 ${p(Math.PI)}A${e.r} ${e.r} 0 1 0 ${p(0)}Z`:`M${p(e.a0)}A${e.r} ${e.r} 0 ${e.a1-e.a0>Math.PI?1:0} 0 ${p(e.a1)}`};
 /* ---- 修改工具：圓角、複製、鏡射、旋轉、陣列 ---- */
-const MOD={copy:1,mirror:1,rotate:1,array:1},turn=(p,c,a)=>{const x=p[0]-c[0],y=p[1]-c[1],k=Math.cos(a),s=Math.sin(a);return[c[0]+x*k-y*s,c[1]+x*s+y*k]};
+const MOD={copy:1,move:1,mirror:1,rotate:1,array:1},turn=(p,c,a)=>{const x=p[0]-c[0],y=p[1]-c[1],k=Math.cos(a),s=Math.sin(a);return[c[0]+x*k-y*s,c[1]+x*s+y*k]};
 const mvE=(e,x,y)=>e.t==='a'?{...e,x:e.x+x,y:e.y+y}:{...e,pts:e.pts.map(p=>[p[0]+x,p[1]+y])};
 const roE=(e,c,a)=>{if(e.t==='a'){const q=turn([e.x,e.y],c,a);return{...e,x:q[0],y:q[1],a0:e.a0+a,a1:e.a1+a}}return{...e,pts:e.pts.map(p=>turn(p,c,a))}};
 const miE=(e,a,b)=>{const t=Math.atan2(b[1]-a[1],b[0]-a[0]),f=p=>{const q=turn(p,a,-t);return turn([q[0],2*a[1]-q[1]],a,t)};if(e.t==='a'){const q=f([e.x,e.y]);return{...e,x:q[0],y:q[1],a0:2*t-e.a1,a1:2*t-e.a0}}return{...e,pts:e.pts.map(f)}};
@@ -629,7 +641,7 @@ function fillet(f1,f2,r){
   const o=[];ent.forEach((e,i)=>{if(i!==f1.i&&i!==f2.i){o.push(e);return}segs(e).forEach((g,j)=>{if(!((i===f1.i&&j===f1.k)||(i===f2.i&&j===f2.k)))o.push(P(g[0],g[1]))})});
   if(len(T1,A.e)>.05)o.push(P(T1,A.e));if(len(T2,B.e)>.05)o.push(P(T2,B.e));o.push({t:'a',x:O[0],y:O[1],r,a0,a1});return o}
 /* 修改指令都是：選物件 → Enter → 後面的步驟 */
-const modMsg=()=>ph===0?(ss.length?`選了 <b>${ss.length}</b> 個，選完按 <b>Enter</b>。`:'點要選的物件，或按「全選」，再按 <b>Enter</b>。'):{copy:p0?'再點<b>要放的位置</b>，可以連續放。':'點<b>基準點</b>，例如圓心或角點。',mirror:p0?'再點鏡射線的<b>第二點</b>。':'點鏡射線的<b>第一點</b>。',rotate:p0?'選<b>旋轉角度</b>，逆時針是正的。':'點旋轉的<b>基準點</b>。',array:'設好欄數、列數和間距，按「建立陣列」。'}[tool];
+const modMsg=()=>ph===0?(ss.length?`選了 <b>${ss.length}</b> 個，選完按 <b>Enter</b>。`:'點要選的物件，或按「全選」，再按 <b>Enter</b>。'):{copy:p0?'再點<b>要放的位置</b>，可以連續放。':'點<b>基準點</b>，例如圓心或角點。',move:p0?'再點<b>要移到的位置</b>。':'點<b>基準點</b>，例如圓心或角點。',mirror:p0?'再點鏡射線的<b>第二點</b>。':'點鏡射線的<b>第一點</b>。',rotate:p0?'選<b>旋轉角度</b>，逆時針是正的。':'點旋轉的<b>基準點</b>。',array:'設好欄數、列數和間距，按「建立陣列」。'}[tool];
 function modReset(){ph=0;ss=[];p0=null}
 function modTap(q,g){
   if(ph===0){let b=-1,d=7;ent.forEach((e,i)=>{const n=near(e,q);if(n.d<d){d=n.d;b=i}});if(b<0){S.bad();say(ent.length?'沒有點到線，靠近線再點一次。':'畫面上還沒有東西，先畫圖。','bad');return}
@@ -638,13 +650,14 @@ function modTap(q,g){
   if(!p0){p0=g;S.tap();say(modMsg());bar();draw();return}
   if(tool==='rotate'||len(p0,g)<1)return;const a=p0,l=ss.map(i=>ent[i]);
   if(tool==='copy')commit(()=>{ent=ent.concat(l.map(e=>mvE(e,g[0]-a[0],g[1]-a[1])))});
+  else if(tool==='move'){const k=ss.slice();modReset();commit(()=>{ent=ent.map((e,i)=>k.includes(i)?mvE(e,g[0]-a[0],g[1]-a[1]):e)})}
   else{modReset();commit(()=>{ent=ent.concat(l.map(e=>miE(e,a,g)))})}}
 function modDo(k,n){
   if(k==='rcp'){rcp=!rcp;S.tap();bar();return}
   if(k==='sall'){ss=ent.map((_,i)=>i);S.tap()}
   else if(k==='ent'){if(!ss.length){S.bad();say('還沒有選到物件。','bad');return}ph=1;S.ok()}
   else if(k==='mend'){modReset();S.tap()}
-  else if(k==='rot'){const c=p0,l=ss.slice();modReset();const kp=rcp&&v.rc;commit(()=>{ent=kp?[...ent,...l.map(i=>roE(ent[i],c,n*D))]:ent.map((e,i)=>l.includes(i)?roE(e,c,n*D):e)});return}
+  else if(k==='rot'){const c=p0,l=ss.slice();modReset();const kp=rcp;commit(()=>{ent=kp?[...ent,...l.map(i=>roE(ent[i],c,n*D))]:ent.map((e,i)=>l.includes(i)?roE(e,c,n*D):e)});return}
   else if(k==='col'||k==='rowc'){const j=k==='col'?0:1;arr[j]=Math.max(1,Math.min(10,arr[j]+n));S.tap()}
   else if(k==='mk'){if(arr[0]*arr[1]<2){S.bad();say('欄數或列數至少一個要大於 1。','bad');return}const l=ss.map(i=>ent[i]),[c,r]=arr;modReset();commit(()=>{const o=[];for(let i=0;i<c;i++)for(let j=0;j<r;j++)if(i||j)l.forEach(e=>o.push(mvE(e,i*dist,j*dist)));ent=ent.concat(o)});return}
   if(!over)say(modMsg());bar();draw()}
@@ -653,24 +666,26 @@ const optRow=()=>{const L=t=>`<span style="align-self:center">${t}</span>`,ds=()
   if(tool==='offset')return L('偏移距離')+ds();if(tool==='fillet')return L('圓角半徑')+ds();if(!MOD[tool])return'';
   if(ph===0)return ab('sall','全選')+ab('ent',`Enter（選了 ${ss.length}）`,ss.length);
   if(tool==='array')return`<span class="stpr">${L('欄 →')}${ab('col','−',0,-1)}<b>${arr[0]}</b>${ab('col','＋',0,1)}</span><span class="stpr">${L('列 ↑')}${ab('rowc','−',0,-1)}<b>${arr[1]}</b>${ab('rowc','＋',0,1)}</span>${L('間距')}${ds()}${ab('mk','建立陣列',1)}`;
-  if(tool==='rotate'&&p0)return(v.rc?ab('rcp','複製 '+(rcp?'開':'關'),rcp):'')+[45,90,180,-45,-90].map(a=>ab('rot',a+'°',0,a)).join('');
+  if(tool==='rotate'&&p0)returnab('rcp','保留原本 '+(rcp?'開':'關'),rcp)+[45,90,180,-45,-90].map(a=>ab('rot',a+'°',0,a)).join('');
   return ab('mend',tool==='copy'&&p0?'結束複製':'重新選',tool==='copy'&&p0)};
+/* 格線、紅色 X 軸和綠色 Y 軸（中心）、邊上的座標 */
+const VBX='-13 -4 139 134',grid=(lab,w=.4)=>`<rect x="-14" y="-6" width="142" height="142" fill="#1d262d"/><path d="${Array.from({length:13},(_,i)=>`M${i*10} 0V120M0 ${i*10}H120`).join('')}" stroke="#52697a" stroke-width="${w}" fill="none"/><path d="M0 60H120" stroke="#ff5a52" stroke-width="${w*2.4}"/><path d="M60 0V120" stroke="#3ecf6a" stroke-width="${w*2.4}"/>${lab?`<g font-size="5.500" font-weight="700">${[0,60,120].map(n=>`<text x="${n}" y="127" text-anchor="middle" fill="${n===60?'#3ecf6a':'#a9bcc6'}">${n}</text><text x="-2" y="${122-n}" text-anchor="end" fill="${n===60?'#ff8a80':'#a9bcc6'}">${n||''}</text>`).join('')}</g>`:''}`;
 function draw(m){
-  let o='<rect x="-5" y="-5" width="130" height="130" fill="#1d262d"/>';for(let i=0;i<=120;i+=10)o+=`<path d="M${i} 0V120M0 ${i}H120" stroke="#33424c" stroke-width="${i%60?.35:.7}"/>`;
+  if(dry)return;let o=grid(1);
   if(ghost)v.g.forEach(e=>o+=`<path d="${path(e)}" fill="none" stroke="#ffb81f" stroke-opacity=".75" stroke-width="1" stroke-dasharray="2.500 2"/>`);
   ent.forEach((e,i)=>o+=`<path d="${path(e)}" fill="none" stroke="${sel===i||ss.includes(i)?'#ff8a6e':'#fff'}" stroke-width="1.500" stroke-linecap="round"/>`);
   if(f1){const g=segs(ent[f1.i])[f1.k];o+=`<path d="${path(P(...g))}" fill="none" stroke="#ff8a6e" stroke-width="2.200"/>`}
-  if(p0){o+=`<circle cx="${p0[0]}" cy="${Y(p0[1])}" r="2.200" fill="#ff6846"/>`;if(m&&tool!=='rotate'){const e=tool==='line'||tool==='mirror'||tool==='copy'?P(p0,m):tool==='rect'?Q(p0[0],p0[1],m[0],m[1]):C(p0[0],p0[1],len(p0,m));if(len(p0,m)>1)o+=`<path d="${path(e)}" fill="none" stroke="#7fd0e2" stroke-width="1"/>`}}
+  if(p0){o+=`<circle cx="${p0[0]}" cy="${Y(p0[1])}" r="2.200" fill="#ff6846"/>`;if(m&&tool!=='rotate'){const e=tool==='line'||tool==='mirror'||tool==='copy'||tool==='move'?P(p0,m):tool==='rect'?Q(p0[0],p0[1],m[0],m[1]):C(p0[0],p0[1],len(p0,m));if(len(p0,m)>1)o+=`<path d="${path(e)}" fill="none" stroke="#7fd0e2" stroke-width="1"/>`}}
   $('cv').innerHTML=o}
 function bar(){
-  $('tools').innerHTML=T.filter(t=>(v.ts||T5).includes(t[0])).map(t=>`<button class="btn ${t[0]===tool?'on':''}" type="button" data-t="${t[0]}">${t[1]}<span>${t[2].split(' ')[1]}</span></button>`).join('');
+  if(dry)return;const TS=camp&&camp.n<=20?[...(v.ts||T5),'erase']:null;$('tools').className=TS?'six':'many';$('tools').innerHTML=T.filter(t=>!TS||TS.includes(t[0])).map(t=>`<button class="btn ${t[0]===tool?'on':''}" type="button" data-t="${t[0]}">${t[1]}<span>${t[2].split(' ')[1]}</span></button>`).join('');
   const o=optRow();$('dists').hidden=!o;$('dists').innerHTML=o;
-  $('acts').innerHTML=`<button class="btn" type="button" data-a="undo" ${hist.length?'':'disabled'}>復原 U</button><button class="btn" type="button" data-a="clear" ${hist.length?'':'disabled'}>重畫</button>${blind?'':`<button class="btn" type="button" data-a="ghost">${ghost?'隱藏':'顯示'}描圖</button>`}${tool==='line'&&p0?'<button class="btn hot" type="button" data-a="end">結束直線</button>':''}`;
-  $('stp').textContent=`已用 ${hist.length} 步，最佳 ${v.par} 步`}
+  $('acts').innerHTML=`<button class="btn" type="button" data-a="undo" ${hist.length?'':'disabled'}>復原 U</button><button class="btn" type="button" data-a="clear" ${hist.length?'':'disabled'}>重畫</button>${blind?'':`<button class="btn" type="button" data-a="ghost">${ghost?'隱藏':'顯示'}描圖</button>`}${!camp||camp.pr?`<button class="btn" type="button" data-sol="${LV.indexOf(v)}">看解答</button>`:''}${tool==='line'&&p0?'<button class="btn hot" type="button" data-a="end">結束直線</button>':''}`;
+  $('stp').innerHTML=hist.length>v.par?`已用 ${hist.length} 步　超過目標 ${v.par} 步，畫對還是<b>過關（1 顆星）</b>`:`已用 ${hist.length} 步　目標 ${v.par} 步，超過也算過關`}
 function pick(t){tool=t;modReset();sel=null;f1=null;const i=T.find(x=>x[0]===t);say(`<b>${i[2]}</b>（${i[1]}）：${i[3]||modMsg()}`);bar();draw()}
-function commit(f){const b=ent.map(e=>e);f();hist.push(b);S.pen();bar();draw();
-  if(same(ent,v.g)){over=true;const n=hist.length,st=Math.min(peek?2:3,n<=v.par?3:n<=v.par+2?2:1),my=v;setTimeout(()=>{if(my===v&&cur==='draw')win(st,v.n+'完成！',`<p>你用了 <b>${n}</b> 步，最佳是 ${v.par} 步。${st<3?'再試一次，想想怎麼少幾步。':''}</p><p>${v.tip}</p>`)},350)}
-  else if(hist.length>=v.par)say(`還不一樣。對照${ghost?'黃色虛線':'目標圖'}，看哪裡沒畫到，或多了哪一段要修剪。`)}
+function commit(f){const b=ent.map(e=>e);f();hist.push(b);if(dry){dry.push(ent.slice());return}S.pen();bar();draw();
+  if(same(ent,v.g)){over=true;const n=hist.length,st=n>v.par?1:peek?(camp&&camp.lv.d>2?1:2):3,my=v;setTimeout(()=>{if(my===v&&cur==='draw')win(st,v.n+'完成！',`<p>你用了 <b>${n}</b> 步，目標是 ${v.par} 步以內。${n>v.par?'超過步數，先拿 1 顆星。看看解答，再挑戰一次。':''}</p><p>${v.tip}</p>`)},350)}
+  else if(hist.length>=v.par)say((hist.length===v.par?'':'步數不限，慢慢畫完就會過關。')+`還不一樣。對照${ghost?'黃色虛線':'目標圖'}，看哪裡沒畫到，或多了哪一段要修剪。`)}
 function tap(q){
   if(over)return;const g=[Math.round(q[0]/10)*10,Math.round(q[1]/10)*10].map(n=>Math.max(0,Math.min(120,n)));
   if(MOD[tool]){modTap(q,g);return}
@@ -680,6 +695,10 @@ function tap(q){
     if(f1.i===b&&f1.k===k){S.bad();say('這是同一條，要點轉角的另一條線。','bad');return}
     const o=fillet(f1,{i:b,k,p:q},dist);f1=null;if(!o){S.bad();say('這兩條線做不出這個半徑，換小一點，或點要留下來的那一側。','bad');draw();return}
     commit(()=>{ent=o});if(!over&&hist.length<v.par)say('圓角做好了，繼續下一個角。');return}
+  if(tool==='erase'||tool==='extend'){let b=-1,d=7;ent.forEach((e,i)=>{const n=near(e,q);if(n.d<d){d=n.d;b=i}});
+    if(b<0){S.bad();say(ent.length?'沒有點到線，靠近線再點一次。':'畫面上還沒有東西，先畫圖。','bad');return}
+    if(tool==='erase'){commit(()=>{ent=ent.filter((_,i)=>i!==b)});return}
+    const x=extend(b,q);if(!x){S.bad();say(x===0?'封閉的圖形沒有端點，不能延伸。':'這一端前面沒有線可以接。','bad');return}commit(()=>{ent=ent.map((e,i)=>i===b?x:e)});return}
   if(tool==='trim'||tool==='offset'){
     if(tool==='offset'&&sel!=null){const e=offset(ent[sel],dist,q);if(!e){S.bad();say(ent[sel].t==='p'&&!ent[sel].c&&ent[sel].pts.length>2?'剪過的矩形這裡不能偏移，先偏移再修剪。':'太小了，偏移不下。換短一點的距離，或點外側。','bad');sel=null;draw();return}commit(()=>{ent=ent.concat([e]);sel=null});if(!over)say('偏移好了。可以繼續點下一個物件。');return}
     let b=-1,d=7;ent.forEach((e,i)=>{const n=near(e,q);if(n.d<d){d=n.d;b=i}});
@@ -691,18 +710,123 @@ function tap(q){
   if(tool==='rect'&&(p0[0]===g[0]||p0[1]===g[1])){S.bad();say('矩形要點斜對角的兩點。','bad');return}
   const a=p0;p0=tool==='line'?g:null;
   commit(()=>{ent=ent.concat([tool==='line'?P(a,g):tool==='rect'?Q(Math.min(a[0],g[0]),Math.min(a[1],g[1]),Math.max(a[0],g[0]),Math.max(a[1],g[1])):C(a[0],a[1],len(a,g))])})}
+/* 解答：每張圖照目標步數畫一次，[指令, 點…] */
+const SOL=[
+ [['rect',[30,20],[90,60]],['line',[30,60],[60,90],[90,60]]],
+ [['circle',[60,60],[100,60]],['offset',20,[100,60],[60,60]]],
+ [['rect',[20,20],[100,100]],['offset',10,[20,60],[60,60]],['line',[60,30],[60,90]],['line',[30,60],[90,60]]],
+ [['rect',[30,20],[90,70]],['circle',[60,70],[90,70]],['trim',[60,40]],['trim',[60,70]]],
+ [['circle',[30,60],[50,60]],['circle',[90,60],[110,60]],['line',[30,80],[90,80]],['line',[30,40],[90,40]],['trim',[50,60]],['trim',[70,60]]],
+ [['line',[40,0],[40,120]],['line',[80,0],[80,120]],['line',[0,40],[120,40]],['line',[0,80],[120,80]],['trim',[40,60]],['trim',[80,60]],['trim',[60,40]],['trim',[60,80]]],
+ [['rect',[20,20],[100,100]],['circle',[40,40],[50,40]],['circle',[80,40],[90,40]],['circle',[40,80],[50,80]],['circle',[80,80],[90,80]]],
+ [['rect',[10,10],[110,30]],['rect',[40,10],[80,20]],['trim',[60,10]],['trim',[60,10]],['line',[30,30],[30,70]],['line',[90,30],[90,70]],['circle',[60,70],[90,70]],['trim',[60,40]],['circle',[60,70],[80,70]]],
+ [['rect',[20,30],[100,90]],['fillet',20,[20,40],[30,30]],['fillet',20,[90,30],[100,40]],['fillet',20,[100,80],[90,90]],['fillet',20,[30,90],[20,80]],['circle',[60,60],[70,60]]],
+ [['rect',[10,20],[110,90]],['circle',[30,40],[40,40]],['arr',[[40,40]],3,2,30]],
+ [['rect',[10,40],[110,80]],['line',[20,40],[20,80]],['arr',[[20,60]],9,1,10]],
+ [['rect',[20,20],[100,100]],['rect',[40,40],[80,80]],['rot',[[40,60]],45,[60,60]]],
+ [['line',[60,20],[10,20],[10,50],[40,70],[40,100],[60,100]],['circle',[30,40],[40,40]],['mir','all',[60,0],[60,120]],['circle',[60,80],[70,80]]],
+ [['circle',[60,60],[110,60]],['circle',[60,60],[70,60]],['cop',[[70,60]],[60,60],[60,90],[60,30],[30,60],[90,60]]],
+ [['rect',[40,40],[80,80]],['rect',[50,90],[70,110]],['line',[50,100],[70,100]],['mir',[[50,95],[60,100]],[0,60],[120,60]],['rect',[10,50],[30,70]],['line',[20,50],[20,70]],['mir',[[10,55],[20,60]],[60,0],[60,120]]],
+ [['rect',[10,10],[30,50]],['arr',[[10,30]],5,1,20],['mir','all',[0,60],[120,60]]],
+ [['rect',[0,0],[120,120]],['rect',[30,40],[90,80]],['offset',10,[30,60],[60,60]],['circle',[40,100],[50,100]],['arr',[[40,110]],3,1,20],['mir',[[40,110],[60,110],[80,110]],[0,60],[120,60]],['rect',[10,50],[20,70]],['mir',[[10,60]],[60,0],[60,120]]],
+ [['rect',[10,50],[40,70]],['rect',[40,40],[80,80]],['mir',[[10,60]],[60,0],[60,120]],['line',[0,60],[120,60]]],
+ [['circle',[80,60],[110,60]],['rect',[10,50],[60,70]],['rect',[80,50],[120,70]],['trim',[60,60]],['trim',[50,60]],['trim',[120,60]],['trim',[110,60]]],
+ [['rect',[10,10],[110,50]],['rect',[10,10],[50,110]],['trim',[30,50]],['trim',[50,30]],['fillet',20,[50,90],[90,50]],['circle',[90,30],[100,30]],['circle',[30,90],[40,90]]],
+ [['circle',[30,60],[60,60]],['circle',[100,60],[120,60]],['rect',[40,50],[90,70]],['trim',[40,60]],['trim',[90,60]],['offset',10,[0,60],[30,60]],['offset',10,[120,60],[100,60]],['line',[0,60],[120,60]]],
+ [['rect',[20,20],[100,100]],['line',[50,10],[50,50]],['line',[80,10],[80,20]],['circle',[50,20],[80,20]],['trim',[24,35]],['trim',[60,-8]],['trim',[65,20]],['rect',[10,10],[110,110]],['trim',[65,10]]],
+ [['rect',[0,40],[20,80]],['mir',[[0,60]],[60,0],[60,120]],['line',[20,50],[100,50]],['offset',20,[60,50],[60,60]],['line',[30,50],[30,70]],['line',[90,50],[90,70]],['line',[30,60],[90,60]]],
+ [['rect',[0,10],[120,110]],['offset',10,[0,60],[60,60]],['line',[30,10],[30,20]],['line',[50,10],[50,20]],['trim',[40,10]],['trim',[40,20]],['line',[70,20],[70,60],[110,60]],['rect',[20,60],[50,90]],['circle',[90,40],[100,40]]],
+ [['rect',[20,20],[80,80]],['line',[20,80],[50,110],[110,110],[110,50],[80,20]],['line',[80,80],[110,110]]],
+ [['rect',[10,10],[50,50]],['line',[30,50],[30,30],[50,30]],['trim',[50,45]],['rect',[10,70],[50,110]],['line',[30,70],[30,110]],['rect',[70,10],[110,50]],['line',[70,30],[110,30]]],
+ [['rect',[0,10],[120,110]],['offset',10,[0,60],[60,60]],['rect',[60,20],[110,50]],['line',[60,30],[110,30]],['line',[60,40],[110,40]],['line',[80,20],[80,50]]],
+ [['rect',[10,10],[110,110]],['fillet',20,[10,20],[20,10]],['fillet',20,[100,10],[110,20]],['fillet',20,[110,100],[100,110]],['fillet',20,[20,110],[10,100]],['circle',[60,60],[90,60]],['offset',10,[90,60],[60,60]],['circle',[30,30],[40,30]],['mir',[[40,30]],[60,0],[60,120]],['mir',[[40,30],[80,30]],[0,60],[120,60]]],
+ [['rect',[10,20],[110,60]],['line',[10,60],[60,90],[110,60]],['trim',[30,60]],['rect',[50,20],[70,50]]],
+ [['rect',[20,10],[100,110]],['circle',[60,80],[90,80]],['offset',10,[90,80],[60,80]],['circle',[60,30],[70,30]]],
+ [['circle',[60,60],[80,60]],['circle',[60,60],[120,60]],['circle',[100,60],[120,60]],['circle',[20,60],[40,60]],['circle',[60,100],[60,120]],['circle',[60,20],[60,40]]],
+ [['circle',[30,60],[60,60]],['line',[30,90],[90,90]],['line',[30,30],[90,30]],['trim',[60,60]],['mir',[[0,60]],[60,0],[60,120]],['circle',[60,60],[80,60]],['circle',[20,60],[30,60]],['circle',[100,60],[110,60]]],
+ [['rect',[10,10],[110,110]],['offset',10,[10,60],[60,60]],['line',[30,20],[30,100]],['arr',[[30,60]],7,1,10]],
+ [['circle',[50,60],[90,60]],['line',[50,100],[70,100]],['line',[50,20],[70,20]],['trim',[90,60]],['mir',[[10,60]],[60,0],[60,120]],['offset',20,[10,60],[50,60]],['offset',20,[110,60],[60,60]],['offset',20,[60,100],[60,60]],['offset',20,[60,20],[60,60]]],
+ [['rect',[10,20],[110,100]],['fillet',20,[10,30],[20,20]],['fillet',20,[100,20],[110,30]],['fillet',20,[110,90],[100,100]],['fillet',20,[20,100],[10,90]],['circle',[40,60],[60,60]],['line',[40,80],[80,80]],['line',[40,40],[80,40]],['trim',[60,60]],['mir',[[20,60]],[60,0],[60,120]]],
+ [['rect',[0,10],[40,30]],['arr',[[20,10]],3,3,40],['rect',[0,10],[120,110]],['line',[20,30],[20,50]],['arr',[[20,40]],3,2,40]],
+ [['rect',[20,20],[100,100]],['rot',[[20,60]],45,[60,60]],['rect',[20,20],[100,100]],['rect',[0,0],[120,120]],['circle',[60,60],[80,60]]],
+ [['rect',[10,10],[30,30]],['arr',[[10,20]],3,3,40],['line',[20,0],[20,120]],['arr',[[20,40]],3,1,40],['line',[0,20],[120,20]],['arr',[[40,20]],1,3,40]],
+ [['rect',[0,0],[120,120]],['offset',10,[0,60],[60,60]],['circle',[60,60],[70,60]],['line',[60,10],[60,50]],['line',[10,60],[50,60]],['rect',[20,20],[50,50]],['line',[20,20],[50,50]],['mir',[[30,60],[20,35],[35,35]],[60,0],[60,120]],['mir',[[60,30],[20,35],[35,35],[100,35],[85,35]],[0,60],[120,60]]],
+ [['rect',[0,10],[120,110]],['offset',10,[0,60],[60,60]],['line',[40,10],[40,20]],['line',[80,10],[80,20]],['trim',[60,10]],['trim',[60,20]],['rect',[20,60],[50,90]],['line',[20,60],[50,90]],['line',[20,90],[50,60]],['mir',[[20,75],[27,67],[27,83]],[60,0],[60,120]]],
+ [['rect',[10,40],[50,60]],['circle',[30,30],[40,30]],['mir','all',[0,60],[120,60]],['mir','all',[60,0],[60,120]]],
+ [['rect',[20,10],[100,110]],['rect',[30,80],[50,100]],['rect',[0,90],[20,110]],['circle',[10,100],[20,100]],['mir',[[30,90],[0,100],[3,93]],[60,0],[60,120]],['line',[20,70],[100,70]]],
+ [['rect',[30,0],[90,120]],['fillet',20,[30,10],[40,0]],['fillet',20,[80,0],[90,10]],['fillet',20,[90,110],[80,120]],['fillet',20,[40,120],[30,110]],['rect',[40,40],[80,70]],['line',[30,90],[40,80],[80,80],[90,90]],['rect',[20,20],[30,40]],['rect',[20,80],[30,100]],['mir',[[20,30],[20,90]],[60,0],[60,120]]],
+ [['rect',[0,50],[30,70]],['rect',[30,40],[70,80]],['rect',[70,30],[90,90]],['rect',[90,50],[120,70]],['rect',[40,50],[60,70]],['line',[0,60],[120,60]]],
+ [['circle',[60,50],[100,50]],['line',[20,50],[20,110]],['line',[100,50],[100,110]],['trim',[60,90]],['offset',20,[60,10],[60,50]],['offset',20,[20,80],[60,80]],['offset',20,[100,80],[60,80]],['line',[20,110],[40,110]],['line',[80,110],[100,110]],['line',[60,0],[60,120]]],
+ [['line',[20,30],[20,60]],['line',[100,30],[100,60]],['circle',[60,60],[100,60]],['trim',[60,20]],['rect',[0,10],[120,30]],['circle',[60,60],[90,60]],['circle',[60,60],[80,60]],['rect',[0,30],[20,40]],['line',[10,0],[10,50]],['mir',[[5,40],[10,48]],[60,0],[60,120]]],
+ [['rect',[10,10],[110,110]],['rect',[50,10],[70,80]],['line',[10,20],[50,20]],['arr',[[30,20]],1,7,10],['line',[70,20],[110,20]],['arr',[[90,20]],1,7,10]],
+ [['rect',[0,0],[120,120]],['offset',10,[0,60],[60,60]],['line',[30,10],[30,90],[110,90]],['circle',[20,30],[30,30]],['circle',[20,60],[30,60]],['rect',[50,90],[80,110]],['rect',[60,30],[90,60]]],
+ [['rect',[0,0],[120,120]],['offset',10,[0,60],[60,60]],['line',[20,0],[20,10]],['line',[40,0],[40,10]],['trim',[30,0]],['trim',[30,10]],['rect',[50,10],[60,70]],['line',[80,10],[80,40],[110,40]],['circle',[100,20],[110,20]],['rect',[70,70],[110,110]],['line',[70,90],[110,90]]],
+ [['line',[10,10],[70,10],[70,40],[40,40],[40,70],[10,70],[10,10]],['cop',[[70,25],[55,40],[40,55],[25,70]],[10,10],[40,40]],['line',[70,10],[100,40]],['cop',[[85,25]],[70,10],[70,40],[40,40],[40,70],[10,70]]],
+ [['rect',[10,10],[50,50]],['rect',[20,30],[40,50]],['trim',[30,50]],['trim',[30,50]],['rect',[10,70],[50,110]],['line',[20,70],[20,110]],['line',[40,70],[40,110]],['rect',[70,10],[110,50]],['line',[70,30],[110,30]]],
+ [['rect',[0,10],[120,110]],['offset',10,[0,60],[60,60]],['rect',[20,30],[60,90]],['offset',10,[20,60],[40,60]],['rect',[70,50],[110,90]],['circle',[90,70],[100,70]],['rect',[70,20],[110,40]],['line',[90,20],[90,40]]],
+ [['rect',[10,10],[110,110]],['fillet',30,[10,20],[20,10]],['fillet',30,[100,10],[110,20]],['fillet',30,[110,100],[100,110]],['fillet',30,[20,110],[10,100]],['circle',[40,60],[60,60]],['line',[40,30],[40,90]],['mir',[[20,60],[40,50]],[60,0],[60,120]],['line',[0,60],[120,60]],['circle',[60,90],[70,90]],['circle',[60,30],[70,30]]],
+ [['line',[0,10],[40,90],[50,70],[60,70],[80,110],[120,30],[120,10],[0,10]],['line',[30,70],[40,60],[50,70]],['cop',[[35,65],[45,65]],[40,60],[80,80]]],
+ [['rect',[10,10],[110,110]],['line',[60,10],[110,60]],['rect',[40,40],[80,80]],['circle',[60,60],[80,60]],['circle',[20,20],[30,20]],['mir','all',[60,0],[60,120]],['mir','all',[0,60],[120,60]]],
+ [['rect',[0,30],[120,90]],['fillet',20,[0,35],[5,30]],['fillet',20,[115,30],[120,35]],['fillet',20,[120,85],[115,90]],['fillet',20,[5,90],[0,85]],['line',[60,30],[60,90]],['circle',[60,60],[80,60]],['line',[20,30],[20,90]],['circle',[20,60],[30,60]],['trim',[10,60]],['mir',[[20,40],[30,60]],[60,0],[60,120]]],
+ [['rect',[20,10],[100,70]],['rect',[0,10],[20,90]],['line',[0,90],[10,110],[20,90]],['circle',[40,50],[50,50]],['mir',[[0,50],[5,100],[15,100],[30,50]],[60,0],[60,120]],['line',[50,10],[50,40]],['line',[70,10],[70,40]],['circle',[60,40],[70,40]],['trim',[60,30]],['line',[60,70],[60,110]],['rect',[60,90],[80,110]]],
+ [['line',[10,10],[10,50]],['line',[110,10],[110,50]],['circle',[60,50],[110,50]],['trim',[60,0]],['offset',10,[60,100],[60,60]],['offset',10,[10,30],[60,30]],['offset',10,[110,30],[60,30]],['circle',[60,70],[70,70]],['line',[0,10],[120,10]],['rect',[20,10],[40,20]],['mir',[[30,20]],[60,0],[60,120]]],
+ [['rect',[20,10],[100,70]],['fillet',20,[20,15],[25,10]],['fillet',20,[95,10],[100,15]],['fillet',20,[100,65],[95,70]],['fillet',20,[25,70],[20,65]],['rect',[30,30],[90,60]],['line',[60,30],[60,60]],['line',[60,70],[60,100]],['line',[0,100],[120,100]],['circle',[60,100],[70,100]]],
+ [['circle',[40,60],[80,60]],['circle',[80,60],[120,60]],['trim',[80,60]],['trim',[40,60]],['circle',[40,60],[60,60]],['circle',[40,60],[50,60]],['line',[40,10],[40,110]],['mir',[[20,60],[30,60],[40,15]],[60,0],[60,120]],['line',[0,60],[120,60]],['rect',[0,10],[120,110]],['fillet',20,[0,15],[5,10]],['fillet',20,[115,10],[120,15]],['fillet',20,[120,105],[115,110]],['fillet',20,[5,110],[0,105]]],
+ [['line',[60,10],[60,110]],['line',[10,60],[110,60]],['line',[30,30],[90,90]],['line',[30,90],[90,30]],['line',[50,100],[60,90],[70,100]],['mir',[[55,95],[65,95]],[0,60],[120,60]],['line',[20,50],[30,60],[20,70]],['mir',[[25,55],[25,65]],[60,0],[60,120]]],
+ [['rect',[0,0],[120,120]],['rect',[10,10],[30,30]],['circle',[20,20],[30,20]],['arr',[[10,12],[27,27]],3,3,40],['line',[40,0],[40,120]],['arr',[[40,50]],2,1,40],['line',[0,40],[120,40]],['arr',[[55,40]],1,2,40]],
+ [['circle',[60,60],[120,60]],['circle',[60,60],[70,60]],['line',[60,60],[60,110],[80,110],[80,80],[60,60]],['rcp',[[60,90],[70,110],[80,95],[75,75]],90,[60,60]],['rcp','all',180,[60,60]]],
+ [['rect',[40,40],[80,80]],['circle',[60,60],[80,60]],['rect',[50,90],[70,110]],['line',[50,80],[50,90]],['line',[70,80],[70,90]],['circle',[20,20],[40,20]],['circle',[20,20],[30,20]],['line',[40,40],[20,20]],['rcp',[[60,110],[50,85],[70,85],[0,20],[10,20],[37,37]],90,[60,60]],['rcp','all',180,[60,60]]],
+ [['line',[20,50],[100,50]],['circle',[60,50],[100,50]],['trim',[60,10]],['offset',10,[60,90],[60,70]],['rect',[20,10],[100,50]],['line',[0,10],[120,10]],['rect',[50,10],[70,40]],['rect',[30,20],[40,40]],['circle',[20,100],[30,100]],['mir',[[30,30],[10,100]],[60,0],[60,120]]],
+ [['rect',[30,40],[90,80]],['circle',[40,90],[50,90]],['arr',[[40,100]],3,1,20],['mir',[[40,100],[60,100],[80,100]],[0,60],[120,60]],['circle',[20,60],[30,60]],['mir',[[10,60]],[60,0],[60,120]]],
+ [['rect',[0,0],[120,120]],['rect',[10,70],[110,110]],['offset',10,[60,110],[60,90]],['circle',[30,90],[40,90]],['rect',[20,10],[60,30]],['line',[30,30],[30,50]],['line',[50,30],[50,50]],['circle',[40,50],[50,50]],['trim',[40,40]],['rect',[70,10],[110,40]],['circle',[90,30],[100,30]]],
+ [['rect',[40,50],[80,70]],['rect',[30,90],[90,120]],['line',[30,110],[90,110]],['line',[60,90],[60,110]],['rect',[20,90],[30,120]],['circle',[10,60],[20,60]],['mir',[[20,105],[0,60]],[60,0],[60,120]],['mir',[[20,105],[100,105],[45,120],[45,110],[60,100]],[0,60],[120,60]]],
+ [['rect',[0,30],[120,90]],['rect',[40,10],[80,110]],['trim',[60,90]],['trim',[60,30]],['circle',[20,60],[30,60]],['line',[50,10],[50,110]],['mir',[[10,60],[50,60]],[60,0],[60,120]],['line',[60,0],[60,120]],['line',[0,60],[120,60]]],
+ [['circle',[60,60],[120,60]],['offset',10,[102.4,102.4],[60,60]],['offset',10,[95.4,95.4],[60,60]],['circle',[60,60],[80,60]],['rect',[50,50],[70,70]],['circle',[60,110],[70,110]],['line',[60,0],[60,120]],['mir',[[53,117],[60,90]],[0,0],[120,120]],['mir',[[53,117],[117,53]],[0,120],[120,0]]],
+ [['circle',[30,60],[60,60]],['circle',[30,60],[40,60]],['circle',[100,60],[120,60]],['circle',[100,60],[110,60]],['line',[30,70],[100,70]],['trim',[48,70]],['trim',[90,70]],['mir',[[70,70]],[0,60],[120,60]],['line',[0,60],[120,60]],['line',[30,20],[30,100]],['line',[100,30],[100,90]]],
+ [['circle',[60,60],[120,60]],['circle',[60,60],[80,60]],['line',[60,80],[60,120]],['line',[60,60],[110,110]],['trim',[65,65]],['trim',[106,106]],['mir',[[90,90],[60,100]],[0,60],[120,60]],['mir',[[90,90],[90,30]],[60,0],[60,120]],['line',[80,60],[120,60]],['line',[0,60],[40,60]]],
+ [['rect',[0,0],[120,120]],['offset',10,[0,60],[60,60]],['line',[80,0],[80,10]],['line',[100,0],[100,10]],['trim',[90,0]],['trim',[90,10]],['rect',[10,60],[80,70]],['rect',[10,80],[50,110]],['line',[20,80],[20,110]],['rect',[10,10],[30,50]],['circle',[50,30],[60,30]],['rect',[90,40],[110,110]],['circle',[100,90],[110,90]]],
+ [['line',[0,10],[120,10]],['rect',[40,10],[80,80]],['rect',[10,10],[30,90]],['line',[10,90],[20,110],[30,90]],['line',[30,50],[40,50]],['line',[50,10],[50,30]],['line',[40,80],[60,110]],['mir',[[10,50],[15,100],[25,100],[35,50],[50,20],[50,95]],[60,0],[60,120]],['circle',[60,30],[70,30]],['trim',[60,20]],['circle',[60,60],[70,60]]],
+ [['line',[0,10],[60,10],[60,70],[40,70],[40,50],[20,50],[20,30],[0,30],[0,10]],['line',[0,30],[80,110]],['line',[60,10],[100,50],[100,110],[80,110]],['line',[60,70],[100,110]]],
+ [['circle',[30,90],[50,90]],['circle',[30,90],[40,90]],['line',[30,0],[30,120]],['line',[90,0],[90,60]],['line',[0,90],[60,90]],['rect',[10,10],[50,50]],['line',[20,10],[20,50]],['line',[40,10],[40,50]],['cop',[[10,30],[20,30],[40,30]],[10,10],[70,10]]],
+ [['rect',[10,10],[70,40]],['line',[10,40],[40,70]],['line',[70,10],[100,40],[100,70],[70,70]],['line',[70,40],[100,70]],['rect',[40,50],[60,90]],['line',[40,90],[50,100],[70,100],[70,60],[60,50]],['line',[60,90],[70,100]]],
+ [['rect',[0,10],[120,110]],['offset',10,[60,110],[60,60]],['rect',[60,20],[110,50]],['line',[60,30],[110,30]],['line',[60,40],[110,40]],['line',[80,20],[80,50]],['rect',[20,60],[60,90]],['offset',10,[40,90],[40,75]],['circle',[90,80],[110,80]],['offset',10,[70,80],[90,80]]],
+ [['circle',[60,60],[120,60]],['rect',[20,20],[100,100]],['circle',[60,60],[80,60]],['circle',[60,60],[70,60]],['line',[60,0],[60,40]],['rect',[50,10],[70,20]],['circle',[20,20],[30,20]],['rect',[30,30],[40,40]],['mir',[[60,30],[55,10]],[0,0],[120,120]],['mir',[[60,30],[55,10],[30,60],[10,55],[13,13],[35,30]],[0,120],[120,0]],['mir',[[13,13],[107,107],[35,30],[85,90]],[60,0],[60,120]]]];
+const ovl=h=>{const o=document.getElementById('ovl')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'ovl'}));o.innerHTML=`<div>${h}</div>`;return o};
+function frames(i){
+  const k=[v,ent,hist,tool,p0,sel,dist,over,ph,ss,arr,f1,rcp],F=[],xy=p=>`(${p[0]},${p[1]})`,st=v=LV[i];ent=[];hist=[];over=false;dry=[];
+  try{for(const c of SOL[i]){const n0=dry.length,[t,a,b,d,z]=c,mod=s=>{pick(s);a==='all'?modDo('sall'):a.forEach(p=>tap(p));modDo('ent')},pk=a==='all'?'全部選取':Array.isArray(a)&&Array.isArray(a[0])?'選標記的'+(a.length>1?` ${a.length} 個物件`:'物件'):'',on=Array.isArray(a)&&Array.isArray(a[0])?a:[];let tx,mk;
+    if(t==='cop'){mod('copy');c.slice(2).forEach(p=>tap(p));tx=j=>`${pk}，按 Enter。基準點 ${xy(b)}，放到 <b>${xy(c[3+j])}</b>。`;mk=j=>[...on,b,c[3+j]]}
+    else if(t==='mir'){mod('mirror');tap(b);tap(d);tx=()=>`${pk}，按 Enter。鏡射線從 <b>${xy(b)}</b> 到 <b>${xy(d)}</b>。`;mk=()=>[...on,b,d]}
+    else if(t==='rot'||t==='rcp'){mod('rotate');tap(d);rcp=t==='rcp';modDo('rot',b);tx=()=>`${pk}，按 Enter。基準點 <b>${xy(d)}</b>，轉 <b>${b}°</b>${t==='rcp'?'，「保留原本」打開':''}。`;mk=()=>[...on,d]}
+    else if(t==='arr'){pick('array');dist=z;a.forEach(p=>tap(p));modDo('ent');arr=[b,d];modDo('mk');tx=()=>`${pk}，按 Enter。<b>${b} 欄 ${d} 列</b>，間距 <b>${z}</b>。`;mk=()=>on}
+    else if(t==='offset'||t==='fillet'){pick(t);dist=a;tap(b);tap(d);tx=()=>t==='offset'?`距離 <b>${a}</b>。點 1 選線，再點 2 那一側。`:`半徑 <b>${a}</b>。點 1、2 這兩條線。`;mk=()=>[b,d]}
+    else{pick(t);c.slice(1).forEach(p=>tap(p));tx=j=>t==='line'?`從 <b>${xy(c[1+j])}</b> 畫到 <b>${xy(c[2+j])}</b>。`:t==='rect'?`一個角 <b>${xy(a)}</b>，對角 <b>${xy(b)}</b>。`:t==='circle'?`圓心 <b>${xy(a)}</b>，半徑 <b>${R2(len(a,b))}</b>。`:'點標記的那一段，把它剪掉。';mk=j=>t==='line'?[c[1+j],c[2+j]]:t==='trim'?[a]:[a,b]}
+    const T1=T.find(x=>x[0]===({cop:'copy',mir:'mirror',rot:'rotate',rcp:'rotate',arr:'array'}[t]||t));
+    for(let j=n0;j<dry.length;j++)F.push({e:dry[j],h:`<b>${T1[1]}　${T1[2].split(' ')[1]}</b>`,t:tx(j-n0),m:mk(j-n0)})}
+    F.ok=same(ent,st.g)}finally{dry=null;[v,ent,hist,tool,p0,sel,dist,over,ph,ss,arr,f1,rcp]=k}
+  return F}
+function sol(i){
+  const F=frames(i),d=LV[i],n=F.length;let k=0,tm=0;const stop=()=>{clearInterval(tm);tm=0},o=ovl('');
+  const show=()=>{const f=F[k-1],b=k>1?F[k-2].e:[];
+    o.innerHTML=`<div><h3>${d.n}：解答</h3><div class="board"><svg viewBox="${VBX}" role="img" aria-label="第 ${k} 步的圖">${grid(1)}${d.g.map(e=>`<path d="${path(e)}" fill="none" stroke="#ffb81f" stroke-opacity=".5" stroke-width=".8" stroke-dasharray="2.500 2"/>`).join('')}${f?f.e.map(e=>`<path d="${path(e)}" fill="none" stroke="${b.includes(e)?'#fff':'#7fe0ff'}" stroke-width="${b.includes(e)?1.4:2}" stroke-linecap="round"/>`).join('')+f.m.map((p,j)=>`<circle cx="${p[0]}" cy="${Y(p[1])}" r="3.400" fill="#ff6846"/><text x="${p[0]}" y="${Y(p[1])+1.7}" font-size="5" font-weight="700" text-anchor="middle" fill="#fff">${j+1}</text>`).join(''):''}</svg></div><p class="sst">${f?`<span>第 ${k}／${n} 步</span>　${f.h}<br>${f.t}`:`一共 <b>${n}</b> 步。黃色虛線是目標圖，藍色是這一步畫好的線。`}</p><div class="row"><button class="btn" type="button" data-o="p" ${k?'':'disabled'}>上一步</button><button class="btn hot" type="button" data-o="n">${k<n?k?'下一步':'開始':'從頭看'}</button><button class="btn" type="button" data-o="a">${tm?'暫停':'自動播放'}</button><button class="btn" type="button" data-o="x">關閉</button></div></div>`};
+  o.onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const a=b.dataset.o;
+    if(a==='x'){stop();S.tap();o.remove();return}
+    if(a==='a'){if(tm)stop();else{if(k>=n)k=0;k++;tm=setInterval(()=>{if(!o.isConnected||k>=n){stop();if(o.isConnected)show();return}k++;S.pen();show()},2200)}S.tap()}
+    else{stop();k=a==='p'?k-1:k<n?k+1:0;a==='n'&&k?S.pen():S.tap()}show()};
+  show()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sol]');if(b){S.tap();sol(+b.dataset.sol)}});
 const at=e=>{const m=$('cv').getScreenCTM(),x=(e.clientX-m.e)/m.a,y=(e.clientY-m.f)/m.d;return[x,Y(y)]};
 G.draw={name:'CAD 小畫家',sub:'用指令畫出目標圖',n:LV.length,nm:i=>LV[i].n,open(l){
-  v=LV[l];ent=[];hist=[];modReset();f1=null;arr=[1,1];sel=null;dist=dist||10;hard=!!(camp&&camp.lv.d);blind=!!(camp&&camp.lv.d>2&&!camp.pr);peek=false;rcp=false;ghost=!hard;over=false;
-  $('stage').innerHTML=`${hard?`<div class="hdr"><button class="board rfp" type="button" data-a="rfp" aria-label="目標圖，點一下放大">${G.draw.prev(v,camp.lv.d!==3)}</button><p class="say">${v.q}<b>一格是 10</b>，點左邊的圖可以放大。</p></div>`:`<p class="say">${v.q}照<b>黃色虛線</b>畫，步數越少星星越多。</p>`}<div class="board"><svg id="cv" viewBox="-5 -5 130 130" role="img" aria-label="繪圖區，每格 10 單位" style="cursor:crosshair"></svg></div><div id="tools"></div><div class="row" id="dists"></div><p class="msg" id="msg" aria-live="polite"></p><div class="row" id="acts"></div><p class="say" id="stp"></p>`;
+  v=LV[l];ent=[];hist=[];modReset();f1=null;arr=[1,1];sel=null;dist=dist||10;hard=!!(camp&&camp.lv.d);blind=false;peek=false;rcp=false;ghost=!hard;over=false;
+  $('stage').innerHTML=`${hard?`<div class="hdr"><button class="board rfp" type="button" data-a="rfp" aria-label="目標圖，點一下放大">${G.draw.prev(v)}</button><div class="hsd"><p class="say">${v.q.replace(/<[^>]+>/g,'').length<=34?v.q:`照左圖畫出<b>${v.n}</b>。`}<b>一格是 10</b>。</p><button class="btn" type="button" data-a="rfp">🔍 看尺寸</button></div></div>`:`<p class="say">${v.q}照<b>黃色虛線</b>畫，步數越少星星越多。</p>`}<div class="board"><svg id="cv" viewBox="${VBX}" role="img" aria-label="繪圖區，每格 10 單位" style="cursor:crosshair"></svg></div><div id="tools"></div><div class="row" id="dists"></div><p class="msg" id="msg" aria-live="polite"></p><div class="row" id="acts"></div><p class="say" id="stp"></p>`;
   $('cv').onclick=e=>tap(at(e));$('cv').onpointermove=e=>{if(p0&&e.pointerType==='mouse'){const q=at(e);draw([Math.round(q[0]/10)*10,Math.round(q[1]/10)*10])}};
   $('stage').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
     if(d.t){S.tap();pick(d.t)}else if(/^(sall|ent|mend|rot|rcp|col|rowc|mk)$/.test(d.a)){if(!over)modDo(d.a,+d.n)}else if(d.d){dist=+d.d;S.tap();bar()}
     else if(d.a==='undo'){ent=hist.pop();modReset();f1=null;sel=null;over=false;S.tap();bar();draw()}
-    else if(d.a==='clear'){S.tap();open(L)}else if(d.a==='rfp'){b.classList.toggle('big');S.tap()}else if(d.a==='ghost'){ghost=!ghost;if(ghost&&hard&&!peek){peek=true;if(!camp.pr)say('描圖打開了，這次最多拿 2 顆星。')}bar();draw()}else if(d.a==='end'){p0=null;S.tap();bar();draw()}};
+    else if(d.a==='clear'){S.tap();open(L)}else if(d.a==='rfp'){S.tap();ovl(`<h3>${v.n}</h3><div class="board">${G.draw.prev(v,1)}</div><p>${v.q}<b>一格是 10</b>。</p><button class="btn hot" type="button" data-o="x">關閉</button>`).onclick=()=>{S.tap();$('ovl').remove()}}else if(d.a==='ghost'){ghost=!ghost;if(ghost&&hard&&!peek){peek=true;if(!camp.pr)say(`描圖打開了，這次最多拿 ${camp.lv.d>2?1:2} 顆星。`)}bar();draw()}else if(d.a==='end'){p0=null;S.tap();bar();draw()}};
   pick(v.tl?v.tl:l===1?'circle':l===0||l===2?'rect':l===5?'line':'circle')},
-  prev:(d,gr)=>`<svg viewBox="-5 -5 130 130" aria-hidden="true"><rect x="-5" y="-5" width="130" height="130" fill="#1d262d"/>${gr?`<path d="${Array.from({length:13},(_,i)=>`M${i*10} 0V120M0 ${i*10}H120`).join('')}" stroke="#46606e" stroke-width=".6"/>`:''}${d.g.map(e=>`<path d="${path(e)}" fill="none" stroke="#ffb81f" stroke-width="2"/>`).join('')}</svg>`,
-  _t:{LV,pick,tap,modDo,arr(a){arr=a},dist(d){dist=d},st:()=>({ent,n:hist.length,over})}};
+  prev:(d,lab)=>`<svg viewBox="${lab?VBX:'-3 -3 126 126'}" aria-hidden="true">${grid(lab,lab?.4:.6)}${d.g.map(e=>`<path d="${path(e)}" fill="none" stroke="#ffb81f" stroke-width="${lab?1.6:2}"/>`).join('')}</svg>`,sol,
+  _t:{LV,SOL,frames,pick,tap,modDo,arr(a){arr=a},dist(d){dist=d},st:()=>({ent,n:hist.length,over})}};
 }
 
 /* ---------- 3 圖面找碴 ---------- */
@@ -1132,7 +1256,7 @@ const LV=[{n:'平面圖',h:290,ly:['wall','door','dim','axis','text'],o:[
  ['fur',p('M72 104H104V160H72zM84 104V160'),[[72,104,104,104],[104,104,104,160],[72,160,104,160],[84,104,84,160]]],
  ['fur','<ellipse cx="282" cy="186" rx="11" ry="15" fill="none" stroke="currentColor" stroke-width="2"/>',[[272,176,272,196],[282,172,282,200]]],
  ['dim',dimH(55,305,54,'6000'),[[55,54,305,54],[160,44,200,44]]],
- ['dim',p('M26 80V230M20 80H38M20 230H38')+f(arw(26,80,'u')+arw(26,230,'d')),[[26,80,26,230]]],
+ ['dim',p('M26 80V230M20 80H38M20 230H38')+f(arw(26,80,'u')+arw(26,230,'d'))+'<text x="20" y="155" font-size="14" text-anchor="middle" fill="currentColor" transform="rotate(-90 20 155)">3600</text>',[[26,80,26,230],[15,138,15,172]]],
  ['text',T0(160,132,'客廳兼臥室',15),[[126,127,194,127]]],['text',T0(246,192,'浴室',15),[[234,187,258,187]]],['text',T0(180,270,'小套房平面圖　1:50',15),[[116,265,244,265]]]],
  w:'家具放在自己的圖層，要印給水電看的圖時，關掉就不會擋住。'},
 {n:'施工圖紙',h:290,ly:['frm','vp','out','dim','text'],o:[
@@ -1712,7 +1836,7 @@ const VQ=[[
  {k:'pick',q:'圓孔的中心線，線型和位置都畫對的是哪一張？',f:[fig(ci(60,60,28)+cl([22,60],[98,60])+cl([60,22],[60,98])),fig(ci(60,60,28)+ln([[22,60],[98,60]],'#ff7b6b')+ln([[60,22],[60,98]],'#ff7b6b')),fig(ci(60,60,28)+cl([22,74],[98,74])+cl([74,22],[74,98])),fig(ci(60,60,28)+cl([44,60],[76,60])+cl([60,44],[60,76]))],w:'中心線用<b>一點鏈線</b>，穿過圓心，而且要超出圓外。'},
  {k:'ba',q:'標註的字太小，從左圖變成右圖，改哪個設定？',f:[dT(6),dT(18)],o:['標註整體比例','線型比例','圖層顏色','單位格式'],w:'改 <b>DIMSCALE</b>，字和箭頭會一起放大，量到的數字不變。'},
  {k:'pick',q:'要說明「這裡倒角 C5」，引線指對地方的是哪一張？',f:[[92,84,100,102],[20,24,34,40],[60,24,60,48],[20,92,34,100]].map(([a,b,c,d])=>fig(ln([[20,24],[100,24],[100,76],[84,92],[20,92]],WH,'z')+ln([[a,b],[c,d]],GN)+dt(a,b,GN,4)+TX(Math.min(98,Math.max(16,c)),d+4,'C5',GN,13))),w:'箭頭要指在<b>切斜角</b>的那條線上。'}],[
- {k:'pick',q:'F 字圖塊插入時，X 比例設 <b>-1</b>、Y 比例設 1，是哪一張？',f:[F4(76,32,-1,1),F4(44,32,1,1),F4(44,88,1,-1),F4(76,88,-1,-1)],w:'X 變成負的，只有<b>左右相反</b>，跟鏡射一樣。'},
+ {k:'pick',q:'F 字圖塊插入時，X 比例設 -1、Y 比例設 1，是哪一張？',f:[F4(76,32,-1,1),F4(44,32,1,1),F4(44,88,1,-1),F4(76,88,-1,-1)],w:'X 變成負的，只有<b>左右相反</b>，跟鏡射一樣。'},
  {k:'ba',q:'動態圖塊把桌子拉長，椅子自動變多，圖塊裡用了哪個動作？',f:[fig(rc(40,44,80,76)+ci(60,90,9,OR)+ci(60,30,9,OR)),fig(rc(10,44,110,76)+[26,60,94].map(x=>ci(x,90,9,OR)+ci(x,30,9,OR)).join(''))],o:['陣列','旋轉','翻轉','查詢'],w:'<b>陣列</b>動作會照長度自動補上椅子。'},
  {k:'pick',q:'椅子的橘色是椅背。6 張椅子都要面向圓桌，哪一張對？',f:[tbl(a=>a),tbl(a=>a+180),tbl(()=>90),tbl(a=>a+90)],w:'面向桌子坐，<b>椅背會在最外面</b>。環形陣列記得打開旋轉項目。'},
  {k:'ba',q:'同一個門圖塊，從左圖變成右圖，改了什麼？',f:['D1','D2'].map(t=>fig(WL+drF(38,1,1)+TX(60,30,t,GN,18))),o:['屬性值','基準點','插入比例','旋轉角度'],w:'門沒有變，只有<b>編號</b>不同。快按兩下圖塊就能改屬性。'}],[
@@ -1721,7 +1845,7 @@ const VQ=[[
  {k:'ba',q:'圓管的剖面圖，從左圖變成右圖，補上了什麼？',f:[fig(pipe()),fig(pipe(hb(16,30,88,18),hb(16,72,88,18)))],o:['剖面線','隱藏線','中心線','尺寸線'],w:'有切到<b>材料</b>的地方才畫剖面線，中間的孔是空的。'},
  {k:'pick',q:'4 個螺絲孔要上下、左右都對稱，哪一張對？',f:[hol([[28,44],[92,44],[28,76],[92,76]]),hol([[28,44],[80,44],[28,76],[92,76]]),hol([[28,44],[92,44],[28,66],[92,76]]),hol([[28,44],[72,44],[28,76],[72,76]])],w:'每個孔離最近的邊都<b>一樣遠</b>。做好一個，再鏡射兩次最準。'}],[
  {k:'pick',q:'平面圖上的「橫拉門」，是哪一張？',f:[fig(WL+ln([[38,64],[64,64]],OR)+ln([[56,56],[82,56]],OR)),d1,d2,fig(WL+rc(38,54,82,66,OR)+ln([[38,60],[82,60]],OR))],w:'兩片門板<b>前後錯開</b>，沒有開門的弧線。'},
- {k:'pick',q:'大門（橘色）朝<b>南</b>的房子，是哪一張？',f:[hN(0),hN(2),hN(1),hN(3)],w:'N 朝上，所以南邊在<b>下面</b>。'},
+ {k:'pick',q:'大門（橘色）朝南的房子，是哪一張？',f:[hN(0),hN(2),hN(1),hN(3)],w:'N 朝上，所以南邊在<b>下面</b>。'},
  {k:'pick',q:'樓梯每一級都要一樣高、一樣深，哪一張畫對？',f:[stp(Array(5).fill([18,15])),stp([[18,15],[18,15],[18,28],[18,8],[18,9]]),stp([[10,15],[28,15],[18,15],[10,15],[24,15]]),stp([[18,6],[18,10],[18,15],[18,20],[18,24]])],w:'有一級不一樣就容易<b>絆倒</b>，所以高度和深度都要相同。'},
  {k:'ba',q:'房間的牆只畫了一條線，用哪個指令最快變成右圖？',f:[fig(rc(16,26,104,94)),fig(rc(16,26,104,94)+rc(26,36,94,84,OR))],o:['OFFSET 偏移','FILLET 圓角','ROTATE 旋轉','EXPLODE 分解'],w:'<b>OFFSET</b> 輸入牆厚，往裡面點一下就好。'}],[
  {k:'pick',q:'一個直立的圓錐，從正前方看是哪一張？',f:[fig(ln([[24,24],[96,24],[60,100]],WH,'z')),fig(ci(60,60,38)+dt(60,60,WH,3)),fig(rc(26,24,94,98)),fig(ci(60,60,38))],w:'正面看是<b>三角形</b>，從上面看才是圓形加一個點。'},
@@ -2024,7 +2148,7 @@ const LVS=[
  {g:'treasure',i:26,s:180},{g:'quiz',pool:'E',s:50},{g:'draw',i:74,s:220},{g:'quiz',pool:'E',s:50},{g:'order',i:24,s:50},{g:'quiz',pool:'E',s:50},{g:'memory',i:8,s:100},{g:'quiz',pool:'E',s:50},{g:'draw',i:75,s:220},{g:'chain',c:[['treasure',27],['draw',76]],s:400,t:'彩虹航道、畫雙層方塊',boss:'星空魔方'},
  {g:'order',i:25,s:50},{g:'quiz',pool:'F',s:50},{g:'layer',i:13,s:75},{g:'quiz',pool:'F',s:50},{g:'spot',i:27,s:70},{g:'quiz',pool:'F',s:50},{g:'draw',i:77,s:240},{g:'quiz',pool:'F',s:50},{g:'quiz',pool:'F',s:50},{g:'chain',c:[['treasure',28],['draw',78],['spot',28],['layer',14]],s:760,t:'最後航程、畫天空之城、立面圖找碴、圖層分類',boss:'天空城主'}];
 /* 難度跟著地圖走：0 入門、1 基礎、2 進階、3 熟練、4 專業、5 大師 */
-LVS.forEach((l,i)=>{l.d=Math.floor(i/50)});
+LVS.forEach((l,i)=>{l.d=Math.floor(i/50);if(i>=100&&(l.g==='draw'||l.c&&l.c.some(x=>x[0]==='draw')))l.s=Math.round(l.s*.15)*10});   // 第 101 關起，有畫圖的關卡時間多一半
 const TH=[['座標與直線','#1f6690'],['矩形、圓、物件鎖點','#23755f'],['偏移、修剪、圓角','#9a5530'],['複製、鏡射、旋轉、陣列','#57539b'],['圖層與標註','#8a3f5f'],['圖塊','#2b7486'],['機械零件圖','#566570'],['建築平面圖','#3d7440'],['等角圖與 3D 觀念','#6b4f94'],['綜合出圖','#27466b']];
 const RD=['基礎','進階','挑戰'],dk=(h,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
 const ZN=RD.flatMap((r,k)=>TH.map(([t,h])=>[t,dk(h,[1,.8,.62][k]),r])),N=ZN.length*10;
@@ -2304,7 +2428,7 @@ const closeS=()=>{$('sheet').hidden=true;const f=afterS;afterS=null;if(f)f()};
 const goalTxt={treasure:'一次就開對',draw:(d,lv)=>`${d.par} 步以內畫完${lv.d&&lv.d<3?'，不看描圖':''}`,spot:'不用提示，點錯 2 次以內',order:'一次就排對',memory:d=>`翻 ${Math.floor(d.p*1.75)} 次以內`,layer:'每一個都放對',chain:(d,lv)=>`${CN(lv)}段裡有${lv.c.length>2?'兩':'一'}段做到最好`};
 /* 三顆星的條件，說明和結算共用 */
 const QT=lv=>[[20,35],[15,28],[14,26],[10,20],[12,22],[8,16]][lv.d];   /* 學科拿第 2、3 顆星要剩幾秒 */
-const starT=lv=>{const q=lv.g==='quiz',g=goalTxt[lv.g];return[q?NQ(lv)+' 題全對':'在時間內過關',q?`過關時還剩 ${QT(lv)[0]} 秒以上`:typeof g==='function'?g(defOf(lv),lv):g,`過關時還剩 ${q?QT(lv)[1]+' 秒':mmss(Math.ceil(lv.s/3))}以上`]};
+const starT=lv=>{if(lv.g==='draw'){const p=defOf(lv).par;return['在時間內畫對，不限步數',`${p} 步以內畫完${lv.d?'，不看描圖':''}`,`${p} 步以內，還剩 ${mmss(Math.ceil(lv.s/3))}以上`]}const q=lv.g==='quiz',g=goalTxt[lv.g];return[q?NQ(lv)+' 題全對':'在時間內過關',q?`過關時還剩 ${QT(lv)[0]} 秒以上`:typeof g==='function'?g(defOf(lv),lv):g,`過關時還剩 ${q?QT(lv)[1]+' 秒':mmss(Math.ceil(lv.s/3))}以上`]};
 /* 第 51 關起要帶神獸：每 50 關多 1 隻，有召喚到就能帶，不看等級，屬性不同 */
 const btN=n=>mapOf(n),btOk=()=>PTN.map((_,i)=>i).filter(i=>(M.aw||[])[i]);
 function team(n){const k=btN(n),ok=btOk();let t=(LC.bt||[]).filter(i=>ok.includes(i)).slice(-k);if(!k)return[];ok.forEach(i=>{if(t.length<k&&!t.includes(i))t.push(i)});return t}
@@ -2318,9 +2442,9 @@ function stage(n){
   if(n>now()){S.bad();toast(`要先過第 ${now()} 關`);return}
   S.tap();const d=defOf(lv),q=lv.g==='quiz',t=TY[lv.g],ps=M.st[n],f=M.guest?[]:FR.filter(x=>x.n===n);
   const intro=q?`<b>${NQ(lv)} 題全對才過</b>，考「${ZN[Math.floor((n-1)/10)][0]}」。有文字題、看圖題，還有要自己點或自己輸入的題目。答錯就換題。`:lv.g==='memory'?'把指令縮寫和用途配成一對。':lv.g==='layer'?'圖上的線還沒分圖層，把每一條放進<b>正確的圖層</b>。':lv.g==='order'?`排出操作順序：${d.g}。`:lv.g==='chain'?`<b>${CN(lv)}段連著打</b>，中間不休息：`+lv.t+'。':lv.g==='spot'?`找出圖上 <b>${d.err.length} 個錯誤</b>。`:d.q;
-  sheet(`<p class="tag ${q?'q':lv.boss?'b':''}">${lv.boss?`👹 ${bossT(n)}・`:''}${q?'學科':'術科'}・${t[1]}</p><h3>第 ${n} 關${lv.boss?'　'+lv.boss:''}</h3>${ps?`<div class="st">${[1,2,3].map(i=>star(i<=ps,26)).join('')}</div>`:''}<p>${intro}</p>${lv.g==='draw'?`<div class="board pv">${G.draw.prev(d,lv.d&&lv.d!==3)}</div>${lv.d>2?'<p class="sm">這張地圖挑戰時<b>沒有描圖</b>，要看尺寸自己畫。「先練習」可以打開描圖。</p>':''}`:''}
+  sheet(`<p class="tag ${q?'q':lv.boss?'b':''}">${lv.boss?`👹 ${bossT(n)}・`:''}${q?'學科':'術科'}・${t[1]}</p><h3>第 ${n} 關${lv.boss?'　'+lv.boss:''}</h3>${ps?`<div class="st">${[1,2,3].map(i=>star(i<=ps,26)).join('')}</div>`:''}<p>${intro}</p>${lv.g==='draw'?`<div class="board pv">${G.draw.prev(d,1)}</div>${lv.d?`<p class="sm">卡住可以打開描圖，最多 ${lv.d>2?1:2} 顆星。過關或沒過，都能看解答。</p>`:''}`:''}
    <p class="tm">⏱️ 限時 <b>${mmss(lv.s)}</b></p><h4>怎麼拿 3 顆星</h4><ul class="sr">${starT(lv,n).map(t=>`<li>${star(true,26)}<span>${t}</span></li>`).join('')}</ul><p class="sm">做到一項，就拿 1 顆星。</p>${prD(n)&&ps!==3?'<p class="nob">今天練習過，最多 2 顆星。明天不練習直接挑戰，就能拿 3 顆。</p>':''}
-   ${f.length?`<p class="fl">${f.map(x=>escT(x.a+' '+x.nm)).join('、')} 也在這一關</p>`:''}
+   ${ps&&ps<3?`<p class="sm">再挑戰${M.guest?'':'不扣藍心，'}星星只會變多，不會變少。</p>`:''}${f.length?`<p class="fl">${f.map(x=>escT(x.a+' '+x.nm)).join('、')} 也在這一關</p>`:''}
    ${btRow(n)}<div class="row"><button class="btn hot" type="button" data-x="go" data-n="${n}" ${team(n).length<btN(n)?'disabled':''}>${M.guest?ps?'再玩一次':'開始挑戰':ps?n>GN?'再玩一次（不扣藍心）':'再玩一次':n>GN?'開始挑戰　💙 1':'開始挑戰'}</button>${q?'':`<button class="btn" type="button" data-x="pr" data-n="${n}">先練習</button>`}</div><p class="sm">${M.guest||n<=GN&&!ps?`按開始才計時，沒過可以馬上再挑戰。${M.guest?'':`前 ${GN} 關不扣藍心。`}`:ps?'按開始才計時。':`按開始才計時，中途離開也算用掉一次。${q?'':'練習不扣藍心，也不算過關；練習過，當天最多 2 顆星。'}`}</p>`)}
 function heartS(msg){
   if(!M.guest&&!M.ready){toast('正在讀取藍心，請等一下');load();return}
@@ -2652,15 +2776,17 @@ function clock(){
   f();tk=setInterval(f,200)}
 function campEnd(h){$('winb').innerHTML=h;$('win').hidden=false;$('winb').querySelector('button').focus({preventScroll:true})}
 const btn=(k,t,hot)=>`<button class="btn ${hot?'hot':''}" type="button" data-cp="${k}">${t}</button>`;
-function campFail(t,html){const c=camp;if(!c||c.over)return;c.over=true;stopClock();mus('');S.bad();const n=hearts(),fr=M.st[c.n]||M.guest||c.n<=GN;campEnd(`<h3>${t}</h3>${html}${M.guest||c.n<=GN?'':`<p class="hl">💙 還有 ${n} 顆藍心</p>`}<div class="row">${btn('again',fr?'再挑戰':n?'再挑戰　💙 1':'去拿藍心',1)}${c.lv.g==='quiz'?'':btn('pr','先練習')}${btn('map','關卡地圖')}</div>`)}
+/* 畫圖題過關或失敗後，可以看解答 */
+const solB=lv=>{const i=lv.g==='draw'?lv.i:lv.c?(lv.c.find(x=>x[0]==='draw')||[])[1]:null;return i==null?'':`<button class="btn" type="button" data-sol="${i}">看畫圖解答</button>`};
+function campFail(t,html){const c=camp;if(!c||c.over)return;c.over=true;stopClock();mus('');S.bad();const n=hearts(),fr=M.st[c.n]||M.guest||c.n<=GN;campEnd(`<h3>${t}</h3>${html}${M.guest||c.n<=GN?'':`<p class="hl">💙 還有 ${n} 顆藍心</p>`}<div class="row">${btn('again',fr?'再挑戰':n?'再挑戰　💙 1':'去拿藍心',1)}${c.lv.g==='quiz'?'':btn('pr','先練習')}${solB(c.lv)}${btn('map','關卡地圖')}</div>`)}
 function campWin(st,title,html){
   const c=camp;if(c.over)return;c.over=true;stopClock();mus('');const g=M.guest;
   if(c.pr||c.bad){S.win();campEnd(`<h3>練習完成</h3>${html}${c.pr&&M.st[c.n]!==3?'<p class="sm">今天挑戰這一關，最多 2 顆星。</p>':''}<div class="row">${btn('again',M.st[c.n]||g||c.n<=GN?'開始挑戰':'開始挑戰　💙 1',1)}${btn('pr','再練一次')}${btn('map','關卡地圖')}</div>`);return}
-  const left=(c.end-Date.now())/1000,qz=c.lv.g==='quiz',sr=[1,(qz?left>=QT(c.lv)[0]:st===3)?1:0,left>=(qz?QT(c.lv)[1]:c.lv.s/3)?1:0],ct=c.cp&&sr[1]&&sr[2]?(sr[2]=0,1):0,s=sr[0]+sr[1]+sr[2],old=M.st[c.n]||0,last=c.n>=LVS.length;let pz=null,w=[];
+  const left=(c.end-Date.now())/1000,qz=c.lv.g==='quiz',sr=[1,(qz?left>=QT(c.lv)[0]:st===3)?1:0,left>=(qz?QT(c.lv)[1]:c.lv.s/3)&&!(c.lv.g==='draw'&&st<2)?1:0],ct=c.cp&&sr[1]&&sr[2]?(sr[2]=0,1):0,s=sr[0]+sr[1]+sr[2],old=M.st[c.n]||0,last=c.n>=LVS.length;let pz=null,w=[];
   const big=c.lv.boss&&c.n%PQ===0;if(!g){const l=reward(c.n,!old,s===3&&old<3);if(c.lv.boss){if(!old)pz=l}else w=l}
   if(!old&&!last&&c.n===now()&&!(g&&c.n>=GN)){walk=c.n;if(c.n%10===0)fogZ=c.n/10}
   M.st[c.n]=Math.max(old,s);if(g){LC.gst=stS(M.st).slice(0,GN);keepM()}else if(s>old){if(big&&!old){certAdd(mapOf(c.n));M.gp[c.n]=1}if(c.free)push({a:'cmgo',n:c.n,id:c.id,at:c.t0});push({a:'cmend',n:c.n,id:c.id,ok:1,s});save1()}
-  const fin=()=>{if(camp!==c)return;campEnd(`<div class="st">${[1,2,3].map(i=>star(i<=s,44)).join('')}</div><h3>${c.lv.boss?`打敗${bossT(c.n)}！`:title}</h3>${html}<ul class="sr">${starT(c.lv).map((t,i)=>`<li class="${sr[i]?'':'no'}">${star(!!sr[i],22)}<span>${i===2&&ct?'今天練習過，這顆星明天再來拿':t+(i===2?`（剩 ${Math.max(0,Math.floor(left))} 秒）`:'')}</span></li>`).join('')}</ul>${w.length||pz?`<div class="${pz?'chest':'got'}">${pz?'<b>🎁 魔王寶箱</b>':''}${w.concat(pz||[]).map(x=>`<span>${x}</span>`).join('')}</div>`:''}${g&&!old&&c.n===3?`<div class="inv"><p>加入後，進度會幫你保存</p>${btn('join','免費加入')}</div>`:''}<div class="row">${big&&!g?btn('cert','看闖關證明',1):''}${last?'':btn('next',M.st[c.n+1]||g||c.n<GN?'下一關':'下一關　💙 1',big&&!g?0:1)}${btn('again','再玩一次')}${btn('map','關卡地圖',last&&!big)}</div>`)};
+  const fin=()=>{if(camp!==c)return;campEnd(`<div class="st">${[1,2,3].map(i=>star(i<=s,44)).join('')}</div><h3>${c.lv.boss?`打敗${bossT(c.n)}！`:title}</h3>${html}<ul class="sr">${starT(c.lv).map((t,i)=>`<li class="${sr[i]?'':'no'}">${star(!!sr[i],22)}<span>${i===2&&ct?'今天練習過，這顆星明天再來拿':t+(i===2?`（剩 ${Math.max(0,Math.floor(left))} 秒）`:'')}</span></li>`).join('')}</ul>${w.length||pz?`<div class="${pz?'chest':'got'}">${pz?'<b>🎁 魔王寶箱</b>':''}${w.concat(pz||[]).map(x=>`<span>${x}</span>`).join('')}</div>`:''}${g&&!old&&c.n===3?`<div class="inv"><p>加入後，進度會幫你保存</p>${btn('join','免費加入')}</div>`:''}<div class="row">${big&&!g?btn('cert','看闖關證明',1):''}${last?'':btn('next',M.st[c.n+1]||g||c.n<GN?'下一關':'下一關　💙 1',big&&!g?0:1)}${btn('again',Math.max(old,s)<3?'再挑戰拿 3 顆星':'再玩一次')}${solB(c.lv)}${btn('map','關卡地圖',last&&!big)}</div>${Math.max(old,s)<3?`<p class="why">再挑戰${g?'':'不扣藍心，'}星星只會變多，不會變少。</p>`:''}`)};
   cel(c.n,s,c.lv.c?CN(c.lv)+'段連打':TY[c.lv.g][1],c.lv.boss,()=>{if(pz)chestS(pz,()=>big&&M.gp[c.n]?gemS(c.n,x=>{pz.push(x);fin()}):fin());else if(g&&c.lv.boss){joinS('chest');afterS=fin}else fin()})}
 function campGo(k){const c=camp;if(!c)return;const n=c.n;S.tap();if(k==='join'){joinS('three');return}if(k==='cert'){certS(mapOf(n),myCt(mapOf(n)));return}if(k==='again')begin(n);else if(k==='pr')prS(n);else{$('win').hidden=true;goN=k==='next'?n+1:0;nav('')}}
 let ww=innerWidth;addEventListener('resize',()=>{if(innerWidth!==ww){ww=innerWidth;if(!$('map').hidden){toNode(visN());chips()}}});
