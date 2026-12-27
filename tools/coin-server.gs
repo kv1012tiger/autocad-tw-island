@@ -1145,6 +1145,20 @@ function bnews_() {
   cput_('bnews', out, 300);
   return out;
 }
+/* v353 練成頂級神獸（IV 31＋滿級＋覺醒＋異色）：每次都上喜報（來源 top），留言碼頭也貼一篇 */
+function topNews_(nick, k) {
+  try {
+    bnewsAdd_(nick, k, 1, 'top', 31);
+    sheet_('留言板', M_HEAD).appendRow(['M' + Date.now().toString(36).toUpperCase() + 'TP', new Date(), '論壇資源島', 'SYSTEM', '👑', '👑 喜報：恭喜船長「' + plain_(nick || '船長') + '」練成頂級異色「' + ANIMALS[k].name + '」！IV 31、滿級、覺醒、異色全部達成，大家一起來祝賀～', '', '', '', '']);
+    bump_('msgs');
+  } catch (e) {}
+}
+/* v353 喜報上線前站長已經練成的火鳳凰，補發一次 */
+function topFix_(rows) {
+  var P = PropertiesService.getScriptProperties(); if (P.getProperty('bn353')) return;
+  for (var i = OWNER.length - 1; i >= 0; i--) for (var j = 0; j < rows.length; j++)
+    if (plain_(rows[j][C.nick]) === OWNER[i].nick && /"phoenix\.top":1/.test(String(rows[j][C.isle] || ''))) { P.setProperty('bn353', '1'); topNews_(rows[j][C.nick], 'phoenix'); return; }
+}
 /* v331 拿到認證上喜報：b＝tw 五行塔認證（來源記層數）、cmc 闖關證明（來源記關卡） */
 function bnCert_(b, src) { var n = num_(src); return b === 'tw' && TW_CERT_NAME[n] ? '五行塔' + TW_CERT_NAME[n].split('・')[0] : b === 'cmc' && CM_DF[n / CM_PQ - 1] ? 'CAD 闖關證明・' + CM_DF[n / CM_PQ - 1] : ''; }
 function bnewsAdd_(nick, b, dup, src, iv) {
@@ -1963,6 +1977,7 @@ function handle_(q) {
       try { twSettle_(r, rows, res); } catch (e) {}   // v149 上週五行塔名次獎勵
       try { cadSettle_(r, rows, res); } catch (e) {}   // v150 上週 CAD 總積分名次獎勵
       try { cmSettle_(r, rows, res); } catch (e) {}   // v352 上週闖關島前 3 名送隨機物資
+      try { topFix_(rows); } catch (e) {}   // v353
       try { bmNotice_(r); } catch (e) {}   // v238 已經滿級的補送通知（每人一次）
       var t = day_();
       if (Number(r[C.last]) !== t) {
@@ -3795,7 +3810,7 @@ function isleAct_(a, q, r, me) {
     if (awShardN_(ab.sh, ap.k) < AW_COST.shard) return { err: 'noshard' };   // v211 同種碎片不分部位，共 AW_COST.shard 片
     if (num_(r[C.dia]) < AW_COST.dia) return { err: 'few', miss: { dia: AW_COST.dia - num_(r[C.dia]) } };
     ab.fr -= AW_COST.bfruit; awShardUse_(ab.sh, ap.k, AW_COST.shard);
-    r[C.dia] = num_(r[C.dia]) - AW_COST.dia; ap.aw = 1; o.cx[ap.k + '.aw'] = 1; if (cxTop_(o, ap.k, ap)) out.top = ap.k;
+    r[C.dia] = num_(r[C.dia]) - AW_COST.dia; ap.aw = 1; o.cx[ap.k + '.aw'] = 1; if (cxTop_(o, ap.k, ap)) out.top = ap.k; if (cxIsTop_(ap.k, ap)) topNews_(r[C.nick], ap.k);
     out.log = ['覺醒', ANIMALS[ap.k].name];
   } else if (a === 'twpay') {   // v230 領一張技能認證的資源（fl＝30／50／80／90／100）；沒帶 fl（舊網頁）、還沒爬到、已經領過都不發
     twOf_(o); out.tw = { bf: twcPay_(o, r, out, num_(q.fl)) };
@@ -3830,7 +3845,7 @@ function isleAct_(a, q, r, me) {
     if (num_(rg.g[rk3]) < 1) return { err: 'nogem' };
     rg.g[rk3] -= 1; if (!rg.g[rk3]) delete rg.g[rk3];
     var rok = Math.random() * 100 < GEM_REF_P[rlv];
-    if (rok) { rp.sh = 1; o.cx[rp.k + '.sh'] = 1; if (cxTop_(o, rp.k, rp)) out.top = rp.k; }
+    if (rok) { rp.sh = 1; o.cx[rp.k + '.sh'] = 1; if (cxTop_(o, rp.k, rp)) out.top = rp.k; if (cxIsTop_(rp.k, rp)) topNews_(r[C.nick], rp.k); }
     out.got = { k: 'gemref', ok: rok ? 1 : 0, el: rel, lv: rlv, id: rp.id }; out.log = ['萃煉', ANIMALS[rp.k].name + ' Lv' + rlv + (rok ? ' 成功' : ' 失敗')];
   } else if (a === 'cancel') {   // v305 取消施工、取消正在煮的料理：扣多少退多少，時間不保留
     var ckd = String(q.k || '');
