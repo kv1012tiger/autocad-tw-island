@@ -2973,7 +2973,7 @@ function cmTopL_() {   // [登島碼, 暱稱, 頭像, 海島編號, 關數, 星�
     if (!/^[1-3]+$/.test(String(c.s || ''))) return;
     var id = [String(r[C.code]).toUpperCase(), plain_(r[C.nick]), plain_(r[C.av]), String(r[C.fid] || '')], a = cmWk_(c, wk), b = cmWk_(c, wk - 1);
     out.a.push(id.concat([c.s.length, cmSt_(c.s), c.wk ? num_(c.wk.t) : 0]));
-    if (a) out.w.push(id.concat([a.n, a.st, a.t])); if (b) out.p.push(id.concat([b.n, b.st, b.t]));
+    if (a) out.w.push(id.concat([a.n, a.st, a.t, c.s.length])); if (b) out.p.push(id.concat([b.n, b.st, b.t]));
   });
   ['w', 'p', 'a'].forEach(function (k) { out[k].sort(function (x, y) { return y[4] - x[4] || y[5] - x[5] || x[6] - y[6]; }); });
   out.p = out.p.slice(0, 3); ['w', 'a'].forEach(function (k) { out[k + 'n'] = out[k].length; out[k] = out[k].slice(0, 300); });
@@ -3006,7 +3006,7 @@ function cmSettle_(r, rows, res) {
   r[C.isle] = JSON.stringify(o);
 }
 function cmTop_(q) {   // 本週榜、總榜各前 20 名＋自己的名次＋上週前 3 名（不回傳登島碼）
-  var T = cmTopL_(), code = String(q.code || '').toUpperCase(), pub = function (o, i) { return { rk: i + 1, nick: o[1], av: o[2], fid: o[3], n: o[4], st: o[5], me: !!code && o[0] === code ? 1 : 0 }; };
+  var T = cmTopL_(), code = String(q.code || '').toUpperCase(), pub = function (o, i) { return { rk: i + 1, nick: o[1], av: o[2], fid: o[3], n: o[4], st: o[5], g: o[7], me: !!code && o[0] === code ? 1 : 0 }; };   // v355 g＝本週榜的人闖到第幾關
   var pack = function (L, n) { var A = L.map(pub); return { total: n, top: A.slice(0, 20), me: A.filter(function (x) { return x.me; })[0] || null }; };
   return { ok: true, wk: T.wk, w: pack(T.w, T.wn), a: pack(T.a, T.an), prev: T.p.map(pub) };   // 欄位不能叫 p：網頁會當成玩家資料
 }

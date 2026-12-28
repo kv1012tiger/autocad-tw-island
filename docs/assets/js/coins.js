@@ -663,7 +663,7 @@
   function cmRows() {
     var c = CMC && CMC.code === P.code && CMC[CMM]; if (!c) return null;
     var onl = !topOld() && TOPC.all && TOPC.all.onl || [];
-    return c.top.map(function (x) { return { nick: x.nick, av: x.av, fid: x.fid, v: x.n, st: x.st, on: onl.some(function (o) { return String(o.fid) === String(x.fid); }) }; });
+    return c.top.map(function (x) { return { nick: x.nick, av: x.av, fid: x.fid, v: x.n, st: x.st, g: x.g, on: onl.some(function (o) { return String(o.fid) === String(x.fid); }) }; });
   }
   function fetchTop() {
     if (topReq) return topReq;
@@ -732,7 +732,7 @@
           if (k === 'cm') {
             var cmq = rows && CMC[CMM], cmP = rows && CMM === 'w' ? CMC.prev : [];
             cadSw = '<div class="cw-tabs cw-tin">' + [['w', '本週'], ['a', '總榜']].map(function (x) { return '<button type="button" data-cmm="' + x[0] + '" class="' + (CMM === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
-              (cmq ? '<p style="margin:0 0 6px;font-size:15px">' + (cmq.me ? '📍 我的名次：第 <b>' + cmq.me.rk + '</b> 名（' + cmq.me.n + ' 關・⭐ ' + cmq.me.st + '）' : P.admin ? '管理員不列入排行' : CMM === 'w' ? '📍 我這週還沒有過新的關卡' : '📍 我還沒有過關紀錄') + '・共 ' + cmq.total + ' 人</p>' : '') +
+              (cmq ? '<p style="margin:0 0 6px;font-size:15px">' + (cmq.me ? '📍 我的名次：第 <b>' + cmq.me.rk + '</b> 名（' + (cmq.me.g ? '闖到第 ' + cmq.me.g + ' 關・這週過 ' : '') + cmq.me.n + ' 關・⭐ ' + cmq.me.st + '）' : P.admin ? '管理員不列入排行' : CMM === 'w' ? '📍 我這週還沒有過新的關卡' : '📍 我還沒有過關紀錄') + '・共 ' + cmq.total + ' 人</p>' : '') +
               (cmP.length ? '<p style="margin:0 0 6px;font-size:15px">🏛️ 上週前三名：' + cmP.map(function (x, i) { return ['👑', '🥈', '🥉'][i] + ' ' + esc(x.nick) + '（' + x.n + ' 關）'; }).join('、') + '</p>' : '');
             if (!rows) { body.innerHTML = cadSw + '<p>' + (cmBad ? '闖關島排行榜暫時連不上，稍後再試。' : '載入中…') + '</p>'; return; }
             if (!rows.length) { body.innerHTML = cadSw + '<p>' + (CMM === 'w' ? '這週還沒有人上榜，去 CAD 闖關島挑戰吧！' : '還沒有人上榜，去 CAD 闖關島挑戰吧！') + '</p>'; return; }
@@ -742,11 +742,11 @@
           var hall = cadSw + (hp && hp.length ? '<p style="margin:0 0 6px;font-size:15px">🏛️ 上週名人堂：' + hp.map(function (x, i) { return ['👑', '🥈', '🥉'][i] + ' ' + esc(x.nick) + '（' + (k === 'cad' ? x.v + ' 分' : x.fl + ' 層') + '）'; }).join('、') + '</p>' : '');   // v149 五行塔／v150 總積分名人堂
           if (!rows.length) { body.innerHTML = hall + '<p>' + (k === 'on' ? '現在沒有其他船長在線' : k === 'coin' ? '還沒有人上榜，你來當第一名！' : k === 'isle' ? '還沒有人蓋小島，去我的小島蓋一間小屋吧！' : k === 'beast' ? '還沒有人擁有神獸，去神獸試煉島合成第一隻吧！' : k === 'tw' ? '這週還沒有人爬五行塔，去 ⛩️ 五行神殿島挑戰吧！' : k === 'cad' ? '還沒有人拿到積分，去守護試煉、能力試煉或五行塔挑戰吧！' : '還沒有人上榜，去物資島採集吧！') + '</p>'; return; }
           body.innerHTML = hall + '<ol class="cw-lb">' + rows.map(function (r, i) {
-            var v = k === 'on' ? (topMe(r) ? '你自己' : '') : k === 'res' ? '🧺 ' + r.v : k === 'dia' ? '💎 ' + r.v : k === 'isle' ? '🏝️ ' + r.v : k === 'beast' ? '⚔️ ' + r.v : k === 'tw' ? '🏯 +' + r.v + ' 層' : k === 'cad' ? '🎓 ' + r.v + ' 分' : k === 'cm' ? r.v + ' 關' : '🪙 ' + r.v;
+            var v = k === 'on' ? (topMe(r) ? '你自己' : '') : k === 'res' ? '🧺 ' + r.v : k === 'dia' ? '💎 ' + r.v : k === 'isle' ? '🏝️ ' + r.v : k === 'beast' ? '⚔️ ' + r.v : k === 'tw' ? '🏯 +' + r.v + ' 層' : k === 'cad' ? '🎓 ' + r.v + ' 分' : k === 'cm' ? (CMM === 'w' ? '+' : '') + r.v + ' 關' : '🪙 ' + r.v;
             var go = r.fid && window.ISLE_VISIT, sail = go ? '<span class="go" aria-hidden="true">⛵</span>' : '';   // 整列可點：航向他的小島參觀
             var isFr = r.fid && (P.fl || []).indexOf(String(r.fid)) >= 0, tg = (isFr ? '<span class="fr">👥 好友</span>' : '') + (k !== 'on' && (topMe(r) || (r.on && !old)) ? '<span class="on">🟢 在線</span>' : '');   // 標記放在名字下方一行，名字不會被擠掉
             return '<li class="' + (r.nick === P.nick ? 'me' : '') + (isFr ? ' frd' : '') + '"' + (go ? ' data-sail="' + esc(r.fid) + '" data-n="' + esc(r.nick) + '" role="button" tabindex="0"' : '') + '><span class="r">' + (k === 'on' ? '🟢' : ['🥇', '🥈', '🥉'][i] || (i + 1)) + '</span><span class="a">' + av(r) + '</span><span class="n">' + esc(r.nick) + (tg ? '<span class="lbtg">' + tg + '</span>' : '') +
-              (k === 'res' ? '<span class="s">' + bagLine(r.bag) + '</span>' : '') + (k === 'beast' && r.bs ? '<span class="bsl">' + r.bs.map(function (b) { return '<i><u>' + beastIcon(b.k, b) + ' ' + ({ dragon: '水靈龍', phoenix: '火鳳凰', qilin: '木麒麟', tiger: '金白虎', tortoise: '土靈龜' }[b.k] || '神獸') + '</u> <u>' + (b.aw ? '👑' : '') + (b.sh ? '✨' : '') + 'IV' + b.iv + '・Lv' + b.lv + '</u>' + (b.hp != null ? ' <b>HP ' + b.hp + '</b>' : '') + '</i>'; }).join('') + '</span>' : '') + (k === 'cm' ? '<span class="s">⭐ ' + r.st + ' 顆星</span>' : '') + (k === 'tw' ? '<span class="s">' + beastIcon(r.bk) + ' 帶這隻爬・困難答對 ' + (r.hq || 0) + ' 題</span>' : '') + '</span><span class="c">' + v + '</span>' + sail + '</li>';
+              (k === 'res' ? '<span class="s">' + bagLine(r.bag) + '</span>' : '') + (k === 'beast' && r.bs ? '<span class="bsl">' + r.bs.map(function (b) { return '<i><u>' + beastIcon(b.k, b) + ' ' + ({ dragon: '水靈龍', phoenix: '火鳳凰', qilin: '木麒麟', tiger: '金白虎', tortoise: '土靈龜' }[b.k] || '神獸') + '</u> <u>' + (b.aw ? '👑' : '') + (b.sh ? '✨' : '') + 'IV' + b.iv + '・Lv' + b.lv + '</u>' + (b.hp != null ? ' <b>HP ' + b.hp + '</b>' : '') + '</i>'; }).join('') + '</span>' : '') + (k === 'cm' ? (r.g ? '<span class="s">闖到第 <b>' + r.g + '</b> 關</span>' : '') + '<span class="s">⭐ ' + r.st + ' 顆星</span>' : '') + (k === 'tw' ? '<span class="s">' + beastIcon(r.bk) + ' 帶這隻爬・困難答對 ' + (r.hq || 0) + ' 題</span>' : '') + '</span><span class="c">' + v + '</span>' + sail + '</li>';
           }).join('') + '</ol>';
         }
         function show(k) {
