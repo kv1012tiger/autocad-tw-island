@@ -1,0 +1,15 @@
+<p>原文：<a href="https://www.autocad-tw.com/t4298-topic" target="_blank" rel="noopener">AutoCAD 顧問論壇 t4298</a></p>
+<div class="video-frame"><iframe src="https://www.youtube.com/embed/2ThZyS76-Zw" title="建立3D鐵鍊" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+<p>PP指令為LISP程式，LISP語法如下:</p>
+<pre class="code" style="white-space:pre-wrap">(DEFUN C:PP ()
+  (PROMPT "聚合線多重接合")
+  (SETVAR "PEDITACCEPT" 1)
+  (SETQ SS (SSGET))
+  (COMMAND "PEDIT" "M" SS "" "JOIN" 1 "")
+  (SETVAR "PEDITACCEPT" 0)
+  (PRIN1)
+)</pre>
+<hr>
+<p>2011.04.28補充AutoCAD 2012版本作法:</p>
+<div class="video-frame"><iframe src="https://www.youtube.com/embed/UnXndztAkjo" title="AutoCAD 2012 建立3D鐵鍊" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+<p>註：2012版本可以使用 JOIN指令 快速完成路徑接合動作，早期需使用 PP自訂指令 快速完成(也可以使用 PEDIT指令 逐步完成)。</p>
