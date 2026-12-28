@@ -420,6 +420,7 @@ html.night .mi-dock{filter:brightness(.72)}
 .how{list-style:none;margin:10px 0 16px!important;padding:0!important;display:grid;gap:10px;text-align:left}.how li{display:flex;align-items:center;gap:14px;margin:0!important;font-size:18px;line-height:1.4;color:#36505e;word-break:keep-all;overflow-wrap:anywhere}.how li>i{flex:none;width:52px;height:52px;border-radius:16px;background:#dff1fb;display:grid;place-items:center;font-style:normal;font-size:28px;line-height:1}.how b{display:block;font-size:22px;line-height:1.3;font-weight:800;color:#0b2c3f}
 .how.sm{gap:7px}.how.sm li{font-size:16.5px;line-height:1.35;gap:12px}.how.sm li>i{width:42px;height:42px;border-radius:13px;font-size:23px}.how.sm b{font-size:18.5px}
 .hw-r{display:flex;gap:10px;position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));margin:0 -18px calc(-20px - env(safe-area-inset-bottom));padding:10px 18px calc(16px + env(safe-area-inset-bottom));background:#fff}.hw-r button{flex:1;min-height:52px;padding:0 10px;border:0;border-radius:14px;background:#dbeaf0;color:#0b2c3f;font-weight:800;font-size:18px;line-height:1.2;font-family:inherit;cursor:pointer}.hw-r button.hot{background:#ff6846;color:#2b0d03}
+.bqr{width:100%;margin:12px 0 10px;border-collapse:collapse;font-size:20px;color:#0b2c3f;font-variant-numeric:tabular-nums}.bqr th,.bqr td{padding:12px 4px;text-align:center;border-bottom:1.5px solid #dbe7ec;font-weight:700;background:none;color:inherit}.bqr thead th{padding:6px 4px;font-size:17px;color:#36505e}.bqr tbody th{text-align:left;font-weight:900;padding-left:10px;white-space:nowrap}.bqr .t th,.bqr .t td{background:#dff1fb;font-size:22px;font-weight:900}.bqr-n{margin:0 0 10px;font-size:17px;line-height:1.5;color:#36505e}
 .hwb button:focus-visible{outline:3px solid #0b62a8;outline-offset:2px}
 .hw-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:8px;padding:0 20px;border:3px solid #fff;border-radius:999px;background:#fff;color:#0b2c3f;font-weight:900;font-size:18px;line-height:1.2;font-family:inherit;white-space:nowrap;cursor:pointer;box-shadow:0 4px 12px rgba(3,38,54,.35);touch-action:manipulation}
 #pStep .act{letter-spacing:0;white-space:nowrap}.gdb .more{margin-top:10px}.gdb .more-b p{margin:0 0 8px}
@@ -4424,10 +4425,21 @@ function renderGacha(){
   if(code)gaLoad();
 }
 /* v172 暗棋島：頁面在 assets/bet/banqi.html（iframe），規則與電腦照 AutoCAD 暗棋 v2.3.1；開局發牌、扣押注、結算都由後台決定 */
-var BANQI_V='2026122703',BQS={left:null,owner:null,next:null};
+var BANQI_V='2026122801',BQS={left:null,owner:null,next:null};
+/* v356 對戰戰績：總戰績＋高手、大師、宗師；手機記住上次的，一打開就有 */
+function bqRecGet(){var c=COINS.get().code;if(!c)return null;try{return JSON.parse(localStorage.getItem(dcKey('bqrec'))||'null')}catch(e){return null}}
+function bqRecSet(b){if(!b||!b.rec)return;try{localStorage.setItem(dcKey('bqrec'),JSON.stringify({r:b.rec,o:b.ow||0}))}catch(e){}var t=$('bqRecT');if(t)t.innerHTML=bqRecHTML()}
+function bqRecHTML(){
+  if(!COINS.get().code)return '<p class="bqr-n">登島後押金幣和電腦對下，就會開始記錄戰績。</p>';
+  var d=bqRecGet();if(!d)return '<p class="bqr-n">戰績讀取中…</p>';
+  var T=[0,0,0],R=[3,4,5].map(function(l){var a=d.r[l]||[0,0,0];a.forEach(function(n,i){T[i]+=n});return [['','','','高手','大師','宗師'][l],a]});
+  function tr(x,c){var a=x[1],n=a[0]+a[1];return '<tr'+(c||'')+'><th scope="row">'+x[0]+'</th><td>'+a[0]+'</td><td>'+a[1]+'</td><td>'+a[2]+'</td><td>'+(n?Math.round(a[0]*100/n)+'%':'—')+'</td></tr>'}
+  return '<table class="bqr"><thead><tr><th></th><th>勝</th><th>敗</th><th>和</th><th>勝率</th></tr></thead><tbody>'+tr(['總戰績',T],' class="t"')+R.map(function(x){return tr(x)}).join('')+'</tbody></table>'+
+    '<p class="bqr-n">只算押金幣的局。投降、超時、沒下完就開新局都算敗；和局不算進勝率。</p>'+(d.o?'<p class="bqr-n">以前還贏過 '+d.o+' 局（當時沒有分等級，不加進總戰績）。</p>':'')}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-bqrec]');if(!b)return;playSfx('tap');hwSheet('🏆 我的暗棋戰績','<div id="bqRecT">'+bqRecHTML()+'</div>','<button class="hot" type="button" data-x>知道了</button>',b)});
 function bqSyncF(){var f=$('bqF');try{if(f&&f.contentWindow&&f.contentWindow.bqSync)f.contentWindow.bqSync()}catch(e){}}
 function bqErr(j){var e=j&&j.err;return e==='bqdone'?'今天「'+(['','','','高手','大師','宗師'][j.lv]||'')+'」已經押金幣下過了，選其他等級，或選「練習」':e==='bqmax'?'今天 3 局押金幣（高手、大師、宗師各 1 局）都下完了，選「練習」還可以繼續玩':e==='bqorder'?'押金幣要依序下：今天下一局是'+(['','','','高手','大師','宗師'][j.need]||''):e==='nocoin'?'金幣不夠押這個難度':e==='bqgone'?'這局已經被新開的局取代':COINS.errText(j)}
-function bqLoad(){var code=COINS.get().code;if(!code)return;COINS.api({a:'bq',op:'st'}).then(function(j){if(COINS.get().code!==code)return;if(j&&j.ok&&j.bq){BQS.left=j.bq.left;BQS.next=j.bq.next;BQS.done=j.bq.done||null}bqSyncF()}).catch(function(){})}
+function bqLoad(){var code=COINS.get().code;if(!code)return;COINS.api({a:'bq',op:'st'}).then(function(j){if(COINS.get().code!==code)return;if(j&&j.ok&&j.bq){BQS.left=j.bq.left;BQS.next=j.bq.next;BQS.done=j.bq.done||null;bqRecSet(j.bq)}bqSyncF()}).catch(function(){})}
 /* v173 暗棋島贏了抽的扭蛋獎品：e 是圖示、t 是文字（棋盤上只畫文字） */
 function bqPrize(g){var N={fruit:['🍎','水果'],wood:['🪵','木材'],stone:['🪨','石頭'],iron:['🔩','鐵礦'],coin:['🪙','金幣'],dia:['💎','鑽石'],bfruit:['🍑','神獸果']};
   var o=g.k==='beast'?{e:'🐲',t:'神獸 '+(g.name||'')+(g.dup?'（放進收藏）':'')}:g.k==='shard'?{e:'🧩',t:(g.name||'神獸')+'碎片（'+(GPK_PT[g.part]||'')+'）'}:N[g.k]?{e:N[g.k][0],t:N[g.k][1]+' ×'+g.n}:{e:'🎁',t:String(g.k)};
@@ -4437,8 +4449,8 @@ function bqFull(on){var f=$('bqF');document.body.classList.toggle('bq-full',!!on
   else{try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){})}catch(e){}}}
 window.AIKB_BANQI={
   state:function(){var w=COINS.get();if(BQS.owner!==(w.code||'')){BQS.owner=w.code||'';BQS.left=null;BQS.next=null;BQS.done=null}if(w.code){if(BQS.left==null){var c=dcGet('banqi',{n:3,x:3,o:[]});BQS.left=c.n;BQS.next=c.x;BQS.done=c.o}else dcSet('banqi',{n:BQS.left,x:BQS.next,o:BQS.done})}return {login:!!w.code,code:w.code||'',nick:w.nick||'',coins:w.bal||0,left:BQS.left,next:BQS.next,done:BQS.done}},
-  start:function(o){return COINS.api({a:'bq',op:'start',lv:o.lv,id:o.id,h:o.h}).then(function(j){if(j&&j.bq&&j.bq.left!=null){BQS.left=j.bq.left;BQS.next=j.bq.next;BQS.done=j.bq.done||null}if(!j||!j.ok)return {ok:false,msg:bqErr(j)};if(j.bq.tie)return {ok:true,tie:1,cpu:j.bq.cpu};return {ok:true,gid:j.bq.gid,deck:j.bq.deck,lv:j.bq.lv,f:j.bq.f,cpu:j.bq.cpu,h:j.bq.h}}).catch(function(){return {ok:false,net:true,msg:'網路不穩，再按一次開始（不會重複扣）'}})},
-  end:function(o){return COINS.api({a:'bq',op:'end',gid:o.gid,mv:o.mv,why:o.why}).then(function(j){if(j&&j.bq&&j.bq.left!=null){BQS.left=j.bq.left;BQS.next=j.bq.next;BQS.done=j.bq.done||null}if(j&&!j.ok&&j.err==='bqgone')return {ok:true,bq:{win:0,gone:1}};if(!j||!j.ok)return {ok:false,msg:bqErr(j)};var r=j.bq||{};
+  start:function(o){return COINS.api({a:'bq',op:'start',lv:o.lv,id:o.id,h:o.h}).then(function(j){if(j&&j.bq&&j.bq.left!=null){BQS.left=j.bq.left;BQS.next=j.bq.next;BQS.done=j.bq.done||null;bqRecSet(j.bq)}if(!j||!j.ok)return {ok:false,msg:bqErr(j)};if(j.bq.tie)return {ok:true,tie:1,cpu:j.bq.cpu};return {ok:true,gid:j.bq.gid,deck:j.bq.deck,lv:j.bq.lv,f:j.bq.f,cpu:j.bq.cpu,h:j.bq.h}}).catch(function(){return {ok:false,net:true,msg:'網路不穩，再按一次開始（不會重複扣）'}})},
+  end:function(o){return COINS.api({a:'bq',op:'end',gid:o.gid,mv:o.mv,why:o.why}).then(function(j){if(j&&j.bq&&j.bq.left!=null){BQS.left=j.bq.left;BQS.next=j.bq.next;BQS.done=j.bq.done||null;bqRecSet(j.bq)}if(j&&!j.ok&&j.err==='bqgone')return {ok:true,bq:{win:0,gone:1}};if(!j||!j.ok)return {ok:false,msg:bqErr(j)};var r=j.bq||{};
     if(r.redo)toast('🤝 和局：押注退回、不算次數，可以再下一次'+(['','','','高手','大師','宗師'][r.lv]||''));   /* v220 */
     if(r.win===1&&!r.bad&&r.draws){toast('♟️ 暗棋贏了！扭蛋島抽獎次數 +'+r.draws+' 次（存著的共 '+(r.gb||r.draws)+' 次）');if(GA.left!=null)gaLeftSet(GA.left+r.draws);GA.bonus=r.gb||((GA.bonus||0)+r.draws)}   /* v179 贏了改成加扭蛋島次數 */
     if(r.xshard)xshToast(r.xshard,r.win===1&&r.draws?2600:600);   /* v219 */
@@ -4450,12 +4462,12 @@ window.AIKB_BANQI={
 function renderBanqi(){
   pBody.innerHTML='<div class="ph" style="--c:#f59e0b"><span class="ph-e">♟️</span><div><div class="p-kicker">BANQI ISLAND・暗棋島</div><h3 id="pTitle">暗棋島</h3><p>押金幣和電腦對下，贏了增加扭蛋島抽獎次數（高手 +1、大師 +2、宗師 +3）</p></div></div>'+
     '<iframe class="bet-f" id="bqF" src="assets/bet/banqi.html?v='+BANQI_V+'" title="暗棋島" scrolling="no" allow="fullscreen"></iframe>'+
-    '<div class="p-sec"><h4>🎁 押注與獎勵</h4>'+moreBox('bq-bet','💡 每天 3 局押金幣（高手→大師→宗師），贏了扭蛋次數 +1／+2／+3，之後可以一直練習','<p class="mi-note">開局時先扣押注，輸、贏都不退，和局會退回押注。贏了增加扭蛋島抽獎次數（存起來可累積、不過期；扭蛋島每天 3 次用完後才用，每抽一次一樣付 5 枚金幣）。押金幣的局下完還會掉一顆扭蛋：贏了一定有，輸了有一半機會，裡面是水果、木材、石頭、鐵礦、神獸果、結界砂或鑽石；投降、超時、和局和練習局不會掉。</p>'+
+    '<div class="p-sec"><h4>🎁 押注與獎勵</h4>'+moreBox('bq-bet','💡 每天 3 局押金幣（高手→大師→宗師），贏了扭蛋次數 +1／+2／+3，之後可以一直練習','<p class="mi-note">開局時先扣押注，輸、贏都不退，和局會退回押注。贏了增加扭蛋島抽獎次數（存起來可累積、不過期；扭蛋島每天 3 次用完後才用，每抽一次一樣付 5 枚金幣）。押金幣的局下完還會掉隨機資源：贏了一定有，輸了有一半機會，裡面是水果、木材、石頭、鐵礦、神獸果、結界砂或鑽石；投降、超時、和局和練習局不會掉。</p>'+
     '<table class="cad-t"><tr><th>電腦難度</th><th>押注</th><th>贏了</th><th>你每步限時</th></tr><tr><td>高手</td><td>🪙 3</td><td>扭蛋 +1 次</td><td>30 秒</td></tr><tr><td>大師</td><td>🪙 5</td><td>扭蛋 +2 次</td><td>20 秒</td></tr><tr><td>宗師</td><td>🪙 10</td><td>扭蛋 +3 次</td><td>25 秒</td></tr></table>'+
     '<p class="mi-note">每天 3 局押金幣：高手→大師→宗師 依序各 1 局（贏了扭蛋 +1／+2／+3，最多 +6 次），之後選「練習」還能一直玩（沒有獎勵）。超時、投降都算輸；輪到你時可以按「🤝 提和」，電腦沒有贏面就會同意（算和局，退回押注），每局最多提 3 次；電腦看到自己沒救也會直接投降。押金幣的局不能悔棋。按「開始」後會變成橫式全螢幕，按「✕ 離開」回到這裡，下次打開也會接著下（每一步重新倒數）。</p>')+'</div>'+
     '<div class="p-sec"><h4>📖 規則</h4>'+moreBox('bq-rule','💡 翻棋決定陣營，大吃小（兵卒能吃帥將、炮隔一顆吃），吃光或對方沒棋可走就贏','<p>8×4 半盤 32 子。對電腦時先猜拳，贏的先翻第一顆，翻到的顏色就是自己的陣營。大小：帥將 > 仕士 > 相象 > 俥車 > 傌馬 > 炮包 > 兵卒，同階可以互吃；兵卒可以吃帥將，帥將不能吃兵卒。每次上下左右走一格；炮包吃子要在同一直線上隔正好一顆棋（明暗皆可），距離不限。吃光對方或對方沒棋可走就贏；雙方合計連續 50 步沒有翻棋也沒有吃子算和局（剩 10 步時畫面上方會顯示倒數）。同一顆棋在兩格之間來回走滿 4 步後，第 5 步不能再走同一個來回，要換一步；同一顆棋也不能一直追同一顆棋，連續追 5 步後，第 6 步要換別的走法（只剩這一步能走時例外），電腦也一樣。</p>'+
     '<p>每局可以延長一次。電腦只知道還有哪些棋沒翻開，不會偷看暗棋。</p>')+'<p class="mi-note">音樂預設開啟，點「🔊 音樂＋音效」可以切換成只有音效或靜音。也能選「👥 雙人」兩人輪流下（不押金幣）。</p></div>';
-  $('pStep').textContent='♟️ 暗棋島';footSimple('← 回地圖','');pNext.hidden=true;
+  $('pStep').innerHTML='<button class="act" type="button" data-bqrec>🏆 戰績</button>';footSimple('← 回地圖','');pNext.hidden=true;
   bqLoad();
 }
 /* 神獸試煉島：頁面在 assets/bet/trial.html（iframe）；碎片、合成、神獸果、IV 都由後台決定 */
@@ -7077,16 +7089,16 @@ var MI_PATH_BANDS=MI_PATHS.map(function(path){
 /* v271 每一級小島的固定位置（物件連同標籤的中心點，單位是場景寬、高的 %）。
    位置已避開石板路、斷崖和背景圖上畫的樹；蓋好、撤除、摘果都不會讓別的東西移位。 */
 var MI_SLOTS=[
-  {house:[38,29.5],temple:[79,28],fields:[19.2,45.3],tower:[44,56],fountain:[64,44],mon:[84,42.5],
+  {house:[43.5,28.6],temple:[75,26],fields:[19.2,45.3],tower:[44,56],fountain:[64,44],mon:[84,42.5],
    fruit:[[22,71.5],[39,71.6],[56.6,71.6],[66.6,64],[78,71.5],[79,80.5]],wild:[[22,79.5],[33,79.5],[44,79.5],[55,79.5],[81.1,64.5]],
    flower:[13.3,54.2],sunflower:[13.3,59.3],parasol:[91,56],statue:[23.5,7],flag:[35.5,6.5],mailbox:[48,5.2]},
-  {house:[29.5,12.6],temple:[81,20],fields:[24,58],tower:[65,34.6],fountain:[46.9,57.5],mon:[83.2,54.2],depot:[66.6,57.5],quarry:[82,67.8],lumber:[24,69.8],
+  {house:[33,11.4],temple:[77,18.4],fields:[24,58],tower:[65,34.6],fountain:[46.9,57.5],mon:[83.2,54.2],depot:[66.6,57.5],quarry:[82,67.8],lumber:[24,69.8],
    fruit:[[16.7,34.1],[43,69],[60.5,69],[73.5,77],[73.5,84.3],[34,79.5]],wild:[[22.1,40.3],[85.7,37.3],[85.7,31.9],[19,79.5],[50,79],[58.9,87.5]],
    flower:[47,85.1],sunflower:[34.8,85.1],parasol:[22.5,87.4],statue:[51,13.4],flag:[51,8.7],mailbox:[57.5,3.6]},
-  {house:[27.5,11.3],temple:[81,16],fields:[73,47],fields2:[38,85.3],tower:[55,27],fountain:[48.5,49],mon:[51,7.8],quarry:[79.5,27.3],depot:[23,55.5],kitchen:[43,62],lumber:[22,63.5],forge:[77,62],fish:[21,95.6],
+  {house:[29.8,10.2],temple:[76.5,14.6],fields:[73,47],fields2:[38,85.3],tower:[55,27],fountain:[48.5,49],mon:[51,7.8],quarry:[79.5,27.3],depot:[23,55.5],kitchen:[43,62],lumber:[22,63.5],forge:[77,62],fish:[21,95.6],
    fruit:[[16.7,26.9],[77,54.5],[20,45],[51,82],[68.1,80.9],[48,89.5]],wild:[[17,32],[20,50],[82.7,78.9],[72.7,85.7],[17,80.5],[62,89.6],[72.7,89.9]],
    flower:[62,55.5],sunflower:[57.5,3.3],parasol:[38,68],statue:[50,13],flag:[67.7,67.9],mailbox:[79.3,67.9]},
-  {house:[29,8.4],temple:[79,12.9],fields:[74.5,31.5],fields2:[78.5,76.2],tower:[23,55.5],fountain:[26.8,39.5],mon:[53,17.2],depot:[47,38.5],kitchen:[42.5,46.4],quarry:[73,51.5],forge:[70,88],lumber:[58,73],studio:[64,80.5],fish:[21,96.4],
+  {house:[32.5,7.4],temple:[74.5,11.5],fields:[74.5,31.5],fields2:[78.5,76.2],tower:[23,55.5],fountain:[26.8,39.5],mon:[53,17.2],depot:[47,38.5],kitchen:[42.5,46.4],quarry:[73,51.5],forge:[70,88],lumber:[58,73],studio:[64,80.5],fish:[21,96.4],
    fruit:[[18,30],[25,46],[78,37.3],[77,57.5],[55.1,29.4],[76,73]],wild:[[84,18.6],[22.1,33.8],[79,45.5],[19,71],[16,81],[40,74],[44,88.5],[55,88.5]],
    flower:[62,58],sunflower:[57.8,60.8],parasol:[72,61.5],statue:[53.2,53.6],flag:[69,19],mailbox:[58.8,3.2]}
 ];

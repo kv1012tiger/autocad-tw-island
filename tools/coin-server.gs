@@ -2023,6 +2023,8 @@ function handle_(q) {
     } else if (a === 'bq') {   // v172 暗棋島：st 查今天剩幾局、start 發牌並先扣押注、end 重下一遍再結算
       var bqx = isleOf_(r), bqd = day_(), bq = bqx.bq && typeof bqx.bq === 'object' ? bqx.bq : {}, bop = String(q.op || '');
       if (bq.d !== bqd) { bq.d = bqd; bq.n = 0; }
+      if (!bq.rec || typeof bq.rec !== 'object') { bq.rec = { 3: [0, 0, 0], 4: [0, 0, 0], 5: [0, 0, 0] }; bq.ow = num_(bq.w); }   // v356 對戰戰績：每個等級 [勝, 敗, 和]，只算押金幣的局；ow＝以前贏的局數（沒有分等級）
+      var bqRec = function (lv, i) { if (!Array.isArray(bq.rec[lv])) bq.rec[lv] = [0, 0, 0]; bq.rec[lv][i] = num_(bq.rec[lv][i]) + 1; };
       if (bq.d3 !== bqd) { bq.d3 = bqd; bq.u = 0; bq.dl = {}; }
       if (!bq.dl || typeof bq.dl !== 'object') { bq.dl = {}; for (var bdi = 0; bdi < num_(bq.u); bdi++) bq.dl[3 + bdi] = 1; }   // v220 今天下過哪些等級（舊資料依序換算）
       if (bop === 'start') {
@@ -2039,6 +2041,7 @@ function handle_(q) {
           if (bhd >= 0 && bcp === bhd) res.bq = { tie: 1, cpu: bcp };   // 平手：不扣押注、不算次數，再猜一次
           else {
           r[C.bal] = num_(r[C.bal]) - BQ_STAKE[blv];
+          if (bq.g) bqRec(bq.g.lv, 1);   // v356 上一局沒下完就開新局：記 1 敗
           bq.g = { id: bid, lv: blv, deck: bqDeck_(), t: Date.now() }; if (bhd >= 0) { bq.g.h = bhd; bq.g.cpu = bcp; bq.g.f = (bhd - bcp + 3) % 3 === 1 ? 0 : 1; } bq.n = num_(bq.n) + 1; bq.u = num_(bq.u) + 1; bq.dl[blv] = 1;   // 上一局沒結算就開新局：上一局算輸
           res.bq = { gid: bid, deck: bq.g.deck, lv: blv, f: num_(bq.g.f), cpu: bq.g.cpu, h: bq.g.h };
           }
@@ -2058,12 +2061,14 @@ function handle_(q) {
           else { var bxs = xShard_(bqx, brp.win === 1 ? XSH_BQ_WIN : XSH_BQ_LOSE); if (bxs) res.bq.xshard = bxs;   // v219
             if (brp.win === 1 || (String(q.why || '') === 'end' && Math.random() < BQ_DROP_LOSE)) res.bq.drop = gameDrop_(bqx, r, 'bq'); }   // v343 贏必掉；下完但輸了一半機會；投降、超時、和局、違規不掉
           bq.w = num_(bq.w) + (brp.win === 1 ? 1 : 0);
+          if (!brp.bad) bqRec(bg.lv, brp.win === 1 ? 0 : brp.win === 2 ? 2 : 1);   // v356
           bq.last = { id: bgid, res: res.bq }; bq.g = null;
         }
       } else if (bop !== 'st') return { ok: false, err: 'bad', p: me };
       res.bq = res.bq || {}; res.bq.left = Math.max(0, BQ_DAY - num_(bq.u)); res.bq.day = BQ_DAY; res.bq.done = [3, 4, 5].filter(function (x) { return bq.dl[x]; }); res.bq.next = num_(bq.u) < BQ_DAY ? ([3, 4, 5].filter(function (x) { return !bq.dl[x]; })[0] || 0) : 0;
       if (bq.g) res.bq.open = bq.g.id;
       bqx.bq = bq; r[C.isle] = JSON.stringify(bqx);
+      res.bq.rec = bq.rec; res.bq.ow = num_(bq.ow);   // v356
     } else if (a === 'dl' || a === 'memberdl') {
       var note = '';
       if (a === 'memberdl' && !/^(memberb|sponsora)\/t[0-9]+\/index\.html$/.test(String(q.page || ''))) return { ok: false, err: 'badpage' };

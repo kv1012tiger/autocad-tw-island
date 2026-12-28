@@ -1046,6 +1046,8 @@ function settle() {
     var r = j.bq || {}, back = STAKE[s.lv] || 0;
     var dp = r.drop && window.DROP ? DROP(r.drop, { box: document.querySelector('canvas'), tone: Audio.Tone }) : null;   // v350 掉隨機資源，跟拉霸一樣
     G.prizes = dp ? [dp] : null;
+    var rc = !r.bad && !r.gone && r.rec && r.rec[s.lv];   // v356 這個等級的戰績
+    if (rc) G.prizes = (G.prizes || []).concat({ e: '🏆', t: LevelNames[s.lv] + '戰績 ' + rc[0] + ' 勝 ' + rc[1] + ' 敗' + (rc[2] ? ' ' + rc[2] + ' 和' : '') });
     G.result = r.bad ? '這局沒有通過檢查，押注不退' : r.gone ? '這局已經被新開的局取代' :
       r.win === 1 ? '扭蛋島抽獎次數 +' + (r.draws || DRAWS[s.lv]) + ' 次' : r.win === 2 ? '和局，退回押注 ' + back + ' 枚金幣' : '輸了，押注 ' + back + ' 枚金幣不退';
     s.pend = null; s.done = true; clearSave(); ui();
