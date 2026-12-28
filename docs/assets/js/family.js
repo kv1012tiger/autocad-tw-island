@@ -9,6 +9,7 @@
   css.textContent = '.fam{position:relative;width:100%;aspect-ratio:850/822;border-radius:18px;overflow:hidden;background:#17b9dc;margin:4px 0 12px;-webkit-tap-highlight-color:transparent}.fam img,.fam canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.fam canvas{cursor:pointer;touch-action:manipulation}' +
     '.fam::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 60% 13%,rgba(255,214,120,.5),rgba(255,190,80,.16) 9%,transparent 17%)}.fam.nt img{filter:brightness(.46) saturate(.8) hue-rotate(14deg)}.fam.nt::after{opacity:1}' +
     '.fam-say{position:absolute;z-index:2;width:max-content;max-width:74%;box-sizing:border-box;padding:8px 14px;border-radius:14px;background:#fffdf4;color:#3a2410;font-size:16px;font-weight:800;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.35);transform:translate(-50%,-100%);pointer-events:none}.fam-say[hidden]{display:none}' +
+    '.fam-ld{position:absolute;inset:0;z-index:3;width:100%;border:0;padding:0 16px;background:#17b9dc;color:#05303f;font:800 18px/1.6 "Noto Sans TC","Microsoft JhengHei",sans-serif;text-align:center;cursor:pointer}.fam-ld[hidden]{display:none}.fam-ld b{display:inline-block;margin-top:6px;padding:9px 20px;border-radius:999px;background:#fff;color:#0b2c3f}.fam.nt .fam-ld{background:#0b4a63;color:#e8f6fb}' +
     '.fam-n{margin:0 0 12px;font-size:16px;opacity:.9;text-align:center}';
   (document.head || document.documentElement).appendChild(css);
 
@@ -30,11 +31,11 @@
 
   function mount(box, pets, o) {
     o = o || {};
-    var night = !!o.night, img = new Image(), sh = new Image(), cv = document.createElement('canvas'), cx = cv.getContext('2d'), say = document.createElement('div'), P = [], raf = 0, last = 0, vis = true, sayT = 0, sayP = null, K = 1, sheet = null;
+    var night = !!o.night, img = new Image(), sh = new Image(), cv = document.createElement('canvas'), cx = cv.getContext('2d'), say = document.createElement('div'), P = [], raf = 0, last = 0, vis = true, sayT = 0, sayP = null, ld = document.createElement('button'), bgOk = false, dead = false, K = 1, sheet = null;
     box.className = 'fam' + (night ? ' nt' : ''); box.innerHTML = '';
-    img.alt = '蘋果爸小島'; img.src = BASE + 'island-home-land.webp'; say.className = 'fam-say'; say.hidden = true; say.setAttribute('role', 'status');
+    img.alt = '蘋果爸小島'; img.style.visibility = 'hidden'; ld.type = 'button'; ld.className = 'fam-ld'; say.className = 'fam-say'; say.hidden = true; say.setAttribute('role', 'status');
     cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', '三隻貓和三隻狗在草地上散步，點一下牠們會打招呼');
-    box.appendChild(img); box.appendChild(cv); box.appendChild(say);
+    box.appendChild(img); box.appendChild(cv); box.appendChild(say); box.appendChild(ld);
     pets.forEach(function (p, i) { var s = NIGHT[i]; P.push({ p: p, r: ROW[p.n] || 0, x: s[0], y: s[1], tx: s[0], ty: s[1], f: i % 2 ? -1 : 1, st: night ? 'sleep' : 'idle', t: i * .55, d: 0, hop: 0, stuck: 0, ph: i * 1.7, v: p.old ? 40 : 54 + i * 3 }); });
     function far(a, x, y) { for (var i = 0; i < P.length; i++) { var b = P[i]; if (b === a) continue; if (Math.abs(b.x - x) < 128 && Math.abs(b.y - y) < 98) return false; if (b.st === 'walk' && Math.abs(b.tx - x) < 128 && Math.abs(b.ty - y) < 98) return false; } return true; }
     function go(a) { for (var k = 0; k < 30; k++) { var x = 120 + Math.random() * 610, y = 290 + Math.random() * 338, d = Math.hypot(x - a.x, y - a.y); if (d > 110 && d < 420 && ok(x, y) && far(a, x, y)) { a.tx = x; a.ty = y; a.st = 'walk'; a.stuck = 0; return; } } rest(a); }
@@ -86,13 +87,13 @@
     function loop(t) {
       raf = 0; if (!box.isConnected) { stop(); return; } if (!vis || document.hidden) return;
       raf = requestAnimationFrame(loop); if (t - last < 30) return;
-      var dt = Math.min(.06, (t - last) / 1000 || .03); last = t; P.forEach(function (a) { step(a, dt); }); if (sayP && (sayT -= dt) <= 0) { sayP = null; say.hidden = true; } paint();
+      var dt = Math.min(.06, (t - last) / 1000 || .03); last = t; P.forEach(function (a) { step(a, dt); }); paint();
     }
     function run() { if (!raf && vis && !document.hidden && box.isConnected) raf = requestAnimationFrame(loop); }
-    function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; document.removeEventListener('visibilitychange', run); if (io) io.disconnect(); }
+    function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; dead = true; clearTimeout(sayT); document.removeEventListener('visibilitychange', wake); window.removeEventListener('online', wake); if (io) io.disconnect(); }
     function hello(k) {
-      var a = P[k]; if (!a) return; var woke = a.st === 'sleep'; a.st = 'idle'; a.t = 3.2; a.hop = .55; a.f = -a.f;
-      sayP = a; sayT = 4.2; say.textContent = (woke ? '😴→😊 ' : '') + a.p.say; say.hidden = false; run();
+      var a = P[k]; if (!a || !sheet) return; var woke = a.st === 'sleep'; a.st = 'idle'; a.t = 3.2; a.hop = .55; a.f = -a.f;
+      sayP = a; clearTimeout(sayT); sayT = setTimeout(function () { sayP = null; say.hidden = true; }, 2500); say.textContent = (woke ? '😴→😊 ' : '') + a.p.say; say.hidden = false; run();
       if (o.onTap) o.onTap(k);
     }
     cv.addEventListener('click', function (e) {
@@ -100,9 +101,24 @@
       P.forEach(function (a, i) { var s = size(a), dx = Math.abs(a.x - x), dy = a.y - s * .42 - y, d = Math.hypot(dx, dy); if (dx < s * .5 && Math.abs(dy) < s * .6 && d < best) { best = d; hit = i; } }); if (hit >= 0) hello(hit);
     });
     var io = window.IntersectionObserver ? new IntersectionObserver(function (e) { vis = e[e.length - 1].isIntersecting; if (vis) run(); }) : null; if (io) io.observe(box);
-    document.addEventListener('visibilitychange', run);
+    /* v357 圖沒載到會自己再試（1、3、8 秒後各一次）；都不行就請船長點一下，網路恢復或回到畫面也會再試 */
+    function loader(im, url, done) {
+      var n = 0, tm = 0, L = { ok: false, bad: false, go: function () { clearTimeout(tm); L.bad = false; n = 0; hit(); } };
+      function hit() { im.src = url + (n || L.again ? (url.indexOf('?') < 0 ? '?' : '&') + 'r=' + Date.now() : ''); L.again = true; }
+      im.onload = function () { clearTimeout(tm); L.ok = true; L.bad = false; done(); note(); };
+      im.onerror = function () { if (L.ok || dead) return; if (n < 3) tm = setTimeout(function () { n++; if (box.isConnected) hit(); }, [1000, 3000, 8000][n]); else { L.bad = true; note(); } };
+      return L;
+    }
+    var LB, LS;
+    function note() { var bad = LB.bad || LS.bad; ld.hidden = LB.ok && LS.ok; ld.innerHTML = bad ? '圖片沒有載到<br><b>🔄 點一下重新載入</b>' : '🏝️ 小島載入中…'; }
+    function retry() { [LB, LS].forEach(function (l) { if (!l.ok && l.bad) l.go(); }); note(); }
+    function wake() { if (document.hidden) return; retry(); run(); }
+    ld.addEventListener('click', retry);
+    document.addEventListener('visibilitychange', wake); window.addEventListener('online', wake);
     /* 晚上：整張圖先染一次夜色，不在每一格加濾鏡（手機比較順） */
-    sh.onload = function () { sheet = sh; if (night) { var c = document.createElement('canvas'); c.width = sh.naturalWidth; c.height = sh.naturalHeight; var q = c.getContext('2d'); q.drawImage(sh, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(12,26,74,.34)'; q.fillRect(0, 0, c.width, c.height); sheet = c; } paint(); run(); }; sh.src = BASE + 'family.webp?v=2'; run();
+    LB = loader(img, BASE + 'island-home-land.webp', function () { img.style.visibility = ''; });
+    LS = loader(sh, BASE + 'family.webp?v=2', function () { sheet = sh; if (night) { var c = document.createElement('canvas'); c.width = sh.naturalWidth; c.height = sh.naturalHeight; var q = c.getContext('2d'); q.drawImage(sh, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(12,26,74,.34)'; q.fillRect(0, 0, c.width, c.height); sheet = c; } paint(); run(); });
+    note(); LB.go(); LS.go(); run();
     return { hello: hello, pets: P, stop: stop, paint: paint };
   }
   if (window.PPL) window.PPL.pet = one;
