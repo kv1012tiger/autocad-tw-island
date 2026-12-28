@@ -505,7 +505,7 @@ const LV=[
  {n:'十字路口',par:8,g:[[40,0,40,40],[40,80,40,120],[80,0,80,40],[80,80,80,120],[0,40,40,40],[80,40,120,40],[0,80,40,80],[80,80,120,80]].map(a=>P([a[0],a[1]],[a[2],a[3]])),q:'畫出十字路口。先畫 4 條貫穿的長線，再剪掉中間。',tip:'道路中線、管線交叉都用這招：先畫通，再 <b>TRIM</b> 中間 4 段。'},
  {n:'四孔板',par:5,g:[Q(20,20,100,100),C(40,40,10),C(80,40,10),C(40,80,10),C(80,80,10)],q:'畫出鋼板和四個螺栓孔，孔的半徑是 10。',tip:'真正畫圖時，畫好一個孔再用 <b>COPY</b> 或 <b>ARRAY</b> 複製，孔位就不會跑掉。'},
  {n:'軸承座',tl:'rect',par:9,g:[P([40,10],[10,10],[10,30],[110,30],[110,10],[80,10],[80,20],[40,20],[40,10]),P([30,30],[30,70]),P([90,30],[90,70]),C(60,70,30,0,180),C(60,70,20)],q:'畫出軸承座：底座有凹槽，上面是半圓和軸孔。',tip:'先畫完整的矩形和圓，再用 <b>TRIM</b> 剪掉凹槽和下半圓，軸孔用 <b>OFFSET</b> 最快。'},
- {n:'圓角鋼板',tl:'rect',ts:['rect','circle','trim','offset','fillet'],par:6,g:[P([40,30],[80,30]),P([100,50],[100,70]),P([80,90],[40,90]),P([20,70],[20,50]),C(80,50,20,-90,0),C(80,70,20,0,90),C(40,70,20,90,180),C(40,50,20,180,270),C(60,60,10)],q:'畫出圓角鋼板。四個角的半徑都是 <b>20</b>，中間一個孔。',tip:'先畫矩形，再用 <b>FILLET</b> 一個角一個角做。真正的 AutoCAD 可以選「聚合線」，一次做完四個角。'},
+ {n:'圓角鋼板',tl:'rect',ts:['rect','circle','trim','offset','fillet'],par:6,g:[P([40,30],[80,30]),P([100,50],[100,70]),P([80,90],[40,90]),P([20,70],[20,50]),C(80,50,20,-90,0),C(80,70,20,0,90),C(40,70,20,90,180),C(40,50,20,180,270),C(60,60,10)],q:'畫出圓角鋼板。四個角的半徑都是 <b>20</b>，中間一個孔。',tip:'先畫矩形，再用 <b>FILLET</b> 一個角一個角做。更快的方法：按 <b>REC</b> 先把<b>圓角 F</b> 設成 20，畫矩形時四個角一次做好。'},
  {n:'六孔板',tl:'rect',ts:['rect','circle','offset','copy','array'],par:3,g:[Q(10,20,110,90)].concat([30,60,90].flatMap(x=>[40,70].map(y=>C(x,y,10)))),q:'畫出鋼板和 6 個孔。孔的半徑 10、間距 30，排成 <b>3 欄 2 列</b>。',tip:'畫好一個孔，再用 <b>ARRAY</b> 一次排好，間距不會跑掉。'},
  {n:'樓梯',tl:'rect',ts:['line','rect','offset','copy','array'],par:3,g:[Q(10,40,110,80)].concat([20,30,40,50,60,70,80,90,100].map(x=>P([x,40],[x,80]))),q:'畫出樓梯平面。外框裡有 <b>9 條</b>踏階線，間距 10。',tip:'樓梯、欄杆、格柵都是一條線畫好，再用 <b>ARRAY</b> 排出整排。'},
  {n:'菱形窗',tl:'rect',ts:['rect','circle','offset','copy','rotate'],par:3,g:[Q(20,20,100,100),{t:'p',c:true,pts:Q(40,40,80,80).pts.map(p=>{const x=p[0]-60,y=p[1]-60,k=Math.SQRT1_2;return[60+(x-y)*k,60+(x+y)*k]})}],q:'畫出外框和中間的菱形。先畫小正方形，再轉 <b>45 度</b>。',tip:'<b>ROTATE</b> 的基準點選在正中央，轉完位置就不會跑掉。'},
@@ -578,7 +578,9 @@ const LV=[
  {n:'天空之城總圖',tl:'circle',ts:['line','rect','circle','copy','mirror'],par:11,g:[C(60,60,60),Q(20,20,100,100),C(60,60,20),C(60,60,10),P([60,0],[60,40]),P([60,80],[60,120]),P([0,60],[40,60]),P([80,60],[120,60]),Q(50,10,70,20),Q(50,100,70,110),Q(10,50,20,70),Q(100,50,110,70)].concat([20,100].flatMap(x=>[20,100].map(y=>C(x,y,10))),[30,80].flatMap(x=>[30,80].map(y=>Q(x,y,x+10,y+10)))),q:'最後一張圖！照小圖畫出整座天空之城。四個方向長得一樣。',tip:'只做<b>下面的路、城門，和一個角落</b>，再鏡射三次。'}];
 const T=[['line','L','LINE 直線','點起點，再點下一點。會一直接下去，按「結束」才停。'],['rect','REC','RECTANG 矩形','點一個角，再點對角。'],['circle','C','CIRCLE 圓','點圓心，再點圓上任一點。'],['offset','O','OFFSET 偏移','先選距離，點物件，再點要偏移的那一側。'],['trim','TR','TRIM 修剪','點要剪掉的那一段。'],
  ['extend','EX','EXTEND 延伸','點線或弧<b>要延長的那一端</b>，會接到前面最近的線。'],['fillet','F','FILLET 圓角','先選半徑，再點轉角的兩條線。'],['copy','CO','COPY 複製',''],['move','M','MOVE 移動',''],['mirror','MI','MIRROR 鏡射',''],['rotate','RO','ROTATE 旋轉',''],['array','AR','ARRAY 陣列',''],['erase','E','ERASE 刪除','點要刪掉的物件，整個拿掉。']],T5=['line','rect','circle','offset','trim'];
-let hard=false,peek=false,blind=false,rcp=false,ang='';
+let hard=false,peek=false,blind=false,rcp=false,ang='',rr=0;
+/* 矩形的圓角（RECTANG 的 F）：r=0 是直角；放不下回傳 null */
+const rrE=(a,b,c,d,r)=>{if(!r)return[Q(a,b,c,d)];if(c-a<2*r||d-b<2*r)return null;const o=[C(c-r,b+r,r,-90,0),C(c-r,d-r,r,0,90),C(a+r,d-r,r,90,180),C(a+r,b+r,r,180,270)];if(c-a>2*r)o.push(P([a+r,b],[c-r,b]),P([c-r,d],[a+r,d]));if(d-b>2*r)o.push(P([c,b+r],[c,d-r]),P([a,d-r],[a,b+r]));return o},rrQ=(p,q)=>rrE(Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[0],q[0]),Math.max(p[1],q[1]),rr);
 let v,ent,hist,tool,p0,sel,dist,ghost,over,ph=0,ss=[],arr=[1,1],f1=null;
 const Y=y=>120-y,len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),full=e=>e.a1-e.a0>TP-.001;
 const segs=e=>{const p=e.pts,o=[];for(let i=0;i<p.length-(e.c?0:1);i++)o.push([p[i],p[(i+1)%p.length]]);return o};
@@ -672,7 +674,7 @@ function modDo(k,n){
   if(!over)say(modMsg());bar();draw()}
 const db=(t,d)=>`<button class="btn ${d===dist?'on':''}" type="button" data-d="${d}">${d}</button>`,ab=(k,t,h,n)=>`<button class="btn ${h?'hot':''}" type="button" data-a="${k}" ${n!=null?`data-n="${n}"`:''}>${t}</button>`;
 const optRow=()=>{const L=t=>`<span style="align-self:center">${t}</span>`,ds=()=>[10,20,30,40].map(d=>db('',d)).join('');
-  if(tool==='offset')return L('偏移距離')+ds();if(tool==='fillet')return L('圓角半徑')+ds();if(!MOD[tool])return'';
+  if(tool==='offset')return L('偏移距離')+ds();if(tool==='fillet')return L('圓角半徑')+ds();if(tool==='rect'&&!(camp&&camp.n<=20))return L('圓角 F')+[0,10,20,30,40].map(d=>`<button class="btn ${d===rr?'on':''}" type="button" data-rr="${d}" aria-label="圓角 ${d}">${d}</button>`).join('');if(!MOD[tool])return'';
   if(ph===0)return ab('sall','全選')+ab('ent',`Enter（選了 ${ss.length}）`,ss.length);
   if(tool==='array')return`<span class="stpr">${L('欄 →')}${ab('col','−',0,-1)}<b>${arr[0]}</b>${ab('col','＋',0,1)}</span><span class="stpr">${L('列 ↑')}${ab('rowc','−',0,-1)}<b>${arr[1]}</b>${ab('rowc','＋',0,1)}</span>${L('間距')}${ds()}${ab('mk','建立陣列',1)}`;
   if(tool==='rotate'&&p0)return`<span class="agr"><label for="agi">旋轉角度</label><input id="agi" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="6" placeholder="0" value="${ang}"><span>°</span>${ab('angok','Enter',1)}</span>`+[45,90,180,-45,-90].map(a=>ab('ang',a+'°',0,a)).join('')+ab('rcp','保留原本 '+(rcp?'開':'關'),rcp)+ab('mend','重新選');
@@ -684,7 +686,7 @@ function draw(m){
   if(ghost)v.g.forEach(e=>o+=`<path d="${path(e)}" fill="none" stroke="#ffb81f" stroke-opacity=".75" stroke-width="1" stroke-dasharray="2.500 2"/>`);
   ent.forEach((e,i)=>o+=`<path d="${path(e)}" fill="none" stroke="${sel===i||ss.includes(i)?'#ff8a6e':'#fff'}" stroke-width="1.500" stroke-linecap="round"/>`);
   if(f1){const g=segs(ent[f1.i])[f1.k];o+=`<path d="${path(P(...g))}" fill="none" stroke="#ff8a6e" stroke-width="2.200"/>`}
-  if(p0){o+=`<circle cx="${p0[0]}" cy="${Y(p0[1])}" r="2.200" fill="#ff6846"/>`;if(m&&tool!=='rotate'){const e=tool==='line'||tool==='mirror'||tool==='copy'||tool==='move'?P(p0,m):tool==='rect'?Q(p0[0],p0[1],m[0],m[1]):C(p0[0],p0[1],len(p0,m));if(len(p0,m)>1)o+=`<path d="${path(e)}" fill="none" stroke="#7fd0e2" stroke-width="1"/>`}}
+  if(p0){o+=`<circle cx="${p0[0]}" cy="${Y(p0[1])}" r="2.200" fill="#ff6846"/>`;if(m&&tool!=='rotate'){const e=tool==='rect'&&rr&&len(p0,m)>1&&rrQ(p0,m)?null:tool==='line'||tool==='mirror'||tool==='copy'||tool==='move'?P(p0,m):tool==='rect'?Q(p0[0],p0[1],m[0],m[1]):C(p0[0],p0[1],len(p0,m));if(len(p0,m)>1)(e?[e]:rrQ(p0,m)).forEach(e=>o+=`<path d="${path(e)}" fill="none" stroke="#7fd0e2" stroke-width="1"/>`)}}
   $('cv').innerHTML=o}
 function bar(){
   if(dry)return;const TS=camp&&camp.n<=20?[...(v.ts||T5),'erase']:null;$('tools').className=TS?'six':'many';$('tools').innerHTML=T.filter(t=>!TS||TS.includes(t[0])).map(t=>`<button class="btn ${t[0]===tool?'on':''}" type="button" data-t="${t[0]}">${t[1]}<span>${t[2].split(' ')[1]}</span></button>`).join('');
@@ -717,8 +719,9 @@ function tap(q){
   if(!p0){p0=g;S.tap();bar();draw();return}
   if(len(p0,g)<1){return}
   if(tool==='rect'&&(p0[0]===g[0]||p0[1]===g[1])){S.bad();say('矩形要點斜對角的兩點。','bad');return}
+  if(tool==='rect'&&rr&&!rrQ(p0,g)){S.bad();say(`這個矩形太小，放不下 <b>${rr}</b> 的圓角。圓角換小一點，或把對角點遠一點。`,'bad');return}
   const a=p0;p0=tool==='line'?g:null;
-  commit(()=>{ent=ent.concat([tool==='line'?P(a,g):tool==='rect'?Q(Math.min(a[0],g[0]),Math.min(a[1],g[1]),Math.max(a[0],g[0]),Math.max(a[1],g[1])):C(a[0],a[1],len(a,g))])})}
+  commit(()=>{ent=ent.concat(tool==='line'?P(a,g):tool==='rect'?rrQ(a,g):C(a[0],a[1],len(a,g)))});if(!over&&!dry&&tool==='rect'&&rr&&hist.length<v.par)say(`圓角 <b>${rr}</b> 的矩形畫好了。`)}
 /* 解答：每張圖照目標步數畫一次，[指令, 點…] */
 const SOL=[
  [['rect',[30,20],[90,60]],['line',[30,60],[60,90],[90,60]]],
@@ -802,7 +805,7 @@ const SOL=[
  [['circle',[60,60],[120,60]],['rect',[20,20],[100,100]],['circle',[60,60],[80,60]],['circle',[60,60],[70,60]],['line',[60,0],[60,40]],['rect',[50,10],[70,20]],['circle',[20,20],[30,20]],['rect',[30,30],[40,40]],['mir',[[60,30],[55,10]],[0,0],[120,120]],['mir',[[60,30],[55,10],[30,60],[10,55],[13,13],[35,30]],[0,120],[120,0]],['mir',[[13,13],[107,107],[35,30],[85,90]],[60,0],[60,120]]]];
 const ovl=h=>{const o=document.getElementById('ovl')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'ovl'}));o.innerHTML=`<div>${h}</div>`;return o};
 function frames(i){
-  const k=[v,ent,hist,tool,p0,sel,dist,over,ph,ss,arr,f1,rcp],F=[],xy=p=>`(${p[0]},${p[1]})`,st=v=LV[i];ent=[];hist=[];over=false;dry=[];
+  const k=[v,ent,hist,tool,p0,sel,dist,over,ph,ss,arr,f1,rcp,rr],F=[],xy=p=>`(${p[0]},${p[1]})`,st=v=LV[i];ent=[];hist=[];over=false;dry=[];rr=0;
   try{for(const c of SOL[i]){const n0=dry.length,[t,a,b,d,z]=c,mod=s=>{pick(s);a==='all'?modDo('sall'):a.forEach(p=>tap(p));modDo('ent')},pk=a==='all'?'全部選取':Array.isArray(a)&&Array.isArray(a[0])?'選標記的'+(a.length>1?` ${a.length} 個物件`:'物件'):'',on=Array.isArray(a)&&Array.isArray(a[0])?a:[];let tx,mk;
     if(t==='cop'){mod('copy');c.slice(2).forEach(p=>tap(p));tx=j=>`${pk}，按 Enter。基準點 ${xy(b)}，放到 <b>${xy(c[3+j])}</b>。`;mk=j=>[...on,b,c[3+j]]}
     else if(t==='mir'){mod('mirror');tap(b);tap(d);tx=()=>`${pk}，按 Enter。鏡射線從 <b>${xy(b)}</b> 到 <b>${xy(d)}</b>。`;mk=()=>[...on,b,d]}
@@ -812,7 +815,7 @@ function frames(i){
     else{pick(t);c.slice(1).forEach(p=>tap(p));tx=j=>t==='line'?`從 <b>${xy(c[1+j])}</b> 畫到 <b>${xy(c[2+j])}</b>。`:t==='rect'?`一個角 <b>${xy(a)}</b>，對角 <b>${xy(b)}</b>。`:t==='circle'?`圓心 <b>${xy(a)}</b>，半徑 <b>${R2(len(a,b))}</b>。`:'點標記的那一段，把它剪掉。';mk=j=>t==='line'?[c[1+j],c[2+j]]:t==='trim'?[a]:[a,b]}
     const T1=T.find(x=>x[0]===({cop:'copy',mir:'mirror',rot:'rotate',rcp:'rotate',arr:'array'}[t]||t));
     for(let j=n0;j<dry.length;j++)F.push({e:dry[j],h:`<b>${T1[1]}　${T1[2].split(' ')[1]}</b>`,t:tx(j-n0),m:mk(j-n0)})}
-    F.ok=same(ent,st.g)}finally{dry=null;[v,ent,hist,tool,p0,sel,dist,over,ph,ss,arr,f1,rcp]=k}
+    F.ok=same(ent,st.g)}finally{dry=null;[v,ent,hist,tool,p0,sel,dist,over,ph,ss,arr,f1,rcp,rr]=k}
   return F}
 function sol(i){
   const F=frames(i),d=LV[i],n=F.length;let k=0,tm=0;const stop=()=>{clearInterval(tm);tm=0},o=ovl('');
@@ -826,12 +829,12 @@ function sol(i){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sol]');if(b){S.tap();sol(+b.dataset.sol)}});
 const at=e=>{const m=$('cv').getScreenCTM(),x=(e.clientX-m.e)/m.a,y=(e.clientY-m.f)/m.d;return[x,Y(y)]};
 G.draw={name:'CAD 小畫家',sub:'用指令畫出目標圖',n:LV.length,nm:i=>LV[i].n,open(l){
-  v=LV[l];ent=[];hist=[];modReset();f1=null;arr=[1,1];sel=null;dist=dist||10;hard=!!(camp&&camp.lv.d);blind=false;peek=false;rcp=false;ghost=!hard;over=false;
+  v=LV[l];ent=[];hist=[];modReset();f1=null;arr=[1,1];sel=null;dist=dist||10;hard=!!(camp&&camp.lv.d);blind=false;peek=false;rcp=false;rr=0;ghost=!hard;over=false;
   $('stage').innerHTML=`${hard?`<div class="hdr"><button class="board rfp" type="button" data-a="rfp" aria-label="目標圖，點一下放大">${G.draw.prev(v)}</button><div class="hsd"><p class="say">${v.q.replace(/<[^>]+>/g,'').length<=34?v.q:`照左圖畫出<b>${v.n}</b>。`}<b>一格是 10</b>。</p><button class="btn" type="button" data-a="rfp">🔍 看尺寸</button></div></div>`:`<p class="say">${v.q}照<b>黃色虛線</b>畫，步數越少星星越多。</p>`}<div class="board"><svg id="cv" viewBox="${VBX}" role="img" aria-label="繪圖區，每格 10 單位" style="cursor:crosshair"></svg></div><div id="tools"></div><div class="row" id="dists"></div><p class="msg" id="msg" aria-live="polite"></p><div class="row" id="acts"></div><p class="say" id="stp"></p>`;
   $('cv').onclick=e=>tap(at(e));$('cv').onpointermove=e=>{if(p0&&e.pointerType==='mouse'){const q=at(e);draw([Math.round(q[0]/10)*10,Math.round(q[1]/10)*10])}};
   $('dists').oninput=e=>{if(e.target.id==='agi')ang=e.target.value.replace(/[^\d.+\-－−０-９．]/g,'')};$('dists').onkeydown=e=>{if(e.target.id==='agi'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!over)modDo('angok')}};
   $('stage').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-    if(d.t){S.tap();pick(d.t)}else if(/^(sall|ent|mend|ang|angok|rcp|col|rowc|mk)$/.test(d.a)){if(!over)modDo(d.a,+d.n)}else if(d.d){dist=+d.d;S.tap();bar()}
+    if(d.t){S.tap();pick(d.t)}else if(/^(sall|ent|mend|ang|angok|rcp|col|rowc|mk)$/.test(d.a)){if(!over)modDo(d.a,+d.n)}else if(d.d){dist=+d.d;S.tap();bar()}else if(d.rr){rr=+d.rr;S.tap();say(rr?`圓角 <b>${rr}</b>：${p0?'再點對角。':'點一個角，再點對角，四個角一次做好。'}`:'圓角 <b>0</b>：畫出來是直角。');bar()}
     else if(d.a==='undo'){ent=hist.pop();modReset();f1=null;sel=null;over=false;S.tap();bar();draw()}
     else if(d.a==='clear'){S.tap();open(L)}else if(d.a==='rfp'){S.tap();ovl(`<h3>${v.n}</h3><div class="board">${G.draw.prev(v,1)}</div><p>${v.q}<b>一格是 10</b>。</p><button class="btn hot" type="button" data-o="x">關閉</button>`).onclick=()=>{S.tap();$('ovl').remove()}}else if(d.a==='ghost'){ghost=!ghost;if(ghost&&hard&&!peek){peek=true;if(!camp.pr)say(`描圖打開了，這次最多拿 ${camp.lv.d>2?1:2} 顆星。`)}bar();draw()}else if(d.a==='end'){p0=null;S.tap();bar();draw()}};
   pick(v.tl?v.tl:l===1?'circle':l===0||l===2?'rect':l===5?'line':'circle')},
