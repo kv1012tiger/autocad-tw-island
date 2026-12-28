@@ -220,7 +220,7 @@ header .ib{flex:none;width:44px;padding:0;font-size:20px;position:relative}.ib.o
 .zon .cvr.big{width:min(330px,84vw);transition:clip-path 1s cubic-bezier(.3,.8,.3,1)}.zon .cvr.un{clip-path:inset(46% 0 46% 0 round 8px)}.zon .cvr:not(.un){clip-path:inset(0 round 14px)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .btn.ly i{display:block;width:100%;height:7px;margin-bottom:5px;border-radius:4px;box-shadow:0 0 0 1px #0b223340}#tools .btn.ly{font-size:15px;padding:8px 2px}
-.stpr{display:inline-flex;align-items:center;gap:6px}.stpr b{min-width:20px;text-align:center;font-size:19px}.stpr .btn{padding:0;width:44px;font-size:20px}.camp #dists{gap:6px}.camp #dists .btn{min-height:42px;padding:0 13px}.camp #dists .stpr .btn{padding:0;width:42px}
+.agr{display:flex;flex:1 0 100%;align-items:center;gap:8px;font-size:17px;font-weight:700}#agi{width:92px;min-height:44px;box-sizing:border-box;padding:0 10px;border:2px solid #0b2b3d;border-radius:12px;background:#fff;color:#0b2b3d;font-family:inherit;font-size:20px;font-weight:700;text-align:center}.agr .btn{margin-left:auto;min-width:96px}.stpr{display:inline-flex;align-items:center;gap:6px}.stpr b{min-width:20px;text-align:center;font-size:19px}.stpr .btn{padding:0;width:44px;font-size:20px}.camp #dists{gap:6px}.camp #dists .btn{min-height:42px;padding:0 13px}.camp #dists .stpr .btn{padding:0;width:42px}
 .camp .slots,.camp .pool{gap:5px}.camp .slots button,.camp .pool button{min-height:44px;padding-top:4px;padding-bottom:4px}.camp .slots button b{width:32px;height:32px}.chn{margin:0!important;grid-column:1/-1!important}@media(max-width:819px){.camp .chn~.board svg{max-height:max(210px,calc(100dvh - 510px))}}
 .gmb{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:320px}.gmb button{width:92px;min-height:96px;border-radius:18px;background:var(--c);color:#fff;border:3px solid #fff;box-shadow:0 5px 14px #0006}.gmb i{display:block;font-style:normal;font-size:34px;line-height:1.2}.gmb b{font-size:21px}.gmb button:disabled{opacity:.35}.gmb .on{opacity:1!important;transform:scale(1.12);outline:4px solid #ffe27a}
 .ctf{display:block;width:100%;margin:8px 0;border-radius:6px;box-shadow:0 3px 14px #0004}
@@ -578,7 +578,7 @@ const LV=[
  {n:'天空之城總圖',tl:'circle',ts:['line','rect','circle','copy','mirror'],par:11,g:[C(60,60,60),Q(20,20,100,100),C(60,60,20),C(60,60,10),P([60,0],[60,40]),P([60,80],[60,120]),P([0,60],[40,60]),P([80,60],[120,60]),Q(50,10,70,20),Q(50,100,70,110),Q(10,50,20,70),Q(100,50,110,70)].concat([20,100].flatMap(x=>[20,100].map(y=>C(x,y,10))),[30,80].flatMap(x=>[30,80].map(y=>Q(x,y,x+10,y+10)))),q:'最後一張圖！照小圖畫出整座天空之城。四個方向長得一樣。',tip:'只做<b>下面的路、城門，和一個角落</b>，再鏡射三次。'}];
 const T=[['line','L','LINE 直線','點起點，再點下一點。會一直接下去，按「結束」才停。'],['rect','REC','RECTANG 矩形','點一個角，再點對角。'],['circle','C','CIRCLE 圓','點圓心，再點圓上任一點。'],['offset','O','OFFSET 偏移','先選距離，點物件，再點要偏移的那一側。'],['trim','TR','TRIM 修剪','點要剪掉的那一段。'],
  ['extend','EX','EXTEND 延伸','點線或弧<b>要延長的那一端</b>，會接到前面最近的線。'],['fillet','F','FILLET 圓角','先選半徑，再點轉角的兩條線。'],['copy','CO','COPY 複製',''],['move','M','MOVE 移動',''],['mirror','MI','MIRROR 鏡射',''],['rotate','RO','ROTATE 旋轉',''],['array','AR','ARRAY 陣列',''],['erase','E','ERASE 刪除','點要刪掉的物件，整個拿掉。']],T5=['line','rect','circle','offset','trim'];
-let hard=false,peek=false,blind=false,rcp=false;
+let hard=false,peek=false,blind=false,rcp=false,ang='';
 let v,ent,hist,tool,p0,sel,dist,ghost,over,ph=0,ss=[],arr=[1,1],f1=null;
 const Y=y=>120-y,len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),full=e=>e.a1-e.a0>TP-.001;
 const segs=e=>{const p=e.pts,o=[];for(let i=0;i<p.length-(e.c?0:1);i++)o.push([p[i],p[(i+1)%p.length]]);return o};
@@ -648,19 +648,21 @@ function fillet(f1,f2,r){
   const o=[];ent.forEach((e,i)=>{if(i!==f1.i&&i!==f2.i){o.push(e);return}segs(e).forEach((g,j)=>{if(!((i===f1.i&&j===f1.k)||(i===f2.i&&j===f2.k)))o.push(P(g[0],g[1]))})});
   if(len(T1,A.e)>.05)o.push(P(T1,A.e));if(len(T2,B.e)>.05)o.push(P(T2,B.e));o.push({t:'a',x:O[0],y:O[1],r,a0,a1});return o}
 /* 修改指令都是：選物件 → Enter → 後面的步驟 */
-const modMsg=()=>ph===0?(ss.length?`選了 <b>${ss.length}</b> 個，選完按 <b>Enter</b>。`:'點要選的物件，或按「全選」，再按 <b>Enter</b>。'):{copy:p0?'再點<b>要放的位置</b>，可以連續放。':'點<b>基準點</b>，例如圓心或角點。',move:p0?'再點<b>要移到的位置</b>。':'點<b>基準點</b>，例如圓心或角點。',mirror:p0?'再點鏡射線的<b>第二點</b>。':'點鏡射線的<b>第一點</b>。',rotate:p0?'選<b>旋轉角度</b>，逆時針是正的。':'點旋轉的<b>基準點</b>。',array:'設好欄數、列數和間距，按「建立陣列」。'}[tool];
+const modMsg=()=>ph===0?(ss.length?`選了 <b>${ss.length}</b> 個，選完按 <b>Enter</b>。`:'點要選的物件，或按「全選」，再按 <b>Enter</b>。'):{copy:p0?'再點<b>要放的位置</b>，可以連續放。':'點<b>基準點</b>，例如圓心或角點。',move:p0?'再點<b>要移到的位置</b>。':'點<b>基準點</b>，例如圓心或角點。',mirror:p0?'再點鏡射線的<b>第二點</b>。':'點鏡射線的<b>第一點</b>。',rotate:p0?'輸入<b>旋轉角度</b>，再按 <b>Enter</b>。逆時針是正的。':'點旋轉的<b>基準點</b>。',array:'設好欄數、列數和間距，按「建立陣列」。'}[tool];
 function modReset(){ph=0;ss=[];p0=null}
 function modTap(q,g){
   if(ph===0){let b=-1,d=7;ent.forEach((e,i)=>{const n=near(e,q);if(n.d<d){d=n.d;b=i}});if(b<0){S.bad();say(ent.length?'沒有點到線，靠近線再點一次。':'畫面上還沒有東西，先畫圖。','bad');return}
     ss=ss.includes(b)?ss.filter(i=>i!==b):ss.concat([b]);S.tap();say(modMsg());bar();draw();return}
   if(tool==='array')return;
-  if(!p0){p0=g;S.tap();say(modMsg());bar();draw();return}
+  if(!p0){p0=g;ang='';S.tap();say(modMsg());bar();draw();return}
   if(tool==='rotate'||len(p0,g)<1)return;const a=p0,l=ss.map(i=>ent[i]);
   if(tool==='copy')commit(()=>{ent=ent.concat(l.map(e=>mvE(e,g[0]-a[0],g[1]-a[1])))});
   else if(tool==='move'){const k=ss.slice();modReset();commit(()=>{ent=ent.map((e,i)=>k.includes(i)?mvE(e,g[0]-a[0],g[1]-a[1]):e)})}
   else{modReset();commit(()=>{ent=ent.concat(l.map(e=>miE(e,a,g)))})}}
 function modDo(k,n){
   if(k==='rcp'){rcp=!rcp;S.tap();bar();return}
+  if(k==='ang'){ang=String(n);$('agi').value=ang;S.tap();say(`角度 <b>${ang}°</b>，按 <b>Enter</b> 就會轉。`);return}
+  if(k==='angok'){const t=$('agi').value.normalize('NFKC').replace(/[°\s]/g,'').replace(/[−–—]/g,'-'),a=Number(t);if(!t||!isFinite(a)||!a){S.bad();say('先輸入<b>旋轉角度</b>，例如 45，再按 <b>Enter</b>。','bad');return}$('agi').blur();modDo('rot',a);return}
   if(k==='sall'){ss=ent.map((_,i)=>i);S.tap()}
   else if(k==='ent'){if(!ss.length){S.bad();say('還沒有選到物件。','bad');return}ph=1;S.ok()}
   else if(k==='mend'){modReset();S.tap()}
@@ -673,7 +675,7 @@ const optRow=()=>{const L=t=>`<span style="align-self:center">${t}</span>`,ds=()
   if(tool==='offset')return L('偏移距離')+ds();if(tool==='fillet')return L('圓角半徑')+ds();if(!MOD[tool])return'';
   if(ph===0)return ab('sall','全選')+ab('ent',`Enter（選了 ${ss.length}）`,ss.length);
   if(tool==='array')return`<span class="stpr">${L('欄 →')}${ab('col','−',0,-1)}<b>${arr[0]}</b>${ab('col','＋',0,1)}</span><span class="stpr">${L('列 ↑')}${ab('rowc','−',0,-1)}<b>${arr[1]}</b>${ab('rowc','＋',0,1)}</span>${L('間距')}${ds()}${ab('mk','建立陣列',1)}`;
-  if(tool==='rotate'&&p0)returnab('rcp','保留原本 '+(rcp?'開':'關'),rcp)+[45,90,180,-45,-90].map(a=>ab('rot',a+'°',0,a)).join('');
+  if(tool==='rotate'&&p0)return`<span class="agr"><label for="agi">旋轉角度</label><input id="agi" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="6" placeholder="0" value="${ang}"><span>°</span>${ab('angok','Enter',1)}</span>`+[45,90,180,-45,-90].map(a=>ab('ang',a+'°',0,a)).join('')+ab('rcp','保留原本 '+(rcp?'開':'關'),rcp)+ab('mend','重新選');
   return ab('mend',tool==='copy'&&p0?'結束複製':'重新選',tool==='copy'&&p0)};
 /* 格線、紅色 X 軸和綠色 Y 軸（中心）、邊上的座標 */
 const VBX='-13 -4 139 134',grid=(lab,w=.4)=>`<rect x="-14" y="-6" width="142" height="142" fill="#1d262d"/><path d="${Array.from({length:13},(_,i)=>`M${i*10} 0V120M0 ${i*10}H120`).join('')}" stroke="#52697a" stroke-width="${w}" fill="none"/><path d="M0 60H120" stroke="#ff5a52" stroke-width="${w*2.4}"/><path d="M60 0V120" stroke="#3ecf6a" stroke-width="${w*2.4}"/>${lab?`<g font-size="5.500" font-weight="700">${[0,60,120].map(n=>`<text x="${n}" y="127" text-anchor="middle" fill="${n===60?'#3ecf6a':'#a9bcc6'}">${n}</text><text x="-2" y="${122-n}" text-anchor="end" fill="${n===60?'#ff8a80':'#a9bcc6'}">${n||''}</text>`).join('')}</g>`:''}`;
@@ -804,7 +806,7 @@ function frames(i){
   try{for(const c of SOL[i]){const n0=dry.length,[t,a,b,d,z]=c,mod=s=>{pick(s);a==='all'?modDo('sall'):a.forEach(p=>tap(p));modDo('ent')},pk=a==='all'?'全部選取':Array.isArray(a)&&Array.isArray(a[0])?'選標記的'+(a.length>1?` ${a.length} 個物件`:'物件'):'',on=Array.isArray(a)&&Array.isArray(a[0])?a:[];let tx,mk;
     if(t==='cop'){mod('copy');c.slice(2).forEach(p=>tap(p));tx=j=>`${pk}，按 Enter。基準點 ${xy(b)}，放到 <b>${xy(c[3+j])}</b>。`;mk=j=>[...on,b,c[3+j]]}
     else if(t==='mir'){mod('mirror');tap(b);tap(d);tx=()=>`${pk}，按 Enter。鏡射線從 <b>${xy(b)}</b> 到 <b>${xy(d)}</b>。`;mk=()=>[...on,b,d]}
-    else if(t==='rot'||t==='rcp'){mod('rotate');tap(d);rcp=t==='rcp';modDo('rot',b);tx=()=>`${pk}，按 Enter。基準點 <b>${xy(d)}</b>，轉 <b>${b}°</b>${t==='rcp'?'，「保留原本」打開':''}。`;mk=()=>[...on,d]}
+    else if(t==='rot'||t==='rcp'){mod('rotate');tap(d);rcp=t==='rcp';modDo('rot',b);tx=()=>`${pk}，按 Enter。基準點 <b>${xy(d)}</b>${t==='rcp'?'，「保留原本」打開':''}，輸入 <b>${b}</b>，按 Enter。`;mk=()=>[...on,d]}
     else if(t==='arr'){pick('array');dist=z;a.forEach(p=>tap(p));modDo('ent');arr=[b,d];modDo('mk');tx=()=>`${pk}，按 Enter。<b>${b} 欄 ${d} 列</b>，間距 <b>${z}</b>。`;mk=()=>on}
     else if(t==='offset'||t==='fillet'){pick(t);dist=a;tap(b);tap(d);tx=()=>t==='offset'?`距離 <b>${a}</b>。點 1 選線，再點 2 那一側。`:`半徑 <b>${a}</b>。點 1、2 這兩條線。`;mk=()=>[b,d]}
     else{pick(t);c.slice(1).forEach(p=>tap(p));tx=j=>t==='line'?`從 <b>${xy(c[1+j])}</b> 畫到 <b>${xy(c[2+j])}</b>。`:t==='rect'?`一個角 <b>${xy(a)}</b>，對角 <b>${xy(b)}</b>。`:t==='circle'?`圓心 <b>${xy(a)}</b>，半徑 <b>${R2(len(a,b))}</b>。`:'點標記的那一段，把它剪掉。';mk=j=>t==='line'?[c[1+j],c[2+j]]:t==='trim'?[a]:[a,b]}
@@ -827,8 +829,9 @@ G.draw={name:'CAD 小畫家',sub:'用指令畫出目標圖',n:LV.length,nm:i=>LV
   v=LV[l];ent=[];hist=[];modReset();f1=null;arr=[1,1];sel=null;dist=dist||10;hard=!!(camp&&camp.lv.d);blind=false;peek=false;rcp=false;ghost=!hard;over=false;
   $('stage').innerHTML=`${hard?`<div class="hdr"><button class="board rfp" type="button" data-a="rfp" aria-label="目標圖，點一下放大">${G.draw.prev(v)}</button><div class="hsd"><p class="say">${v.q.replace(/<[^>]+>/g,'').length<=34?v.q:`照左圖畫出<b>${v.n}</b>。`}<b>一格是 10</b>。</p><button class="btn" type="button" data-a="rfp">🔍 看尺寸</button></div></div>`:`<p class="say">${v.q}照<b>黃色虛線</b>畫，步數越少星星越多。</p>`}<div class="board"><svg id="cv" viewBox="${VBX}" role="img" aria-label="繪圖區，每格 10 單位" style="cursor:crosshair"></svg></div><div id="tools"></div><div class="row" id="dists"></div><p class="msg" id="msg" aria-live="polite"></p><div class="row" id="acts"></div><p class="say" id="stp"></p>`;
   $('cv').onclick=e=>tap(at(e));$('cv').onpointermove=e=>{if(p0&&e.pointerType==='mouse'){const q=at(e);draw([Math.round(q[0]/10)*10,Math.round(q[1]/10)*10])}};
+  $('dists').oninput=e=>{if(e.target.id==='agi')ang=e.target.value.replace(/[^\d.+\-－−０-９．]/g,'')};$('dists').onkeydown=e=>{if(e.target.id==='agi'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!over)modDo('angok')}};
   $('stage').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-    if(d.t){S.tap();pick(d.t)}else if(/^(sall|ent|mend|rot|rcp|col|rowc|mk)$/.test(d.a)){if(!over)modDo(d.a,+d.n)}else if(d.d){dist=+d.d;S.tap();bar()}
+    if(d.t){S.tap();pick(d.t)}else if(/^(sall|ent|mend|ang|angok|rcp|col|rowc|mk)$/.test(d.a)){if(!over)modDo(d.a,+d.n)}else if(d.d){dist=+d.d;S.tap();bar()}
     else if(d.a==='undo'){ent=hist.pop();modReset();f1=null;sel=null;over=false;S.tap();bar();draw()}
     else if(d.a==='clear'){S.tap();open(L)}else if(d.a==='rfp'){S.tap();ovl(`<h3>${v.n}</h3><div class="board">${G.draw.prev(v,1)}</div><p>${v.q}<b>一格是 10</b>。</p><button class="btn hot" type="button" data-o="x">關閉</button>`).onclick=()=>{S.tap();$('ovl').remove()}}else if(d.a==='ghost'){ghost=!ghost;if(ghost&&hard&&!peek){peek=true;if(!camp.pr)say(`描圖打開了，這次最多拿 ${camp.lv.d>2?1:2} 顆星。`)}bar();draw()}else if(d.a==='end'){p0=null;S.tap();bar();draw()}};
   pick(v.tl?v.tl:l===1?'circle':l===0||l===2?'rect':l===5?'line':'circle')},
