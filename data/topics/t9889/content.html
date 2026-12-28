@@ -4,7 +4,31 @@
 <p>但是比較遺憾的是不支援多重選取，所以當路徑越多就得一條一條的選取!</p>
 <p>因為工作上3D建模時需要多重選取，所以寫了簡單的程式滿足工作需求，在此也和各位分享!</p>
 <p>▼SweepM程式下載▼</p>
-<p>📌 這段要回覆才看得到，<a href="https://www.autocad-tw.com/t9889-topic" target="_blank" rel="noopener">請看論壇原文</a>。</p>
+<pre class="code" style="white-space:pre-wrap">(DEFUN C:SweepM ()
+  (COMMAND "UNDO" "BE")
+  (SETVAR "CMDECHO" 0)
+  (SETQ OLAYER (GETVAR "CLAYER"))
+  (SETQ ODELOBJ (GETVAR "DELOBJ"))
+  (SETVAR "DELOBJ" 0)
+  (setq ENT (entsel "\n選取要掃掠的物件:"))
+  (IF (= ENT nil) (PROMPT "\n未選取掃掠物件...")
+    )
+  (setq ENTL (cdr (assoc 8 (entget (car ENT)))))
+  (setvar "CLAYER" ENTL)
+  (PROMPT "\n選取掃掠路徑:")
+  (SETQ SS (SSGET)
+        N 0)
+  (REPEAT (SSLENGTH SS)
+    (SETQ EN (SSNAME SS N))
+  (COMMAND "SWEEP" ENT "" EN)
+    (SETQ N (1+ N))
+    )
+  (PROMPT (strcat "\n共有" (itoa (sslength ss)) "條路徑完成掃掠動作"))
+  (SETVAR "CLAYER" OLDLAYER)
+  (SETVAR "DELOBJ" ODELOBJ)
+  (COMMAND "UNDO" "E")
+  (PRIN1)
+)</pre><div class="dl-box"><div class="section-title">👇下載連結👇</div><a class="dl-item" href="https://app.box.com/s/ie99hojws91k1s94vyva" target="_blank" rel="noopener"><span class="dl-ic">📦</span><span class="dl-n">SweepM - 2014以下版本.zip</span><span class="dl-s">Box</span><span class="dl-go">⬇️ 下載</span></a><a class="dl-item" href="https://app.box.com/s/zo37puonramxusr127bv" target="_blank" rel="noopener"><span class="dl-ic">📦</span><span class="dl-n">SweepM - 2015以上版本.zip</span><span class="dl-s">Box</span><span class="dl-go">⬇️ 下載</span></a></div>
 <p>SweepM - 2014以下版本</p>
 <p>SweepM - 2015以上版本</p>
 <h3>👇程式掛入方式</h3>

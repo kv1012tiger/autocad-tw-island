@@ -33,4 +33,12 @@
 <p>動態操作步驟如下:</p>
 <img src="images/02.gif" alt="AutoCAD 過濾物件功能" loading="lazy">
 <p>**下載 自動化圓半徑標註程式</p>
-<p>📌 這段要回覆才看得到，<a href="https://www.autocad-tw.com/t104-topic" target="_blank" rel="noopener">請看論壇原文</a>。</p>
+<pre class="code" style="white-space:pre-wrap">(DEFUN C:AutoQDIM ()
+ (SETVAR "CMDECHO" 0)
+ (SETQ OLDLAYEAR (GETVAR "CLAYER"))
+ (SETQ S1 (SSGET "X" '((0 . "CIRCLE"))))
+ (COMMAND "LAYER" "M" "DIM" "" "Qdim" S1 "" "R" 0)
+ (SETVAR "CLAYER" OLDLAYEAR)
+ (PROMPT "\n***自動化圓標註完成***")
+ (princ)
+)</pre><div class="dl-box"><div class="section-title">👇下載連結👇</div><a class="dl-item" href="https://app.box.com/s/r5llkp14nkg6mm2cnqx0" target="_blank" rel="noopener"><span class="dl-ic">📦</span><span class="dl-n">AutoQDIM.lsp</span><span class="dl-s">Box</span><span class="dl-go">⬇️ 下載</span></a></div>

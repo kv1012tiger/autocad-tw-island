@@ -23,6 +23,57 @@
 選取物件: 指定對角點: 7 找到</pre>
 <img src="images/05.gif" alt="AutoCAD自動將圓放大/縮小!" loading="lazy">
 <p>下載 放大/縮小圓半徑程式：</p>
-<p>📌 這段要回覆才看得到，<a href="https://www.autocad-tw.com/t5248-topic" target="_blank" rel="noopener">請看論壇原文</a>。</p>
-<p>📌 這段要回覆才看得到，<a href="https://www.autocad-tw.com/t5248-topic" target="_blank" rel="noopener">請看論壇原文</a>。</p>
-<p>📎 附件<a href="https://www.autocad-tw.com/t5248-topic" target="_blank" rel="noopener">請到論壇原文下載</a>。</p>
+<pre class="code" style="white-space:pre-wrap">;;;;;;;;;;;;;;;;;;;;;AutoCAD 指南;;;;;;;;;;;;;;;;;;;;;
+;;;;;http://tw.club.yahoo.com/clubs/AutoCADGUIDE/;;;;;
+;;;;;;;;;;;;2007/01/31/ ATSAI CAD 2007;;;;;;;;;;;;;;;;
+;;;;;;;;;;;;;;;;;;版權所有 翻印必究;;;;;;;;;;;;;;;;;;;
+(DEFUN C:CIRRAD ();;;;變更圓半徑程式
+  (SETVAR "CMDECHO" 0)
+  (COMMAND "UNDO" "BE")
+  (INITGET 1 "A B");設定有效輸入內定值 A B 
+  (SETQ KEY (GETKWORD "\n請指定型式 [放大半徑(A)/縮小半徑(B)]: "));;;輸入KEY關鍵字
+  (COND
+      ((= KEY "A") (SCALE1))
+      ((= KEY "B") (SCALE2))
+  )
+  (COMMAND "ERASE" S1 "")
+  (COMMAND "UNDO" "E")
+  (PRIN1)
+)
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(DEFUN SCALE1 ()
+  (SETQ RR (/ (getreal "\n輸入放大距離: ") 2))
+  (SETQ S1 (SSGET '((0 . "CIRCLE")))
+ N1 0;;;索引值 (選擇集的物件0是第1個)
+ )
+  (REPEAT (SSLENGTH S1);重複選擇集
+    (SETQ E1 (ENTGET (SSNAME S1 N1));;;ENTGET取出物件資料串列;;;SSNAME依索S3引值取出S1選擇集的物件名稱
+         CEN (CDR (ASSOC 10 E1));;;ASSOC取得[10] E1中心點座標
+        OLDR (CDR (ASSOC 40 E1))
+        NEWL (CDR (ASSOC 8 E1))
+ NERR (+ OLDR (* RR 2))  
+  )
+    (SETVAR "CLAYER" NEWL)
+    (COMMAND "CIRCLE" CEN NERR)
+    (SETQ N1 (1+ N1));;;索引值 (選擇集的物件 + 1)
+   )
+)
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(DEFUN SCALE2 ()
+  (SETQ RR (/ (getreal "\n輸入縮小距離: ") 2))
+  (SETQ S1 (SSGET '((0 . "CIRCLE")))
+ N1 0;;;索引值 (選擇集的物件0是第1個)
+ )
+  (REPEAT (SSLENGTH S1);重複選擇集
+    (SETQ E1 (ENTGET (SSNAME S1 N1));;;ENTGET取出物件資料串列;;;SSNAME依索S3引值取出S1選擇集的物件名稱
+         CEN (CDR (ASSOC 10 E1));;;ASSOC取得[10] E1中心點座標
+        OLDR (CDR (ASSOC 40 E1))
+        NEWL (CDR (ASSOC 8 E1))
+ NERR (- OLDR (* RR 2))  
+  )
+    (SETVAR "CLAYER" NEWL)
+    (COMMAND "CIRCLE" CEN NERR)
+    (SETQ N1 (1+ N1));;;索引值 (選擇集的物件 + 1)
+   )
+)</pre>
+<div class="dl-box"><div class="section-title">👇下載連結👇</div><a class="dl-item" href="https://drive.google.com/file/d/13KXqdhesVTU6DFvorlK_jZln97V0JzxL/view?usp=sharing" target="_blank" rel="noopener"><span class="dl-ic">📦</span><span class="dl-n">將圓放大或縮小.zip</span><span class="dl-s">Google 雲端・1 KB</span><span class="dl-go">⬇️ 下載</span></a></div>
