@@ -136,7 +136,7 @@ h2{font-size:1.05rem;margin:0 0 8px;font-weight:900}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--gold);color:#3a2200;font-weight:900;padding:10px 18px;border-radius:99px;z-index:30;max-width:90vw;text-align:center}
 .empty{color:var(--muted);text-align:center;padding:18px 6px}
 /* v333 召喚演出：按住蓄力 → 成功（依 IV 三級）／失敗（靈氣條往上長）。只動 transform、opacity */
-.sm-ov{background:rgba(3,14,20,.95)}.sm-st{position:relative;width:220px;height:210px;--c:var(--gold)}
+.sm-ov{background:rgba(3,14,20,.95);transition:padding-top .25s}.tight .sm-st,.tight .orb{transform:scale(.72);margin:-30px 0}.tight .seal-in{gap:8px}.sm-st{position:relative;width:220px;height:210px;--c:var(--gold)}
 .sm-st>*{position:absolute;left:50%;top:50%}
 .sm-ring{width:200px;height:200px;margin:-100px;border-radius:50%;border:3px dashed var(--c);opacity:.7;animation:smRot 9s linear infinite}
 .sm-glow{width:250px;height:250px;margin:-125px;border-radius:50%;background:radial-gradient(circle,var(--c),transparent 68%);opacity:.18;transform:scale(.7);pointer-events:none}
@@ -402,7 +402,7 @@ function beasts(){var o={};((D.isl&&D.isl.pets)||[]).forEach(function(p){if(BK[p
 function coll(k){return ((D.p&&D.p.bcol)||{})[k]||[]}
 function isFull(){var b=bt(),m=b.max||{};return (b.st||0)>=(m.shard||5)&&(b.ft||0)>=(m.fruit||5)}
 function diff(){return Math.min(5,(bt().kinds||0)+1)}
-function report(){try{var w=document.querySelector('.wrap');if(API&&API.size)API.size(Math.ceil((w?w.getBoundingClientRect().height:document.body.scrollHeight)+12))}catch(e){}}   /* 用內容實際高度（不是視窗高度），框架才會縮回來、不留空白 */
+function report(){try{var w=document.querySelector('.wrap');if(API&&API.size){var o=document.querySelector('.seal');API.size(Math.max(o&&o.needH||0,Math.ceil((w?w.getBoundingClientRect().height:document.body.scrollHeight)+12)))}}catch(e){}}   /* 用內容實際高度（不是視窗高度），框架才會縮回來、不留空白 */
 function api(q){
   if(!API)return Promise.resolve({ok:false,msg:'請從論壇資源島的地圖進入神獸試煉島'});
   return API.api(q).then(function(j){if(j&&j.p)D.p=j.p;if(j&&j.island)D.isl=j.island;return j}).catch(function(){return {ok:false,net:1,msg:'網路不穩，請再試一次'}});
@@ -611,14 +611,23 @@ function vBag(){
 }
 /* 這隻神獸的頭、身、腳是不是都湊齊了 */
 function ready(k){return PART.every(function(p){return sh(k,p[0])>0})}
+/* v362 彈窗照實際高度擺在看得到的範圍（上面 100、下面 84 留給浮動按鈕）：太高先縮小神獸圖，框架不夠高就撐高，還放不下就捲到按鈕看得到 */
+function seat(ov){try{
+  var inn=ov.querySelector('.seal-in'),fe=frameElement,fr=fe.getBoundingClientRect(),vh=parent.innerHeight,a=Math.max(0,100-fr.top),z=vh-84-fr.top,F=document.documentElement.clientHeight,h;
+  ov.style.alignItems='start';ov.classList.remove('tight');h=inn.offsetHeight;if(h>z-a){ov.classList.add('tight');h=inn.offsetHeight}
+  var pad=Math.max(12,Math.min(a+Math.max(6,(z-a-h)/2),Math.max(F-h-20,12)));
+  ov.style.paddingTop=pad+'px';ov.needH=Math.ceil(pad+h+20);if(ov.needH>F&&API&&API.size)API.size(ov.needH);
+  var dy=fr.top+pad+h-(vh-84);if(dy<=0)dy=Math.min(0,fr.top+pad-100);
+  if(Math.abs(dy)>2)for(var e=fe.parentElement;e;e=e.parentElement)if(e.scrollHeight>e.clientHeight+2&&/auto|scroll/.test(parent.getComputedStyle(e).overflowY)){e.scrollBy({top:dy,behavior:'smooth'});break}
+}catch(e){}}
 /* 剛湊齊三片：跳出提示，可以直接去召喚 */
 function readyPop(k){
   var b=BK[k];if(!b)return;
   var ov=document.createElement('div');ov.className='seal';
   ov.innerHTML='<div class="seal-in"><div class="orb" style="--c:'+b.c+'">'+art(k,2)+'</div><div class="big">✨ '+b.n+'的頭、身、腳湊齊了！</div><p class="sub">可以到「⛩️ 召喚」把牠召喚出來。</p><div class="row" style="justify-content:center"><button class="btn" type="button" id="rpGo">⛩️ 去召喚</button><button class="btn ghost" type="button" id="rpX">等一下</button></div></div>';
   document.body.appendChild(ov);
-  try{var fr=frameElement.getBoundingClientRect(),vh=parent.innerHeight;ov.style.alignItems='start';ov.style.paddingTop=Math.max(20,Math.min(-fr.top+Math.max(20,(vh-420)/2),document.documentElement.scrollHeight-460))+'px'}catch(e){}
-  $('rpGo').onclick=function(){ov.remove();game=null;view='forge';render()};$('rpX').onclick=function(){ov.remove()};
+  seat(ov);
+  $('rpGo').onclick=function(){ov.remove();game=null;view='forge';render()};$('rpX').onclick=function(){ov.remove();report()};
 }
 
 /* ---------- 召喚 ---------- */
@@ -666,13 +675,13 @@ function forge(k){
   function spark(n,to,c){if(RM||ov.classList.contains('skip'))return;for(var i=0;i<n;i++){(function(i){var d=put('<i class="sm-sp"'+(c?' style="--c:'+c[i%c.length]+'"':'')+'></i>'),a=i/n*6.283+Math.random()*.4,r=70+Math.random()*60,x=Math.cos(a)*r,y=Math.sin(a)*r;
     var m=d.animate(to?[{transform:'scale(.4)',opacity:0},{transform:'translate('+x*.8+'px,'+y*.8+'px) scale(1.1)',opacity:1,offset:.4},{transform:'translate('+(Math.random()*160-80)+'px,'+to+'px) scale(.4)',opacity:.9}]:[{transform:'scale(.3)',opacity:1},{transform:'translate('+x+'px,'+y+'px) scale(1.3)',opacity:1,offset:.5},{transform:'translate('+x*1.35+'px,'+(y*1.35+26)+'px) scale(.2)',opacity:0}],{duration:to?850+Math.random()*250:900+Math.random()*400,easing:'cubic-bezier(.3,.6,.4,1)',fill:'both'});m.onfinish=function(){d.remove()}})(i)}}
   function clean(){shown=true;clearInterval(wt);clearInterval(loop);hum.off();hd.remove();glow.remove();[].forEach.call(stg.querySelectorAll('.sm-p'),function(x){x.remove()});[T,ov.querySelector('.sm-bar'),S].forEach(function(x){x.remove()})}
-  function show(h){inn.insertAdjacentHTML('beforeend','<div class="sm-res">'+h+'</div>')}
+  function show(h){inn.insertAdjacentHTML('beforeend','<div class="sm-res">'+h+'</div>');seat(ov)}
   api({a:'forge',id:id,k:k}).then(function(j){D.busy=false;res=j;if(!j.ok&&!shown){acted=true;t1=0}open()});
   function open(){
     if(!res||!acted||shown)return;
     setTimeout(function(){
       if(shown)return;clean();var j=res;
-      if(!j.ok){if(j.err!=='bad'&&j.err!==undefined){try{localStorage.removeItem(key)}catch(e){}}inn.innerHTML='<div class="big">⚠️ '+esc(errMsg(j))+'</div><button class="btn" type="button" id="ovx">知道了</button>';$('ovx').onclick=function(){ov.remove();render()};return}
+      if(!j.ok){if(j.err!=='bad'&&j.err!==undefined){try{localStorage.removeItem(key)}catch(e){}}inn.innerHTML='<div class="big">⚠️ '+esc(errMsg(j))+'</div><button class="btn" type="button" id="ovx">知道了</button>';seat(ov);$('ovx').onclick=function(){ov.remove();render()};return}
       try{localStorage.removeItem(key)}catch(e){}
       var r=j.forge;t1=Date.now();
       if(!r.win){
