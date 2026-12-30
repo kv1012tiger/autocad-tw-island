@@ -3801,6 +3801,7 @@ function resPre(){
     RS.preBusy=false;if(!j||!j.ok)return;RS.preT=Date.now();
     if(j.nxall)for(var k in j.nxall)if(!(RS.nx[k]>0))RS.nx[k]=j.nxall[k];
     if(j.isles)setSt(j.isles);
+    if(!RS.gqzB){RS.gqzB=1;setTimeout(gqzPre,2500)}   /* v361 每次打開網站先拿一題就好 */
   }).catch(function(){RS.preBusy=false});
 }
 /* 這座島這一輪的資源多寡：網頁自己算（和後台 tools/coin-server.gs 的 islLv_ 同一套：每座島每天從 UTC 0 點起依序抽「長度 1～3 分鐘、豐富度」），
@@ -3978,9 +3979,9 @@ function rsDone(rr){
     for(var q=0;q<10;q++){var a0=Math.random()*Math.PI*2,d0=60+Math.random()*90;rsPart(cx0,cy0,R.fin[q%R.fin.length],Math.cos(a0)*d0,Math.sin(a0)*d0-40,22)}
     rsSound('win');var toks=rsGain(R,fast,cx0,cy0);resStock();if(pf)rsPerfFx(cx0,cy0);
     var unOpt=function(){RS.opt[R.rk]=Math.max(0,(RS.opt[R.rk]||0)-fast.n)};
-    RS.gqzNn=fast.n;var zq=RS.gqzN;RS.gqzN=null;var gp=COINS.api(Object.assign({a:'gather',isle:R.id,at:tapAt},pfq));if(zq)gqzShow(R,zq,gp);   /* v131 採集一完成馬上出題 */
+    RS.gqzNn=fast.n;var zq=gqzTake();var gp=COINS.api(Object.assign({a:'gather',isle:R.id,at:tapAt},pfq));gqzShow(R,zq,gp);   /* v131 採集一完成馬上出題；v361 手上沒有題目也馬上跳，題目由這次採集帶回來 */
     gp.then(function(j){
-      unOpt();if(j.gqzN)RS.gqzN=j.gqzN;   /* 後台的帳戶（j.p）已經算進這次，暫存拿掉 */
+      unOpt();if(j.gqzN)gqzKeep(j.gqzN);   /* 後台的帳戶（j.p）已經算進這次，暫存拿掉 */
       if(j.nx!=null&&j.nxi)RS.nx[j.nxi]=j.nx;
       if(j.isles)setSt(j.isles);
       if(!j.ok){
@@ -3997,13 +3998,13 @@ function rsDone(rr){
         if(!guess&&gs.n<fast.n&&sx2&&sx2.left<=0)toast('📦 實際採到 '+gs.n+' 個（島上剩的不夠了）');
       }
       resBag();resStock();xshToast(j.xshard,600);
-      RS.gqzNn=gs.n||RS.gqzNn;if(j.gqz&&!zq&&V.t==='res'&&RESI[V.i]===R)gqzShow(R,j.gqz,j);   /* v130 採集小考：沒預先拿到題目時才用這次帶回來的 */
+      RS.gqzNn=gs.n||RS.gqzNn;
     }).catch(function(){unOpt();rsDrop(toks,fast.n);toast('⚠️ 網路不穩，剛才那次採集可能沒有記上，正在重新同步');COINS.api({a:'me'}).then(function(){resBag()}).catch(function(){});resBag();resStock()});
     return;
   }
   $('rsCnt').innerHTML='✨ '+esc(R.act)+'中…';
-  RS.gqzNn=nx;var zq2=RS.gqzN;RS.gqzN=null;var gp2=COINS.api(Object.assign({a:'gather',isle:R.id,at:tapAt},pfq));if(zq2)gqzShow(R,zq2,gp2);   /* v131 */
-  gp2.then(function(j){if(j.gqzN)RS.gqzN=j.gqzN;
+  RS.gqzNn=nx;var zq2=gqzTake();var gp2=COINS.api(Object.assign({a:'gather',isle:R.id,at:tapAt},pfq));if(zq2)gqzShow(R,zq2,gp2);   /* v131 */
+  gp2.then(function(j){if(j.gqzN)gqzKeep(j.gqzN);
     if(j.nx!=null&&j.nxi)RS.nx[j.nxi]=j.nx;
     RS.busy=false;if(j.isles)setSt(j.isles);
     if(V.t!=='res'||RESI[V.i]!==R){return}
@@ -4027,17 +4028,30 @@ function gqzTip(cap){try{if(localStorage.getItem('aikb-gqztip-off')===dayKey())r
   ph.insertAdjacentElement('afterend',d);
   d.querySelector('input').addEventListener('change',function(){if(!this.checked)return;try{localStorage.setItem('aikb-gqztip-off',dayKey())}catch(e){}d.style.opacity='0';setTimeout(function(){d.remove()},250)})}
 function gqzEnter(){var w=COINS.get();gqzTip(!!w.code);if(!w.code)return;
-  if(!RS.gqzN&&!RS.gqzP)RS.gqzP=COINS.api({a:'gqzpre'}).then(function(j){RS.gqzP=null;if(j&&j.ok&&j.gqz)RS.gqzN=j.gqz}).catch(function(){RS.gqzP=null})}
+  gqzPre()}
+/* v361 下一題先拿好：記在這台裝置（重新整理不用再問後台），後台的題目只留 30 分鐘，超過 25 分鐘就不用；打開網站後在背景先拿 */
+var GQZ_K='aikb-gqzn',GQZ_OLD=1500000;
+function gqzKeep(z){RS.gqzN={z:z,t:Date.now(),c:COINS.get().code};try{localStorage.setItem(GQZ_K,JSON.stringify(RS.gqzN))}catch(e){}}
+function gqzHas(){var n=RS.gqzN;if(!n)try{n=JSON.parse(localStorage.getItem(GQZ_K)||'null')}catch(e){}
+  if(n&&n.z&&n.z.o&&n.c===COINS.get().code&&Date.now()-n.t<GQZ_OLD)return RS.gqzN=n;return RS.gqzN=null}
+function gqzTake(){var n=gqzHas();RS.gqzN=null;RS.gqzU=(RS.gqzU||0)+1;try{localStorage.removeItem(GQZ_K)}catch(e){}return n?n.z:null}
+function gqzPre(){if(!COINS.get().code||RS.gqzP||gqzHas())return;var u=RS.gqzU||0;   /* 等題目時已經開始採集：這題會被那次採集用掉，不要留下來 */
+  RS.gqzP=COINS.api({a:'gqzpre'}).then(function(j){RS.gqzP=null;if(j&&j.ok&&j.gqz&&u===(RS.gqzU||0))gqzKeep(j.gqz)}).catch(function(){RS.gqzP=null})}
 /* v133 物資收集動畫跑完，先跳「接受挑戰」；按下去才出題、開始倒數（後台 gqzgo 也從這一刻算 20 秒） */
 function gqzShow(R,z,armP){
-  if(!z||document.querySelector('.gqz-ov')||RS.gqzW)return;
+  if(document.querySelector('.gqz-ov')||RS.gqzW)return;
+  /* v361 z 可以是空的：先跳視窗，題目等這次採集的回覆（j.gqz）；後台用的題目和手上的不同時也換成後台那題 */
+  var ask=null,over=false,qP=Promise.resolve(armP).then(function(j){
+    if(!j||!j.ok){over=true;if(ask)ask.remove();return null}
+    if(j.gqz&&(!z||j.gqzA!==z.id)&&!RS.gqzR)z=j.gqz;if(j.got&&j.got.n)n0=j.got.n;return z},function(){over=true;if(ask)ask.remove();return null});
+  RS.gqzR=0;
   var dl=Math.max(0,(RS.gainEnd||0)-Date.now()),n0=RS.gqzNn||R.lo;
   var AK='aikb-gqzauto-'+(COINS.get().code||''),tdy=new Date(Date.now()+288e5).toISOString().slice(0,10);   /* v205 勾了「今天不再顯示」就直接出題（隔天 0 點恢復詢問） */
-  var go=function(){var goP=Promise.resolve(armP).then(function(j){if(!j||!j.ok||j.gqzA!==z.id)return j;return COINS.api({a:'gqzgo',id:z.id}).then(function(){return j},function(){return j})});gqzRun(R,z,goP,n0)};
-  RS.gqzW=setTimeout(function(){RS.gqzW=0;if(V.t!=='res'||RESI[V.i]!==R||document.querySelector('.gqz-ov'))return;
+  var go=function(){if(!z){gqzWait(R,qP,go);return}RS.gqzR=1;var goP=Promise.resolve(armP).then(function(j){if(!j||!j.ok||j.gqzA!==z.id)return j;return COINS.api({a:'gqzgo',id:z.id}).then(function(){return j},function(){return j})});gqzRun(R,z,goP,n0)};
+  RS.gqzW=setTimeout(function(){RS.gqzW=0;if(over||V.t!=='res'||RESI[V.i]!==R||document.querySelector('.gqz-ov'))return;
     var auto=false;try{auto=localStorage.getItem(AK)===tdy}catch(e){}
     if(auto){go();return}
-    var gold=R.rk==='gold',ov=document.createElement('div');ov.className='gq-ov gqz-ov';
+    var gold=R.rk==='gold',ov=ask=document.createElement('div');ov.className='gq-ov gqz-ov';
     ov.innerHTML='<div class="gq-box gqz-box gqz-ask"><div class="gqz-hd"><h3>📚 加碼小考</h3></div>'+
       '<p class="gqz-sub">'+esc(R.name)+' 採集完成！答對再送 '+(gold?'🪙 +1（困難題 +2）':R.it+' 加碼 50%（困難題 100%）')+'</p>'+
       '<p class="gqz-note">一題指令百科題、限時 20 秒，按下去才開始計時（2 分鐘內要接受）</p>'+
@@ -4047,6 +4061,16 @@ function gqzShow(R,z,armP){
     ov.addEventListener('click',function(e){if(e.target.closest('[data-gzx]')){ov.remove();return}
       if(e.target.closest('[data-gzgo]')){var ck=ov.querySelector('[data-gzauto]');if(ck&&ck.checked)try{localStorage.setItem(AK,tdy)}catch(e2){}ov.remove();go()}});
   },dl);
+}
+/* v361 題目還沒到：先顯示出題中，到了才開始算 20 秒 */
+function gqzWait(R,qP,go){
+  var ov=document.createElement('div');ov.className='gq-ov gqz-ov';
+  ov.innerHTML='<div class="gq-box gqz-box"><div class="gqz-hd"><h3>📚 加碼小考</h3></div><p class="gqz-sub" role="status">⏳ 出題中…</p><p class="gqz-note">題目出來才開始計時</p><button class="btn btn-ghost btn-sm" type="button" data-gzx>跳過（物資照拿）</button></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener('click',function(e){if(e.target.closest('[data-gzx]'))ov.remove()});
+  qP.then(function(z){if(!ov.isConnected)return;
+    if(z&&V.t==='res'&&RESI[V.i]===R){ov.remove();go();return}
+    ov.querySelector('.gqz-sub').textContent='這次沒有拿到題目';ov.querySelector('.gqz-note').textContent='沒有扣任何東西，下次採集完再挑戰。';ov.querySelector('[data-gzx]').textContent='關閉'});
 }
 function gqzRun(R,z,armP,n0){
   var gold=R.rk==='gold',ov=document.createElement('div'),t0=Date.now(),done=false,tm=0;
@@ -5012,12 +5036,16 @@ function gdTry(isle,btn){
 /* v126 錯題本：每次交卷自動存（含全對），記今天第幾回合；台灣時間隔天 0 點自動清掉；只存在這台裝置 */
 function wbDay(){return new Date(Date.now()+288e5).toISOString().slice(0,10)}
 function wbLoad(){var d=wbDay(),o=null;try{o=JSON.parse(localStorage.getItem('aic-wb')||'null')}catch(e){}if(!o||o.d!==d){o={d:d,n:0,r:[]};try{localStorage.setItem('aic-wb',JSON.stringify(o))}catch(e){}}return o}
-function wbAdd(src,sc,it){var o=wbLoad();o.n++;o.r.push({n:o.n,at:Date.now(),src:src,sc:sc,it:it});while(o.r.length>40)o.r.shift();try{localStorage.setItem('aic-wb',JSON.stringify(o))}catch(e){}return o.n}
+function wbAdd(src,sc,it,good){var o=wbLoad(),x={n:o.n+1,at:Date.now(),src:src,sc:sc,it:it};if(good&&good.length)x.g=good;   /* v361 g＝答對的題目，整份考題都能看 */
+  o.n++;o.r.push(x);while(o.r.length>40)o.r.shift();
+  for(var i=0;i<=o.r.length;i++){try{localStorage.setItem('aic-wb',JSON.stringify(o));break}catch(e){if(o.r[i])delete o.r[i].g}}   /* 空間不夠：從最舊的開始拿掉答對的題目，錯題一定留著 */
+  return o.n}
 function wbOpen(){var o=wbLoad(),ov=document.createElement('div');ov.className='gq-ov';
   function hm(t){var d=new Date(t);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
   var rs=o.r.slice().reverse(),h=rs.length?rs.map(function(r,i){var k=r.it.length;return '<details class="wb-r"'+(i===0?' open':'')+'><summary>第 '+r.n+' 回合・'+esc(r.src)+' <small>'+hm(r.at)+'・成績 '+esc(r.sc)+'・'+(k?'答錯 '+k+' 題':'🎉 全對')+'</small></summary>'+
-    (k?r.it.map(function(x,j){return '<div class="gq-q ng"><b>❌ '+(j+1)+'. '+esc(x.q)+'</b><div>'+(x.y==null?'⏰ 沒作答':'你選：'+esc(x.y))+'</div><div class="ans">✅ 正確答案：'+esc(x.c)+'</div>'+(x.w?'<div class="ans">💡 '+esc(x.w)+'</div>':'')+'</div>'}).join(''):'<p>這回合全對，沒有要複習的題目。</p>')+'</details>'}).join(''):'<p>今天還沒有測試紀錄。到 📚 指令百科島、各島守護試煉或 🐲 神獸試煉島挑戰後，答錯的題目會自動存在這裡。</p>';
-  ov.innerHTML='<div class="gq-box"><h3>📒 錯題本・今天</h3><p style="font-size:15px;margin:0">今天測了 '+o.n+' 回合，每回合答錯的題目都在這裡（只存在這台裝置），明天 0 點自動刪除。</p>'+
+    (k?r.it.map(function(x,j){return '<div class="gq-q ng"><b>❌ '+(j+1)+'. '+esc(x.q)+'</b><div>'+(x.y==null?'⏰ 沒作答':'你選：'+esc(x.y))+'</div><div class="ans">✅ 正確答案：'+esc(x.c)+'</div>'+(x.w?'<div class="ans">💡 '+esc(x.w)+'</div>':'')+'</div>'}).join(''):'<p>'+(r.g?'🎉 這回合全對！':'這回合全對，沒有要複習的題目。')+'</p>')+
+    (r.g?'<details class="gq-okd"><summary>✅ 答對的 '+r.g.length+' 題（點開看）</summary>'+r.g.map(function(x,j){return '<div class="gq-q ok"><b>✅ '+(j+1)+'. '+esc(x.q)+'</b><div class="ans">你選：'+esc(x.c)+'</div>'+(x.w?'<div class="ans">💡 '+esc(x.w)+'</div>':'')+'</div>'}).join('')+'</details>':'')+'</details>'}).join(''):'<p>今天還沒有測試紀錄。到 📚 指令百科島、各島守護試煉或 🐲 神獸試煉島挑戰後，答錯的題目會自動存在這裡。</p>';
+  ov.innerHTML='<div class="gq-box"><h3>📒 錯題本・今天</h3><p style="font-size:15px;margin:0">今天測了 '+o.n+' 回合，答錯的題目都在這裡，考試答對的也能點開看（只存在這台裝置），明天 0 點自動刪除。</p>'+
     (rs.length?'<div class="wb-bar"><button class="btn btn-ghost btn-sm" type="button" data-wbh>🙈 遮住答案自己想</button></div>':'')+h+'<button class="btn btn-primary" type="button" data-wbx>關閉</button></div>';
   document.body.appendChild(ov);
   ov.addEventListener('click',function(e){var a=e.target.closest('.ans');if(a&&ov.querySelector('.wb-hide')){a.classList.toggle('show');return}var b=e.target.closest('button');if(e.target===ov||(b&&b.dataset.wbx!=null)){ov.remove();return}
@@ -5077,8 +5105,8 @@ function gdExam(isle,bk,guest){
               '<div class="cw-badge"><span class="e">'+tt[1]+'</span><b>'+tt[2]+'</b><small>這次的能力等級</small></div>'+(g.pct!=null&&g.total?'<div class="cw-pct">📊 超過 '+g.pct+'% 的船長'+(g.rk?'・這個成績可以排第 '+g.rk+' 名':'')+'</div>':g.pct!=null?'<div class="cw-pct">🏆 排行榜還沒有別人，'+(g.guest?'⚓ 登島考一次就是第 1 名！':'你就是第 1 名！')+'</div>':'')+'<div>'+(g.newrec?'<span class="cw-new">🎉 新紀錄！</span>':'')+'<span class="cw-rk" id="cwRk" style="display:none"></span></div>'+
               (nx?'<p class="cw-tip">'+(g.pass?'':'💪 差一點！')+'最佳成績再多答對 '+(nx[0]-bb)+' 題，就升到「'+nx[1]+' '+nx[2]+'」</p>':'<p class="cw-tip">👑 你已經是最高等級「AutoCAD 大師」！</p>')+'</div>'}
           gEnd();ov.querySelector('.gq-box').innerHTML='<h3>'+(g.pass?'🎉 通過！':'😵 沒通過')+' '+g.score+' / '+g.n+'・'+Math.round(g.ms/1000)+' 秒</h3>'+cwh+'<p>'+msg+'</p>'+
-            (function(){var it=[];P.qs.forEach(function(q,k){var rt=g.right[k]||{};if(rt.ok)return;it.push({q:q.q,y:sel[k]==null?null:'ABCD'[sel[k]]+'. '+q.o[sel[k]],c:'ABCD'[rt.a]+'. '+(q.o[rt.a]||''),w:rt.why||''})});   /* v126 錯題本 */
-              var n=wbAdd(isle==='*'?'🌌 靈脈試煉':cw?'📚 指令百科島':'🐲 守護試煉・'+(GDN[isle]||''),g.score+' / '+g.n,it);return '<p class="wb-note">📒 已存進錯題本・今天第 '+n+' 回合（按上方 📒 隨時複習，明天 0 點自動刪除）</p>'})()+
+            (function(){var it=[],gd=[];P.qs.forEach(function(q,k){var rt=g.right[k]||{};if(rt.ok){gd.push({q:q.q,c:sel[k]==null?'':'ABCD'[sel[k]]+'. '+q.o[sel[k]],w:rt.why||''});return}it.push({q:q.q,y:sel[k]==null?null:'ABCD'[sel[k]]+'. '+q.o[sel[k]],c:'ABCD'[rt.a]+'. '+(q.o[rt.a]||''),w:rt.why||''})});   /* v126 錯題本 */
+              var n=wbAdd(isle==='*'?'🌌 靈脈試煉':cw?'📚 指令百科島':'🐲 守護試煉・'+(GDN[isle]||''),g.score+' / '+g.n,it,gd);return '<p class="wb-note">📒 整份考題已存進錯題本・今天第 '+n+' 回合（選單 ⚙️ 的 📒 錯題本隨時能看，明天 0 點自動刪除）</p>'})()+
             gqReview(P.qs,g,sel)+
             (guest?'<p style="margin:12px 0;font-weight:700;color:#7c2d12">🧭 這次成績不會保存，加入後的成績就能留下來。</p><button class="btn btn-primary" type="button" data-gjn>⚓ 加入當船長</button> <button class="btn btn-ghost" type="button" data-gx2>先逛逛</button>':'<button class="btn btn-primary" type="button" data-gx2>完成</button>');
           if(g.pass){fxAt(ov.querySelector('h3'),['🎉','🛡️','✨']);playSfx('chest')}
