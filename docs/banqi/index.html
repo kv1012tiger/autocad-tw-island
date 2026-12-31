@@ -1,0 +1,1330 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>暗棋</title>
+<meta name="description" content="免費線上暗棋，手機和電腦都能玩。可以和電腦對下（高手、大師、宗師三種難度），也可以兩個人用同一台輪流下，不用登入。">
+<meta name="theme-color" content="#06324a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&text=%E5%B8%A5%E4%BB%95%E7%9B%B8%E4%BF%A5%E5%82%8C%E7%82%AE%E5%85%B5%E5%B0%87%E5%A3%AB%E8%B1%A1%E8%BB%8A%E9%A6%AC%E5%8C%85%E5%8D%92%E6%9A%97%E6%A3%8B%E5%B3%B6&display=swap" rel="stylesheet">
+<style>
+/* 暗棋：選單是大按鈕，按開始後橫式全螢幕，棋盤右邊一排大按鈕 */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:transparent}
+body{font-family:"Noto Sans TC",system-ui,"Microsoft JhengHei",sans-serif;color:#fff8e8;overflow:hidden}
+body.solo{min-height:100vh;min-height:100dvh;display:flex;align-items:safe center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#0e7a9c,#06324a 75%) fixed;overflow:auto;padding:12px}
+body.solo .wrap{flex:1 1 auto;width:100%;margin:0 auto}
+.wrap{max-width:760px;margin:0 auto;padding:10px;border-radius:20px;background:linear-gradient(180deg,#0e6a8c,#0a3a52);border:3px solid #f0d8a0;box-shadow:inset 0 0 0 3px #2aa8c8}
+#stage{position:relative}
+#cvw{position:relative;width:100%;aspect-ratio:410/229;background:#0a4c6a;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #8c7a62}
+#scr{display:block;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
+#side{display:none}
+button{font:inherit;font-weight:800;color:#fff8e8;background:#0e5a78;border:2.5px solid #7fd8e8;border-radius:16px;cursor:pointer;touch-action:manipulation}
+button.on{background:#e07a2c;border-color:#fff0c0;box-shadow:0 0 0 3px rgba(255,220,140,.35)}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:linear-gradient(180deg,#2cc070,#15884a);border-color:#d8ffd8;font-size:21px;min-height:62px}
+button.warn{background:#b8321c;border-color:#ffd0b0}
+#menu{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2 button{min-height:56px;font-size:17px}
+.lvs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lvs button{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px}
+.lvs b{font-size:22px}.lvs small{font-size:14px;line-height:1.3;font-weight:700;opacity:.92}
+button.sm{min-height:46px;font-size:16px}
+.card{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:16px;background:rgba(0,0,0,.22)}
+.ttl{margin:0;font-size:18px;font-weight:800;text-align:center;color:#ffe08a}
+/* 橫式全螢幕 */
+body.full{background:#06324a}
+body.full .wrap{max-width:none;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+body.full #menu{display:none}
+body.full #stage{position:fixed;left:0;top:0;display:flex;align-items:center;justify-content:center;gap:6px;background:radial-gradient(ellipse at 40% 50%,#0e7a9c,#06324a 75%)}
+body.full #cvw{width:auto;aspect-ratio:auto;flex:none}
+/* v179 右側按鈕：用滿上下空間、加大、拉開間距，避免誤觸 */
+body.full #side{display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,2.6vh,14px);width:var(--sw,72px);flex:none;height:100%;max-height:100%;padding:clamp(4px,2vh,12px) 0;box-sizing:border-box}
+#side button{flex:1 1 0;min-height:34px;max-height:68px;font-size:14px;padding:3px 2px;line-height:1.15;border-width:2px;border-radius:12px}
+#side button small{display:block;font-size:12px;opacity:.9}
+#side button.go{font-size:14px}
+@media (max-height:340px){#side button{min-height:28px;font-size:13px}}
+.jk{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,3vh,18px);padding:10px;background:rgba(4,34,52,.9)}
+.jk p{margin:0;font-size:24px;font-weight:900;color:#ffe08a}.jk-v{display:flex;align-items:center;gap:26px;text-align:center}.jk-v b{display:block;font-size:58px;line-height:1.1}.jk-v small{font-size:16px;font-weight:700}.jk-v i{font-style:normal;font-weight:900;font-size:20px;color:#ffd166}
+.jk-v b.sh{animation:jkS .34s ease-in-out infinite}@keyframes jkS{50%{transform:translateY(-14px) rotate(-8deg)}}
+.jk-b{display:flex;gap:12px}.jk-b button{width:98px;min-height:78px;font-size:17px;background:#fff3d6;color:#4a2608;border-color:#ffb347}.jk-b button b{display:block;font-size:34px;line-height:1.15}
+.jk-x{position:absolute;right:14px;top:12px;width:48px;height:48px;border-radius:50%;font-size:20px}
+@media (max-height:380px){.jk-v b{font-size:44px}.jk p{font-size:21px}.jk-b button{min-height:66px}.jk-b button b{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div id="stage"><div id="cvw"><canvas id="scr" width="828" height="472" aria-label="暗棋棋盤"></canvas></div><div id="side"></div></div>
+  <div id="menu"></div>
+</div>
+<script id="bqcore">
+/* 暗棋規則與電腦對手：照 AutoCAD 暗棋 v2.3.1（Brain.cs、Master.cs）逐段轉成 JavaScript。
+   盤面是 32 格整數：0 空格、1～7 紅方、9～15 黑方（低 3 位元是階級）、16 暗棋。
+   階級：7 帥將、6 仕士、5 相象、4 俥車、3 傌馬、2 炮包、1 兵卒。
+   一步棋寫成 from*32+to；from 等於 to 代表翻棋。 */
+var BQ = (function () {
+  var Cols = 8, Rows = 4, Cells = 32, Hidden = 16, DrawAfter = 50,   /* v185 無翻無吃 30→50 步和局 */ Counts = [0, 5, 2, 2, 2, 2, 2, 1];
+  var Worth = [0, 14, 48, 22, 32, 52, 100, 115], Win = 100000;
+  function Side(p) { return p >> 3 & 1; }
+  function Rank(p) { return p & 7; }
+  function Glyph(p) { return (Side(p) === 0 ? '　兵炮傌俥相仕帥' : '　卒包馬車象士將').charAt(Rank(p)); }
+  function mf(m) { return m >> 5; }
+  function mt(m) { return m & 31; }
+  var Near = [];
+  for (var i = 0; i < Cells; i++) {
+    var n = [], c = i % Cols, r = (i / Cols) | 0;
+    if (r > 0) n.push(i - Cols);
+    if (r < Rows - 1) n.push(i + Cols);
+    if (c > 0) n.push(i - 1);
+    if (c < Cols - 1) n.push(i + 1);
+    Near.push(n);
+  }
+  /* 相鄰時能不能吃（炮包另外處理） */
+  function Beats(a, d) { return a === 1 ? (d === 1 || d === 7) : a === 7 ? d >= 2 : (a !== 2 && a >= d); }
+  /* 某一顆明棋的所有走法，寫入 list，回傳新的數量 */
+  function From(b, at, list, n, takesOnly) {
+    var p = b[at], side = Side(p), rank = Rank(p), nb = Near[at];
+    for (var k = 0; k < nb.length; k++) {
+      var t = nb[k], q = b[t];
+      if (q === 0) { if (!takesOnly) list[n++] = at * 32 + t; }
+      else if (q !== Hidden && Side(q) !== side && Beats(rank, Rank(q))) list[n++] = at * 32 + t;
+    }
+    if (rank !== 2) return n;
+    /* 炮包：同一直線上隔正好一顆（明暗皆可）吃敵方明棋 */
+    for (var d = 0; d < 4; d++) {
+      var cc = at % Cols, rr = (at / Cols) | 0, dc = d === 0 ? 1 : d === 1 ? -1 : 0, dr = d === 2 ? 1 : d === 3 ? -1 : 0, seen = 0;
+      for (cc += dc, rr += dr; cc >= 0 && cc < Cols && rr >= 0 && rr < Rows; cc += dc, rr += dr) {
+        var qq = b[rr * Cols + cc];
+        if (qq === 0 || ++seen < 2) continue;
+        if (qq !== Hidden && Side(qq) !== side) list[n++] = at * 32 + rr * Cols + cc;
+        break;
+      }
+    }
+    return n;
+  }
+  function All(b, side, list, takesOnly) {
+    var n = 0;
+    for (var i = 0; i < Cells; i++) if (b[i] !== 0 && b[i] !== Hidden && Side(b[i]) === side) n = From(b, i, list, n, takesOnly);
+    return n;
+  }
+  function Key(view) { return view.join(','); }
+  /* v183 禁止長捉：同一顆棋連續追同一顆對手棋 ChaseMax 步，下一步不能再走到「還能吃到那顆棋」的空格。
+     ch＝[{p,x,n},{p,x,n}]（以 Turn 0／1 分），p 追的棋位置、x 被追的棋位置、n 連續追了幾步 */
+  var ChaseMax = 5;
+  function Threats(v, at) { var L = new Int32Array(40), n = From(v, at, L, 0, true), r = []; for (var i = 0; i < n; i++) r.push(L[i] & 31); return r; }
+  function NewChase() { return [{ p: -1, x: -1, n: 0 }, { p: -1, x: -1, n: 0 }]; }
+  /* v＝走完這步之後的盤面；who＝走棋的一方；took＝這步有沒有吃子 */
+  function ChaseStep(ch, v, m, who, took) {
+    var f = m >> 5, t = m & 31, o = ch[1 - who], c = ch[who];
+    if (o.n) { if (t === o.p) o.n = 0; else if (f === o.x && f !== t) o.x = t; }
+    if (f === t || took) { c.n = 0; return; }
+    var T = Threats(v, t);
+    if (c.n && f === c.p && T.indexOf(c.x) >= 0) { c.n++; c.p = t; }
+    else if (T.length) { c.p = t; c.x = T[0]; c.n = 1; }
+    else c.n = 0;
+  }
+  /* 輪到 who 走：哪些走法算繼續長捉（不能走） */
+  function ChaseBan(ch, v, who) {
+    var c = ch[who], r = [];
+    if (c.n < ChaseMax || c.p < 0 || v[c.p] === 0 || v[c.p] === Hidden) return r;
+    var L = new Int32Array(40), n = From(v, c.p, L, 0, false);
+    for (var i = 0; i < n; i++) {
+      var t = L[i] & 31; if (v[t] !== 0) continue;
+      var pc = v[c.p]; v[t] = pc; v[c.p] = 0; var T = Threats(v, t); v[c.p] = pc; v[t] = 0;
+      if (T.indexOf(c.x) >= 0) r.push(L[i]);
+    }
+    return r;
+  }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function now() { return Date.now(); }
+
+  /* ------------------------------------------------------------ 簡單、普通、困難 */
+  /* deadline：電腦這一步的時間到了就用目前想到最好的一步（原版的 Cancel） */
+  function Brain(view, pool, side, level, quiet, seen, deadline) {
+    this.b = view.slice(); this.pool = pool.slice(); this.me = side; this.level = level; this.quiet = quiet; this.seen = seen || {};
+    this.deadline = deadline || Infinity; this.cancel = false;
+    this.lists = []; for (var i = 0; i < 40; i++) this.lists.push(new Int32Array(128));
+    this.hidden = 0; for (var j = 0; j < Cells; j++) if (this.b[j] === Hidden) this.hidden++;
+    this.nodes = 0; this.budget = Infinity; this.stopped = false; this.count = new Int32Array(16);
+  }
+  Brain.prototype.Choose = function () {
+    if (this.level >= 3) { var ms = new Master(this.b, this.pool, this.me, this.quiet, this.seen, Master.Limits[this.level] || Master.Limit, this.deadline), mm = (ms.ban = this.ban, ms.soft = Master.Soft[this.level], ms.Choose()); this.top = ms.top; return mm; }
+    var b = this.b, list = new Int32Array(160), n = All(b, this.me, list, false);
+    for (var i = 0; i < Cells; i++) if (b[i] === Hidden) list[n++] = i * 32 + i;
+    if (n <= 1) return n === 1 ? list[0] : -1;
+    var order = shuffle(Array.prototype.slice.call(list, 0, n)), best = order[0], level = this.level;
+    var first = level === 3 ? 2 : level === 2 ? 3 : 1, last = level === 3 ? 12 : first;
+    this.budget = level === 3 ? 900000 : Infinity;
+    for (var depth = first; depth <= last && !this.cancel; depth++) {
+      var scored = [], top = -Infinity;
+      this.stopped = false;
+      for (var k = 0; k < order.length; k++) {
+        var m = order[k], v = mf(m) === mt(m) ? this.FlipValue(mf(m), Math.min(level, depth - 1)) : this.MoveValue(m, depth);
+        if (this.stopped) break;
+        /* 簡單級會看走眼；其他級只在差不多好的走法之間隨機 */
+        v += Math.random() * (level === 1 ? 34 : 1.5);
+        scored.push({ v: v, m: m }); if (v > top) top = v;
+      }
+      if (this.stopped || this.cancel) break;
+      scored.sort(function (x, y) { return y.v - x.v; });
+      order = scored.map(function (s) { return s.m; });
+      best = order[0]; this.top = top;
+      if (top > Win / 2) break;
+    }
+    return best;
+  };
+  Brain.prototype.MoveValue = function (m, depth) {
+    var b = this.b, f = mf(m), t = mt(m), p = b[f], q = b[t];
+    b[t] = p; b[f] = 0;
+    var v = -this.Search(depth - 1, -Win * 2, Win * 2, 1 - this.me, 1, q !== 0 ? 0 : this.quiet + 1);
+    /* 佔優勢時不要一直重複同樣的局面 */
+    if (q === 0 && v > 0) { var times = this.seen[Key(b)]; if (times) v = Math.max(0, v - times * 12); }
+    b[f] = p; b[t] = q;
+    return v;
+  };
+  /* 翻棋的期望值：依剩餘子數加權平均每一種可能翻出的棋 */
+  Brain.prototype.FlipValue = function (at, depth) {
+    var sum = 0, total = 0, b = this.b, pool = this.pool;
+    for (var p = 1; p < 16; p++) {
+      if (pool[p] === 0) continue;
+      var k = pool[p]--; this.hidden--; b[at] = p;
+      sum += k * -this.Search(depth, -Win * 2, Win * 2, 1 - this.me, 1, 0);
+      total += k; pool[p] = k; this.hidden++; b[at] = Hidden;
+      if (this.stopped) return 0;
+    }
+    return total === 0 ? 0 : sum / total;
+  };
+  Brain.prototype.Eval = function (side) {
+    var v = 0, up = 0, b = this.b, count = this.count, pool = this.pool;
+    count.fill(0);
+    for (var i = 0; i < Cells; i++) { var p = b[i]; if (p !== 0 && p !== Hidden) { count[p]++; up++; } }
+    for (var pp = 1; pp < 16; pp++) count[pp] += pool[pp];
+    for (pp = 1; pp < 16; pp++) {
+      if (count[pp] === 0) continue;
+      var r = pp & 7, foe = (pp & 8) ^ 8, w = Worth[r];
+      if (r === 1) w += count[foe + 7] > 0 ? 8 : 0;               // 對方還有帥將，兵卒較有用
+      if (r === 7) w += count[foe + 1] === 0 ? 30 : 0;             // 對方兵卒死光，帥將無敵
+      if (r === 6 && count[foe + 7] === 0) w += 15;
+      v += (Side(pp) === side ? w : -w) * count[pp];
+    }
+    if (up > 14) return v * 4;
+    /* 殘局：能吃對方的棋要主動靠近，會被吃的要離遠 */
+    v *= 4;
+    for (i = 0; i < Cells; i++) {
+      var a = b[i]; if (a === 0 || a === Hidden) continue;
+      var near = 99;
+      for (var j = 0; j < Cells; j++) {
+        var q = b[j]; if (q === 0 || q === Hidden || Side(q) === Side(a) || !Beats(a & 7, q & 7)) continue;
+        near = Math.min(near, Math.abs(i % 8 - j % 8) + Math.abs(((i / 8) | 0) - ((j / 8) | 0)));
+      }
+      if (near < 99) v += Side(a) === side ? 11 - near : near - 11;
+    }
+    return v;
+  };
+  Brain.prototype.Any = function (side) {
+    for (var r = side * 8 + 1; r < side * 8 + 8; r++) if (this.pool[r] > 0) return true;
+    var b = this.b;
+    for (var i = 0; i < Cells; i++) { var p = b[i]; if (p !== 0 && p !== Hidden && Side(p) === side) return true; }
+    return false;
+  };
+  function Value(p) { return p === 0 ? 0 : Worth[p & 7]; }
+  Brain.prototype.Search = function (depth, alpha, beta, side, ply, still) {
+    if (++this.nodes > this.budget || this.cancel || ((this.nodes & 1023) === 0 && now() > this.deadline && (this.cancel = true))) { this.stopped = true; return 0; }
+    if (still >= DrawAfter) return 0;
+    if (!this.Any(side)) return ply - Win;
+    var calm = depth <= 0, b = this.b;
+    if (calm) { /* 靜態搜尋：只看吃子，避免在換子途中誤判 */
+      var stand = this.Eval(side);
+      if (stand >= beta || ply > 30) return stand;
+      alpha = Math.max(alpha, stand);
+    }
+    var list = this.lists[ply], n = All(b, side, list, calm);
+    if (!calm && n === 0 && this.hidden === 0) return ply - Win; // 無子可動算輸
+    /* 先看吃大子 */
+    for (var i = 1; i < n; i++) { var m = list[i], w = Value(b[mt(m)]), j = i - 1; while (j >= 0 && Value(b[mt(list[j])]) < w) { list[j + 1] = list[j]; j--; } list[j + 1] = m; }
+    var best = calm ? alpha : -Win * 2;
+    for (i = 0; i < n; i++) {
+      var mm = list[i], f = mf(mm), t = mt(mm), p = b[f], q = b[t];
+      b[t] = p; b[f] = 0;
+      var v = -this.Search(depth - 1, -beta, -alpha, 1 - side, ply + 1, q !== 0 ? 0 : still + 1);
+      b[f] = p; b[t] = q;
+      if (this.stopped) return 0;
+      if (v > best) best = v;
+      if (v > alpha) alpha = v;
+      if (alpha >= beta) return best;
+    }
+    if (!calm && this.hidden > 0) {
+      /* 也可以翻別處的暗棋：結果未知，視為原地不動換對方走 */
+      var v2 = -this.Search(depth - 1, -beta, -alpha, 1 - side, ply + 1, 0);
+      if (v2 > best) best = v2;
+    }
+    return best;
+  };
+
+  /* ------------------------------------------------------------ 大師、宗師
+     限時逐層加深，記住算過的局面；翻棋以每一種可能翻出的棋加權平均。
+     原版用多個處理器核心分工，網頁版只有一個（在背景執行緒裡算，畫面不會卡）。
+     64 位元局面雜湊拆成高低兩個 32 位元整數。 */
+  var TableBits = 19, TMask = (1 << TableBits) - 1;
+  var ZH = new Int32Array(32 * 17), ZL = new Int32Array(32 * 17), PH = new Int32Array(16 * 6), PL = new Int32Array(16 * 6), SH, SL;
+  var Far = new Int32Array(32 * 32);
+  (function () {
+    var s = 20261208 >>> 0;
+    function next() { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return s | 0; }
+    for (var i = 0; i < ZH.length; i++) { if (i % 17 === 0) { ZH[i] = ZL[i] = 0; } else { ZH[i] = next(); ZL[i] = next(); } }
+    for (i = 0; i < PH.length; i++) { PH[i] = next(); PL[i] = next(); }
+    SH = next(); SL = next();
+    for (var a = 0; a < 32; a++) for (var c = 0; c < 32; c++) Far[a * 32 + c] = Math.abs(a % 8 - c % 8) + Math.abs(((a / 8) | 0) - ((c / 8) | 0));
+  })();
+  var TKH = null, TKL, TV, TM;
+  function tables() { if (!TKH) { TKH = new Int32Array(1 << TableBits); TKL = new Int32Array(1 << TableBits); TV = new Int32Array(1 << TableBits); TM = new Int32Array(1 << TableBits); } }
+
+  function Master(view, pool, side, quiet, seen, limit, deadline) {
+    tables(); TM.fill(0);
+    this.view = view; this.pool = pool; this.me = side; this.quiet = quiet; this.seen = seen || {};
+    this.limit = limit || Master.Limit; this.t0 = now(); this.deadline = Math.min(deadline || Infinity, this.t0 + this.limit); this.stop = false; this.Depth = 0;
+    this.hard = this.deadline; this.soft = 0; this.stable = 0;
+  }
+  /* 每步最長思考時間（毫秒）：大師、宗師 */
+  Master.Limit = 4800; Master.GrandLimit = 15000;
+  /* v179 難度各升一級：高手＝原本大師、大師＝原本宗師、宗師再想更久 */
+  Master.Limits = [0, 0, 0, 4800, 15000, 25000];
+  /* v182 該想久才想久：一般棋局的上限（毫秒）；最佳步一直在換才延長到 Limits */
+  Master.Soft = [0, 0, 0, 3000, 6000, 10000]; Master.Settle = 1000;
+  Master.prototype.Choose = function () {
+    var view = this.view, pool = this.pool, list = new Int32Array(160), n = All(view, this.me, list, false);
+    var ban = this.ban;   /* v179 來回走子限制、v183 禁止長捉：這些走法不能走（陣列） */
+    var moves = shuffle(Array.prototype.slice.call(list, 0, n)).filter(function (m) { return !ban || (ban.indexOf ? ban.indexOf(m) < 0 : m !== ban); }).map(function (m) { return { M: m, V: 0 }; });
+    var flips = shuffle(this.FlipCells()).map(function (i) { return { M: i * 32 + i, V: 0 }; });
+    if (moves.length + flips.length === 0) return -1;
+    var best = moves.length > 0 ? moves[0].M : flips[0].M;
+    if (moves.length + flips.length === 1) return best;
+    var w = new Worker_(this), prev = -1, soft = this.soft || this.limit;
+    for (var depth = 2; depth <= 40; depth++) {
+      var top = -Win * 2;
+      if (moves.length > 0) {
+        /* 先算上一層最好的一步，其餘的只要證明比它差就可以提早放棄 */
+        moves[0].V = w.Try(moves[0].M, depth, -Win * 2);
+        if (this.stop) break;
+        var floor = moves[0].V | 0;
+        for (var k = 1; k < moves.length && !this.stop; k++) { var v = w.Try(moves[k].M, depth, floor); if (this.stop) break; moves[k].V = v; if (v > floor) floor = v | 0; }
+        if (this.stop) break;
+        moves.sort(function (x, y) { return y.V - x.V; }); top = moves[0].V;
+      }
+      if (flips.length > 0) {
+        var kinds = []; for (var p = 1; p < 16; p++) if (pool[p] > 0) kinds.push(p);
+        var total = 0; kinds.forEach(function (q) { total += pool[q]; });
+        for (var f = 0; f < flips.length && !this.stop; f++) {
+          var sum = 0;
+          for (var kk = 0; kk < kinds.length && !this.stop; kk++) sum += pool[kinds[kk]] * w.Reveal(mf(flips[f].M), kinds[kk], depth - 1);
+          flips[f].V2 = sum / total;
+        }
+        if (this.stop) break;
+        flips.forEach(function (r) { r.V = r.V2; });
+        flips.sort(function (x, y) { return y.V - x.V; });
+      }
+      best = flips.length > 0 && (moves.length === 0 || flips[0].V > top) ? flips[0].M : moves[0].M;
+      top = flips.length > 0 ? Math.max(top, flips[0].V) : top;
+      this.Depth = depth; this.top = top;
+      /* v182 同一步連續 3 層都是最佳就走；穩定時最多想到一般上限，不穩才想到最長 */
+      this.stable = best === prev ? this.stable + 1 : 0; prev = best;
+      var used = now() - this.t0;
+      if (this.stable >= 2 && used >= Master.Settle) break;
+      if (this.stable >= 1 && used > soft * 0.5) break;
+      this.deadline = this.stable >= 1 ? Math.min(this.hard, this.t0 + soft) : this.hard;
+      if (Math.abs(top) > Win / 2 && flips.length === 0 || top > Win / 2) break;
+      if (now() - this.t0 > this.limit * 0.5 || now() > this.t0 + (this.deadline - this.t0) * 0.5) break; // 下一層多半算不完
+      /* 越深越只留下有希望的翻棋位置，把時間用在關鍵的地方 */
+      if (depth >= 3 && flips.length > 1) {
+        var lead = top, keep = depth >= 5 ? 4 : depth === 4 ? 8 : 14;
+        flips = flips.filter(function (r, i) { return i < keep && r.V > lead - 160; });
+      }
+      if (moves.length + flips.length === 1) break;
+    }
+    return best;
+  };
+  /* 所在行列都還沒有明棋的暗棋，翻哪一顆都一樣，只留一顆來算 */
+  Master.prototype.FlipCells = function () {
+    var same = [], rest = [], view = this.view;
+    for (var i = 0; i < 32; i++) {
+      if (view[i] !== Hidden) continue;
+      var plain = true;
+      for (var j = 0; j < 32 && plain; j++) if ((((j / 8) | 0) === ((i / 8) | 0) || j % 8 === i % 8) && view[j] !== Hidden) plain = false;
+      (plain ? same : rest).push(i);
+    }
+    if (same.length > 0) rest.push(same[Math.floor(Math.random() * same.length)]);
+    return rest;
+  };
+
+  function Worker_(o) {
+    this.o = o; this.b = o.view.slice(); this.alive = new Int32Array(16); this.history = new Int32Array(2 * 1024);
+    this.scores = []; this.lists = []; for (var i = 0; i < 80; i++) { this.scores.push(new Float64Array(128)); this.lists.push(new Int32Array(128)); }
+    this.pathH = new Int32Array(80); this.pathL = new Int32Array(80);
+    this.hidden = 0; this.nodes = 0; this.hh = 0; this.hl = 0;
+    for (var p = 1; p < 16; p++) { this.alive[p] = o.pool[p]; this.hh ^= PH[p * 6 + o.pool[p]]; this.hl ^= PL[p * 6 + o.pool[p]]; }
+    for (i = 0; i < 32; i++) { this.hh ^= ZH[i * 17 + this.b[i]]; this.hl ^= ZL[i * 17 + this.b[i]]; if (this.b[i] === Hidden) this.hidden++; else if (this.b[i] !== 0) this.alive[this.b[i]]++; }
+    if (o.me === 1) { this.hh ^= SH; this.hl ^= SL; }
+  }
+  /* 根節點的走子與吃子 */
+  Worker_.prototype.Try = function (m, depth, floor) {
+    var o = this.o; this.pathH[0] = this.hh; this.pathL[0] = this.hl;
+    var q = this.Make(m), still = q !== 0 ? 0 : o.quiet + 1;
+    var v = -this.Search(depth - 1, -Win * 2, -floor, 1 - o.me, 1, still, q !== 0 ? 1 : 0);
+    /* 佔優勢時不要一直重複同樣的局面 */
+    if (q === 0 && v > 0) { var times = o.seen[Key(this.b)]; if (times) v = Math.max(0, v - times * 40); }
+    this.Back(m, q);
+    return v;
+  };
+  /* 假設某格翻出某種棋之後的分數 */
+  Worker_.prototype.Reveal = function (at, p, depth) {
+    var o = this.o, h = this.hh, l = this.hl; this.pathH[0] = h; this.pathL[0] = l;
+    this.hh ^= ZH[at * 17 + Hidden] ^ ZH[at * 17 + p] ^ PH[p * 6 + o.pool[p]] ^ PH[p * 6 + o.pool[p] - 1] ^ SH;
+    this.hl ^= ZL[at * 17 + Hidden] ^ ZL[at * 17 + p] ^ PL[p * 6 + o.pool[p]] ^ PL[p * 6 + o.pool[p] - 1] ^ SL;
+    this.b[at] = p; this.hidden--;
+    var v = -this.Search(depth, -Win * 2, Win * 2, 1 - o.me, 1, 0, 1);
+    this.b[at] = Hidden; this.hidden++; this.hh = h; this.hl = l;
+    return v;
+  };
+  Worker_.prototype.Make = function (m) {
+    var b = this.b, f = mf(m), t = mt(m), p = b[f], q = b[t];
+    this.hh ^= ZH[f * 17 + p] ^ ZH[t * 17 + p] ^ ZH[t * 17 + q] ^ SH;
+    this.hl ^= ZL[f * 17 + p] ^ ZL[t * 17 + p] ^ ZL[t * 17 + q] ^ SL;
+    b[t] = p; b[f] = 0; if (q !== 0) this.alive[q]--;
+    return q;
+  };
+  Worker_.prototype.Back = function (m, q) {
+    var b = this.b, f = mf(m), t = mt(m), p = b[t];
+    this.hh ^= ZH[f * 17 + p] ^ ZH[t * 17 + p] ^ ZH[t * 17 + q] ^ SH;
+    this.hl ^= ZL[f * 17 + p] ^ ZL[t * 17 + p] ^ ZL[t * 17 + q] ^ SL;
+    b[f] = p; b[t] = q; if (q !== 0) this.alive[q]++;
+  };
+  Worker_.prototype.Gone = function (side) { for (var p = side * 8 + 1; p < side * 8 + 8; p++) if (this.alive[p] > 0) return false; return true; };
+  /* since：從哪一層開始才可能重複（吃子或翻棋之後不會回到舊局面） */
+  Worker_.prototype.Search = function (depth, alpha, beta, side, ply, still, since) {
+    var o = this.o, b = this.b;
+    if ((++this.nodes & 1023) === 0 && now() > o.deadline) o.stop = true;
+    if (o.stop) return 0;
+    if (this.Gone(side)) return ply - Win;
+    if (still >= DrawAfter) return 0;
+    for (var k = ply - 2; k >= since; k -= 2) if (this.pathH[k] === this.hh && this.pathL[k] === this.hl) return 0;
+    this.pathH[ply] = this.hh; this.pathL[ply] = this.hl;
+    var calm = depth <= 0, best = -Win * 2, hint = -1, start = alpha, slot = this.hl & TMask;
+    var table = !calm && still + depth < DrawAfter - 1;
+    if (!calm) {
+      var meta = TM[slot];
+      if (meta !== 0 && TKH[slot] === this.hh && TKL[slot] === this.hl) {
+        hint = (meta >>> 10) - 1;
+        if (table && (meta >>> 2 & 255) >= depth) {
+          var tv = TV[slot], kind = meta & 3;
+          if (tv > Win / 2) tv -= ply; else if (tv < -Win / 2) tv += ply;
+          if (kind === 0 || kind === 1 && tv >= beta || kind === 2 && tv <= alpha) return tv;
+        }
+      }
+    } else {
+      best = this.Eval(side);
+      if (best >= beta || ply > 70) return best;
+      if (best > alpha) alpha = best;
+    }
+    if (ply > 76) return this.Eval(side);
+
+    var list = this.lists[ply], score = this.scores[ply], hist = this.history;
+    var n = All(b, side, list, calm);
+    if (!calm && n === 0 && this.hidden === 0) return ply - Win; // 無子可動算輸
+    for (var i = 0; i < n; i++) {
+      var m = list[i], q = b[mt(m)], id = m;
+      score[i] = id === hint ? 1e15 : q !== 0 ? (1 << 28) + Worth[q & 7] * 256 - Worth[b[mf(m)] & 7] : hist[side * 1024 + id];
+    }
+    var bestId = -1;
+    for (i = 0; i < n; i++) {
+      var top = i; for (var j = i + 1; j < n; j++) if (score[j] > score[top]) top = j;
+      var mm = list[top]; list[top] = list[i]; score[top] = score[i];
+      var qq = this.Make(mm), next = qq !== 0 ? 0 : still + 1, from = qq !== 0 ? ply + 1 : since, v;
+      if (i === 0 || calm) v = -this.Search(depth - 1, -beta, -alpha, 1 - side, ply + 1, next, from);
+      else {
+        /* 排在後面的安靜棋步先淺一點看，有希望再完整計算 */
+        var less = depth >= 4 && i >= 5 && qq === 0 ? 2 : 1;
+        v = -this.Search(depth - less, -alpha - 1, -alpha, 1 - side, ply + 1, next, from);
+        if (v > alpha && less > 1) v = -this.Search(depth - 1, -alpha - 1, -alpha, 1 - side, ply + 1, next, from);
+        if (v > alpha && v < beta) v = -this.Search(depth - 1, -beta, -alpha, 1 - side, ply + 1, next, from);
+      }
+      this.Back(mm, qq);
+      if (o.stop) return 0;
+      if (v > best) { best = v; bestId = mm; }
+      if (v > alpha) alpha = v;
+      if (alpha < beta) continue;
+      if (qq === 0 && !calm && (hist[side * 1024 + bestId] += depth * depth) > 1 << 26) for (var h = 0; h < hist.length; h++) hist[h] >>= 1;
+      break;
+    }
+    if (!calm && this.hidden > 0 && alpha < beta) {
+      /* 也可以翻別處的暗棋：結果未知，視為原地不動換對方走 */
+      this.hh ^= SH; this.hl ^= SL;
+      var v2 = -this.Search(depth - 1, -beta, -alpha, 1 - side, ply + 1, 0, ply + 1);
+      this.hh ^= SH; this.hl ^= SL;
+      if (o.stop) return 0;
+      if (v2 > best) { best = v2; bestId = -1; }
+    }
+    if (table) {
+      var sv = best > Win / 2 ? best + ply : best < -Win / 2 ? best - ply : best;
+      TKH[slot] = this.hh; TKL[slot] = this.hl; TV[slot] = sv;
+      TM[slot] = (best >= beta ? 1 : best <= start ? 2 : 0) | Math.min(depth, 255) << 2 | (bestId + 1) << 10;
+    }
+    return best;
+  };
+  Worker_.prototype.Eval = function (side) {
+    var v = 0, left = 0, alive = this.alive, b = this.b;
+    for (var p = 1; p < 16; p++) left += alive[p];
+    for (p = 1; p < 16; p++) {
+      if (alive[p] === 0) continue;
+      var r = p & 7, foe = (p & 8) ^ 8, w = Worth[r];
+      if (r === 1) w += alive[foe + 7] > 0 ? 8 : 0;               // 對方還有帥將，兵卒較有用
+      else if (r === 2) w -= left < 10 ? (10 - left) * 3 : 0;      // 子少時炮架難找
+      else if (r === 7) w += alive[foe + 1] === 0 ? 30 : 0;        // 對方兵卒死光，帥將無敵
+      else if (r === 6 && alive[foe + 7] === 0) w += 15;
+      v += (p >> 3 === side ? w : -w) * alive[p];
+    }
+    v *= 4;
+    if (this.hidden > 8 || left - this.hidden > 16) return v;
+    /* 殘局：兩顆棋合圍才抓得到，讓最近的兩顆獵手靠近每個目標 */
+    for (var j = 0; j < 32; j++) {
+      var q = b[j]; if (q === 0 || q === Hidden) continue;
+      var d1 = 99, d2 = 99;
+      for (var i = 0; i < 32; i++) {
+        var a = b[i]; if (a === 0 || a === Hidden || (a ^ q) < 8 || !Beats(a & 7, q & 7)) continue;
+        var d = Far[i * 32 + j]; if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d;
+      }
+      if (d1 === 99) continue;
+      var cost = ((2 * d1 + (d2 === 99 ? 10 : d2)) * (40 + Worth[q & 7]) / 40) | 0;
+      v += q >> 3 === side ? cost : -cost;
+    }
+    return v;
+  };
+
+  return { Cols: Cols, Rows: Rows, Cells: Cells, Hidden: Hidden, DrawAfter: DrawAfter, Counts: Counts, Side: Side, Rank: Rank, Glyph: Glyph,
+    Near: Near, Beats: Beats, From: From, All: All, Key: Key, Lost: Win / 2, Brain: Brain, Master: Master, mf: mf, mt: mt,
+    ChaseMax: ChaseMax, NewChase: NewChase, ChaseStep: ChaseStep, ChaseBan: ChaseBan };
+})();
+</script>
+<script>
+(function () {
+'use strict';
+/* 對局流程與畫面：固定 60 步／秒；畫布是 414×236 的邏輯座標（高解析向量繪圖），下棋時橫式全螢幕 */
+document.body.classList.add('solo');
+function $(i) { return document.getElementById(i); }
+var H16 = BQ.Hidden, CELLS = 32;
+var S = 50, F = 5, TB = 19, BX = F, BY = TB + F, W = S * 8 + F * 2, HH = TB + S * 4 + F * 2;
+var LevelNames = ['', '簡單', '普通', '高手', '大師', '宗師'], LV = [3, 4, 5];
+var PlayerSec = [0, 60, 45, 30, 20, 25], AiSec = [0, 3, 5, 6, 16, 26], DuoSec = 30;   /* v179 難度各升一級：電腦每步最長 約 5／15／25 秒；v181 宗師玩家限時 15→25 秒，跟電腦一樣 */
+function In(b, x, y) { return x >= b[0] && y >= b[1] && x < b[0] + b[2] && y < b[1] + b[3]; }
+
+/* ------------------------------------------------------------ 音效（2 方波＋三角波＋雜訊，樂曲重新編寫） */
+var Audio = (function () {
+  var Rate = 44100, ctx = null, sfx = null, songs = null, master = null, musicSrc = null, musicGain = null, song = '', paused = false;
+  var mode = 0; /* 0 音效＋配樂、1 僅音效、2 靜音；v343 預設開音樂（點「開始」時響起），改過會記住 */
+  try { var ms = localStorage.getItem('banqi-snd'); if (ms === '1' || ms === '2') mode = +ms; } catch (e) {}
+  var voices = {};
+  function Hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function Pulse(sec, hz, duty, env) {
+    var b = new Float32Array((sec * Rate) | 0), ph = 0;
+    for (var i = 0; i < b.length; i++) { var t = i / Rate, u = t / sec; ph += hz(u) / Rate; ph -= Math.floor(ph); var vol = Math.round(Math.max(0, Math.min(1, env(u))) * 15) / 15; b[i] = (ph < duty ? 1 : -1) * vol * 0.5; }
+    return b;
+  }
+  function Noise(sec, hz, env, metallic) {
+    var b = new Float32Array((sec * Rate) | 0), reg = 1, ph = 0, lp = 0;
+    for (var i = 0; i < b.length; i++) {
+      var u = i / b.length; ph += hz(u) / Rate;
+      while (ph >= 1) { ph -= 1; var bit = (reg ^ reg >> (metallic ? 6 : 1)) & 1; reg = reg >> 1 | bit << 14; }
+      var vol = Math.round(Math.max(0, Math.min(1, env(u))) * 15) / 15;
+      lp += (((reg & 1) === 0 ? 0.5 : -0.5) * vol - lp) * 0.6; b[i] = lp;
+    }
+    return b;
+  }
+  function Blend() { var n = 0, i, k; for (i = 0; i < arguments.length; i++) n = Math.max(n, arguments[i].length); var b = new Float32Array(n); for (i = 0; i < arguments.length; i++) for (k = 0; k < arguments[i].length; k++) b[k] += arguments[i][k]; return b; }
+  function Seq(noteSec, duty) {
+    var parts = [], len = 0, i;
+    for (i = 2; i < arguments.length; i++) { var n = arguments[i], p = n === 0 ? new Float32Array((noteSec * Rate) | 0) : Pulse(noteSec, (function (m) { return function () { return Hz(m); }; })(n), duty, function (u) { return 0.8 - u * 0.45; }); parts.push(p); len += p.length; }
+    var b = new Float32Array(len), o = 0; parts.forEach(function (p) { b.set(p, o); o += p.length; }); return b;
+  }
+  function Knock(hz, sec, vol) { return Blend(Pulse(sec, function (u) { return hz * Math.pow(0.5, u); }, 0.5, function (u) { return vol * (1 - u) * (1 - u); }), Noise(sec * 0.5, function (u) { return 5000 - 3000 * u; }, function (u) { return vol * 0.7 * (1 - u); })); }
+  function c(v) { return function () { return v; }; }
+  function BuildSfx() {
+    return {
+      tick: Pulse(0.025, c(1100), 0.25, function (u) { return 0.2 * (1 - u); }),
+      beep: Pulse(0.07, c(1760), 0.25, function (u) { return 0.3 * (1 - u); }),
+      select: Seq(0.04, 0.25, 79, 84),
+      deny: Seq(0.07, 0.5, 52, 48),
+      flip: Blend(Noise(0.12, function (u) { return 2000 + 9000 * u; }, function (u) { return 0.22 * u; }), Knock(420, 0.1, 0.1)),
+      move: Knock(330, 0.09, 0.8),
+      lift: Noise(0.1, function (u) { return 3000 + 4000 * u; }, function (u) { return 0.18 * (1 - u); }),
+      take: Blend(Knock(240, 0.16, 1), Noise(0.2, function (u) { return 4200 * Math.pow(0.2, u); }, function (u) { return 0.6 * (1 - u); })),
+      cannon: Blend(Noise(0.32, function (u) { return 3800 * Math.pow(0.2, u); }, function (u) { return 0.8 * (1 - u); }), Pulse(0.2, function (u) { return 260 - 180 * u; }, 0.5, function (u) { return 0.5 * (1 - u); })),
+      undo: Seq(0.05, 0.25, 84, 79, 76, 72),
+      start: Seq(0.09, 0.25, 62, 67, 69, 74, 79, 79),
+      win: Seq(0.12, 0.5, 67, 69, 72, 74, 79, 0, 76, 79, 84, 84, 84),
+      lose: Seq(0.17, 0.5, 69, 67, 64, 62, 60, 57, 57),
+      draw: Seq(0.15, 0.5, 67, 69, 67, 64, 67, 67)
+    };
+  }
+  /* 樂曲：每小節 16 格，音名、'-' 延長、'.' 休止 */
+  function Note(t) { var n = 'C.D.EF.G.A.B'.indexOf(t[0]), i = 1; if (t[i] === '#') { n++; i++; } return n + (t.charCodeAt(i) - 48 + 1) * 12; }
+  function Track(s, text, step, wave, gain) {
+    var tok = text.split(/[ |\r\n]+/).filter(Boolean);
+    for (var i = 0; i < tok.length; i++) {
+      if (tok[i] === '.' || tok[i] === '-') continue;
+      var len = 1; while (i + len < tok.length && tok[i + len] === '-') len++;
+      var note = Note(tok[i]), a = (i * step * Rate) | 0, b = (((i + len) * step * Rate) | 0) - 160;
+      for (var k = a; k < b && k < s.length; k++) { var t = (k - a) / Rate, edge = Math.min(1, (b - k) / 60); s[k] += wave(note, t, len * step) * gain * edge; }
+    }
+  }
+  function PW(hz, t, duty) { var p = hz * t; return p - Math.floor(p) < duty ? 0.5 : -0.5; }
+  function Env4(v) { return Math.round(Math.max(0, v) * 15) / 15; }
+  function Lead(n, t) { var vib = t > 0.2 ? 0.006 * Math.sin(t * 38) / (2 * Math.PI) : 0; return PW(Hz(n), t + vib * 0.05, t < 0.03 ? 0.25 : 0.5) * Env4(t < 0.02 ? 1 : Math.max(0.45, 0.85 - t * 1.4)); }
+  function Harmony(n, t) { return PW(Hz(n), t, 0.25) * Env4(0.7 - t * 2.4); }
+  function Tri(n, t) { var p = Hz(n) * t; p -= Math.floor(p); return Math.round((p < 0.5 ? p * 4 - 1 : 3 - p * 4) * 7.5) / 7.5 * 0.6; }
+  function Drums(s, pattern, step) {
+    var kick = Pulse(0.09, function (u) { return 190 * Math.pow(0.22, u); }, 0.5, function (u) { return 0.9 * (1 - u); });
+    var snare = Noise(0.13, function (u) { return 11000 - 5000 * u; }, function (u) { return 0.75 * (1 - u) * (1 - u); });
+    var hat = Noise(0.035, c(30000), function (u) { return 0.3 * (1 - u); });
+    var n = Math.round(s.length / (step * Rate)); pattern = pattern.replace(/ /g, '');
+    for (var i = 0; i < n; i++) {
+      var ch = pattern[i % pattern.length], d = ch === 'K' ? kick : ch === 'S' ? snare : ch === 'h' ? hat : null;
+      if (!d) continue; var a = (i * step * Rate) | 0;
+      for (var k = 0; k < d.length && a + k < s.length; k++) s[a + k] += d[k] * 0.55;
+    }
+  }
+  function Bass(roots, shape) { return roots.split(' ').map(function (r) { return shape.split('').map(function (ch) { return ch === '.' ? '.' : ch === '-' ? '-' : r.slice(0, -1) + (+r.slice(-1) + (ch === '1' ? 1 : 0)); }).join(' '); }).join(' '); }
+  function Arp() { return Array.prototype.map.call(arguments, function (cc) { var n = cc.split(','); var o = []; for (var i = 0; i < 16; i++) o.push(n[[0, 1, 2, 1][i % 4]]); return o.join(' '); }).join(' '); }
+  function Compose(bpm, bars, lead, harmony, bass, drums) {
+    var step = 60 / bpm / 4, s = new Float32Array((bars * 16 * step * Rate) | 0);
+    Track(s, lead, step, Lead, 0.60); Track(s, harmony, step, Harmony, 0.34); Track(s, bass, step, Tri, 0.85); Drums(s, drums, step);
+    return s;
+  }
+  /* v173 海島配樂：鋼鼓主旋律、烏克麗麗刷弦、圓滑貝斯、康加鼓與沙鈴，底下一直有海浪聲 */
+  var TAU = Math.PI * 2;
+  function Pan(n, t) { var f = Hz(n), a = Math.min(1, t * 400); return a * Math.exp(-t * 3.2) * (Math.sin(TAU * f * t) * 0.62 + Math.sin(TAU * 2 * f * t) * 0.26 * Math.exp(-t * 5) + Math.sin(TAU * 3.01 * f * t) * 0.12 * Math.exp(-t * 9)); }
+  function Uke(n, t) { var f = Hz(n), a = Math.min(1, t * 900), v = 0; for (var k = 1; k <= 5; k++) v += Math.sin(TAU * k * f * t) / k * Math.exp(-t * (4 + k * 2.5)); return a * v; }
+  function Bas(n, t) { var f = Hz(n), a = Math.min(1, t * 300); return a * Math.exp(-t * 2.2) * (Math.sin(TAU * f * t) + 0.45 * Math.sin(TAU * 2 * f * t) + 0.2 * Math.sin(TAU * 3 * f * t)); }
+  function Perc(s, pattern, step) {
+    function Drum(sec, f0, f1, vol) { var b = new Float32Array((sec * Rate) | 0), ph = 0; for (var i = 0; i < b.length; i++) { var u = i / b.length; ph += (f0 + (f1 - f0) * u) / Rate; b[i] = Math.sin(TAU * ph) * vol * Math.pow(1 - u, 2.5); } return b; }
+    var lo = Drum(0.22, 210, 150, 0.9), hi = Drum(0.15, 330, 290, 0.7), sh = Noise(0.05, c(26000), function (u) { return 0.22 * (1 - u); });
+    var n = Math.round(s.length / (step * Rate)); pattern = pattern.replace(/ /g, '');
+    for (var i = 0; i < n; i++) {
+      var ch = pattern[i % pattern.length], d = ch === 'K' ? lo : ch === 'S' ? hi : ch === 'h' ? sh : null;
+      if (!d) continue; var at = (i * step * Rate) | 0;
+      for (var k = 0; k < d.length && at + k < s.length; k++) s[at + k] += d[k] * 0.5;
+    }
+  }
+  function Waves(s) {
+    /* 海浪：低通的雜訊，音量約 7 秒一起一伏 */
+    var lp = 0, lp2 = 0, seed = 12345;
+    for (var i = 0; i < s.length; i++) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff; var w = seed / 0x7fffffff * 2 - 1;
+      lp += (w - lp) * 0.05; lp2 += (lp - lp2) * 0.08;
+      var sw = 0.5 + 0.5 * Math.sin(TAU * i / Rate / 7.3); s[i] += lp2 * 1.6 * (0.25 + sw * sw);
+    }
+  }
+  function Strum(chords, pattern, voice) { return chords.map(function (ch) { var n = ch.split(',')[voice]; return pattern.split('').map(function (x) { return x === 'x' ? n : '.'; }).join(' '); }).join(' '); }
+  function BassLine(roots, fifths) { return roots.map(function (r, i) { var f = fifths[i]; return [r, '-', '.', '.', f, '-', '.', r, '-', '.', '.', '.', f, '-', r, '.'].join(' '); }).join(' '); }
+  function BuildSongs() {
+    var bpm = 104, bars = 16, step = 60 / bpm / 4, s = new Float32Array((bars * 16 * step * Rate) | 0);
+    var lead =
+      'C5 - E5 - G5 - - - E5 - G5 - A5 - G5 - | E5 - - - C5 - D5 - E5 - - - . . . . |' +
+      'F5 - A5 - F5 - C5 - A4 - C5 - F5 - - - | G5 - - - F5 - E5 - D5 - - - . . . . |' +
+      'C5 - E5 - G5 - C6 - - - B5 - A5 - G5 - | A5 - - - E5 - - - C5 - E5 - A5 - - - |' +
+      'F5 - E5 - F5 - A5 - G5 - F5 - E5 - D5 - | D5 - - - G4 - B4 - D5 - - - . . . . |' +
+      'A5 - - - G5 - F5 - A5 - - - C6 - - - | B5 - - - A5 - G5 - D5 - - - G5 - - - |' +
+      'G5 - E5 - B4 - E5 - G5 - - - B5 - - - | A5 - - - - - E5 - A5 - C6 - - - . . |' +
+      'F5 - A5 - C6 - A5 - F5 - - - A5 - G5 - | G5 - B5 - D6 - B5 - G5 - - - F5 - E5 - |' +
+      'E5 - G5 - C6 - - - G5 - E5 - D5 - C5 - | C5 - - - - - - - . . . . G4 - B4 -';
+    var C = 'C4,E4,G4', Am = 'A3,C4,E4', F = 'A3,C4,F4', G = 'G3,B3,D4', Em = 'G3,B3,E4';
+    var prog = [C, C, F, G, C, Am, F, G, F, G, Em, Am, F, G, C, C], pat = '..x.x..x..x.x.x.';
+    Track(s, lead, step, Pan, 0.55);
+    for (var v = 0; v < 3; v++) Track(s, Strum(prog, pat, v), step, Uke, 0.2);
+    Track(s, BassLine(['C3', 'C3', 'F3', 'G3', 'C3', 'A2', 'F3', 'G3', 'F3', 'G3', 'E3', 'A2', 'F3', 'G3', 'C3', 'C3'],
+      ['G3', 'G3', 'C4', 'D4', 'G3', 'E3', 'C4', 'D4', 'C4', 'D4', 'B3', 'E3', 'C4', 'D4', 'G3', 'G3']), step, Bas, 0.5);
+    Perc(s, 'K.h.S.hK.Kh.S.h.', step);
+    Waves(s);
+    return { play: s };
+  }
+  function buf(d) { var b = ctx.createBuffer(1, d.length, Rate); b.getChannelData(0).set(d); return b; }
+  function ensure() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return true; }
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    try { ctx = new AC(); } catch (e) { return false; }
+    master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+    var raw = BuildSfx(); sfx = {}; Object.keys(raw).forEach(function (k) { sfx[k] = buf(raw[k]); });
+    var rs = BuildSongs(); songs = {}; Object.keys(rs).forEach(function (k) { songs[k] = buf(rs[k]); });
+    return true;
+  }
+  function stopMusic() { if (musicSrc) { try { musicSrc.stop(); } catch (e) {} musicSrc = null; } }
+  function syncMusic() {
+    stopMusic();
+    if (mode !== 0 || !song || paused || !ensure() || !songs[song]) return;
+    musicGain = ctx.createGain(); musicGain.gain.value = 0.42; musicGain.connect(master);
+    musicSrc = ctx.createBufferSource(); musicSrc.buffer = songs[song]; musicSrc.loop = true; musicSrc.connect(musicGain); musicSrc.start();
+  }
+  return {
+    get Mode() { return mode; },
+    Cycle: function () { mode = (mode + 1) % 3; try { localStorage.setItem('banqi-snd', mode); } catch (e) {} if (mode !== 2) ensure(); syncMusic(); this.Play('select'); return mode; },
+    Music: function (name) { song = name; paused = false; syncMusic(); },
+    Pause: function (on) { paused = on; syncMusic(); },
+    Play: function (name) {
+      if (mode === 2 || !ensure() || !sfx[name]) return;
+      /* 同名音效重新觸發而不疊加，和原機一樣佔用同一聲道 */
+      if (voices[name]) { try { voices[name].stop(); } catch (e) {} }
+      var g = ctx.createGain(); g.gain.value = 0.55; g.connect(master);
+      var s = ctx.createBufferSource(); s.buffer = sfx[name]; s.connect(g); s.start(); voices[name] = s;
+      s.onended = function () { if (voices[name] === s) delete voices[name]; };
+    },
+    Unlock: function () { if (mode !== 2) ensure(); },
+    Tone: function (f, d, at) { if (mode === 2 || !ensure()) return; var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + (at || 0); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.02); },
+    Off: function () { song = ''; stopMusic(); }
+  };
+})();
+
+/* ------------------------------------------------------------ 對局 */
+var G = {
+  State: 'Title', Frame: 0, Level: 2, VsAi: true, Timed: true, Tally: [0, 0, 0],
+  board: [], up: [], View: new Array(CELLS).fill(0), FirstSide: -1, Turn: 0, Winner: -1, Quiet: 0, Moves: 0, Taken: [],
+  Cursor: 11, Selected: -1, Targets: [], LastMove: -1, Log: '', Anim: null, Hint: '', hintTime: 0,
+  history: [], seen: {}, thinking: null, thinkTime: 0, clock: 0, extended: [false, false], Confirming: false, forfeit: false, timeout: false,
+  mlog: [], full: false, away: false
+};
+function SideOf(player) { return G.FirstSide < 0 ? -1 : player === 0 ? G.FirstSide : 1 - G.FirstSide; }
+function SideToMove() { return SideOf(G.Turn); }
+function Name(player) { return G.VsAi ? (player === 0 ? '你' : '電腦') : (player === 0 ? '玩家一' : '玩家二'); }
+function SideName(side) { return side < 0 ? '未定' : side === 0 ? '紅方' : '黑方'; }
+function AiTurn() { return G.VsAi && G.Turn === 1; }
+function CanUndo() { return G.VsAi && !G.forfeit && (G.State === 'Playing' || G.State === 'GameOver') && !G.Anim && G.history.some(function (h) { return h.Turn === 0; }); }
+function Clocked() { return G.VsAi || G.Timed; }
+function Limit(player) { return G.VsAi ? (player === 0 ? PlayerSec[G.Level] : AiSec[G.Level]) : DuoSec; }
+function ExtraSec() { return G.VsAi ? PlayerSec[G.Level] : DuoSec; }
+function Seconds() { return ((G.clock + 59) / 60) | 0; }
+function CanExtend() { return G.State === 'Playing' && Clocked() && !AiTurn() && !G.extended[G.Turn] && G.Winner < 0 && !G.Confirming; }
+function CanSurrender() { return G.State === 'Playing' && G.Winner < 0 && !G.Confirming; }
+function ResetClock() { G.clock = Limit(G.Turn) * 60; G.aiT0 = Date.now(); }
+function Extend() {
+  if (!CanExtend()) { if (G.State === 'Playing' && Clocked() && !AiTurn() && G.extended[G.Turn]) Tell('這一局已經延長過了'); return; }
+  G.extended[G.Turn] = true; G.clock += ExtraSec() * 60; Audio.Play('select'); Tell(Name(G.Turn) + '延長 ' + ExtraSec() + ' 秒');
+}
+function AskSurrender() { if (CanSurrender()) { G.Confirming = true; Deselect(); Audio.Play('select'); } }
+function Answer(yes) {
+  if (!G.Confirming) return;
+  G.Confirming = false;
+  if (yes) { var loser = G.VsAi ? 0 : G.Turn; Finish(loser, Name(loser) + '投降'); }
+  else Audio.Play('tick');
+}
+/* 電腦投降：輪到電腦時，它剩下的棋（含還蓋著的）不到 7 顆，而且你的棋力至少是它的 2 倍。*/
+var RESIGN_W = [0, 2, 4, 3, 4, 5, 6, 7];
+function AiHopeless() {
+  if (!G.VsAi || G.FirstSide < 0 || !AiTurn()) return false;
+  var s = Power();
+  return s.an > 0 && s.an <= 6 && s.pv >= s.av * 2;
+}
+function Power() {
+  var me = SideOf(0), pv = 0, av = 0, an = 0;
+  for (var i = 0; i < CELLS; i++) { var p = G.board[i]; if (!p) continue; if ((p >> 3 & 1) === me) pv += RESIGN_W[p & 7]; else { av += RESIGN_W[p & 7]; an++; } }
+  return { pv: pv, av: av, an: an };
+}
+/* v179 提和：電腦沒有贏面（它的棋力不超過你的 1.2 倍）就同意，算和局；每局最多提 3 次 */
+var DRAW_ASK = 3;
+function CanOfferDraw() { return G.VsAi && G.State === 'Playing' && G.FirstSide >= 0 && G.Winner < 0 && !AiTurn() && !G.Anim && (G.drawAsk || 0) < DRAW_ASK; }
+function OfferDraw() {
+  if (!CanOfferDraw()) return;
+  G.drawAsk = (G.drawAsk || 0) + 1;
+  var s = Power();
+  if (s.av * 5 <= s.pv * 6) { StopThinking(); Deselect(); G.Anim = null; G.hintTime = 0; G.forfeit = true; G.timeout = false; G.aiResign = false; G.drawAgreed = true; G.Winner = 2; G.Log = '雙方同意和棋'; G.State = 'GameOver'; G.Tally[2]++; Audio.Music(''); Audio.Play('draw'); Over(); }
+  else { Tell('電腦不同意和棋（還可以提 ' + (DRAW_ASK - G.drawAsk) + ' 次）'); Audio.Play('deny'); }
+}
+/* v179 來回走子限制：同一方同一顆棋在兩格之間來回走滿 4 步，第 5 步不能再走同一個來回 */
+/* v183 回傳不能走的走法（陣列）：來回走子＋禁止長捉；如果全部走法都被禁（又沒有暗棋可翻），就不禁 */
+function Shuttle() {
+  var L = G.mlog, n = L.length;
+  if (n < 8) return -1;
+  var a = L[n - 8], b = L[n - 6], f = a >> 5, t = a & 31;
+  if (f === t || b !== t * 32 + f || L[n - 4] !== a || L[n - 2] !== b) return -1;
+  return a;
+}
+function Banned() {
+  var r = BQ.ChaseBan(G.chase, G.View.slice(), G.Turn), a = Shuttle();
+  if (a >= 0 && r.indexOf(a) < 0) r.push(a);
+  if (!r.length || G.View.indexOf(H16) >= 0) return r;
+  var L = new Int32Array(160), n = BQ.All(G.View, SideToMove(), L, false);
+  for (var i = 0; i < n; i++) if (r.indexOf(L[i]) < 0) return r;
+  return [];
+}
+function AiResign() { G.aiResign = true; Finish(1, '電腦投降，你贏了'); }
+/* 投降或超時：直接結束這一局 */
+function Finish(loser, log, timeout) {
+  StopThinking(); Deselect(); G.Anim = null; G.hintTime = 0;
+  G.forfeit = true; G.timeout = !!timeout; G.drawAgreed = false; if (loser !== 1 || !G.VsAi) G.aiResign = false; G.Winner = 1 - loser; G.Log = log; G.State = 'GameOver'; G.Tally[G.Winner]++; Audio.Music('');
+  Audio.Play(G.VsAi && G.Winner === 1 ? 'lose' : 'win');
+  Over();
+}
+function ToggleTimed() { if (G.VsAi || G.State === 'Paused') return; G.Timed = !G.Timed; Audio.Play('select'); if (G.State === 'Playing') ResetClock(); }
+function Notice() {
+  if (G.hintTime > 0) return G.Hint;
+  if (G.FirstSide < 0) return AiTurn() ? '電腦猜拳贏了，由它先翻第一顆…' : '請翻開第一顆棋，翻到的顏色就是你的陣營';
+  if (AiTurn()) return '電腦思考中' + '...'.slice(0, (G.Frame / 20 | 0) % 4);
+  var who = G.VsAi ? '輪到你' : '輪到' + Name(G.Turn);
+  return who + '（' + SideName(SideToMove()) + '）' + (G.Quiet >= BQ.DrawAfter - 10 ? '　再 ' + (BQ.DrawAfter - G.Quiet) + ' 步無翻無吃算和局' : '');
+}
+function Tell(t) { G.Hint = t; G.hintTime = 120; }
+
+function Deal(deck) {
+  StopThinking();
+  if (!deck) {
+    deck = [];
+    for (var s = 0; s < 2; s++) for (var r = 1; r <= 7; r++) for (var k = 0; k < BQ.Counts[r]; k++) deck.push(s * 8 + r);
+    for (var i = deck.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+  }
+  G.board = deck.slice(); G.deckAt = deck.slice(); G.up = new Array(CELLS).fill(false);
+  G.FirstSide = G.Winner = -1; G.Turn = G.VsAi && G.First === 1 ? 1 : 0; G.Quiet = G.Moves = 0; G.Taken = []; G.LastMove = -1; G.Anim = null; G.Log = ''; G.hintTime = 0;
+  G.history = []; G.seen = {}; G.mlog = []; G.chase = BQ.NewChase(); Deselect(); Refresh();
+  G.extended = [false, false]; G.Confirming = false; G.forfeit = false; G.aiResign = false; G.timeout = false; ResetClock();
+}
+function Refresh() { for (var i = 0; i < CELLS; i++) G.View[i] = G.board[i] === 0 ? 0 : G.up[i] ? G.board[i] : H16; }
+function Begin() { G.State = 'Playing'; Audio.Music('play'); Audio.Play('start'); ui(); }
+/* 開新的一局：按下開始就進橫式全螢幕（要在點擊當下才能全螢幕） */
+function Restart() {
+  G.away = false; G.drawAsk = 0; G.drawAgreed = false; Audio.Unlock(); G.First = 0;
+  Deal(); setFull(true);
+  if (!G.VsAi) { Begin(); return; }
+  G.State = 'Dealing';
+  Janken(function (h, back) { var c = Math.random() * 3 | 0; back(c === h ? { tie: 1, cpu: c } : { cpu: c, f: (h - c + 3) % 3 === 1 ? 0 : 1 }); }, function (r) { G.First = r.f; Deal(); Begin(); });
+}
+/* v343 開局先跟電腦猜拳，贏的先翻；平手再猜。ask(我出什麼, 回報結果) */
+var HAND = [['rock', '✊', '石頭'], ['paper', '✋', '布'], ['scissors', '✌️', '剪刀']], JK = null;
+function Janken(ask, done) {
+  if (JK) JK.remove();
+  var e = JK = document.createElement('div'), wait = false; e.className = 'jk';
+  e.innerHTML = '<button type="button" class="jk-x" aria-label="取消">✕</button><p class="jk-h">先猜拳，贏的先翻棋</p><div class="jk-v"><div><b>✊</b><small>你</small></div><i>VS</i><div><b>🤖</b><small>電腦</small></div></div><div class="jk-b">' + [2, 0, 1].map(function (k) { return '<button type="button" data-k="' + k + '"><b>' + HAND[k][1] + '</b>' + HAND[k][2] + '</button>'; }).join('') + '</div>';
+  document.body.appendChild(e);
+  var H = e.querySelector('.jk-h'), V = e.querySelectorAll('.jk-v b'), X = e.querySelector('.jk-x');
+  var lock = function (on) { wait = on; e.querySelectorAll('.jk-b button').forEach(function (b) { b.disabled = on; }); X.hidden = on; };
+  X.onclick = function () { if (wait) return; e.remove(); JK = null; G.State = 'Title'; setFull(false); };
+  e.querySelectorAll('.jk-b button').forEach(function (b) { b.onclick = function () {
+    if (wait) return; var k = +b.dataset.k, t0 = Date.now(); lock(true); Audio.Play('select'); V[0].textContent = HAND[k][1]; V[1].textContent = '✊'; V[1].classList.add('sh'); V[0].classList.add('sh'); H.textContent = '剪刀、石頭、布！';
+    ask(k, function (r) {
+      if (!r) { e.remove(); JK = null; return; }
+      setTimeout(function () {
+        V[0].classList.remove('sh'); V[1].classList.remove('sh'); if (r.h != null && HAND[r.h]) V[0].textContent = HAND[r.h][1]; V[1].textContent = HAND[r.cpu] ? HAND[r.cpu][1] : '🤖';
+        if (r.tie) { H.textContent = '平手，再猜一次'; Audio.Play('tick'); lock(false); return; }
+        H.textContent = r.f === 1 ? '電腦贏了，電腦先翻' : '你贏了，你先翻！'; Audio.Play(r.f === 1 ? 'deny' : 'take');
+        setTimeout(function () { e.remove(); JK = null; done(r); }, 1300);
+      }, Math.max(0, 700 - (Date.now() - t0)));
+    });
+  }; });
+}
+function ToggleMode() {
+  if (G.State === 'Paused') return;
+  G.VsAi = !G.VsAi; Audio.Play('select'); G.Tally = [0, 0, 0];
+  if (G.State !== 'Title') { G.State = 'Title'; Audio.Music(''); }
+  ui();
+}
+function SetLevel(n) {
+  if (!G.VsAi || LV.indexOf(n) < 0 || G.State === 'Paused') return;
+  G.Level = n; Audio.Play('select'); Tell('電腦難度：' + LevelNames[n]); try { localStorage.setItem('banqi-lv', n); } catch (e) {}
+  G.Confirming = false; if (G.State === 'Playing' && G.Winner < 0) ResetClock();
+  ui();
+}
+function TogglePause() {
+  if (G.State === 'Playing') { G.State = 'Paused'; Audio.Pause(true); Audio.Play('select'); }
+  else if (G.State === 'Paused') { if (G.away) { Continue(); return; } G.State = 'Playing'; Audio.Pause(false); }
+  ui();
+}
+function MoveCursor(dx, dy) {
+  if (G.State === 'Title') { if (dx !== 0) ToggleMode(); else if (dy !== 0) { if (G.VsAi) SetLevel(LV[Math.max(0, Math.min(2, LV.indexOf(G.Level) + dy))] || 3); else ToggleTimed(); } return; }
+  if (G.State !== 'Playing') return;
+  var c = (G.Cursor % 8 + dx + 8) % 8, r = ((G.Cursor / 8 | 0) + dy + 4) % 4;
+  G.Cursor = r * 8 + c; Audio.Play('tick');
+}
+/* 點棋盤，座標是 480×240 畫面單位；按鈕都在旁邊的網頁大按鈕 */
+function Click(x, y) {
+  if (G.State === 'Title') { Restart(); return; }
+  if (G.State === 'Paused') { if (G.away) Continue(); else TogglePause(); return; }
+  if (G.Confirming) return;
+  if (G.State === 'GameOver') return;
+  var c = (x - BX) / S, r = (y - BY) / S;
+  if (G.State !== 'Playing' || c < 0 || r < 0 || c >= 8 || r >= 4) return;
+  G.Cursor = (r | 0) * 8 + (c | 0);
+  Act();
+}
+/* 下完一局回到選單，可以換難度再開 */
+function ToTitle() { G.State = 'Title'; G.away = false; Audio.Music(''); Audio.Play('select'); setFull(false); }
+/* 離開全螢幕：下到一半就先暫停，選單上可以按「繼續這一局」 */
+function Leave() {
+  if (G.State === 'Playing') { G.State = 'Paused'; Audio.Pause(true); G.Confirming = false; }
+  if (G.State === 'Paused') G.away = true;
+  if (G.State === 'GameOver') { ToTitle(); return; }
+  setFull(false);
+}
+function Continue() { if (G.State !== 'Paused') return; G.away = false; setFull(true); G.State = 'Playing'; Audio.Pause(false); Audio.Play('select'); ui(); }
+function Act() {
+  if (G.State === 'Title') { if (!G.Anim) Restart(); return; }
+  if (G.State === 'GameOver') return;
+  if (G.Confirming) { Answer(true); return; }
+  if (G.State !== 'Playing' || G.Anim || AiTurn()) return;
+  var p = G.View[G.Cursor];
+  if (G.Selected >= 0) {
+    if (G.Selected === G.Cursor) { Cancel(); return; }
+    if (G.Targets.indexOf(G.Cursor) >= 0) { if (Banned().indexOf(G.Selected * 32 + G.Cursor) >= 0) { Tell(Shuttle() === G.Selected * 32 + G.Cursor ? '同一顆棋不能一直來回走，請換一步' : '同一顆棋不能一直追同一顆棋（已追 ' + BQ.ChaseMax + ' 步），請換一步'); Audio.Play('deny'); return; } Do(G.Selected * 32 + G.Cursor); return; }
+  }
+  if (p === H16) { Do(G.Cursor * 32 + G.Cursor); return; }
+  if (p === 0) { if (G.Selected >= 0) Tell('那一格走不到'); return; }
+  if (BQ.Side(p) !== SideToMove()) { Tell(G.Selected >= 0 ? BQ.Glyph(G.View[G.Selected]) + ' 吃不到那顆 ' + BQ.Glyph(p) : BQ.Glyph(p) + ' 是對方的棋'); Audio.Play('deny'); return; }
+  G.Selected = G.Cursor; G.Targets = []; G.hintTime = 0; Audio.Play('select');
+  var list = new Int32Array(32), n = BQ.From(G.View, G.Selected, list, 0, false);
+  for (var i = 0; i < n; i++) { var t = list[i] & 31; if (G.Targets.indexOf(t) < 0) G.Targets.push(t); }
+  if (n === 0) Tell(BQ.Glyph(p) + ' 目前沒有地方可走');
+}
+function Deselect() { G.Selected = -1; G.Targets = []; }
+function Cancel() { if (G.Confirming) { Answer(false); return; } if (G.Selected >= 0) { Deselect(); Audio.Play('tick'); } }
+/* 悔棋：退回你上一次下棋之前。只限人機對戰 */
+function Undo() {
+  if (!G.VsAi && G.State === 'Playing') { Tell('雙人對戰不能悔棋'); return; }
+  if (G.forfeit && G.State === 'GameOver') { Tell('超時／投降後不能悔棋'); Audio.Play('deny'); return; }
+  if (!CanUndo()) return;
+  StopThinking(); G.Confirming = false;
+  if (G.State === 'GameOver' && G.Winner >= 0) G.Tally[G.Winner]--;
+  var s;
+  do { s = G.history.pop(); Forget(); Load(s); } while (s.Turn !== 0);
+  if (G.State === 'GameOver') Audio.Music('play');
+  G.Winner = -1; G.State = 'Playing'; Deselect(); ResetClock(); Tell('已悔棋'); Audio.Play('undo'); ui();
+}
+function Forget() { var k = BQ.Key(G.View); if (G.seen[k] > 1) G.seen[k]--; else delete G.seen[k]; }
+function Load(s) { G.board = s.Board; G.up = s.Up; G.Taken = s.Taken; G.FirstSide = s.FirstSide; G.Turn = s.Turn; G.Quiet = s.Quiet; G.Moves = s.Moves; G.LastMove = s.Last; G.Log = s.Log; G.mlog = s.mlog; G.chase = s.chase || BQ.NewChase(); Refresh(); }
+
+/* 走一步；quietly 用在接續上次沒下完的對局（不播動畫與音效） */
+function Do(m, quietly) {
+  G.history.push({ Board: G.board.slice(), Up: G.up.slice(), Taken: G.Taken.slice(), FirstSide: G.FirstSide, Turn: G.Turn, Quiet: G.Quiet, Moves: G.Moves, Last: G.LastMove, Log: G.Log, mlog: G.mlog.slice(), chase: JSON.parse(JSON.stringify(G.chase)) });
+  var f = m >> 5, to = m & 31, flip = f === to, who = Name(G.Turn), p = G.board[f], q = flip ? 0 : G.board[to];
+  G.hintTime = 0; Deselect(); G.LastMove = m; G.Moves++; G.mlog.push(m); if (!(G.VsAi && G.Turn === 1)) G.Cursor = to;
+  if (flip) {
+    G.up[f] = true; G.Quiet = 0;
+    if (G.FirstSide < 0) { G.FirstSide = G.Turn === 0 ? BQ.Side(p) : 1 - BQ.Side(p); G.Log = who + '翻出 ' + BQ.Glyph(p) + '，執' + SideName(BQ.Side(p)); }
+    else G.Log = who + '翻出' + SideName(BQ.Side(p)) + ' ' + BQ.Glyph(p);
+    if (!quietly) { G.Anim = { Kind: 'Flip', From: f, To: to, Piece: p, Victim: 0, Age: 0 }; Audio.Play('flip'); }
+  } else {
+    var shoot = BQ.Rank(p) === 2 && q !== 0;
+    G.board[to] = p; G.up[to] = true; G.board[f] = 0; G.up[f] = false;
+    if (q !== 0) { G.Taken.push(q); G.Quiet = 0; G.Log = who + '的 ' + BQ.Glyph(p) + ' ' + (shoot ? '隔子打掉' : '吃掉') + ' ' + BQ.Glyph(q); }
+    else { G.Quiet++; G.Log = who + '移動 ' + BQ.Glyph(p); }
+    if (!quietly) { G.Anim = { Kind: shoot ? 'Shoot' : q !== 0 ? 'Take' : 'Walk', From: f, To: to, Piece: p, Victim: q, Age: 0 }; Audio.Play(q === 0 ? 'move' : shoot ? 'cannon' : 'lift'); }
+  }
+  Refresh();
+  BQ.ChaseStep(G.chase, G.View, m, G.Turn, q !== 0);
+  var k = BQ.Key(G.View); G.seen[k] = (G.seen[k] || 0) + 1;
+  G.Turn = 1 - G.Turn; ResetClock();
+  G.Winner = Judge();
+  if (G.Winner < 0 && AiTurn() && !quietly) StartThinking();
+}
+function Judge() {
+  var side = SideToMove(), any = false;
+  for (var i = 0; i < CELLS; i++) if (G.board[i] !== 0 && BQ.Side(G.board[i]) === side) any = true;
+  if (!any) return 1 - G.Turn;
+  if (G.View.indexOf(H16) < 0 && BQ.All(G.View, side, new Int32Array(160), false) === 0) return 1 - G.Turn; /* 無子可動 */
+  return G.Quiet >= BQ.DrawAfter ? 2 : -1;
+}
+function Anim_U(a) { var t = Math.min(1, a.Age / Travel(a)); return t * t * (3 - 2 * t); }
+function Travel(a) { return a.Kind === 'Flip' ? 20 : a.Kind === 'Shoot' ? 22 : 13; }
+function Life(a) { return Travel(a) + (a.Victim !== 0 ? 14 : 0); }
+
+/* ------------------------------------------------------------ 電腦（背景執行緒裡算，畫面不會卡） */
+var worker = null, wseq = 0;
+function makeWorker() {
+  try {
+    var src = $('bqcore').textContent + '\nonmessage=function(e){var d=e.data,m=-1,br=null;try{br=new BQ.Brain(d.view,d.pool,d.side,d.level,d.quiet,d.seen,Date.now()+d.ms);br.ban=d.ban;m=br.Choose()}catch(x){}postMessage({id:d.id,m:m,top:br&&br.top})};';
+    var w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    w.onmessage = function (e) { if (G.thinking && G.thinking.id === e.data.id) { G.thinking.top = e.data.top; G.thinking.m = e.data.m; } };
+    return w;
+  } catch (e) { return null; }
+}
+function StartThinking() {
+  var pool = new Array(16).fill(0);
+  for (var i = 0; i < CELLS; i++) if (G.board[i] !== 0 && !G.up[i]) pool[G.board[i]]++; /* 只給各棋種剩餘數量，不給位置 */
+  var d = { id: ++wseq, view: G.View.slice(), pool: pool, side: SideToMove(), level: G.Level, quiet: G.Quiet, seen: G.seen, ban: Banned(), ms: Math.max(1500, AiSec[G.Level] * 1000 - 700) };
+  G.thinking = { id: d.id, m: null }; G.thinkTime = 0;
+  if (!worker) worker = makeWorker();
+  if (worker) worker.postMessage(d);
+  else setTimeout(function () { var br = new BQ.Brain(d.view, d.pool, d.side, d.level, d.quiet, d.seen, Date.now() + d.ms); br.ban = d.ban; var m = br.Choose(); if (G.thinking && G.thinking.id === d.id) { G.thinking.top = br.top; G.thinking.m = m; } }, 30);
+}
+/* 停止思考：背景執行緒直接換一個新的，舊的不管算到哪裡都丟掉 */
+function StopThinking() { if (G.thinking && G.thinking.m === null && worker) { worker.terminate(); worker = null; } G.thinking = null; }
+
+function Step() {
+  G.Frame++;
+  if (G.State === 'Paused' || G.Confirming) return;
+  if (G.hintTime > 0) G.hintTime--;
+  var a = G.Anim;
+  if (a) {
+    a.Age++;
+    if (a.Age === Travel(a) && a.Victim !== 0) Audio.Play('take');
+    if (a.Age < Life(a)) return;
+    G.Anim = null;
+    if (G.Winner >= 0 && G.State === 'Playing') {
+      G.State = 'GameOver'; G.Tally[G.Winner]++; Audio.Music('');
+      Audio.Play(G.Winner === 2 ? 'draw' : G.VsAi && G.Winner === 1 ? 'lose' : 'win');
+      Over();
+    }
+    return;
+  }
+  if (G.State !== 'Playing') return;
+  if (Clocked() && G.Winner < 0 && G.clock > 0) {
+    G.clock--;
+    if (!AiTurn() && G.clock % 60 === 0 && G.clock > 0 && G.clock <= 600) Audio.Play('beep'); /* 剩 10 秒起每秒嗶一聲 */
+    if (G.clock === 0 && !AiTurn()) { Finish(G.Turn, Name(G.Turn) + '超時，判負', true); return; }
+  }
+  if (!AiTurn()) return;
+  if (G.FirstSide < 0) { if (++G.thinkTime < 60) return; G.thinkTime = 0; var c0 = Math.random() * CELLS | 0; Do(c0 * 32 + c0); return; }   // 電腦先手：隨便翻一顆
+  if (!G.thinking) { if (AiHopeless()) { AiResign(); return; } StartThinking(); return; }
+  if (++G.thinkTime < 30 || G.thinking.m === null) return;
+  /* 電腦算出自己必輸也投降 */
+  if (G.thinking.top < -BQ.Lost) { AiResign(); return; }
+  var m = G.thinking.m; G.thinking = null;
+  if (m >= 0) Do(m);
+}
+
+function Over() { ui(); }
+
+/* ------------------------------------------------------------ 畫面（v175：高解析向量繪圖，海島風；棋子字用思源宋體，不再是紅白機點陣） */
+var cv = $('scr'), cx = cv.getContext('2d');
+var SERIF = '"Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","Source Han Serif","PMingLiU",serif';
+var SANS = '"Noto Sans TC","Microsoft JhengHei","PingFang TC","Heiti TC",sans-serif';
+try { document.fonts.load('900 40px "Noto Serif TC"', '帥將暗棋'); document.fonts.load('700 20px "Noto Sans TC"', '你電腦'); } catch (e) {}
+function hex(c, a) { return a == null ? '#' + (c | 0x1000000).toString(16).slice(1) : 'rgba(' + (c >> 16 & 255) + ',' + (c >> 8 & 255) + ',' + (c & 255) + ',' + a + ')'; }
+function Hash(x, y) { var h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; h = Math.imul(h ^ h >> 13, 1274126177); return ((h ^ h >> 16) & 0xFFFF) / 65535; }
+/* 畫布的實際像素跟著顯示大小（含手機的高解析度），畫圖時一律用 W×HH 的邏輯座標 */
+function fitCanvas() {
+  var w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+  var d = Math.min(3, window.devicePixelRatio || 1), bw = Math.round(w * d), bh = Math.round(h * d);
+  if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+  cx.setTransform(bw / W, 0, 0, bh / HH, 0, 0);
+}
+function RR(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+function Circle(x, y, r) { cx.beginPath(); cx.arc(x, y, Math.max(0.01, r), 0, Math.PI * 2); }
+function Txt(t, x, y, px, col, o) {
+  if (!t) return; o = o || {};
+  cx.font = (o.w || 700) + ' ' + px + 'px ' + (o.f || SANS); cx.textAlign = o.a || 'center'; cx.textBaseline = 'middle';
+  if (o.sh !== false) { cx.fillStyle = 'rgba(0,22,34,.6)'; cx.fillText(t, x + px * 0.05, y + px * 0.07); }
+  cx.fillStyle = col; cx.fillText(t, x, y);
+}
+function StarPath(x, y, R, r) { cx.beginPath(); for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; cx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } cx.closePath(); }
+function Starfish(x, y, R, col) { cx.save(); cx.lineJoin = 'round'; StarPath(x, y, R, R * 0.42); cx.fillStyle = col; cx.strokeStyle = col; cx.lineWidth = R * 0.28; cx.stroke(); cx.fill(); cx.restore(); }
+function Shadow(x, y, r, sx) { cx.save(); cx.translate(x, y); cx.scale(Math.max(0.1, sx || 1), 0.92); Circle(0, 0, r); cx.fillStyle = 'rgba(40,24,6,.32)'; cx.fill(); cx.restore(); }
+/* 棋子：象牙色木頭圓片、外框深木色、內圈和字是陣營顏色；蓋著的是海水藍底加一隻海星 */
+function DrawPiece(p, x, y, R, sx) {
+  sx = sx == null ? 1 : sx;
+  cx.save(); cx.translate(x, y); cx.scale(Math.max(0.04, sx), 1);
+  var g;
+  if (p === H16) {
+    g = cx.createRadialGradient(-R * 0.35, -R * 0.4, R * 0.08, 0, 0, R);
+    g.addColorStop(0, '#6ad8ea'); g.addColorStop(0.55, '#2196b6'); g.addColorStop(1, '#0e5f7e');
+    Circle(0, 0, R); cx.fillStyle = g; cx.fill(); cx.lineWidth = R * 0.08; cx.strokeStyle = '#0a4258'; cx.stroke();
+    Circle(0, 0, R * 0.8); cx.lineWidth = R * 0.05; cx.strokeStyle = 'rgba(255,240,205,.8)'; cx.stroke();
+    Starfish(0, R * 0.04, R * 0.5, '#f59a50');
+    cx.fillStyle = '#ffe2b0'; for (var k = 0; k < 5; k++) { var a = -Math.PI / 2 + k * Math.PI * 2 / 5; Circle(Math.cos(a) * R * 0.26, R * 0.04 + Math.sin(a) * R * 0.26, R * 0.045); cx.fill(); }
+    Circle(0, R * 0.04, R * 0.07); cx.fill();
+  } else {
+    var ink = BQ.Side(p) === 0 ? '#c3161c' : '#172030';
+    g = cx.createRadialGradient(-R * 0.3, -R * 0.35, R * 0.1, 0, 0, R);
+    g.addColorStop(0, '#fffbf1'); g.addColorStop(0.7, '#f2e0b8'); g.addColorStop(1, '#d6b47a');
+    Circle(0, 0, R); cx.fillStyle = g; cx.fill(); cx.lineWidth = R * 0.07; cx.strokeStyle = '#8a6236'; cx.stroke();
+    Circle(0, 0, R * 0.8); cx.lineWidth = R * 0.055; cx.strokeStyle = ink; cx.stroke();
+    cx.font = '900 ' + (R * 1.12).toFixed(2) + 'px ' + SERIF; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = ink;
+    cx.fillText(BQ.Glyph(p), 0, R * 0.06);
+  }
+  cx.restore();
+}
+/* 桌面：四周是海，棋盤是漂流木框加淺色木板；畫一次存起來 */
+var bgC = null, bgKey = '';
+function PaintTable() {
+  var g = cx.createLinearGradient(0, 0, 0, HH); g.addColorStop(0, '#118aad'); g.addColorStop(1, '#0a4c6a');
+  cx.fillStyle = g; cx.fillRect(0, 0, W, HH);
+  cx.strokeStyle = 'rgba(220,250,255,.18)'; cx.lineWidth = 0.8;
+  for (var k = 0; k < 40; k++) { var x = Hash(k, 3) * W, y = Hash(k, 9) * HH; cx.beginPath(); cx.moveTo(x - 5, y); cx.quadraticCurveTo(x, y - 2.2, x + 5, y); cx.stroke(); }
+  var fx = BX - F, fy = BY - F, fw = S * 8 + F * 2, fh = S * 4 + F * 2;
+  cx.save(); cx.shadowColor = 'rgba(0,20,30,.5)'; cx.shadowBlur = 6; cx.shadowOffsetY = 2;
+  RR(fx, fy, fw, fh, 5); g = cx.createLinearGradient(0, fy, 0, fy + fh); g.addColorStop(0, '#b4a284'); g.addColorStop(1, '#7c6950'); cx.fillStyle = g; cx.fill(); cx.restore();
+  cx.strokeStyle = 'rgba(70,52,34,.35)'; cx.lineWidth = 0.5;
+  for (k = 0; k < 22; k++) { var gy = fy + 1 + Hash(k, 21) * (F - 2), gx = fx + Hash(k, 5) * fw * 0.8; cx.beginPath(); cx.moveTo(gx, gy); cx.lineTo(gx + 20 + Hash(k, 7) * 40, gy); cx.stroke(); cx.beginPath(); cx.moveTo(gx, fy + fh - 1 - (gy - fy)); cx.lineTo(gx + 20 + Hash(k, 8) * 40, fy + fh - 1 - (gy - fy)); cx.stroke(); }
+  var tones = ['#f0deb0', '#e8d3a0', '#f3e4bb', '#e4cc96'];
+  for (var r = 0; r < 8; r++) { cx.fillStyle = tones[r % 4]; cx.fillRect(BX, BY + r * S / 2, S * 8, S / 2 + 0.5); }
+  cx.strokeStyle = 'rgba(150,110,60,.16)'; cx.lineWidth = 0.6;
+  for (k = 0; k < 70; k++) { var ly = BY + Hash(k, 31) * S * 4, lx = BX + Hash(k, 37) * S * 7; cx.beginPath(); cx.moveTo(lx, ly); cx.bezierCurveTo(lx + 15, ly - 1.5, lx + 30, ly + 1.5, lx + 45, ly); cx.stroke(); }
+  cx.strokeStyle = '#8a6a40'; cx.lineWidth = 1.1;
+  for (var c = 0; c <= 8; c++) { cx.beginPath(); cx.moveTo(BX + c * S, BY); cx.lineTo(BX + c * S, BY + S * 4); cx.stroke(); }
+  for (r = 0; r <= 4; r++) { cx.beginPath(); cx.moveTo(BX, BY + r * S); cx.lineTo(BX + S * 8, BY + r * S); cx.stroke(); }
+  Starfish(fx + 4, fy + fh - 4, 4.2, '#f08848'); Starfish(fx + fw - 4, fy + 4, 3.6, '#ffb060');
+}
+function Background() {
+  var key = cv.width + 'x' + cv.height;
+  if (bgKey !== key) {
+    bgC = document.createElement('canvas'); bgC.width = cv.width; bgC.height = cv.height;
+    var keep = cx; cx = bgC.getContext('2d'); cx.setTransform(cv.width / W, 0, 0, cv.height / HH, 0, 0); PaintTable(); cx = keep; bgKey = key;
+  }
+  cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(bgC, 0, 0); cx.restore();
+}
+function Mx(i) { return BX + i % 8 * S + S / 2; }
+function My(i) { return BY + (i / 8 | 0) * S + S / 2; }
+var PR = S * 0.45;
+function Draw() {
+  fitCanvas();
+  if (G.State === 'Title') { var g = cx.createLinearGradient(0, 0, 0, HH); g.addColorStop(0, '#118aad'); g.addColorStop(1, '#0a4c6a'); cx.fillStyle = g; cx.fillRect(0, 0, W, HH); DrawTitle(); return; }
+  Background();
+  DrawBoard();
+  TopBar();
+  if (G.hintTime > 0 && G.State === 'Playing') Toast(G.Hint);
+  if (G.State === 'Paused') Banner('暫停', G.away ? '按「繼續這一局」接著下' : '點一下棋盤繼續', 0xF8F8F8);
+  if (G.State === 'GameOver') Banner(Result(), Score(), G.Winner === 2 ? 0xF8F8F8 : G.VsAi && G.Winner === 1 ? 0x80C8F8 : 0xF8D040, G.prizes);
+  if (G.Confirming) Banner('確定投降？', '按旁邊的「確定投降」或「取消」', 0xF8D040);
+}
+function Result() { return G.Winner === 2 ? (G.drawAgreed ? '雙方同意和棋' : '和局') : G.VsAi ? (G.Winner === 0 ? (G.aiResign ? '電腦投降，你贏了！' : '你贏了！') : '電腦獲勝') : Name(G.Winner) + '獲勝'; }
+function Score() { return Name(0) + ' ' + G.Tally[0] + ' 勝　' + Name(1) + ' ' + G.Tally[1] + ' 勝　和 ' + G.Tally[2]; }
+function Tile(i, col, a) { cx.fillStyle = hex(col, a); cx.fillRect(BX + i % 8 * S + 0.6, BY + (i / 8 | 0) * S + 0.6, S - 1.2, S - 1.2); }
+function DrawBoard() {
+  var a = G.Anim, i;
+  if (G.LastMove >= 0) { var lf = G.LastMove >> 5, lt = G.LastMove & 31; Tile(lf, 0x5AA8E0, 0.3); if (lf !== lt) Tile(lt, 0x5AA8E0, 0.3); }
+  if (G.Selected >= 0) Tile(G.Selected, 0xFFE860, 0.55);
+  for (i = 0; i < CELLS; i++) {
+    var p = G.View[i];
+    if (a && i === a.To) p = a.Kind === 'Flip' ? 0 : a.Victim !== 0 && a.Age < Travel(a) ? a.Victim : 0;
+    if (p === 0) continue;
+    Shadow(Mx(i) + 1.2, My(i) + 2, PR); DrawPiece(p, Mx(i), My(i), PR);
+  }
+  var blink = (G.Frame / 12 | 0) % 2 === 0;
+  G.Targets.forEach(function (t) {
+    if (G.View[t] !== 0) { Circle(Mx(t), My(t), PR + 1.5); cx.lineWidth = 2.4; cx.strokeStyle = blink ? '#ff3420' : '#ffa030'; cx.stroke(); }
+    else { Circle(Mx(t), My(t), S * 0.13); cx.fillStyle = '#3cc24a'; cx.fill(); cx.lineWidth = 1.4; cx.strokeStyle = '#155e20'; cx.stroke(); }
+  });
+  if (G.State === 'Playing' && !AiTurn()) DrawCursor();
+  if (!a) return;
+  var u = Anim_U(a), x = Mx(a.From) + (Mx(a.To) - Mx(a.From)) * u, y = My(a.From) + (My(a.To) - My(a.From)) * u;
+  if (a.Kind === 'Flip') {
+    var turn = Math.cos(Math.PI * u), lift = Math.sin(Math.PI * u) * S * 0.16;
+    Shadow(x + 1.2 + lift * 0.5, y + 2 + lift * 0.5, PR, Math.max(0.12, Math.abs(turn)));
+    DrawPiece(turn > 0 ? H16 : a.Piece, x, y - lift, PR, Math.abs(turn));
+    return;
+  }
+  var upv = Math.sin(Math.PI * u) * S * (a.Kind === 'Shoot' ? 0.6 : 0.1);
+  Shadow(x + 1.2 + upv * 0.4, y + 2 + upv * 0.4, PR);
+  DrawPiece(a.Piece, x, y - upv, PR);
+  if (a.Age < Travel(a) || a.Victim === 0) return;
+  var uu = (a.Age - Travel(a)) / (Life(a) - Travel(a)), n = a.Kind === 'Shoot' ? 20 : 12;
+  for (var k = 0; k < n; k++) {
+    var t = k * Math.PI * 2 / n + (k % 3) * 0.12, d = PR + uu * S * (a.Kind === 'Shoot' ? 0.45 : 0.28) * (k % 2 === 0 ? 1 : 0.7);
+    Circle(Mx(a.To) + Math.cos(t) * d, My(a.To) + Math.sin(t) * d, (1 - uu) * 2.6); cx.fillStyle = k % 2 === 0 ? '#ffd040' : '#ff6a28'; cx.fill();
+  }
+}
+function DrawCursor() {
+  var x0 = BX + G.Cursor % 8 * S, y0 = BY + (G.Cursor / 8 | 0) * S, q = 1.5 + ((G.Frame / 16 | 0) % 2) * 1.2, e = S, L = S * 0.22;
+  cx.save(); cx.lineCap = 'round'; cx.lineJoin = 'round';
+  [[0, 0, 1, 1], [1, 0, -1, 1], [0, 1, 1, -1], [1, 1, -1, -1]].forEach(function (c) {
+    var x = c[0] ? x0 + e - q : x0 + q, y = c[1] ? y0 + e - q : y0 + q;
+    cx.beginPath(); cx.moveTo(x + c[2] * L, y); cx.lineTo(x, y); cx.lineTo(x, y + c[3] * L);
+    cx.strokeStyle = '#d83a20'; cx.lineWidth = 3.4; cx.stroke(); cx.strokeStyle = '#fff'; cx.lineWidth = 1.6; cx.stroke();
+  });
+  cx.restore();
+}
+/* 上方一條：左右是雙方名牌與被吃掉的棋，中間是倒數 */
+/* 上方名牌：對電腦時左邊寫船長暱稱、右邊寫電腦等級（高手／大師／宗師）；太長的暱稱用「…」截斷 */
+function BarName(pl) {
+  var n = Name(pl);
+  if (G.VsAi) { if (pl === 1) n = LevelNames[G.Level] || '電腦'; }
+  cx.font = '900 9.5px ' + SANS;
+  if (cx.measureText(n).width > 58) { while (n.length > 1 && cx.measureText(n + '…').width > 58) n = n.slice(0, -1); n += '…'; }
+  return { t: n, w: cx.measureText(n).width };
+}
+function TopBar() {
+  for (var pl = 0; pl < 2; pl++) {
+    var side = SideOf(pl), on = (G.State === 'Playing' || G.State === 'Dealing') && G.Turn === pl, left = pl === 0, nm = BarName(pl);
+    var pw = Math.max(48, TB - 5 + 6 + nm.w + 7), px = left ? 3 : W - 3 - pw, py = 2.5, ph = TB - 5;
+    RR(px, py, pw, ph, ph / 2); cx.fillStyle = on ? '#ffd23e' : 'rgba(4,40,58,.85)'; cx.fill(); cx.lineWidth = 1; cx.strokeStyle = on ? '#fff3c0' : '#3fb3cf'; cx.stroke();
+    var ix = px + ph / 2 + 1, iy = py + ph / 2;
+    if (side >= 0) DrawPiece(side * 8 + 7, ix, iy, ph / 2 - 1.5); else { Circle(ix, iy, ph / 2 - 1.5); cx.fillStyle = '#2196b6'; cx.fill(); }
+    Txt(nm.t, ix + ph / 2 + 2, iy + 0.3, 9.5, on ? '#3a2200' : '#ffffff', { a: 'left', w: 900, sh: !on });
+    if (side < 0) continue;
+    /* 被吃掉的棋：同一種疊成一顆，右下角標數量（最多 7 種，一排放得下） */
+    var cnt = {}, kinds = [];
+    G.Taken.forEach(function (q) { if (BQ.Side(q) !== side) return; if (!cnt[q]) { cnt[q] = 0; kinds.push(q); } cnt[q]++; });
+    kinds.sort(function (a, b) { return BQ.Rank(b) - BQ.Rank(a); });
+    var r = 6.3, step = Math.min(14.6, (W / 2 - 34 - pw - 7) / Math.max(1, kinds.length)), x0 = left ? px + pw + 4 + r : px - 4 - r;
+    kinds.forEach(function (q, k) {
+      var x = left ? x0 + k * step : x0 - k * step, y = TB / 2;
+      DrawPiece(q, x, y, r);
+      if (cnt[q] > 1) { Circle(x + r * 0.85, y + r * 0.7, 3.1); cx.fillStyle = '#ffd23e'; cx.fill(); Txt(String(cnt[q]), x + r * 0.85, y + r * 0.72, 4.8, '#3a2200', { w: 900, sh: false }); }
+    });
+  }
+  var t = '', col = '#ffffff';
+  if (G.State === 'Dealing') t = '發牌中…';
+  else if (G.State === 'GameOver') t = '';
+  else if (!Clocked()) t = '不限時';
+  else { var s = Seconds(); t = '剩 ' + s + ' 秒'; if (s <= 10) col = (G.Frame / 15 | 0) % 2 === 0 ? '#ff5a3c' : '#ffc0b0'; }
+  /* v185 無翻無吃剩 10 步：時間下面加一行和局倒數（剩 3 步以下變紅色） */
+  var left = BQ.DrawAfter - G.Quiet;
+  if (G.State === 'Playing' && G.FirstSide >= 0 && left <= 10 && left > 0) {
+    if (t) Txt(t, W / 2, TB / 2 - 3.6, 9, col, { w: 900 });
+    Txt('⏳ 再 ' + left + ' 步和局', W / 2, TB / 2 + 5.2, 7.6, left <= 3 ? '#ff6a4c' : '#ffd23e', { w: 900 });
+  } else Txt(t, W / 2, TB / 2 + 0.3, 11.5, col, { w: 900 });
+}
+function Toast(t) {
+  cx.font = '700 10px ' + SANS; var w = cx.measureText(t).width + 18, y = BY + S * 4 - 20;
+  RR(W / 2 - w / 2, y, w, 15, 7.5); cx.fillStyle = 'rgba(4,34,50,.86)'; cx.fill();
+  Txt(t, W / 2, y + 7.8, 10, '#ffe08a', { sh: false });
+}
+function Banner(big, small, rgb, prizes) {
+  var n = prizes ? prizes.length : 0, w = 250, h = 62 + n * 15, x = (W - w) / 2, y = BY + (S * 4 - h) / 2;
+  cx.save(); cx.shadowColor = 'rgba(0,0,0,.45)'; cx.shadowBlur = 10; cx.shadowOffsetY = 3;
+  RR(x, y, w, h, 12); var g = cx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#0f6f92'); g.addColorStop(1, '#063650'); cx.fillStyle = g; cx.fill(); cx.restore();
+  RR(x, y, w, h, 12); cx.lineWidth = 2.2; cx.strokeStyle = '#f6d98e'; cx.stroke();
+  RR(x + 3.5, y + 3.5, w - 7, h - 7, 9); cx.lineWidth = 0.8; cx.strokeStyle = 'rgba(126,216,232,.6)'; cx.stroke();
+  Txt(big, W / 2, y + 21, 21, hex(rgb), { w: 900 });
+  Txt(small, W / 2, y + 44, 10.5, '#f4f8f8');
+  for (var i = 0; i < n; i++) Txt(prizes[i].e + ' ' + prizes[i].t, W / 2, y + 60 + i * 15, 11, '#ffe08a', { w: 900 });
+}
+function DrawTitle() {
+  /* 標題兩個大棋子，會輪流翻面 */
+  for (var k = 0; k < 2; k++) {
+    var t = Math.cos(Math.max(0, Math.min(1, ((G.Frame + k * 40) % 320) / 30)) * Math.PI * 2), x = W / 2 + (k * 2 - 1) * 52;
+    var p = k === 0 ? 15 : 7;
+    Shadow(x + 3, HH * 0.42 + 5, 40, Math.max(0.1, Math.abs(t)));
+    cx.save(); cx.translate(x, HH * 0.42); cx.scale(Math.max(0.06, Math.abs(t)), 1);
+    var g = cx.createRadialGradient(-12, -14, 4, 0, 0, 40); g.addColorStop(0, '#fffbf1'); g.addColorStop(0.7, '#f2e0b8'); g.addColorStop(1, '#d6b47a');
+    Circle(0, 0, 40); cx.fillStyle = g; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = '#8a6236'; cx.stroke();
+    var ink = k === 0 ? '#172030' : '#c3161c'; Circle(0, 0, 32); cx.lineWidth = 2.2; cx.strokeStyle = ink; cx.stroke();
+    cx.font = '900 44px ' + SERIF; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = ink; cx.fillText(k === 0 ? '暗' : '棋', 0, 2.5);
+    cx.restore();
+  }
+  Txt('暗　棋', W / 2, HH * 0.82, 26, '#fff6dc', { w: 900, f: SERIF });
+}
+var last = 0, acc = 0;
+function loop(t) {
+  if (!last) last = t;
+  acc += Math.min(250, t - last); last = t;
+  var n = 0; while (acc >= 1000 / 60 && n < 15) { Step(); acc -= 1000 / 60; n++; }
+  if (n) { Draw(); if (G.full && (G.Frame & 7) === 0) ui(); }
+  requestAnimationFrame(loop);
+}
+/* 直拿手機時整個畫面轉 90 度，點擊座標也要跟著轉回來 */
+function toGame(e) {
+  var r = cv.getBoundingClientRect();
+  if (G.rot) return [(e.clientY - r.top) * W / r.height, (r.right - e.clientX) * HH / r.width];
+  return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * HH / r.height];
+}
+cv.addEventListener('pointerdown', function (e) { e.preventDefault(); var p = toGame(e); Click(p[0], p[1]); });
+cv.addEventListener('contextmenu', function (e) { e.preventDefault(); Cancel(); });
+document.addEventListener('keydown', function (e) {
+  if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  var k = e.key, h = true;
+  if (k === 'ArrowLeft' || k === 'a' || k === 'A') MoveCursor(-1, 0);
+  else if (k === 'ArrowRight' || k === 'd' || k === 'D') MoveCursor(1, 0);
+  else if (k === 'ArrowUp' || k === 'w' || k === 'W') MoveCursor(0, -1);
+  else if (k === 'ArrowDown' || k === 's' || k === 'S') MoveCursor(0, 1);
+  else if (k === ' ' || k === 'Enter') { if (G.State === 'Paused') TogglePause(); else Act(); }
+  else if (k === 'Backspace') Cancel();
+  else if (k === 'u' || k === 'U') Undo();
+  else if (k === 'e' || k === 'E') Extend();
+  else if (k === 'r' || k === 'R') { if (G.State === 'GameOver') ToTitle(); else if (G.State === 'Playing') Restart(); }
+  else if (k === 'm' || k === 'M') ToggleMode();
+  else if (k >= '1' && k <= '3') SetLevel(LV[+k - 1]);
+  else if (k === 'Escape') { if (G.full) Leave(); }
+  else if (k === 'F6' || k === 'p' || k === 'P') TogglePause();
+  else if (k === 'v' || k === 'V') cycleSound();
+  else h = false;
+  if (h) e.preventDefault();
+});
+
+/* ------------------------------------------------------------ 選單（網頁大按鈕）與全螢幕 */
+var SND = ['🔊 音樂＋音效', '🔉 只有音效', '🔇 靜音'];
+function cycleSound() { Audio.Cycle(); ui(); }
+function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function B(act, html, cls, off) { return '<button type="button" data-a="' + act + '" class="' + (cls || '') + '"' + (off ? ' disabled' : '') + '>' + html + '</button>'; }
+function menuHTML() {
+  var lv = G.Level, h = '';
+  if (G.State === 'Paused' && G.away) return '<div class="card"><p class="ttl">有一局還沒下完</p>' + B('cont', '▶ 繼續這一局', 'go') + '<div class="row2">' + B('new', '🔄 開新局') + B('snd', SND[Audio.Mode]) + '</div></div>';
+  h += '<div class="row2">' + B('ai', '🤖 對電腦', G.VsAi ? 'on' : '') + B('duo', '👥 雙人', G.VsAi ? '' : 'on') + '</div>';
+  if (G.VsAi) h += '<div class="lvs">' + LV.map(function (n) { return B('lv' + n, '<b>' + LevelNames[n] + '</b><small>你每步 ' + PlayerSec[n] + ' 秒</small>', n === lv ? 'on' : ''); }).join('') + '</div>';
+  else h += '<div class="row2">' + B('t30', '⏱️ 每步 ' + DuoSec + ' 秒', G.Timed ? 'on' : '') + B('t0', '♾️ 不限時', G.Timed ? '' : 'on') + '</div>';
+  h += B('start', '▶ 開始', 'go') + B('snd', SND[Audio.Mode], 'sm');
+  return h;
+}
+function sideHTML() {
+  var h = '';
+  if (G.Confirming) return B('yes', '🏳️ 確定投降', 'warn') + B('no', '↩️ 取消');
+  if (G.State === 'GameOver') {
+    return B('again', '🔄 再來一局', 'go') + B('leave', '☰ 回選單');
+  }
+  var play = G.State === 'Playing';
+  if (Clocked()) h += B('ext', G.extended[G.Turn] ? '已延長' : '⏱️ +' + ExtraSec() + ' 秒', '', !CanExtend());
+  if (G.VsAi) h += B('draw', '🤝 提和' + (G.drawAsk ? '<small>' + (DRAW_ASK - G.drawAsk) + '/' + DRAW_ASK + '</small>' : ''), '', !CanOfferDraw());
+  h += B('surr', '🏳️ 投降', '', !CanSurrender());
+  if (G.VsAi) h += B('undo', '↩️ 悔棋', '', !CanUndo());
+  h += B('pau', G.State === 'Paused' ? '▶ 繼續' : '⏸ 暫停', '', !(play || G.State === 'Paused'));
+  h += B('snd', SND[Audio.Mode]) + B('leave', '✕ 離開');
+  return h;
+}
+var lastMenu = '', lastSide = '';
+function ui() {
+  var m = $('menu'), sd = $('side'); if (!m) return;
+  var a = G.full ? '' : menuHTML(), b = G.full ? sideHTML() : '';
+  if (a !== lastMenu) { m.innerHTML = a; lastMenu = a; }
+  if (b !== lastSide) { sd.innerHTML = b; lastSide = b; }
+}
+function onBtn(e) {
+  var b = e.target.closest('button'); if (!b || b.disabled) return;
+  var a = b.getAttribute('data-a'); if (!a) return;
+  if (a === 'start' || a === 'new') Restart();
+  else if (a === 'again') { G.State = 'Title'; Restart(); }
+  else if (a === 'cont') Continue();
+  else if (a === 'ai' || a === 'duo') { if ((a === 'ai') !== G.VsAi) ToggleMode(); }
+  else if (a.slice(0, 2) === 'lv') SetLevel(+a.slice(2));
+  else if (a === 't30' || a === 't0') { if ((a === 't30') !== G.Timed) ToggleTimed(); }
+  else if (a === 'snd') cycleSound();
+  else if (a === 'ext') Extend();
+  else if (a === 'surr') AskSurrender();
+  else if (a === 'draw') OfferDraw();
+  else if (a === 'yes') Answer(true);
+  else if (a === 'no') Answer(false);
+  else if (a === 'undo') Undo();
+  else if (a === 'pau') TogglePause();
+  else if (a === 'leave') Leave();
+  ui();
+}
+$('menu').addEventListener('click', onBtn);
+$('side').addEventListener('click', onBtn);
+/* 全螢幕並試著鎖橫向；直拿又鎖不了時，自己把畫面轉 90 度 */
+function realFull(on) {
+  var d = document, el = d.documentElement;
+  try {
+    if (on) { var q = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null; if (q && q.then) q.then(function () { try { screen.orientation.lock('landscape').catch(function () {}); } catch (e) {} }).catch(function () {}); }
+    else { try { screen.orientation.unlock(); } catch (e) {} if (d.fullscreenElement && d.exitFullscreen) d.exitFullscreen().catch(function () {}); }
+  } catch (e) {}
+}
+function setFull(on) {
+  on = !!on; if (G.full === on) { ui(); return; }
+  G.full = on; document.body.classList.toggle('full', on);
+  realFull(on);
+  lastMenu = lastSide = ''; layout(); ui();
+  setTimeout(layout, 300); setTimeout(layout, 900);
+}
+function layout() {
+  var st = $('stage'), w = $('cvw');
+  if (!G.full) { G.rot = false; st.style.cssText = ''; w.style.cssText = ''; return; }
+  var vw = window.innerWidth, vh = window.innerHeight, rot = vh > vw * 1.05, SW = rot ? vh : vw, SH = rot ? vw : vh;
+  G.rot = rot;
+  var side = Math.max(60, Math.min(82, SW * 0.085)), k = Math.min((SW - side - 10) / W, (SH - 2) / HH);
+  st.style.cssText = 'width:' + SW + 'px;height:' + SH + 'px;' + (rot ? 'transform:translate(' + vw + 'px,0) rotate(90deg);transform-origin:0 0;' : '') + '--sw:' + side + 'px';
+  w.style.cssText = 'width:' + Math.floor(W * k) + 'px;height:' + Math.floor(HH * k) + 'px';
+}
+window.addEventListener('resize', function () { layout(); });
+/* 切到別的程式時先暫停，音樂才不會一直播 */
+document.addEventListener('visibilitychange', function () { if (document.hidden && G.State === 'Playing') TogglePause(); });
+G.Level = (function () { try { var v = +localStorage.getItem('banqi-lv'); return LV.indexOf(v) >= 0 ? v : 3; } catch (e) { return 3; } })();
+ui();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
