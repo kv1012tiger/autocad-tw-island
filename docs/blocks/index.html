@@ -54,7 +54,7 @@ h1{margin:0;text-align:center;font-weight:900;font-size:40px;line-height:1.1}
 #pop.go2{animation:pop .95s ease-out}
 @keyframes pop{0%{opacity:0;transform:scale(.5)}18%{opacity:1;transform:scale(1.12)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-34px)}}
 .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}
-.keys button{height:56px;padding:0;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;background:var(--deep);box-shadow:inset 0 0 0 1.5px #ffffff30;touch-action:none;font-size:16px;line-height:1.1}
+.keys button{height:calc(56px + var(--ex,0px));padding:0;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;background:var(--deep);box-shadow:inset 0 0 0 1.5px #ffffff30;touch-action:none;font-size:16px;line-height:1.1}
 .keys button:active{background:#0f5670}
 .keys svg{flex:none;width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .keys #kd{background:var(--hot);color:#2b0a00}
@@ -74,7 +74,7 @@ h1{margin:0;text-align:center;font-weight:900;font-size:40px;line-height:1.1}
 .card .hot{background:var(--hot);color:#2b0a00}
 .sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media(max-width:480px){.top{gap:6px}.pick{gap:6px}.pick span{display:none}.pick button{width:52px;height:52px}}
-@media(max-height:640px){.pick button{width:50px;height:50px}.keys button{height:48px}}
+@media(max-height:640px){.pick button{width:50px;height:50px}.keys button{height:calc(48px + var(--ex,0px))}}
 @media(prefers-reduced-motion:reduce){#pop.go2{animation-duration:.95s;animation-timing-function:steps(1)}}
 </style>
 </head>
@@ -106,7 +106,8 @@ h1{margin:0;text-align:center;font-weight:900;font-size:40px;line-height:1.1}
 <div id="ov" hidden></div>
 <script>
 {
-const $=i=>document.getElementById(i),W=12,H=19,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=i=>document.getElementById(i),W=12,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let H=19; // 盤面列數：至少 19 列，手機比較長就自動多排幾列
 // 方塊：形狀、顏色、出現的比重
 const P={
  I:[['....','####','....','....'],'#ffb627',12],O:[['##','##'],'#ff5a4d',9],T:[['.#.','###','...'],'#a678f0',9],
@@ -151,7 +152,7 @@ const face=k=>{let m=mat(k);for(let n=Math.floor(Math.random()*4);n--;)m=rot(m);
  good=m=>{let b=-99;for(let x=-2;x<W;x++){let y=-4;if(hit(m,x,y))continue;while(!hit(m,x,y+1))y++;let v=y*.25,ok=true;const add={};m.forEach((r,j)=>r.forEach((c,i)=>{if(!c)return;const Y=y+j,X=x+i;if(Y<0){ok=false;return}add[Y]=(add[Y]||0)+1;v+=j*.1;if(!(m[j+1]&&m[j+1][i]))for(let q=Y+1;q<H&&!G.g[q][X];q++)v-=1.6}));if(!ok)continue;for(const Y in add)if(G.g[Y].filter(Boolean).length+add[Y]===W)v+=2.5;b=Math.max(b,v)}return b},
  // 不能旋轉，所以兩個裡面有一個從幾個候選中挑比較好用的，左右隨機
  pair=()=>{let a=face(roll()),v=good(a.m);for(let n=6;n--;){const c=face(roll()),w=good(c.m);if(w>v){a=c;v=w}}const o=face(roll(a.k));return Math.random()<.5?[a,o]:[o,a]};
-function begin(lv=0){stopRun();const g=fill();
+function begin(lv=0){stopRun();G=null;$('home').hidden=true;$('game').hidden=false;rows();const g=fill();
   G={lv,g,cur:null,next:null,sel:0,score:0,lines:0,combo:0,fall:0,lock:0,moves:0,clr:null,over:false,pause:false,t:0};
   G.next=pair();$('home').hidden=true;$('ov').hidden=true;$('game').hidden=false;
   snd();$('l2').textContent='剩餘';$('l3').textContent='關卡';
@@ -186,7 +187,16 @@ function loop(t){const dt=Math.min(60,t-last);last=t;if(!G.pause){G.t+=dt;
   draw();raf=requestAnimationFrame(loop)}
 
 /* ---------- 版面和畫面 ---------- */
-function layout(){const b=$('box');cell=Math.max(12,.5*Math.floor(2*Math.min((b.clientWidth-6)/W,(b.clientHeight-6)/H)));const c=$('cv');c.style.width=cell*W+'px';c.style.height=cell*H+'px';ctx=fit(c,cell*W,cell*H);picks();if(G)draw()}
+let ex=0;
+// 依畫面高度決定列數，不到一列的剩餘高度補給下面的按鈕
+function rows(){const b=$('box'),a=b.clientHeight+ex,cw=.5*Math.floor(2*(b.clientWidth-6)/W),n=Math.max(19,Math.min(26,Math.floor((a-6)/cw))),e=n*cw+6<=a?Math.min(44,Math.floor(a-6-n*cw)):0;
+  if(e!==ex){ex=e;$('game').style.setProperty('--ex',ex+'px')}
+  if(!G||G.g.length===n){H=n;return}
+  // 玩到一半畫面變高或變矮：在最上面補空列或拿掉空列
+  let d=n-G.g.length;while(d<0&&(G.g.slice(0,-d).some(r=>r.some(Boolean))||(G.cur&&G.cur.y+d<-3)))d++;
+  if(d>0)for(let i=0;i<d;i++)G.g.unshift(Array(W).fill(null));else G.g.splice(0,-d);
+  if(G.cur)G.cur.y+=d;if(G.clr)G.clr.rows=G.clr.rows.map(y=>y+d);parts.forEach(p=>p.y+=d);H=G.g.length}
+function layout(){rows();const b=$('box');cell=Math.max(12,.5*Math.floor(2*Math.min((b.clientWidth-6)/W,(b.clientHeight-6)/H)));const c=$('cv');c.style.width=cell*W+'px';c.style.height=cell*H+'px';ctx=fit(c,cell*W,cell*H);picks();if(G)draw()}
 function picks(){if(!G||!G.next)return;[0,1].forEach(i=>{const b=$('p'+i),c=b.firstElementChild;b.classList.toggle('on',G.sel===i);b.setAttribute('aria-pressed',G.sel===i);const w=c.clientWidth||66,g=fit(c,w,w),m=G.next[i].m,s=w/5;let a=9,z=-1,t=9,u=-1;m.forEach((r,y)=>r.forEach((v,x)=>{if(v){a=Math.min(a,x);z=Math.max(z,x);t=Math.min(t,y);u=Math.max(u,y)}}));const ox=(w-(z-a+1)*s)/2,oy=(w-(u-t+1)*s)/2;m.forEach((r,y)=>r.forEach((v,x)=>{if(v)brick(g,ox+(x-a)*s,oy+(y-t)*s,s,COL[G.next[i].k])}))})}
 function draw(){const g=ctx,s=cell;g.fillStyle='#041a29';g.fillRect(0,0,W*s,H*s);g.fillStyle='#ffffff09';for(let x=0;x<W;x+=2)g.fillRect(x*s,0,s,H*s);
   G.g.forEach((r,y)=>{const f=G.clr&&G.clr.rows.includes(y);r.forEach((c,x)=>{if(!c)return;if(f){const k=Math.max(0,1-G.clr.t/300),z=s*k;g.fillStyle='#fff';g.globalAlpha=k;g.fillRect(x*s+(s-z)/2,y*s+(s-z)/2,z,z);g.globalAlpha=1}else brick(g,x*s,y*s,s,G.over?'#5b7480':c.c)})});
