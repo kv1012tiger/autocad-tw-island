@@ -163,10 +163,10 @@ const speed=()=>Math.max(180,780*Math.pow(.93,G.lv));
 const stones=()=>G.g.filter(r=>r.some(c=>c&&c.s)).length;
 function stat(){$('sc').textContent=G.score.toLocaleString();$('sc').style.fontSize=G.score>99999?'15px':G.score>9999?'18px':'';$('ln').textContent=stones();$('sp').textContent=G.lv+1}
 function hit(m,x,y){for(let j=0;j<m.length;j++)for(let i=0;i<m.length;i++)if(m[j][i]){const X=x+i,Y=y+j;if(X<0||X>=W||Y>=H||(Y>=0&&G.g[Y][X]))return true}return false}
-function spawn(){const {k,m}=G.next[G.sel],low=m.reduce((a,r,i)=>r.some(Boolean)?i:a,0);G.cur={k,m,x:Math.floor((W-m.length)/2),y:-low};G.next=pair();G.sel=0;G.fall=0;G.lock=0;G.moves=0;picks();
+function spawn(){G.was={p:G.next,i:G.sel,t:performance.now()};const {k,m}=G.next[G.sel],low=m.reduce((a,r,i)=>r.some(Boolean)?i:a,0);G.cur={k,m,x:Math.floor((W-m.length)/2),y:-low};G.next=pair();G.sel=0;G.fall=0;G.lock=0;G.moves=0;picks();
   if(hit(m,G.cur.x,G.cur.y))end(false)}
 const live=()=>G&&G.cur&&!G.over&&!G.pause&&!G.clr;
-function move(d){if(!live()||hit(G.cur.m,G.cur.x+d,G.cur.y))return false;G.cur.x+=d;touchLock();S.move();return true}
+function move(d){if(!live()||hit(G.cur.m,G.cur.x+d,G.cur.y))return false;G.cur.x+=d;G.was=null;touchLock();S.move();return true}
 function touchLock(){if(G.moves<14){G.lock=0;G.moves++}}
 function down(){if(!live())return false;if(hit(G.cur.m,G.cur.x,G.cur.y+1))return false;G.cur.y++;G.fall=0;return true}
 function drop(){if(!live())return;let n=0;while(!hit(G.cur.m,G.cur.x,G.cur.y+1)){G.cur.y++;n++}G.score+=n*2;S.drop();buzz(12);land()}
@@ -178,7 +178,7 @@ function land(){const {m,x,y,k}=G.cur;let out=false;m.forEach((r,j)=>r.forEach((
   else{G.combo=0;if(out)return end(false);spawn()}stat()}
 function finishClear(){const R=G.clr.rows;G.g=G.g.filter((_,i)=>!R.includes(i));while(G.g.length<H)G.g.unshift(Array(W).fill(null));G.clr=null;stat();if(!stones())return next();spawn()}
 // 清完一盤：加分、換下一盤
-function next(){G.score+=500;G.lv++;G.combo=0;G.g=fill();stat();S.win();buzz([30,40,60]);say('清盤成功！');G.next=pair();spawn()}
+function next(){G.score+=500;G.lv++;G.combo=0;G.g=fill();stat();S.win();buzz([30,40,60]);say('清盤成功！');spawn()}
 function end(){G.over=true;const rec=G.score>SV.best;if(rec)SV.best=G.score;save();music(false);rec?S.win():S.lose();const me=G;setTimeout(()=>{if(G===me)result(rec)},650)}
 function loop(t){const dt=Math.min(60,t-last);last=t;if(!G.pause){G.t+=dt;
     if(G.clr){G.clr.t+=dt;if(G.clr.t>300)finishClear()}
@@ -234,7 +234,10 @@ function snd(){const on=SV.mus||SV.sfx;$('hs').textContent=on?'🔊 聲音：開
 /* ---------- 操作 ---------- */
 $('endless').onclick=()=>{au();begin()};
 $('menu').onclick=()=>{if(G&&!G.over)menu()};
-[0,1].forEach(i=>$('p'+i).onclick=()=>{if(!G||G.over||G.pause)return;G.sel=i;picks();S.pick();buzz(8)});
+function choose(i){if(!G||G.over||G.pause)return;const w=G.was;
+  if(w&&!G.clr&&G.cur&&performance.now()-w.t<250){if(w.i!==i){const {k,m}=w.p[i],low=m.reduce((a,r,j)=>r.some(Boolean)?j:a,0),c={k,m,x:Math.floor((W-m.length)/2),y:-low};if(!hit(c.m,c.x,c.y)){G.cur=c;G.fall=0;w.i=i}}}
+  else{G.sel=i;picks()}S.pick();buzz(8)}
+[0,1].forEach(i=>{const b=$('p'+i);b.addEventListener('pointerdown',e=>{e.preventDefault();choose(i)});b.addEventListener('click',e=>{if(e.detail===0)choose(i)})});
 function hold(id,f,rep){const b=$(id);let t=0;const off=()=>{clearTimeout(t);t=0};b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}f();if(rep){const go=()=>{f();t=setTimeout(go,55)};off();t=setTimeout(go,210)}});['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,off));b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('click',e=>{if(e.detail===0)f()})}
 hold('kl',()=>move(-1),1);hold('kg',()=>move(1),1);hold('kd',drop);
 let D=null;const cv=$('cv');
