@@ -20,7 +20,7 @@ main{height:100dvh;max-width:560px;margin:auto;padding:calc(8px + env(safe-area-
 h1{margin:0;text-align:center;font-weight:900;font-size:40px;line-height:1.1}
 #home p{margin:0 auto;text-align:center;color:var(--soft);max-width:24em}
 .go{display:block;width:100%;max-width:440px;margin:0 auto;min-height:60px;border-radius:30px;background:var(--hot);color:#2b0a00;font-size:22px;font-weight:900}
-.top{display:grid;grid-template-columns:44px minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin-bottom:9px}
+.top{display:grid;grid-template-columns:44px 44px minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin-bottom:9px}
 #game{padding:calc(6px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}
 .num{white-space:nowrap;line-height:1.2;font-size:14px;color:var(--soft)}
 .num b{display:block;font-size:24px;font-weight:900;color:var(--foam);font-variant-numeric:tabular-nums}
@@ -41,7 +41,9 @@ h1{margin:0;text-align:center;font-weight:900;font-size:40px;line-height:1.1}
 .keys svg{flex:none;width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .keys #kd{background:var(--hot);color:#2b0a00}
 .keys #kd:active{background:#ff8a63}
-#menu{width:44px;height:44px;padding:0;border-radius:14px;background:var(--deep);font-size:22px;line-height:1}
+#home{position:relative}
+#hs{position:absolute;top:calc(10px + env(safe-area-inset-top));right:10px;min-height:46px;padding:0 16px;border-radius:23px;background:var(--deep);box-shadow:inset 0 0 0 1.5px #ffffff30;font-size:17px;white-space:nowrap}
+#menu,#gs{width:44px;height:44px;padding:0;border-radius:14px;background:var(--deep);font-size:22px;line-height:1}
 #ov{position:fixed;inset:0;background:#021019c4;display:grid;place-items:end center;z-index:5}
 .card{width:100%;max-width:520px;max-height:92dvh;overflow:auto;background:#fff;color:#0b2b3d;border-radius:26px 26px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
 .card h2{margin:0 0 12px;font-size:28px;line-height:1.2;font-weight:900}
@@ -53,12 +55,14 @@ h1{margin:0;text-align:center;font-weight:900;font-size:40px;line-height:1.1}
 .card button{display:block;width:100%;min-height:54px;border-radius:16px;margin-top:8px;background:#e3f3fa;color:#0b2b3d;font-size:18px}
 .card .hot{background:var(--hot);color:#2b0a00}
 .sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:480px){.top{gap:6px}.pick{gap:6px}.pick span{display:none}.pick button{width:52px;height:52px}}
 @media(max-height:640px){.pick button{width:50px;height:50px}.keys button{height:48px}}
 @media(prefers-reduced-motion:reduce){#pop.go2{animation-duration:.95s;animation-timing-function:steps(1)}}
 </style>
 </head>
 <body>
 <main id="home">
+  <button id="hs" type="button"></button>
   <canvas id="pic" aria-hidden="true"></canvas>
   <h1>魔術方塊島</h1>
   <button class="go" id="endless" type="button">開始玩</button>
@@ -67,6 +71,7 @@ h1{margin:0;text-align:center;font-weight:900;font-size:40px;line-height:1.1}
 <main id="game" hidden>
   <div class="top">
     <button id="menu" type="button" aria-label="選單">☰</button>
+    <button id="gs" type="button"></button>
     <div class="num">分數<b id="sc">0</b></div>
     <div class="pick"><button id="p0" type="button" aria-label="下一個用左邊的方塊"><canvas></canvas></button><span>或</span><button id="p1" type="button" aria-label="下一個用右邊的方塊"><canvas></canvas></button></div>
     <div class="num rt"><div><span id="l2">消除</span> <b id="ln">0</b></div><div><span id="l3">速度</span> <b id="sp">1</b></div></div>
@@ -94,7 +99,7 @@ function fill(){const g=Array.from({length:H},()=>Array(W).fill(null)),bands=['#
   for(const n of any(CUT)){let gap;do{const x=Math.floor(Math.random()*W);gap=Math.random()<.5?[x]:x<W-1?[x,x+1]:[x-1,x]}while(gap.some(x=>was.some(o=>Math.abs(o-x)<2)));was=gap;for(let i=0;i<n;i++)rows.push(gap)}
   rows.forEach((gap,i)=>{const y=H-HIGH+i;for(let x=0;x<W;x++)if(!gap.includes(x))g[y][x]={c:i<3&&x>7?'#ff8a34':bands[x<2?0:x<5?1:x<8+(y%3?0:1)?2:3],s:1}});return g}
 const store={get(){try{return JSON.parse(localStorage.getItem('mfk-v2'))||{}}catch(e){return{}}},set(o){try{localStorage.setItem('mfk-v2',JSON.stringify(o))}catch(e){}}};
-const SV=Object.assign({best:0,done:[],mus:1,sfx:1,vib:1,seen:0},store.get()),save=()=>store.set(SV);
+const SV=Object.assign({best:0,done:[],mus:1,sfx:1,vib:1,seen:0},store.get()),save=()=>store.set(SV);SV.mus=SV.sfx=1; // 每次打開都從開聲音開始
 
 /* ---------- 畫方塊 ---------- */
 const mix=(c,t,a)=>{const n=parseInt(c.slice(1),16),m=parseInt(t.slice(1),16);return '#'+[16,8,0].map(s=>Math.round((n>>s&255)*(1-a)+(m>>s&255)*a).toString(16).padStart(2,'0')).join('')};
@@ -114,7 +119,7 @@ function drawHome(){const c=$('pic'),w=c.clientWidth;if(!w)return;const s=w/20,h
   g.fillStyle='#ffffffb0';[[1,1],[8.2,.6],[18.6,1.6],[17.7,5.4],[.8,6.4],[11.2,5.2]].forEach(([x,y])=>{g.beginPath();g.arc(x*s,y*s,s*.09,0,7);g.fill()});
   ART.forEach((r,y)=>[...r].forEach((k,x)=>{if(AC[k])brick(g,x*s,(y+1.3)*s,s,AC[k])}))}
 function home(){stopRun();$('game').hidden=true;$('ov').hidden=true;$('home').hidden=false;
-  $('best').textContent=SV.best?'最高分 '+SV.best.toLocaleString():'';drawHome()}
+  $('best').textContent=SV.best?'最高分 '+SV.best.toLocaleString():'';drawHome();snd();music(true)}
 
 /* ---------- 遊戲狀態 ---------- */
 let G=null,raf=0,last=0,cell=24,ctx=null,parts=[];
@@ -129,7 +134,7 @@ const face=k=>{let m=mat(k);for(let n=Math.floor(Math.random()*4);n--;)m=rot(m);
 function begin(lv=0){stopRun();const g=fill();
   G={lv,g,cur:null,next:null,sel:0,score:0,lines:0,combo:0,fall:0,lock:0,moves:0,clr:null,over:false,pause:false,t:0};
   G.next=pair();$('home').hidden=true;$('ov').hidden=true;$('game').hidden=false;
-  $('l2').textContent='剩餘';$('l3').textContent='關卡';
+  snd();$('l2').textContent='剩餘';$('l3').textContent='關卡';
   parts=[];$('pop').classList.remove('go2');layout();spawn();stat();au();music(true);
   last=performance.now();raf=requestAnimationFrame(loop)}
 function stopRun(){cancelAnimationFrame(raf);raf=0;music(false)}
@@ -191,7 +196,10 @@ function resume(){$('ov').hidden=true;pause(false);last=performance.now()}
 function menu(){pause(true);const s=(k,n)=>`<button type="button" data-a="${k}">${n}<br>${SV[k]?'開':'關'}</button>`;sheet(`<h2>暫停</h2><button class="hot" data-a="go" type="button">繼續玩</button><div class="sw">${s('mus','音樂')}${s('sfx','音效')}${s('vib','震動')}</div><button data-a="re" type="button">重新開始</button><button data-a="home" type="button">回首頁</button>`)}
 function result(rec){sheet(`<h2>${rec?'新的最高分！':'這局結束'}</h2><p class="big">${G.score.toLocaleString()} 分</p><p>玩到第 ${G.lv+1} 關，最高分 ${SV.best.toLocaleString()}</p><button class="hot" data-a="re" type="button">再玩一次</button><button data-a="home" type="button">回首頁</button>`)}
 $('ov').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;au();S.pick();
-  if(a==='go')resume();else if(a==='re')begin();else if(a==='home')home();else{SV[a]=SV[a]?0:1;save();menu()}};
+  if(a==='go')resume();else if(a==='re')begin();else if(a==='home')home();else{SV[a]=SV[a]?0:1;save();snd();menu()}};
+// 聲音總開關：首頁和遊戲中都看得到，按一下全開或全關
+function snd(){const on=SV.mus||SV.sfx;$('hs').textContent=on?'🔊 聲音：開':'🔇 聲音：關';$('gs').textContent=on?'🔊':'🔇';['hs','gs'].forEach(i=>$(i).setAttribute('aria-label',on?'關閉聲音':'打開聲音'))}
+['hs','gs'].forEach(i=>$(i).onclick=()=>{const on=!(SV.mus||SV.sfx);SV.mus=SV.sfx=on?1:0;save();snd();au();music(on&&!(G&&G.over&&!$('game').hidden));if(on)S.pick()});
 
 /* ---------- 操作 ---------- */
 $('endless').onclick=()=>{au();begin()};
@@ -207,7 +215,9 @@ cv.addEventListener('pointerup',e=>{const d=D;D=null;if(!d||!G||G.cur!==d.c)retu
 cv.addEventListener('pointercancel',()=>D=null);
 addEventListener('keydown',e=>{if($('game').hidden||!$('ov').hidden){if(e.key==='Escape'&&G&&G.pause&&!$('ov').hidden)resume();return}const k=e.key;
   const K={ArrowLeft:()=>move(-1),ArrowRight:()=>move(1),ArrowDown:down,' ':()=>e.repeat||drop(),Enter:()=>e.repeat||drop(),KeyA:()=>move(-1),KeyD:()=>move(1),KeyS:down,KeyQ:()=>$('p0').click(),KeyE:()=>$('p1').click(),Escape:menu,KeyP:menu},f=e.ctrlKey||e.metaKey||e.altKey?0:K[e.code]||K[k];if(f){e.preventDefault();f()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('game').hidden&&G&&!G.over&&!G.pause)menu()});
+document.addEventListener('visibilitychange',()=>{if(!$('home').hidden)music(!document.hidden);else if(document.hidden&&!$('game').hidden&&G&&!G.over&&!G.pause)menu()});
+// 一打開就播音樂；瀏覽器擋住時，第一次碰畫面或按鍵盤就開始播
+au();['pointerup','touchend','click','keydown'].forEach(n=>addEventListener(n,()=>{if(AC2&&AC2.state!=='running')au()},true));
 const ro=new ResizeObserver(()=>{if(!$('game').hidden)layout();else drawHome()});ro.observe(document.body);ro.observe($('box'));
 
 /* 網頁更新時，把玩到一半的盤面留著 */
