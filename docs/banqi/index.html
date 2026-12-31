@@ -41,6 +41,13 @@ button:disabled{opacity:.45;cursor:default}
 button.go{background:linear-gradient(180deg,#2cc070,#15884a);border-color:#d8ffd8;font-size:21px;min-height:62px}
 button.warn{background:#b8321c;border-color:#ffd0b0}
 #menu{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.rec{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:14px;background:rgba(2,16,25,.78)}
+.rec>div{width:100%;max-width:440px;max-height:94vh;overflow:auto;padding:18px 16px;border-radius:20px;background:linear-gradient(180deg,#0e6a8c,#0a3a52);border:3px solid #f0d8a0}
+.rec h2{margin:0 0 10px;text-align:center;font-size:25px;color:#ffe08a}
+.rec table{width:100%;border-collapse:collapse;font-size:19px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.rec th,.rec td{padding:9px 2px;border-bottom:1px solid #ffffff2e}.rec tbody th{text-align:left;padding-left:8px;white-space:nowrap}
+.rec thead th{font-size:16px;color:#a9d9e8}.rec .t th,.rec .t td{background:#ffffff1f;color:#ffe08a;font-size:21px}
+.rec p{margin:12px 2px;font-size:16px;line-height:1.5;color:#d8f4fa}.rec button{width:100%}
 .by{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:10px;font-size:17px;font-weight:700;color:#d8f4fa}.by img{display:block}
 body.full .by{display:none}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -707,14 +714,14 @@ var G = {
   board: [], up: [], View: new Array(CELLS).fill(0), FirstSide: -1, Turn: 0, Winner: -1, Quiet: 0, Moves: 0, Taken: [],
   Cursor: 11, Selected: -1, Targets: [], LastMove: -1, Log: '', Anim: null, Hint: '', hintTime: 0,
   history: [], seen: {}, thinking: null, thinkTime: 0, clock: 0, extended: [false, false], Confirming: false, forfeit: false, timeout: false,
-  mlog: [], full: false, away: false
+  mlog: [], full: false
 };
 function SideOf(player) { return G.FirstSide < 0 ? -1 : player === 0 ? G.FirstSide : 1 - G.FirstSide; }
 function SideToMove() { return SideOf(G.Turn); }
 function Name(player) { return G.VsAi ? (player === 0 ? '你' : '電腦') : (player === 0 ? '玩家一' : '玩家二'); }
 function SideName(side) { return side < 0 ? '未定' : side === 0 ? '紅方' : '黑方'; }
 function AiTurn() { return G.VsAi && G.Turn === 1; }
-function CanUndo() { return G.VsAi && !G.forfeit && (G.State === 'Playing' || G.State === 'GameOver') && !G.Anim && G.history.some(function (h) { return h.Turn === 0; }); }
+function CanUndo() { return G.VsAi && !G.forfeit && G.State === 'Playing' && !G.Anim && G.history.some(function (h) { return h.Turn === 0; }); }
 function Clocked() { return G.VsAi || G.Timed; }
 function Limit(player) { return G.VsAi ? (player === 0 ? PlayerSec[G.Level] : AiSec[G.Level]) : DuoSec; }
 function ExtraSec() { return G.VsAi ? PlayerSec[G.Level] : DuoSec; }
@@ -729,7 +736,8 @@ function Extend() {
 function AskSurrender() { if (CanSurrender()) { G.Confirming = true; Deselect(); Audio.Play('select'); } }
 function Answer(yes) {
   if (!G.Confirming) return;
-  G.Confirming = false;
+  var leave = G.Confirming === 'leave'; G.Confirming = false;
+  if (leave && yes) { if (G.VsAi) Finish(0, '離開判輸'); else { StopThinking(); Deselect(); } ToTitle(); return; }
   if (yes) { var loser = G.VsAi ? 0 : G.Turn; Finish(loser, Name(loser) + '投降'); }
   else Audio.Play('tick');
 }
@@ -806,7 +814,7 @@ function Refresh() { for (var i = 0; i < CELLS; i++) G.View[i] = G.board[i] === 
 function Begin() { G.State = 'Playing'; Audio.Music('play'); Audio.Play('start'); ui(); }
 /* 開新的一局：按下開始就進橫式全螢幕（要在點擊當下才能全螢幕） */
 function Restart() {
-  G.away = false; G.drawAsk = 0; G.drawAgreed = false; Audio.Unlock(); G.First = 0;
+  G.drawAsk = 0; G.drawAgreed = false; Audio.Unlock(); G.First = 0;
   Deal(); setFull(true);
   if (!G.VsAi) { Begin(); return; }
   G.State = 'Dealing';
@@ -849,7 +857,7 @@ function SetLevel(n) {
 }
 function TogglePause() {
   if (G.State === 'Playing') { G.State = 'Paused'; Audio.Pause(true); Audio.Play('select'); }
-  else if (G.State === 'Paused') { if (G.away) { Continue(); return; } G.State = 'Playing'; Audio.Pause(false); }
+  else if (G.State === 'Paused') { G.State = 'Playing'; Audio.Pause(false); }
   ui();
 }
 function MoveCursor(dx, dy) {
@@ -861,7 +869,7 @@ function MoveCursor(dx, dy) {
 /* 點棋盤，座標是 480×240 畫面單位；按鈕都在旁邊的網頁大按鈕 */
 function Click(x, y) {
   if (G.State === 'Title') { Restart(); return; }
-  if (G.State === 'Paused') { if (G.away) Continue(); else TogglePause(); return; }
+  if (G.State === 'Paused') { TogglePause(); return; }
   if (G.Confirming) return;
   if (G.State === 'GameOver') return;
   var c = (x - BX) / S, r = (y - BY) / S;
@@ -870,15 +878,14 @@ function Click(x, y) {
   Act();
 }
 /* 下完一局回到選單，可以換難度再開 */
-function ToTitle() { G.State = 'Title'; G.away = false; Audio.Music('play'); Audio.Play('select'); setFull(false); }
-/* 離開全螢幕：下到一半就先暫停，選單上可以按「繼續這一局」 */
+function ToTitle() { G.State = 'Title'; Audio.Music('play'); Audio.Play('select'); setFull(false); }
+/* 離開：下到一半要先按確定，對電腦的局算輸 */
 function Leave() {
-  if (G.State === 'Playing') { G.State = 'Paused'; Audio.Pause(true); G.Confirming = false; }
-  if (G.State === 'Paused') G.away = true;
-  if (G.State === 'GameOver') { ToTitle(); return; }
-  setFull(false);
+  if (G.State === 'GameOver' || G.State === 'Title') { ToTitle(); return; }
+  if (G.State === 'Paused') { G.State = 'Playing'; Audio.Pause(false); }
+  if (G.State !== 'Playing') return;
+  G.Confirming = 'leave'; Deselect(); Audio.Play('select'); ui();
 }
-function Continue() { if (G.State !== 'Paused') return; G.away = false; setFull(true); G.State = 'Playing'; Audio.Pause(false); Audio.Play('select'); ui(); }
 function Act() {
   if (G.State === 'Title') { if (!G.Anim) Restart(); return; }
   if (G.State === 'GameOver') return;
@@ -1004,7 +1011,21 @@ function Step() {
   if (m >= 0) Do(m);
 }
 
-function Over() { ui(); }
+/* 戰績：只算對電腦的局，存在這支手機的瀏覽器裡。每個難度是 [勝, 敗, 和] */
+function rec() { var o = {}; try { o = JSON.parse(localStorage.getItem('banqi-rec')) || {}; } catch (e) {} LV.forEach(function (n) { if (!Array.isArray(o[n])) o[n] = [0, 0, 0]; }); return o; }
+function Over() {
+  if (G.VsAi && G.Winner >= 0) { var o = rec(); o[G.Level][G.Winner]++; try { localStorage.setItem('banqi-rec', JSON.stringify(o)); } catch (e) {} }
+  ui();
+}
+function showRec() {
+  var o = rec(), T = [0, 0, 0], d = document.createElement('div');
+  LV.forEach(function (n) { for (var i = 0; i < 3; i++) T[i] += o[n][i]; });
+  function tr(t, a, c) { var n = a[0] + a[1]; return '<tr' + (c ? ' class="t"' : '') + '><th scope="row">' + t + '</th><td>' + a[0] + '</td><td>' + a[1] + '</td><td>' + a[2] + '</td><td>' + (n ? Math.round(a[0] * 100 / n) + '%' : '—') + '</td></tr>'; }
+  d.className = 'rec'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', '我的戰績');
+  d.innerHTML = '<div><h2>🏆 我的戰績</h2><table><thead><tr><th></th><th>勝</th><th>敗</th><th>和</th><th>勝率</th></tr></thead><tbody>' + tr('總戰績', T, 1) + LV.map(function (n) { return tr(LevelNames[n], o[n]); }).join('') + '</tbody></table><p>只算對電腦的局。投降、超時、中途離開都算敗。戰績存在這支手機的瀏覽器裡。</p><button type="button" class="go">知道了</button></div>';
+  d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('button')) d.remove(); });
+  document.body.appendChild(d); d.querySelector('button').focus({ preventScroll: true });
+}
 
 /* ------------------------------------------------------------ 畫面（v175：高解析向量繪圖，海島風；棋子字用思源宋體，不再是紅白機點陣） */
 var cv = $('scr'), cx = cv.getContext('2d');
@@ -1094,12 +1115,13 @@ function Draw() {
   DrawBoard();
   TopBar();
   if (G.hintTime > 0 && G.State === 'Playing') Toast(G.Hint);
-  if (G.State === 'Paused') Banner('暫停', G.away ? '按「繼續這一局」接著下' : '點一下棋盤繼續', 0xF8F8F8);
+  if (G.State === 'Paused') Banner('暫停', '點一下棋盤繼續', 0xF8F8F8);
   if (G.State === 'GameOver') Banner(Result(), Score(), G.Winner === 2 ? 0xF8F8F8 : G.VsAi && G.Winner === 1 ? 0x80C8F8 : 0xF8D040, G.prizes);
-  if (G.Confirming) Banner('確定投降？', '按旁邊的「確定投降」或「取消」', 0xF8D040);
+  if (G.Confirming === 'leave') Banner('確定離開？', G.VsAi ? '現在離開算你輸，會記進戰績' : '離開後這一局就結束了', 0xF8D040);
+  else if (G.Confirming) Banner('確定投降？', '按旁邊的「確定投降」或「取消」', 0xF8D040);
 }
 function Result() { return G.Winner === 2 ? (G.drawAgreed ? '雙方同意和棋' : '和局') : G.VsAi ? (G.Winner === 0 ? (G.aiResign ? '電腦投降，你贏了！' : '你贏了！') : '電腦獲勝') : Name(G.Winner) + '獲勝'; }
-function Score() { return Name(0) + ' ' + G.Tally[0] + ' 勝　' + Name(1) + ' ' + G.Tally[1] + ' 勝　和 ' + G.Tally[2]; }
+function Score() { if (G.VsAi) { var a = rec()[G.Level]; return LevelNames[G.Level] + '戰績　' + a[0] + ' 勝　' + a[1] + ' 敗　' + a[2] + ' 和'; } return Name(0) + ' ' + G.Tally[0] + ' 勝　' + Name(1) + ' ' + G.Tally[1] + ' 勝　和 ' + G.Tally[2]; }
 function Tile(i, col, a) { cx.fillStyle = hex(col, a); cx.fillRect(BX + i % 8 * S + 0.6, BY + (i / 8 | 0) * S + 0.6, S - 1.2, S - 1.2); }
 function DrawBoard() {
   var a = G.Anim, i;
@@ -1234,6 +1256,7 @@ cv.addEventListener('pointerdown', function (e) { e.preventDefault(); var p = to
 cv.addEventListener('contextmenu', function (e) { e.preventDefault(); Cancel(); });
 document.addEventListener('keydown', function (e) {
   if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  var dl = document.querySelector('.rec'); if (dl) { if (e.key === 'Escape') dl.remove(); return; }
   var k = e.key, h = true;
   if (k === 'ArrowLeft' || k === 'a' || k === 'A') MoveCursor(-1, 0);
   else if (k === 'ArrowRight' || k === 'd' || k === 'D') MoveCursor(1, 0);
@@ -1246,7 +1269,7 @@ document.addEventListener('keydown', function (e) {
   else if (k === 'r' || k === 'R') { if (G.State === 'GameOver') ToTitle(); else if (G.State === 'Playing') Restart(); }
   else if (k === 'm' || k === 'M') ToggleMode();
   else if (k >= '1' && k <= '3') SetLevel(LV[+k - 1]);
-  else if (k === 'Escape') { if (G.full) Leave(); }
+  else if (k === 'Escape') { if (G.Confirming) Answer(false); else if (G.full) Leave(); }
   else if (k === 'F6' || k === 'p' || k === 'P') TogglePause();
   else if (k === 'v' || k === 'V') cycleSound();
   else h = false;
@@ -1260,15 +1283,16 @@ function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&
 function B(act, html, cls, off) { return '<button type="button" data-a="' + act + '" class="' + (cls || '') + '"' + (off ? ' disabled' : '') + '>' + html + '</button>'; }
 function menuHTML() {
   var lv = G.Level, h = '';
-  if (G.State === 'Paused' && G.away) return '<div class="card"><p class="ttl">有一局還沒下完</p>' + B('cont', '▶ 繼續這一局', 'go') + '<div class="row2">' + B('new', '🔄 開新局') + B('snd', SND[Audio.Mode]) + '</div></div>';
+
   h += '<div class="row2">' + B('ai', '🤖 對電腦', G.VsAi ? 'on' : '') + B('duo', '👥 雙人', G.VsAi ? '' : 'on') + '</div>';
   if (G.VsAi) h += '<div class="lvs">' + LV.map(function (n) { return B('lv' + n, '<b>' + LevelNames[n] + '</b><small>你每步 ' + PlayerSec[n] + ' 秒</small>', n === lv ? 'on' : ''); }).join('') + '</div>';
   else h += '<div class="row2 tl">' + B('t30', '⏱️ 每步 ' + DuoSec + ' 秒', G.Timed ? 'on' : '') + B('t0', '♾️ 不限時', G.Timed ? '' : 'on') + '</div>';
-  h += B('start', '▶ 開始', 'go') + (A2H.show ? '<div class="row2">' + B('snd', SND[Audio.Mode]) + B('a2h', '📲 新增至主畫面') + '</div>' : B('snd', SND[Audio.Mode], 'sm'));
+  h += B('start', '▶ 開始', 'go') + '<div class="row2">' + B('rec', '🏆 我的戰績') + B('snd', SND[Audio.Mode]) + '</div>' + (A2H.show ? B('a2h', '📲 新增至主畫面', 'sm') : '');
   return h;
 }
 function sideHTML() {
   var h = '';
+  if (G.Confirming === 'leave') return B('yes', '🚪 確定離開' + (G.VsAi ? '<small>判輸</small>' : ''), 'warn') + B('no', '▶ 繼續下');
   if (G.Confirming) return B('yes', '🏳️ 確定投降', 'warn') + B('no', '↩️ 取消');
   if (G.State === 'GameOver') {
     return B('again', '🔄 再來一局', 'go') + B('leave', '☰ 回選單');
@@ -1294,12 +1318,12 @@ function onBtn(e) {
   var a = b.getAttribute('data-a'); if (!a) return;
   if (a === 'start' || a === 'new') Restart();
   else if (a === 'again') { G.State = 'Title'; Restart(); }
-  else if (a === 'cont') Continue();
   else if (a === 'ai' || a === 'duo') { if ((a === 'ai') !== G.VsAi) ToggleMode(); }
   else if (a.slice(0, 2) === 'lv') SetLevel(+a.slice(2));
   else if (a === 't30' || a === 't0') { if ((a === 't30') !== G.Timed) ToggleTimed(); }
   else if (a === 'snd') cycleSound();
   else if (a === 'a2h') A2H.go();
+  else if (a === 'rec') { Audio.Play('select'); showRec(); }
   else if (a === 'ext') Extend();
   else if (a === 'surr') AskSurrender();
   else if (a === 'draw') OfferDraw();
