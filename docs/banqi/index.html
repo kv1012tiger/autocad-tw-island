@@ -1204,17 +1204,17 @@ function Banner(big, small, rgb, prizes) {
 function DrawTitle() {
   /* 標題兩個大棋子，會輪流翻面 */
   for (var k = 0; k < 2; k++) {
-    var t = Math.cos(Math.max(0, Math.min(1, ((G.Frame + k * 40) % 320) / 30)) * Math.PI * 2), x = W / 2 + (k * 2 - 1) * 52;
+    var t = Math.cos(Math.max(0, Math.min(1, ((G.Frame + k * 40) % 320) / 30)) * Math.PI * 2), x = W / 2 + (k * 2 - 1) * 72;
     var p = k === 0 ? 15 : 7;
-    Shadow(x + 3, HH * 0.42 + 5, 40, Math.max(0.1, Math.abs(t)));
-    cx.save(); cx.translate(x, HH * 0.42); cx.scale(Math.max(0.06, Math.abs(t)), 1);
+    Shadow(x + 4, 78 + 7, 60, Math.max(0.1, Math.abs(t)));
+    cx.save(); cx.translate(x, 78); cx.scale(Math.max(0.06, Math.abs(t)) * 1.5, 1.5);
     var g = cx.createRadialGradient(-12, -14, 4, 0, 0, 40); g.addColorStop(0, '#fffbf1'); g.addColorStop(0.7, '#f2e0b8'); g.addColorStop(1, '#d6b47a');
     Circle(0, 0, 40); cx.fillStyle = g; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = '#8a6236'; cx.stroke();
     var ink = k === 0 ? '#172030' : '#c3161c'; Circle(0, 0, 32); cx.lineWidth = 2.2; cx.strokeStyle = ink; cx.stroke();
     cx.font = '900 44px ' + SERIF; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = ink; cx.fillText(k === 0 ? '暗' : '棋', 0, 2.5);
     cx.restore();
   }
-  Txt('暗棋島', W / 2, HH * 0.82, 26, '#fff6dc', { w: 900, f: SERIF });
+  Txt('暗棋島', W / 2, 184, 46, '#fff6dc', { w: 900, f: SERIF });
 }
 var last = 0, acc = 0;
 function loop(t) {
