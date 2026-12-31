@@ -3,8 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071d33">
 <title>魔術方塊島</title>
-<meta name="description" content="手機和電腦都能玩的落下方塊消除遊戲。上方有兩個方塊，選一個當下一個，排滿一整列就消除。開局堆好八列方塊，清完換下一盤，畫面是夜晚海上由方塊堆成的小島。Falling block puzzle game.">
+<meta name="description" content="作者：蘋果爸。手機和電腦都能玩的方塊消除遊戲，兩個方塊選一個，排滿一整列就消除，不用登入。">
+<meta name="author" content="蘋果爸">
+<meta property="og:type" content="website">
+<meta property="og:title" content="魔術方塊島">
+<meta property="og:description" content="作者：蘋果爸。手機和電腦都能玩的方塊消除遊戲，兩個方塊選一個，排滿一整列就消除，不用登入。">
+<meta property="og:url" content="https://kv1012tiger.github.io/autocad-tw-island/blocks/">
+<meta property="og:image" content="https://kv1012tiger.github.io/autocad-tw-island/assets/games/og-blocks.jpg?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="魔術方塊島">
+<script src="../assets/games/a2h.js?v=1"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
 <style>
 :root{--deep:#06263a;--sea:#0b4a66;--pit:#041a29;--foam:#eafaff;--soft:#a9d9e8;--hot:#ff6b3d;--sand:#ffd98a}
@@ -19,6 +34,9 @@ main{height:100dvh;max-width:560px;margin:auto;padding:calc(8px + env(safe-area-
 #home canvas{width:100%;max-width:440px;margin:0 auto;display:block}
 h1{margin:0;text-align:center;font-weight:900;font-size:40px;line-height:1.1}
 #home p{margin:0 auto;text-align:center;color:var(--soft);max-width:24em}
+#a2h{width:100%;max-width:440px;margin:0 auto;min-height:52px;border-radius:26px;background:var(--deep);box-shadow:inset 0 0 0 1.5px #ffffff4d;font-size:18px}
+.by{display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:700}.by img{display:block}
+#best:empty{display:none}
 .go{display:block;width:100%;max-width:440px;margin:0 auto;min-height:60px;border-radius:30px;background:var(--hot);color:#2b0a00;font-size:22px;font-weight:900}
 .top{display:grid;grid-template-columns:44px 44px minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin-bottom:9px}
 #game{padding:calc(6px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}
@@ -66,7 +84,9 @@ h1{margin:0;text-align:center;font-weight:900;font-size:40px;line-height:1.1}
   <canvas id="pic" aria-hidden="true"></canvas>
   <h1>魔術方塊島</h1>
   <button class="go" id="endless" type="button">開始玩</button>
+  <button id="a2h" type="button" hidden>📲 新增至主畫面</button>
   <p id="best"></p>
+  <div class="by"><img src="../assets/games/logo.png" width="38" height="38" alt="蘋果爸 LOGO">作者：蘋果爸</div>
 </main>
 <main id="game" hidden>
   <div class="top">
@@ -216,6 +236,7 @@ cv.addEventListener('pointercancel',()=>D=null);
 addEventListener('keydown',e=>{if($('game').hidden||!$('ov').hidden){if(e.key==='Escape'&&G&&G.pause&&!$('ov').hidden)resume();return}const k=e.key;
   const K={ArrowLeft:()=>move(-1),ArrowRight:()=>move(1),ArrowDown:down,' ':()=>e.repeat||drop(),Enter:()=>e.repeat||drop(),KeyA:()=>move(-1),KeyD:()=>move(1),KeyS:down,KeyQ:()=>$('p0').click(),KeyE:()=>$('p1').click(),Escape:menu,KeyP:menu},f=e.ctrlKey||e.metaKey||e.altKey?0:K[e.code]||K[k];if(f){e.preventDefault();f()}});
 document.addEventListener('visibilitychange',()=>{if(!$('home').hidden)music(!document.hidden);else if(document.hidden&&!$('game').hidden&&G&&!G.over&&!G.pause)menu()});
+$('a2h').onclick=()=>A2H.go();(A2H.change=()=>{$('a2h').hidden=!A2H.show})();
 // 一打開就播音樂；瀏覽器擋住時，第一次碰畫面或按鍵盤就開始播
 au();['pointerup','touchend','click','keydown'].forEach(n=>addEventListener(n,()=>{if(AC2&&AC2.state!=='running')au()},true));
 const ro=new ResizeObserver(()=>{if(!$('game').hidden)layout();else drawHome()});ro.observe(document.body);ro.observe($('box'));

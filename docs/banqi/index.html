@@ -3,8 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>暗棋</title>
-<meta name="description" content="免費線上暗棋，手機和電腦都能玩。可以和電腦對下（高手、大師、宗師三種難度），也可以兩個人用同一台輪流下，不用登入。">
+<title>暗棋島</title>
+<meta name="description" content="作者：蘋果爸。免費線上暗棋，手機和電腦都能玩，可以和電腦對下，也可以兩個人輪流下，不用登入。">
+<meta name="author" content="蘋果爸">
+<meta property="og:type" content="website">
+<meta property="og:title" content="暗棋島">
+<meta property="og:description" content="作者：蘋果爸。免費線上暗棋，手機和電腦都能玩，可以和電腦對下，也可以兩個人輪流下，不用登入。">
+<meta property="og:url" content="https://kv1012tiger.github.io/autocad-tw-island/banqi/">
+<meta property="og:image" content="https://kv1012tiger.github.io/autocad-tw-island/assets/games/og-banqi.jpg?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="暗棋島">
+<script src="../assets/games/a2h.js?v=1"></script>
 <meta name="theme-color" content="#06324a">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -27,6 +41,8 @@ button:disabled{opacity:.45;cursor:default}
 button.go{background:linear-gradient(180deg,#2cc070,#15884a);border-color:#d8ffd8;font-size:21px;min-height:62px}
 button.warn{background:#b8321c;border-color:#ffd0b0}
 #menu{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.by{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:10px;font-size:17px;font-weight:700;color:#d8f4fa}.by img{display:block}
+body.full .by{display:none}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row2 button{min-height:56px;font-size:17px}
 .row2.tl button{min-height:92px;font-size:20px}
@@ -60,6 +76,7 @@ body.full #side{display:flex;flex-direction:column;justify-content:center;gap:cl
 <div class="wrap" id="wrap">
   <div id="stage"><div id="cvw"><canvas id="scr" width="828" height="472" aria-label="暗棋棋盤"></canvas></div><div id="side"></div></div>
   <div id="menu"></div>
+  <div class="by"><img src="../assets/games/logo.png" width="34" height="34" alt="蘋果爸 LOGO">作者：蘋果爸</div>
 </div>
 <script id="bqcore">
 /* 暗棋規則與電腦對手：照 AutoCAD 暗棋 v2.3.1（Brain.cs、Master.cs）逐段轉成 JavaScript。
@@ -993,7 +1010,7 @@ function Over() { ui(); }
 var cv = $('scr'), cx = cv.getContext('2d');
 var SERIF = '"Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","Source Han Serif","PMingLiU",serif';
 var SANS = '"Noto Sans TC","Microsoft JhengHei","PingFang TC","Heiti TC",sans-serif';
-try { document.fonts.load('900 40px "Noto Serif TC"', '帥將暗棋'); document.fonts.load('700 20px "Noto Sans TC"', '你電腦'); } catch (e) {}
+try { document.fonts.load('900 40px "Noto Serif TC"', '帥將暗棋島'); document.fonts.load('700 20px "Noto Sans TC"', '你電腦'); } catch (e) {}
 function hex(c, a) { return a == null ? '#' + (c | 0x1000000).toString(16).slice(1) : 'rgba(' + (c >> 16 & 255) + ',' + (c >> 8 & 255) + ',' + (c & 255) + ',' + a + ')'; }
 function Hash(x, y) { var h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; h = Math.imul(h ^ h >> 13, 1274126177); return ((h ^ h >> 16) & 0xFFFF) / 65535; }
 /* 畫布的實際像素跟著顯示大小（含手機的高解析度），畫圖時一律用 W×HH 的邏輯座標 */
@@ -1197,7 +1214,7 @@ function DrawTitle() {
     cx.font = '900 44px ' + SERIF; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = ink; cx.fillText(k === 0 ? '暗' : '棋', 0, 2.5);
     cx.restore();
   }
-  Txt('暗　棋', W / 2, HH * 0.82, 26, '#fff6dc', { w: 900, f: SERIF });
+  Txt('暗棋島', W / 2, HH * 0.82, 26, '#fff6dc', { w: 900, f: SERIF });
 }
 var last = 0, acc = 0;
 function loop(t) {
@@ -1247,7 +1264,7 @@ function menuHTML() {
   h += '<div class="row2">' + B('ai', '🤖 對電腦', G.VsAi ? 'on' : '') + B('duo', '👥 雙人', G.VsAi ? '' : 'on') + '</div>';
   if (G.VsAi) h += '<div class="lvs">' + LV.map(function (n) { return B('lv' + n, '<b>' + LevelNames[n] + '</b><small>你每步 ' + PlayerSec[n] + ' 秒</small>', n === lv ? 'on' : ''); }).join('') + '</div>';
   else h += '<div class="row2 tl">' + B('t30', '⏱️ 每步 ' + DuoSec + ' 秒', G.Timed ? 'on' : '') + B('t0', '♾️ 不限時', G.Timed ? '' : 'on') + '</div>';
-  h += B('start', '▶ 開始', 'go') + B('snd', SND[Audio.Mode], 'sm');
+  h += B('start', '▶ 開始', 'go') + (A2H.show ? '<div class="row2">' + B('snd', SND[Audio.Mode]) + B('a2h', '📲 新增至主畫面') + '</div>' : B('snd', SND[Audio.Mode], 'sm'));
   return h;
 }
 function sideHTML() {
@@ -1282,6 +1299,7 @@ function onBtn(e) {
   else if (a.slice(0, 2) === 'lv') SetLevel(+a.slice(2));
   else if (a === 't30' || a === 't0') { if ((a === 't30') !== G.Timed) ToggleTimed(); }
   else if (a === 'snd') cycleSound();
+  else if (a === 'a2h') A2H.go();
   else if (a === 'ext') Extend();
   else if (a === 'surr') AskSurrender();
   else if (a === 'draw') OfferDraw();
@@ -1321,6 +1339,7 @@ function layout() {
 window.addEventListener('resize', function () { layout(); });
 /* 切到別的程式時先暫停，音樂才不會一直播 */
 document.addEventListener('visibilitychange', function () { if (document.hidden) { if (G.State === 'Playing') TogglePause(); else Audio.Pause(true); } else if (G.State !== 'Paused') Audio.Pause(false); });
+A2H.change = ui;
 /* 一打開就播音樂；瀏覽器擋住時，第一次碰畫面或按鍵盤就開始播 */
 ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (n) { document.addEventListener(n, function () { Audio.Unlock(); }, true); });
 setTimeout(function () { if (G.State === 'Title') Audio.Music('play'); }, 250);
