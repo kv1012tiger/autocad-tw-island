@@ -72,7 +72,7 @@ h1{margin:0;text-align:center;font-weight:900;font-size:40px;line-height:1.1}
 .card p{margin:0 0 14px}
 .card button{display:block;width:100%;min-height:54px;border-radius:16px;margin-top:8px;background:#e3f3fa;color:#0b2b3d;font-size:18px}
 .card .hot{background:var(--hot);color:#2b0a00}
-.sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media(max-width:480px){.top{gap:6px}.pick{gap:6px}.pick span{display:none}.pick button{width:52px;height:52px}}
 @media(max-height:640px){.pick button{width:50px;height:50px}.keys button{height:calc(48px + var(--ex,0px))}}
 @media(prefers-reduced-motion:reduce){#pop.go2{animation-duration:.95s;animation-timing-function:steps(1)}}
@@ -120,7 +120,7 @@ function fill(){const g=Array.from({length:H},()=>Array(W).fill(null)),bands=['#
   for(const n of any(CUT)){let gap;do{const x=Math.floor(Math.random()*W);gap=Math.random()<.5?[x]:x<W-1?[x,x+1]:[x-1,x]}while(gap.some(x=>was.some(o=>Math.abs(o-x)<2)));was=gap;for(let i=0;i<n;i++)rows.push(gap)}
   rows.forEach((gap,i)=>{const y=H-HIGH+i;for(let x=0;x<W;x++)if(!gap.includes(x))g[y][x]={c:i<3&&x>7?'#ff8a34':bands[x<2?0:x<5?1:x<8+(y%3?0:1)?2:3],s:1}});return g}
 const store={get(){try{return JSON.parse(localStorage.getItem('mfk-v2'))||{}}catch(e){return{}}},set(o){try{localStorage.setItem('mfk-v2',JSON.stringify(o))}catch(e){}}};
-const SV=Object.assign({best:0,done:[],mus:1,sfx:1,vib:1,seen:0},store.get()),save=()=>store.set(SV);SV.mus=SV.sfx=1; // 每次打開都從開聲音開始
+const SV=Object.assign({best:0,done:[],mus:1,sfx:1,vib:1,fs:1,seen:0},store.get()),save=()=>store.set(SV);SV.mus=SV.sfx=1; // 每次打開都從開聲音開始
 
 /* ---------- 畫方塊 ---------- */
 const mix=(c,t,a)=>{const n=parseInt(c.slice(1),16),m=parseInt(t.slice(1),16);return '#'+[16,8,0].map(s=>Math.round((n>>s&255)*(1-a)+(m>>s&255)*a).toString(16).padStart(2,'0')).join('')};
@@ -139,7 +139,12 @@ function drawHome(){const c=$('pic'),w=c.clientWidth;if(!w)return;const s=w/20,h
   g.fillStyle='#ffe9a8';g.beginPath();g.arc(s*10.4,s*2.5,s*1.05,0,7);g.fill();
   g.fillStyle='#ffffffb0';[[1,1],[8.2,.6],[18.6,1.6],[17.7,5.4],[.8,6.4],[11.2,5.2]].forEach(([x,y])=>{g.beginPath();g.arc(x*s,y*s,s*.09,0,7);g.fill()});
   ART.forEach((r,y)=>[...r].forEach((k,x)=>{if(AC[k])brick(g,x*s,(y+1.3)*s,s,AC[k])}))}
-function home(){stopRun();$('game').hidden=true;$('ov').hidden=true;$('home').hidden=false;
+// 玩的時候預設全螢幕（要在點擊當下才能進）；iPhone 的瀏覽器不支援就照原本的樣子
+const canFS=!!document.documentElement.requestFullscreen;
+function full(on){try{if(on){if(canFS&&SV.fs&&!document.fullscreenElement)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+// 玩到一半被滑出全螢幕：先暫停，按「繼續玩」會再進去
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&SV.fs&&!$('game').hidden&&G&&!G.over&&!G.pause)menu()});
+function home(){full(false);stopRun();$('game').hidden=true;$('ov').hidden=true;$('home').hidden=false;
   $('best').textContent=SV.best?'最高分 '+SV.best.toLocaleString():'';drawHome();snd();music(true)}
 
 /* ---------- 遊戲狀態 ---------- */
@@ -236,16 +241,16 @@ function music(on){clearInterval(mt);mt=0;if(!on||!SV.mus||!AC2)return;mn=AC2.cu
 function sheet(h){const o=$('ov');o.innerHTML=`<div class="card" role="dialog" aria-modal="true">${h}</div>`;o.hidden=false;const b=o.querySelector('button');if(b)b.focus({preventScroll:true})}
 function pause(v){if(!G||G.over)return;G.pause=v;music(!v)}
 function resume(){$('ov').hidden=true;pause(false);last=performance.now()}
-function menu(){pause(true);const s=(k,n)=>`<button type="button" data-a="${k}">${n}<br>${SV[k]?'開':'關'}</button>`;sheet(`<h2>暫停</h2><button class="hot" data-a="go" type="button">繼續玩</button><div class="sw">${s('mus','音樂')}${s('sfx','音效')}${s('vib','震動')}</div><button data-a="re" type="button">重新開始</button><button data-a="home" type="button">回首頁</button>`)}
+function menu(){pause(true);const s=(k,n)=>`<button type="button" data-a="${k}">${n}<br>${SV[k]?'開':'關'}</button>`;sheet(`<h2>暫停</h2><button class="hot" data-a="go" type="button">繼續玩</button><div class="sw">${s('mus','音樂')}${s('sfx','音效')}${s('vib','震動')}${canFS?s('fs','全螢幕'):''}</div><button data-a="re" type="button">重新開始</button><button data-a="home" type="button">回首頁</button>`)}
 function result(rec){sheet(`<h2>${rec?'新的最高分！':'這局結束'}</h2><p class="big">${G.score.toLocaleString()} 分</p><p>玩到第 ${G.lv+1} 關，最高分 ${SV.best.toLocaleString()}</p><button class="hot" data-a="re" type="button">再玩一次</button><button data-a="home" type="button">回首頁</button>`)}
 $('ov').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;au();S.pick();
-  if(a==='go')resume();else if(a==='re')begin();else if(a==='home')home();else{SV[a]=SV[a]?0:1;save();snd();menu()}};
+  if(a==='go'){full(true);resume()}else if(a==='re'){full(true);begin()}else if(a==='home')home();else{SV[a]=SV[a]?0:1;save();if(a==='fs')full(SV.fs);snd();menu()}};
 // 聲音總開關：首頁和遊戲中都看得到，按一下全開或全關
 function snd(){const on=SV.mus||SV.sfx;$('hs').textContent=on?'🔊 聲音：開':'🔇 聲音：關';$('gs').textContent=on?'🔊':'🔇';['hs','gs'].forEach(i=>$(i).setAttribute('aria-label',on?'關閉聲音':'打開聲音'))}
 ['hs','gs'].forEach(i=>$(i).onclick=()=>{const on=!(SV.mus||SV.sfx);SV.mus=SV.sfx=on?1:0;save();snd();au();music(on&&!(G&&G.over&&!$('game').hidden));if(on)S.pick()});
 
 /* ---------- 操作 ---------- */
-$('endless').onclick=()=>{au();begin()};
+$('endless').onclick=()=>{full(true);au();begin()};
 $('menu').onclick=()=>{if(G&&!G.over)menu()};
 function choose(i){if(!G||G.over||G.pause)return;const w=G.was;
   if(w&&!G.clr&&G.cur&&performance.now()-w.t<250){if(w.i!==i){const {k,m}=w.p[i],low=m.reduce((a,r,j)=>r.some(Boolean)?j:a,0),c={k,m,x:Math.floor((W-m.length)/2),y:-low};if(!hit(c.m,c.x,c.y)){G.cur=c;G.fall=0;w.i=i}}}

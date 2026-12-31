@@ -857,7 +857,7 @@ function SetLevel(n) {
 }
 function TogglePause() {
   if (G.State === 'Playing') { G.State = 'Paused'; Audio.Pause(true); Audio.Play('select'); }
-  else if (G.State === 'Paused') { G.State = 'Playing'; Audio.Pause(false); }
+  else if (G.State === 'Paused') { G.State = 'Playing'; Audio.Pause(false); if (G.full) realFull(true); }
   ui();
 }
 function MoveCursor(dx, dy) {
@@ -1340,12 +1340,13 @@ $('side').addEventListener('click', onBtn);
 function realFull(on) {
   var d = document, el = d.documentElement;
   try {
+    if (on && d.fullscreenElement) return;
     if (on) { var q = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null; if (q && q.then) q.then(function () { try { screen.orientation.lock('landscape').catch(function () {}); } catch (e) {} }).catch(function () {}); }
     else { try { screen.orientation.unlock(); } catch (e) {} if (d.fullscreenElement && d.exitFullscreen) d.exitFullscreen().catch(function () {}); }
   } catch (e) {}
 }
 function setFull(on) {
-  on = !!on; if (G.full === on) { ui(); return; }
+  on = !!on; if (G.full === on) { if (on) realFull(true); ui(); return; }
   G.full = on; document.body.classList.toggle('full', on);
   realFull(on);
   lastMenu = lastSide = ''; layout(); ui();
@@ -1361,6 +1362,8 @@ function layout() {
   w.style.cssText = 'width:' + Math.floor(W * k) + 'px;height:' + Math.floor(HH * k) + 'px';
 }
 window.addEventListener('resize', function () { layout(); });
+/* 下到一半被滑出全螢幕：先暫停，按繼續會再進全螢幕 */
+document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && G.full && G.State === 'Playing' && !G.Confirming) TogglePause(); });
 /* 切到別的程式時先暫停，音樂才不會一直播 */
 document.addEventListener('visibilitychange', function () { if (document.hidden) { if (G.State === 'Playing') TogglePause(); else Audio.Pause(true); } else if (G.State !== 'Paused') Audio.Pause(false); });
 A2H.change = ui;
